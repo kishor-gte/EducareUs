@@ -24,10 +24,12 @@ import {
   CreateDisciplineDto,
   CreateEducationLevelDto,
   CreateProgrammeDto,
+  CreateQualificationDto,
   CreateStreamDto,
   UpdateDisciplineDto,
   UpdateEducationLevelDto,
   UpdateProgrammeDto,
+  UpdateQualificationDto,
   UpdateStreamDto,
 } from './dto/admin-academics.dto';
 
@@ -221,6 +223,51 @@ export class AdminAcademicsController {
       success: true,
       message: 'Programme updated successfully',
       data: await this.adminAcademicsService.updateProgramme(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Get('qualifications')
+  @ApiOperation({ summary: 'List qualifications' })
+  async listQualifications(@Query() query: AdminListAcademicsQueryDto) {
+    return this.adminAcademicsService.listQualifications(query);
+  }
+
+  @Post('qualifications')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create qualification' })
+  async createQualification(
+    @Body() dto: CreateQualificationDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Qualification created successfully',
+      data: await this.adminAcademicsService.createQualification(
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Patch('qualifications/:id')
+  @ApiOperation({ summary: 'Update qualification' })
+  async updateQualification(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateQualificationDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Qualification updated successfully',
+      data: await this.adminAcademicsService.updateQualification(
         id,
         dto,
         user.userId,

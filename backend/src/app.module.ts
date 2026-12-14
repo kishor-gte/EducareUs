@@ -14,6 +14,7 @@ import {
   RolesGuard,
 } from './common';
 import {
+  aiConfig,
   appConfig,
   authConfig,
   databaseConfig,
@@ -30,6 +31,7 @@ import {
   SmsModule,
 } from './infrastructure';
 import { AdminModule } from './modules/admin/admin.module';
+import { AiModule } from './modules/ai/ai.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ConsentModule } from './modules/consent/consent.module';
@@ -50,7 +52,7 @@ import { VerificationModule } from './modules/verification/verification.module';
       envFilePath:
         process.env.NODE_ENV === 'test' ? ['.env.test', '.env'] : ['.env'],
       validate: validateEnv,
-      load: [appConfig, databaseConfig, redisConfig, authConfig],
+      load: [aiConfig, appConfig, databaseConfig, redisConfig, authConfig],
     }),
     LoggingModule,
     DatabaseModule,
@@ -69,6 +71,7 @@ import { VerificationModule } from './modules/verification/verification.module';
     AuthModule,
     StudentsModule,
     AdminModule,
+    AiModule,
     HealthModule,
   ],
   providers: [

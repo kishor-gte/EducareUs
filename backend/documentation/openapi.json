@@ -3529,6 +3529,167 @@
         ]
       }
     },
+    "/api/v1/admin/academics/qualifications": {
+      "get": {
+        "operationId": "AdminAcademicsController_listQualifications_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "educationLevelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "streamId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List qualifications",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAcademicsController_createQualification_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQualificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create qualification",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/qualifications/{id}": {
+      "patch": {
+        "operationId": "AdminAcademicsController_updateQualification_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQualificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update qualification",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      }
+    },
     "/api/v1/admin/examinations/lookups": {
       "get": {
         "operationId": "AdminExaminationsController_getLookups_v1",
@@ -4976,6 +5137,1422 @@
         "summary": "Update import batch status and row counts",
         "tags": [
           "Administrator — Official Data Imports"
+        ]
+      },
+      "get": {
+        "operationId": "AiController_getBatchDetail_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get AI import batch details, sources, jobs, and staging metrics",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/status": {
+      "get": {
+        "operationId": "AiController_getAiStatus_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get Gemini AI configuration, queue health, and usage summary",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/test-connection": {
+      "post": {
+        "operationId": "AiController_testAiConnection_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Test live Gemini API connectivity",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/usage": {
+      "get": {
+        "operationId": "AiController_getAiUsage_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get Gemini API usage metrics and recent logs",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/summary": {
+      "get": {
+        "operationId": "AiController_getImportSummary_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get dynamic import summary metrics",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/ai/lookups": {
+      "get": {
+        "operationId": "AiController_getAiLookups_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get dynamic lookups for AI Smart Import wizard",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/ai/discover": {
+      "post": {
+        "operationId": "AiController_discoverSources_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverSourcesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Discover official sources using Gemini Search Grounding",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/ai/validate-url": {
+      "post": {
+        "operationId": "AiController_validateManualUrl_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateManualUrlDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Validate an official document URL against SSRF and domain rules",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/ai/upload": {
+      "post": {
+        "operationId": "AiController_uploadDocuments_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Upload official PDF/XLSX/CSV/image documents for AI import",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/ai/batches": {
+      "post": {
+        "operationId": "AiController_createAiBatch_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAiImportBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create an AI import batch and enqueue extraction job",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/records": {
+      "get": {
+        "operationId": "AiController_getBatchRecords_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "validationStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reviewStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List paginated staging records for an import batch",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/errors": {
+      "get": {
+        "operationId": "AiController_getBatchErrors_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get processing errors for an import batch",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/records/{recordId}": {
+      "patch": {
+        "operationId": "AiController_updateRecord_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStagingRecordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Edit and re-validate a staged import record",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/resolve-mappings": {
+      "post": {
+        "operationId": "AiController_resolveMappings_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveMappingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Map unmapped institution/programme names and optionally save alias",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/approve": {
+      "post": {
+        "operationId": "AiController_approveRecords_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveRecordsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Approve validated staging records",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/reject": {
+      "post": {
+        "operationId": "AiController_rejectRecords_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRecordsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Reject staging records",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/publish": {
+      "post": {
+        "operationId": "AiController_publishBatch_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Publish approved records to production educational tables",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/retry": {
+      "post": {
+        "operationId": "AiController_retryBatch_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Retry an import batch",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/{id}/cancel": {
+      "post": {
+        "operationId": "AiController_cancelBatch_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Cancel an active import batch",
+        "tags": [
+          "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/stats": {
+      "get": {
+        "operationId": "InstitutionAiController_getDashboardStats_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Dashboard stats retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get real-time Institutions, Universities & Boards dashboard stats",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/proposals": {
+      "get": {
+        "operationId": "InstitutionAiController_listProposals_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List AI enrichment change proposals (paginated)",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/proposals/{proposalId}/review": {
+      "post": {
+        "operationId": "InstitutionAiController_reviewProposal_v1",
+        "parameters": [
+          {
+            "name": "proposalId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewChangeProposalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Approve or reject an AI change proposal",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/data-quality": {
+      "get": {
+        "operationId": "InstitutionAiController_getDataQuality_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get institution data quality & completeness report (paginated)",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/duplicates/scan": {
+      "post": {
+        "operationId": "InstitutionAiController_scanDuplicates_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Scan active institutions for potential duplicates",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/duplicates": {
+      "get": {
+        "operationId": "InstitutionAiController_listDuplicates_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List institution duplicate groups (paginated)",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/duplicates/{groupId}/resolve": {
+      "post": {
+        "operationId": "InstitutionAiController_resolveDuplicate_v1",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveDuplicateGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Merge or dismiss an institution duplicate group",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/verification-history": {
+      "get": {
+        "operationId": "InstitutionAiController_listVerificationHistory_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List institution verification history (paginated)",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/discover-single": {
+      "post": {
+        "operationId": "InstitutionAiController_discoverSingle_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverSingleInstitutionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Discover official institution candidates via AI",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/extract-complete": {
+      "post": {
+        "operationId": "InstitutionAiController_extractComplete_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractCompleteInstitutionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Extract complete institution details from verified official URL",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/save": {
+      "post": {
+        "operationId": "InstitutionAiController_saveAiInstitution_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAiInstitutionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Save or publish AI-extracted institution record",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/ai/discover-bulk": {
+      "post": {
+        "operationId": "InstitutionAiController_discoverBulk_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDiscoverInstitutionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Discover institutions in bulk by location and type",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/detail": {
+      "get": {
+        "operationId": "InstitutionAiController_getInstitutionDetail_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get complete institution detail, relations, and verification log",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/ai/enrich": {
+      "post": {
+        "operationId": "InstitutionAiController_enrichInstitution_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrichInstitutionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Enrich missing institution fields into change proposals",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/ai/verify": {
+      "post": {
+        "operationId": "InstitutionAiController_verifyInstitution_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Verify existing institution against official web sources",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/ai/discover-programmes": {
+      "post": {
+        "operationId": "InstitutionAiController_discoverProgrammes_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Discover academic programme offerings for an institution",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/ai/save-programmes": {
+      "post": {
+        "operationId": "InstitutionAiController_saveProgrammes_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDiscoveredProgrammesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Map and save discovered programmes to institution offerings",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/ai/discover": {
+      "post": {
+        "operationId": "InstitutionAiController_discoverUniversities_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverUniversitiesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Discover universities using AI grounding",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/ai/save": {
+      "post": {
+        "operationId": "InstitutionAiController_saveUniversities_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDiscoveredUniversitiesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Save discovered universities",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/{id}/ai/discover-colleges": {
+      "post": {
+        "operationId": "InstitutionAiController_discoverAffiliatedColleges_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverAffiliatedCollegesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Discover affiliated colleges for a university via AI",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/{id}/ai/save-colleges": {
+      "post": {
+        "operationId": "InstitutionAiController_saveAffiliatedColleges_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAffiliatedCollegesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Map and save discovered affiliated colleges to university",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/boards/ai/discover": {
+      "post": {
+        "operationId": "InstitutionAiController_discoverBoards_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverBoardsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Discover education boards using AI grounding",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/boards/ai/save": {
+      "post": {
+        "operationId": "InstitutionAiController_saveBoards_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDiscoveredBoardsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Save discovered education boards",
+        "tags": [
+          "Administrator — AI Institutions, Universities & Boards"
         ]
       }
     },
@@ -6560,6 +8137,54 @@
           }
         }
       },
+      "CreateQualificationDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "MBBS"
+          },
+          "name": {
+            "type": "string",
+            "example": "Bachelor of Medicine and Bachelor of Surgery"
+          },
+          "shortName": {
+            "type": "string",
+            "example": "MBBS"
+          },
+          "qualificationCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "educationLevelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "qualificationCategoryId",
+          "educationLevelId"
+        ]
+      },
+      "UpdateQualificationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
       "CreateExamAuthorityDto": {
         "type": "object",
         "properties": {
@@ -7033,6 +8658,689 @@
             "type": "number"
           }
         }
+      },
+      "DiscoverSourcesDto": {
+        "type": "object",
+        "properties": {
+          "importType": {
+            "type": "string",
+            "enum": [
+              "HISTORICAL_CUTOFFS",
+              "SEAT_MATRICES",
+              "EXAMINATION_SCHEDULES"
+            ]
+          },
+          "examinationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "counsellingRound": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "importType",
+          "academicSessionId"
+        ]
+      },
+      "ValidateManualUrlDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "SelectedSourceInputDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "authorityName": {
+            "type": "object"
+          },
+          "sourceUrl": {
+            "type": "object"
+          },
+          "documentType": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "object"
+          },
+          "counsellingRound": {
+            "type": "object"
+          },
+          "publicationDate": {
+            "type": "object"
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "dataSourceId": {
+            "type": "object"
+          },
+          "storagePath": {
+            "type": "object"
+          },
+          "checksumSha256": {
+            "type": "object"
+          },
+          "mimeType": {
+            "type": "object"
+          },
+          "fileSizeBytes": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "title",
+          "documentType"
+        ]
+      },
+      "CreateAiImportBatchDto": {
+        "type": "object",
+        "properties": {
+          "importType": {
+            "type": "string",
+            "enum": [
+              "HISTORICAL_CUTOFFS",
+              "SEAT_MATRICES",
+              "EXAMINATION_SCHEDULES"
+            ]
+          },
+          "dataSourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examinationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "counsellingRound": {
+            "type": "string"
+          },
+          "sourceMethod": {
+            "type": "string",
+            "enum": [
+              "AI_DISCOVERY",
+              "MANUAL_URL",
+              "FILE_UPLOAD"
+            ]
+          },
+          "batchCode": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SelectedSourceInputDto"
+            }
+          }
+        },
+        "required": [
+          "importType",
+          "academicSessionId",
+          "sourceMethod",
+          "sources"
+        ]
+      },
+      "UpdateStagingRecordDto": {
+        "type": "object",
+        "properties": {
+          "normalizedPayload": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "normalizedPayload"
+        ]
+      },
+      "ResolveMappingDto": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "INSTITUTION",
+              "PROGRAMME"
+            ]
+          },
+          "aliasText": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "saveAlias": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entityType",
+          "aliasText",
+          "targetId"
+        ]
+      },
+      "ApproveRecordsDto": {
+        "type": "object",
+        "properties": {
+          "recordIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approveAllValid": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RejectRecordsDto": {
+        "type": "object",
+        "properties": {
+          "recordIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordIds"
+        ]
+      },
+      "PublishBatchDto": {
+        "type": "object",
+        "properties": {
+          "recordIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ReviewChangeProposalDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "reviewNotes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "ResolveDuplicateGroupDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "MERGE",
+              "DISMISS"
+            ]
+          },
+          "primaryInstitutionId": {
+            "type": "string"
+          },
+          "createAlias": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "DiscoverSingleInstitutionDto": {
+        "type": "object",
+        "properties": {
+          "institutionName": {
+            "type": "string",
+            "example": "RV College of Engineering"
+          },
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string"
+          },
+          "districtId": {
+            "type": "string"
+          },
+          "institutionTypeId": {
+            "type": "string"
+          },
+          "officialWebsite": {
+            "type": "string"
+          },
+          "institutionCode": {
+            "type": "string"
+          },
+          "aisheCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "institutionName",
+          "countryId"
+        ]
+      },
+      "ExtractCompleteInstitutionDto": {
+        "type": "object",
+        "properties": {
+          "institutionName": {
+            "type": "string",
+            "example": "RV College of Engineering"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "example": "https://www.rvce.edu.in"
+          },
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string"
+          },
+          "missingFieldsOnly": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "institutionName",
+          "sourceUrl"
+        ]
+      },
+      "SaveAiInstitutionDto": {
+        "type": "object",
+        "properties": {
+          "canonicalName": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "object"
+          },
+          "institutionCode": {
+            "type": "object"
+          },
+          "aisheCode": {
+            "type": "object"
+          },
+          "establishedYear": {
+            "type": "object"
+          },
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "object"
+          },
+          "districtId": {
+            "type": "object"
+          },
+          "institutionTypeId": {
+            "type": "string"
+          },
+          "ownershipId": {
+            "type": "object"
+          },
+          "universityId": {
+            "type": "object"
+          },
+          "autonomyStatus": {
+            "type": "object"
+          },
+          "description": {
+            "type": "object"
+          },
+          "officialWebsite": {
+            "type": "object"
+          },
+          "officialEmail": {
+            "type": "object"
+          },
+          "admissionEmail": {
+            "type": "object"
+          },
+          "officialPhone": {
+            "type": "object"
+          },
+          "cityName": {
+            "type": "object"
+          },
+          "fullAddress": {
+            "type": "object"
+          },
+          "pincode": {
+            "type": "object"
+          },
+          "affiliatedUniversity": {
+            "type": "object"
+          },
+          "recognizingAuthority": {
+            "type": "object"
+          },
+          "accreditationBody": {
+            "type": "object"
+          },
+          "accreditationGrade": {
+            "type": "object"
+          },
+          "accreditationValidTo": {
+            "type": "object"
+          },
+          "sourceUrl": {
+            "type": "object"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "VERIFIED",
+              "PUBLISHED"
+            ]
+          }
+        },
+        "required": [
+          "canonicalName",
+          "countryId",
+          "institutionTypeId"
+        ]
+      },
+      "BulkDiscoverInstitutionsDto": {
+        "type": "object",
+        "properties": {
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string"
+          },
+          "districtId": {
+            "type": "string"
+          },
+          "institutionTypeId": {
+            "type": "string"
+          },
+          "ownershipId": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "countryId"
+        ]
+      },
+      "EnrichInstitutionDto": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "SaveDiscoveredProgrammeItemDto": {
+        "type": "object",
+        "properties": {
+          "programmeName": {
+            "type": "string"
+          },
+          "programmeCode": {
+            "type": "object"
+          },
+          "sanctionedIntake": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "programmeName"
+        ]
+      },
+      "SaveDiscoveredProgrammesDto": {
+        "type": "object",
+        "properties": {
+          "programmes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveDiscoveredProgrammeItemDto"
+            }
+          }
+        },
+        "required": [
+          "programmes"
+        ]
+      },
+      "DiscoverUniversitiesDto": {
+        "type": "object",
+        "properties": {
+          "universityName": {
+            "type": "string"
+          },
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string"
+          },
+          "universityType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "countryId"
+        ]
+      },
+      "SaveDiscoveredUniversityItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "object"
+          },
+          "universityCategory": {
+            "type": "string"
+          },
+          "aisheCode": {
+            "type": "object"
+          },
+          "ugcId": {
+            "type": "object"
+          },
+          "establishedYear": {
+            "type": "object"
+          },
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "object"
+          },
+          "websiteUrl": {
+            "type": "object"
+          },
+          "sourceUrl": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "universityCategory",
+          "countryId"
+        ]
+      },
+      "SaveDiscoveredUniversitiesDto": {
+        "type": "object",
+        "properties": {
+          "universities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveDiscoveredUniversityItemDto"
+            }
+          }
+        },
+        "required": [
+          "universities"
+        ]
+      },
+      "DiscoverAffiliatedCollegesDto": {
+        "type": "object",
+        "properties": {
+          "academicYear": {
+            "type": "string"
+          },
+          "institutionTypeId": {
+            "type": "string"
+          }
+        }
+      },
+      "SaveAffiliatedCollegeItemDto": {
+        "type": "object",
+        "properties": {
+          "officialName": {
+            "type": "string"
+          },
+          "collegeCode": {
+            "type": "object"
+          },
+          "affiliationType": {
+            "type": "object"
+          },
+          "officialWebsite": {
+            "type": "object"
+          },
+          "sourceUrl": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "officialName"
+        ]
+      },
+      "SaveAffiliatedCollegesDto": {
+        "type": "object",
+        "properties": {
+          "colleges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveAffiliatedCollegeItemDto"
+            }
+          }
+        },
+        "required": [
+          "colleges"
+        ]
+      },
+      "DiscoverBoardsDto": {
+        "type": "object",
+        "properties": {
+          "boardName": {
+            "type": "string"
+          },
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "countryId"
+        ]
+      },
+      "SaveDiscoveredBoardItemDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "object"
+          },
+          "boardScope": {
+            "type": "string"
+          },
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "object"
+          },
+          "websiteUrl": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "boardScope",
+          "countryId"
+        ]
+      },
+      "SaveDiscoveredBoardsDto": {
+        "type": "object",
+        "properties": {
+          "boards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveDiscoveredBoardItemDto"
+            }
+          }
+        },
+        "required": [
+          "boards"
+        ]
       },
       "LivenessResponseDto": {
         "type": "object",

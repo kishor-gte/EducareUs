@@ -261,6 +261,73 @@ export class EnvironmentVariables {
   })
   @IsBoolean()
   TRUST_PROXY?: boolean;
+
+  @IsOptional()
+  @IsString()
+  GEMINI_API_KEY?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') return value.toLowerCase() === 'true';
+    return false;
+  })
+  @IsBoolean()
+  GEMINI_ENABLED?: boolean;
+
+  @IsOptional()
+  @IsString()
+  GEMINI_MODEL?: string;
+
+  @IsOptional()
+  @IsString()
+  GEMINI_EXTRACTION_MODEL?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') return value.toLowerCase() !== 'false';
+    return true;
+  })
+  @IsBoolean()
+  AI_IMPORT_ENABLED?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') return value.toLowerCase() !== 'false';
+    return true;
+  })
+  @IsBoolean()
+  AI_REQUIRE_ADMIN_APPROVAL?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => (value !== undefined ? Number(value) : 3))
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  AI_MAX_CONCURRENT_JOBS?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => (value !== undefined ? Number(value) : 3))
+  @IsInt()
+  @Min(0)
+  @Max(10)
+  AI_MAX_RETRIES?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => (value !== undefined ? Number(value) : 120000))
+  @IsInt()
+  @Min(5000)
+  @Max(600000)
+  AI_REQUEST_TIMEOUT_MS?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => (value !== undefined ? Number(value) : 20))
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  AI_MAX_DOCUMENT_SIZE_MB?: number;
 }
 
 export function validateEnv(

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, CheckCircle2, Database, RefreshCw, Server, XCircle } from 'lucide-react';
+import { Activity, CheckCircle2, Cpu, Database, RefreshCw, Server, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { adminService } from '@/services/admin.service';
@@ -18,6 +18,12 @@ export default function AdminSystemHealthPage() {
   } = useQuery({
     queryKey: ['admin-system-health'],
     queryFn: () => adminService.getSystemHealth(),
+    refetchInterval: 30000,
+  });
+
+  const { data: aiStatus } = useQuery({
+    queryKey: ['admin-system-health-ai'],
+    queryFn: () => adminService.getAiStatus(),
     refetchInterval: 30000,
   });
 
@@ -151,6 +157,49 @@ export default function AdminSystemHealthPage() {
                 })}
               </div>
             )}
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Cpu className="w-5 h-5 text-[var(--color-primary)]" />
+                <h2 className="text-base font-semibold text-[var(--color-text)]">
+                  AI Data Engine &amp; Queue Health
+                </h2>
+              </div>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                aiStatus?.geminiEnabled && aiStatus?.apiKeyConfigured
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-amber-100 text-amber-800'
+              }`}>
+                {aiStatus?.geminiEnabled && aiStatus?.apiKeyConfigured ? 'GEMINI READY' : 'GEMINI DISABLED / UNCONFIGURED'}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+              <div className="p-3 rounded-lg bg-[var(--color-surface-secondary)]/50">
+                <div className="text-xs text-[var(--color-text-muted)]">Discovery Model</div>
+                <div className="font-medium text-[var(--color-text)]">{String(aiStatus?.discoveryModel ?? '—')}</div>
+              </div>
+              <div className="p-3 rounded-lg bg-[var(--color-surface-secondary)]/50">
+                <div className="text-xs text-[var(--color-text-muted)]">Pending AI Jobs</div>
+                <div className="font-medium text-[var(--color-text)]">
+                  {String(((aiStatus?.jobs as Record<string, unknown>) ?? {}).queued ?? 0)}
+                </div>
+              </div>
+              <div className="p-3 rounded-lg bg-[var(--color-surface-secondary)]/50">
+                <div className="text-xs text-[var(--color-text-muted)]">Running / Failed Jobs</div>
+                <div className="font-medium text-[var(--color-text)]">
+                  {String(((aiStatus?.jobs as Record<string, unknown>) ?? {}).running ?? 0)} /{' '}
+                  {String(((aiStatus?.jobs as Record<string, unknown>) ?? {}).failed ?? 0)}
+                </div>
+              </div>
+              <div className="p-3 rounded-lg bg-[var(--color-surface-secondary)]/50">
+                <div className="text-xs text-[var(--color-text-muted)]">Worker Queue</div>
+                <div className="font-medium text-[var(--color-text)]">
+                  {((aiStatus?.queue as Record<string, unknown>) ?? {}).connected ? 'Connected' : 'Unavailable'}
+                </div>
+              </div>
+            </div>
           </Card>
         </>
       )}

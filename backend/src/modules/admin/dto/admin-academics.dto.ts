@@ -244,3 +244,56 @@ export class UpdateProgrammeDto {
   @IsBoolean()
   isActive?: boolean;
 }
+
+export class CreateQualificationDto {
+  @ApiProperty({ example: 'MBBS' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  code!: string;
+
+  @ApiProperty({ example: 'Bachelor of Medicine and Bachelor of Surgery' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(160)
+  name!: string;
+
+  @ApiPropertyOptional({ example: 'MBBS' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  shortName?: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  qualificationCategoryId!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  educationLevelId!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+
+export class UpdateQualificationDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(160)
+  name?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  shortName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}

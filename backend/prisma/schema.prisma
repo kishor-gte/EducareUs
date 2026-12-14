@@ -2464,17 +2464,24 @@ model DataSource {
   officialUrl       String?  @map("official_url") @db.VarChar(512)
   jurisdictionScope String   @map("jurisdiction_scope") @db.VarChar(64)
   stateId           String?  @map("state_id") @db.Uuid
-  isOfficial        Boolean  @default(true) @map("is_official")
-  isActive          Boolean  @default(true) @map("is_active")
-  description       String?  @db.Text
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  isOfficial           Boolean            @default(true) @map("is_official")
+  isActive             Boolean            @default(true) @map("is_active")
+  description          String?            @db.Text
+  supportedImportTypes String[]           @default([]) @map("supported_import_types")
+  supportedExamCodes   String[]           @default([]) @map("supported_exam_codes")
+  verificationStatus   VerificationStatus @default(VERIFIED) @map("verification_status")
+  lastCheckedAt        DateTime?          @map("last_checked_at") @db.Timestamptz(6)
+  lastSuccessAt        DateTime?          @map("last_success_at") @db.Timestamptz(6)
+  adminNotes           String?            @map("admin_notes") @db.Text
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   state             StateUnionTerritory?     @relation(fields: [stateId], references: [id], onDelete: Restrict)
   datasets          SourceDataset[]
   recordIdentifiers SourceRecordIdentifier[]
   verifications     DataVerification[]
   importBatches     ImportBatch[]
+  aiSourceDocuments AiSourceDocument[]
 
   @@index([sourceCategory, jurisdictionScope])
   @@index([stateId])
@@ -2583,6 +2590,16 @@ model ImportBatch {
   startedAt         DateTime?   @map("started_at") @db.Timestamptz(6)
   completedAt       DateTime?   @map("completed_at") @db.Timestamptz(6)
   initiatedBy       String?     @map("initiated_by") @db.VarChar(128)
+  importType        String?     @map("import_type") @db.VarChar(64)
+  examinationId     String?     @map("examination_id") @db.Uuid
+  stateId           String?     @map("state_id") @db.Uuid
+  sourceMethod      String?     @map("source_method") @db.VarChar(32)
+  currentStage      String?     @map("current_stage") @db.VarChar(64)
+  progressPercent   Int         @default(0) @map("progress_percent")
+  metadata          Json?
+  cancelledAt       DateTime?   @map("cancelled_at") @db.Timestamptz(6)
+  publishedAt       DateTime?   @map("published_at") @db.Timestamptz(6)
+  publishedBy       String?     @map("published_by") @db.VarChar(128)
   createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -2593,6 +2610,11 @@ model ImportBatch {
   rows              ImportRow[]
   errors            ImportError[]
   recordIdentifiers SourceRecordIdentifier[]
+  aiSourceDocuments AiSourceDocument[]
+  aiImportJobs      AiImportJob[]
+  aiImportRecords   AiImportRecord[]
+  aiImportErrors    AiImportError[]
+  aiUsageLogs       AiUsageLog[]
 
   @@index([dataSourceId, status])
   @@index([createdAt])
@@ -3471,4 +3493,221 @@ model AccountDeletionRequest {
   @@index([userId, status])
   @@index([status, requestedAt])
   @@map("account_deletion_requests")
+}
+
+model AiSourceDocument {
+  id                 String   @id @default(uuid()) @db.Uuid
+  importBatchId      String   @map("import_batch_id") @db.Uuid
+  dataSourceId       String?  @map("data_source_id") @db.Uuid
+  title              String   @db.VarChar(512)
+  authorityName      String?  @map("authority_name") @db.VarChar(255)
+  sourceUrl          String?  @map("source_url") @db.VarChar(1024)
+  domain             String?  @db.VarChar(255)
+  documentType       String   @map("document_type") @db.VarChar(64)
+  academicYear       String?  @map("academic_year") @db.VarChar(32)
+  counsellingRound   String?  @map("counselling_round") @db.VarChar(64)
+  publicationDate    String?  @map("publication_date") @db.VarChar(64)
+  verificationStatus String   @default("PENDING_VERIFICATION") @map("verification_status") @db.VarChar(32)
+  retrievalStatus    String   @default("DISCOVERED") @map("retrieval_status") @db.VarChar(32)
+  checksumSha256     String?  @map("checksum_sha256") @db.VarChar(64)
+  storagePath        String?  @map("storage_path") @db.VarChar(1024)
+  mimeType           String?  @map("mime_type") @db.VarChar(128)
+  fileSizeBytes      BigInt?  @map("file_size_bytes")
+  selected           Boolean  @default(false)
+  rawMetadata        Json?    @map("raw_metadata")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  importBatch ImportBatch      @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  dataSource  DataSource?      @relation(fields: [dataSourceId], references: [id], onDelete: SetNull)
+  records     AiImportRecord[]
+  errors      AiImportError[]
+
+  @@index([importBatchId, selected])
+  @@index([checksumSha256])
+  @@index([domain])
+  @@map("ai_source_documents")
+}
+
+model AiImportJob {
+  id                 String    @id @default(uuid()) @db.Uuid
+  importBatchId      String    @map("import_batch_id") @db.Uuid
+  bullJobId          String?   @map("bull_job_id") @db.VarChar(128)
+  status             String    @default("QUEUED") @db.VarChar(32)
+  currentStage       String    @default("BATCH_CREATED") @map("current_stage") @db.VarChar(64)
+  totalDocuments     Int       @default(0) @map("total_documents")
+  processedDocuments Int       @default(0) @map("processed_documents")
+  attemptCount       Int       @default(0) @map("attempt_count")
+  maxAttempts        Int       @default(3) @map("max_attempts")
+  lockToken          String?   @map("lock_token") @db.VarChar(128)
+  workerId           String?   @map("worker_id") @db.VarChar(128)
+  errorMessage       String?   @map("error_message") @db.Text
+  startedAt          DateTime? @map("started_at") @db.Timestamptz(6)
+  completedAt        DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  importBatch ImportBatch @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+
+  @@index([importBatchId, status])
+  @@index([status, createdAt])
+  @@map("ai_import_jobs")
+}
+
+model AiImportRecord {
+  id                    String    @id @default(uuid()) @db.Uuid
+  importBatchId         String    @map("import_batch_id") @db.Uuid
+  sourceDocumentId      String?   @map("source_document_id") @db.Uuid
+  importType            String    @map("import_type") @db.VarChar(64)
+  rowIndex              Int       @map("row_index")
+  sourcePage            Int?      @map("source_page")
+  sourceTableRef        String?   @map("source_table_ref") @db.VarChar(128)
+  extractionMethod      String    @map("extraction_method") @db.VarChar(64)
+  modelIdentifier       String?   @map("model_identifier") @db.VarChar(128)
+  businessKeyHash       String?   @map("business_key_hash") @db.VarChar(64)
+  rawPayload            Json      @map("raw_payload")
+  normalizedPayload     Json      @map("normalized_payload")
+  validationStatus      String    @default("PENDING") @map("validation_status") @db.VarChar(32)
+  validationErrors      Json?     @map("validation_errors")
+  mappingStatus         String    @default("UNMAPPED") @map("mapping_status") @db.VarChar(32)
+  mappedReferences      Json?     @map("mapped_references")
+  duplicateOfRecordId   String?   @map("duplicate_of_record_id") @db.Uuid
+  conflictExistingId    String?   @map("conflict_existing_id") @db.Uuid
+  conflictSummary       Json?     @map("conflict_summary")
+  reviewStatus          String    @default("PENDING") @map("review_status") @db.VarChar(32)
+  reviewedBy            String?   @map("reviewed_by") @db.VarChar(128)
+  reviewedAt            DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  reviewNotes           String?   @map("review_notes") @db.Text
+  publishedEntityType   String?   @map("published_entity_type") @db.VarChar(64)
+  publishedEntityId     String?   @map("published_entity_id") @db.Uuid
+  publishedAt           DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  importBatch    ImportBatch       @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  sourceDocument AiSourceDocument? @relation(fields: [sourceDocumentId], references: [id], onDelete: SetNull)
+  errors         AiImportError[]
+
+  @@unique([importBatchId, rowIndex])
+  @@index([importBatchId, validationStatus])
+  @@index([importBatchId, reviewStatus])
+  @@index([importBatchId, mappingStatus])
+  @@index([businessKeyHash])
+  @@map("ai_import_records")
+}
+
+model AiImportError {
+  id               String   @id @default(uuid()) @db.Uuid
+  importBatchId    String   @map("import_batch_id") @db.Uuid
+  sourceDocumentId String?  @map("source_document_id") @db.Uuid
+  importRecordId   String?  @map("import_record_id") @db.Uuid
+  stage            String   @db.VarChar(64)
+  errorCode        String   @map("error_code") @db.VarChar(64)
+  fieldName        String?  @map("field_name") @db.VarChar(128)
+  message          String   @db.Text
+  details          Json?
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  importBatch    ImportBatch       @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  sourceDocument AiSourceDocument? @relation(fields: [sourceDocumentId], references: [id], onDelete: SetNull)
+  importRecord   AiImportRecord?   @relation(fields: [importRecordId], references: [id], onDelete: Cascade)
+
+  @@index([importBatchId, stage])
+  @@index([importRecordId])
+  @@map("ai_import_errors")
+}
+
+model AiUsageLog {
+  id            String   @id @default(uuid()) @db.Uuid
+  operation     String   @db.VarChar(64)
+  model         String   @db.VarChar(128)
+  importBatchId String?  @map("import_batch_id") @db.Uuid
+  status        String   @db.VarChar(32)
+  inputTokens   Int      @default(0) @map("input_tokens")
+  outputTokens  Int      @default(0) @map("output_tokens")
+  totalTokens   Int      @default(0) @map("total_tokens")
+  latencyMs     Int      @default(0) @map("latency_ms")
+  errorCode     String?  @map("error_code") @db.VarChar(64)
+  errorMessage  String?  @map("error_message") @db.Text
+  createdBy     String?  @map("created_by") @db.VarChar(128)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+
+  @@index([operation, createdAt])
+  @@index([importBatchId])
+  @@map("ai_usage_logs")
+}
+
+model ReferenceAlias {
+  id              String   @id @default(uuid()) @db.Uuid
+  entityType      String   @map("entity_type") @db.VarChar(64)
+  aliasText       String   @map("alias_text") @db.VarChar(255)
+  normalizedAlias String   @map("normalized_alias") @db.VarChar(255)
+  targetId        String   @map("target_id") @db.Uuid
+  verifiedBy      String?  @map("verified_by") @db.VarChar(128)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([entityType, normalizedAlias])
+  @@index([entityType, targetId])
+  @@map("reference_aliases")
+}
+
+model InstitutionVerificationHistory {
+  id               String    @id @default(uuid()) @db.Uuid
+  institutionId    String    @map("institution_id") @db.Uuid
+  verificationType String    @map("verification_type") @db.VarChar(64)
+  sourceAuthority  String?   @map("source_authority") @db.VarChar(255)
+  sourceUrl        String?   @map("source_url") @db.VarChar(1024)
+  previousValue    Json?     @map("previous_value")
+  proposedValue    Json?     @map("proposed_value")
+  approvedValue    Json?     @map("approved_value")
+  status           String    @default("VERIFIED") @db.VarChar(32)
+  verifiedBy       String?   @map("verified_by") @db.VarChar(128)
+  verifiedAt       DateTime? @map("verified_at") @db.Timestamptz(6)
+  notes            String?   @db.Text
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([institutionId, createdAt])
+  @@index([status])
+  @@map("institution_verification_histories")
+}
+
+model InstitutionChangeProposal {
+  id              String    @id @default(uuid()) @db.Uuid
+  institutionId   String    @map("institution_id") @db.Uuid
+  proposalType    String    @map("proposal_type") @db.VarChar(64)
+  fieldKey        String    @map("field_key") @db.VarChar(128)
+  currentValue    Json?     @map("current_value")
+  proposedValue   Json      @map("proposed_value")
+  sourceUrl       String?   @map("source_url") @db.VarChar(1024)
+  sourceAuthority String?   @map("source_authority") @db.VarChar(255)
+  status          String    @default("PENDING") @db.VarChar(32)
+  reviewedBy      String?   @map("reviewed_by") @db.VarChar(128)
+  reviewedAt      DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  reviewNotes     String?   @map("review_notes") @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([institutionId, status])
+  @@index([status, createdAt])
+  @@map("institution_change_proposals")
+}
+
+model InstitutionDuplicateGroup {
+  id                     String    @id @default(uuid()) @db.Uuid
+  primaryInstitutionId   String    @map("primary_institution_id") @db.Uuid
+  duplicateInstitutionId String    @map("duplicate_institution_id") @db.Uuid
+  matchScore             Int       @default(0) @map("match_score")
+  matchReasons           Json      @map("match_reasons")
+  status                 String    @default("PENDING") @db.VarChar(32)
+  resolvedBy             String?   @map("resolved_by") @db.VarChar(128)
+  resolvedAt             DateTime? @map("resolved_at") @db.Timestamptz(6)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([primaryInstitutionId, duplicateInstitutionId])
+  @@index([status])
+  @@map("institution_duplicate_groups")
 }

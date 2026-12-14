@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, CheckCircle2, Layers, Plus, Search, Sparkles } from 'lucide-react';
+import { Award, BookOpen, CheckCircle2, Layers, Plus, Search, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -11,7 +11,7 @@ import { Modal } from '@/components/ui/modal';
 import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
 
-type ResourceKey = 'programmes' | 'levels' | 'streams' | 'disciplines';
+type ResourceKey = 'programmes' | 'qualifications' | 'levels' | 'streams' | 'disciplines';
 
 export default function AdminAcademicsPage() {
   const qc = useQueryClient();
@@ -27,6 +27,7 @@ export default function AdminAcademicsPage() {
   const [shortName, setShortName] = useState('');
   const [formLevelId, setFormLevelId] = useState('');
   const [formQualId, setFormQualId] = useState('');
+  const [formQualCatId, setFormQualCatId] = useState('');
   const [formStreamId, setFormStreamId] = useState('');
   const [formDisciplineId, setFormDisciplineId] = useState('');
 
@@ -58,6 +59,15 @@ export default function AdminAcademicsPage() {
           qualificationId: formQualId,
           streamId: formStreamId || undefined,
           disciplineId: formDisciplineId || undefined,
+        });
+      }
+      if (tab === 'qualifications') {
+        return adminService.createAcademicItem('qualifications', {
+          code,
+          name,
+          shortName: shortName || undefined,
+          qualificationCategoryId: formQualCatId,
+          educationLevelId: formLevelId,
         });
       }
       return adminService.createAcademicItem(tab, { code, name });
@@ -98,13 +108,14 @@ export default function AdminAcademicsPage() {
         </div>
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="w-4 h-4 mr-1.5" />
-          Add {tab === 'programmes' ? 'Programme' : tab === 'levels' ? 'Level' : tab === 'streams' ? 'Stream' : 'Discipline'}
+          Add {tab === 'programmes' ? 'Programme' : tab === 'qualifications' ? 'Qualification' : tab === 'levels' ? 'Level' : tab === 'streams' ? 'Stream' : 'Discipline'}
         </Button>
       </div>
 
       <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)] pb-2">
         {[
           { key: 'programmes' as ResourceKey, label: 'Programmes', icon: BookOpen },
+          { key: 'qualifications' as ResourceKey, label: 'Qualifications', icon: Award },
           { key: 'levels' as ResourceKey, label: 'Education Levels', icon: Layers },
           { key: 'streams' as ResourceKey, label: 'Streams', icon: Sparkles },
           { key: 'disciplines' as ResourceKey, label: 'Disciplines', icon: BookOpen },
@@ -301,11 +312,24 @@ export default function AdminAcademicsPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title={`Add ${tab === 'programmes' ? 'Programme' : tab === 'levels' ? 'Education Level' : tab === 'streams' ? 'Stream' : 'Discipline'}`}
+        title={`Add ${tab === 'programmes' ? 'Programme' : tab === 'qualifications' ? 'Qualification' : tab === 'levels' ? 'Education Level' : tab === 'streams' ? 'Stream' : 'Discipline'}`}
       >
         <div className="space-y-3">
           <Input placeholder="Code * (e.g., MBBS)" value={code} onChange={(e) => setCode(e.target.value)} />
           <Input placeholder="Name *" value={name} onChange={(e) => setName(e.target.value)} />
+          {tab === 'qualifications' && (
+            <>
+              <Input placeholder="Short Name (e.g., MBBS)" value={shortName} onChange={(e) => setShortName(e.target.value)} />
+              <Select value={formQualCatId} onChange={(e) => setFormQualCatId(e.target.value)}>
+                <option value="">Select Qualification Category *</option>
+                {lookups?.qualificationCategories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
+              <Select value={formLevelId} onChange={(e) => setFormLevelId(e.target.value)}>
+                <option value="">Select Education Level *</option>
+                {lookups?.educationLevels?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </Select>
+            </>
+          )}
           {tab === 'programmes' && (
             <>
               <Input placeholder="Short Name" value={shortName} onChange={(e) => setShortName(e.target.value)} />
@@ -317,6 +341,19 @@ export default function AdminAcademicsPage() {
                 <option value="">Select Qualification *</option>
                 {lookups?.qualifications?.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
               </Select>
+              {(!lookups?.qualifications || lookups.qualifications.length === 0) && (
+                <p className="text-xs text-amber-700">
+                  No qualifications found yet.{' '}
+                  <button
+                    type="button"
+                    className="underline font-medium"
+                    onClick={() => { setCreateOpen(false); setTab('qualifications'); }}
+                  >
+                    Add a Qualification first
+                  </button>
+                  .
+                </p>
+              )}
               <Select value={formStreamId} onChange={(e) => setFormStreamId(e.target.value)}>
                 <option value="">Select Stream (optional)</option>
                 {lookups?.streams?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -330,7 +367,13 @@ export default function AdminAcademicsPage() {
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
             <Button
-              disabled={!code || !name || (tab === 'programmes' && (!formLevelId || !formQualId)) || createMutation.isPending}
+              disabled={
+                !code ||
+                !name ||
+                (tab === 'programmes' && (!formLevelId || !formQualId)) ||
+                (tab === 'qualifications' && (!formLevelId || !formQualCatId)) ||
+                createMutation.isPending
+              }
               onClick={() => createMutation.mutate()}
             >
               Create

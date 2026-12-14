@@ -12,10 +12,12 @@ import {
   type CreateDisciplineDto,
   type CreateEducationLevelDto,
   type CreateProgrammeDto,
+  type CreateQualificationDto,
   type CreateStreamDto,
   type UpdateDisciplineDto,
   type UpdateEducationLevelDto,
   type UpdateProgrammeDto,
+  type UpdateQualificationDto,
   type UpdateStreamDto,
 } from './dto/admin-academics.dto';
 
@@ -35,31 +37,47 @@ export class AdminAcademicsService {
   ) {}
 
   async getLookups() {
-    const [educationLevels, streams, disciplines, qualifications] =
-      await Promise.all([
-        this.prisma.educationLevel.findMany({
-          where: { isActive: true },
-          orderBy: { hierarchyOrder: 'asc' },
-          select: { id: true, code: true, name: true },
-        }),
-        this.prisma.stream.findMany({
-          where: { isActive: true },
-          orderBy: { sortOrder: 'asc' },
-          select: { id: true, code: true, name: true },
-        }),
-        this.prisma.discipline.findMany({
-          where: { isActive: true },
-          orderBy: { name: 'asc' },
-          select: { id: true, code: true, name: true },
-        }),
-        this.prisma.qualification.findMany({
-          where: { isActive: true },
-          orderBy: { name: 'asc' },
-          select: { id: true, code: true, name: true, educationLevelId: true },
-        }),
-      ]);
+    const [
+      educationLevels,
+      streams,
+      disciplines,
+      qualifications,
+      qualificationCategories,
+    ] = await Promise.all([
+      this.prisma.educationLevel.findMany({
+        where: { isActive: true },
+        orderBy: { hierarchyOrder: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.stream.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.discipline.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.qualification.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true, educationLevelId: true },
+      }),
+      this.prisma.qualificationCategory.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+    ]);
 
-    return { educationLevels, streams, disciplines, qualifications };
+    return {
+      educationLevels,
+      streams,
+      disciplines,
+      qualifications,
+      qualificationCategories,
+    };
   }
 
   async listLevels(query: AdminListAcademicsQueryDto) {
@@ -473,6 +491,110 @@ export class AdminAcademicsService {
         verificationStatus: updated.verificationStatus,
         publicationStatus: updated.publicationStatus,
       },
+    });
+
+    return updated;
+  }
+
+  async listQualifications(query: AdminListAcademicsQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const skip = (page - 1) * limit;
+    const where: Prisma.QualificationWhereInput = query.search
+      ? {
+          OR: [
+            { name: { contains: query.search, mode: 'insensitive' } },
+            { code: { contains: query.search, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    const [total, items] = await Promise.all([
+      this.prisma.qualification.count({ where }),
+      this.prisma.qualification.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { name: 'asc' },
+        include: {
+          category: { select: { id: true, code: true, name: true } },
+          educationLevel: { select: { id: true, code: true, name: true } },
+        },
+      }),
+    ]);
+
+    return createPaginatedResult(items, total, page, limit);
+  }
+
+  async createQualification(
+    dto: CreateQualificationDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const code = dto.code.trim().toUpperCase();
+    const created = await this.prisma.qualification.create({
+      data: {
+        code,
+        name: dto.name.trim(),
+        shortName: dto.shortName?.trim() || null,
+        qualificationCategoryId: dto.qualificationCategoryId,
+        educationLevelId: dto.educationLevelId,
+        description: dto.description?.trim() || null,
+      },
+      include: {
+        category: { select: { id: true, code: true, name: true } },
+        educationLevel: { select: { id: true, code: true, name: true } },
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.qualification.created',
+      targetEntity: 'Qualification',
+      targetRecordId: created.id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: { code: created.code, name: created.name },
+    });
+
+    return created;
+  }
+
+  async updateQualification(
+    id: string,
+    dto: UpdateQualificationDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const existing = await this.prisma.qualification.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw new AppException('Qualification not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    const updated = await this.prisma.qualification.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.shortName !== undefined
+          ? { shortName: dto.shortName.trim() || null }
+          : {}),
+        ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.qualification.updated',
+      targetEntity: 'Qualification',
+      targetRecordId: id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: { code: updated.code, isActive: updated.isActive },
     });
 
     return updated;
