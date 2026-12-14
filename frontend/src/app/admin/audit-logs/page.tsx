@@ -1,0 +1,187 @@
+'use client';
+
+import React, { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Badge, Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
+import { adminService } from '@/services/admin.service';
+
+function AuditLogsContent() {
+  const searchParams = useSearchParams();
+  const initialTab =
+    searchParams.get('tab') === 'security' ? 'security' : 'audit';
+
+  const [tab, setTab] = useState<'audit' | 'security'>(initialTab);
+  const [actionFilter, setActionFilter] = useState('');
+  const [page, setPage] = useState(1);
+
+  const auditQuery = useQuery({
+    queryKey: ['admin-audit-logs', page, actionFilter],
+    queryFn: () =>
+      adminService.listAuditLogs({
+        page,
+        limit: 20,
+        action: actionFilter.trim() || undefined,
+      }),
+    enabled: tab === 'audit',
+  });
+
+  const securityQuery = useQuery({
+    queryKey: ['admin-security-events', page, actionFilter],
+    queryFn: () =>
+      adminService.listSecurityEvents({
+        page,
+        limit: 20,
+        eventType: actionFilter.trim() || undefined,
+      }),
+    enabled: tab === 'security',
+  });
+
+  const activeQuery = tab === 'audit' ? auditQuery : securityQuery;
+  const rows = activeQuery.data?.data ?? [];
+  const meta = activeQuery.data?.meta;
+
+  return (
+    <div className="max-w-7xl space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setTab('audit');
+              setPage(1);
+            }}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+              tab === 'audit'
+                ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
+                : 'bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)]'
+            }`}
+          >
+            Audit Logs
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('security');
+              setPage(1);
+            }}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+              tab === 'security'
+                ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
+                : 'bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)]'
+            }`}
+          >
+            Security Events
+          </button>
+        </div>
+
+        <Input
+          placeholder={
+            tab === 'audit' ? 'Filter by action...' : 'Filter by eventType...'
+          }
+          value={actionFilter}
+          onChange={(e) => {
+            setActionFilter(e.target.value);
+            setPage(1);
+          }}
+          className="sm:w-64"
+        />
+      </div>
+
+      {activeQuery.isLoading ? (
+        <Skeleton className="h-64 w-full" />
+      ) : activeQuery.isError ? (
+        <ErrorState
+          message="Unable to load logs."
+          onRetry={() => void activeQuery.refetch()}
+        />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          title="No log entries found"
+          description="Try clearing your filter or performing an action."
+        />
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-[var(--color-surface-secondary)] border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
+                  <th className="py-2.5 px-3 font-medium">
+                    {tab === 'audit' ? 'Action' : 'Event Type'}
+                  </th>
+                  <th className="py-2.5 px-3 font-medium">
+                    {tab === 'audit' ? 'Outcome' : 'Severity'}
+                  </th>
+                  <th className="py-2.5 px-3 font-medium">Details</th>
+                  <th className="py-2.5 px-3 font-medium">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-border)]">
+                {rows.map((r, i) => (
+                  <tr key={String(r.id ?? i)}>
+                    <td className="py-2.5 px-3 font-medium text-[var(--color-text)]">
+                      {String(r.action ?? r.eventType ?? '')}
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <Badge variant="neutral">
+                        {String(r.outcome ?? r.severity ?? 'INFO')}
+                      </Badge>
+                    </td>
+                    <td className="py-2.5 px-3 text-[var(--color-text-secondary)]">
+                      {String(
+                        r.description ??
+                          `${r.targetEntity ?? ''} ${r.targetRecordId ?? ''}`,
+                      )}
+                    </td>
+                    <td className="py-2.5 px-3 text-[var(--color-text-secondary)] whitespace-nowrap">
+                      {r.createdAt
+                        ? new Date(String(r.createdAt)).toLocaleString()
+                        : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {meta && meta.totalPages > 1 && (
+            <div className="px-4 py-2.5 border-t border-[var(--color-border)] flex items-center justify-between text-xs text-[var(--color-text-secondary)]">
+              <span>
+                Page {meta.page} of {meta.totalPages}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= meta.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}
+
+export default function AdminAuditLogsPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+      <AuditLogsContent />
+    </Suspense>
+  );
+}

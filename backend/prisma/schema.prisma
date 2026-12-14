@@ -1,0 +1,3474 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// TECHNICAL WORKFLOW & GOVERNANCE ENUMS (NON-EDUCATIONAL)
+// Educational classifications are modeled as database-managed reference tables.
+// ============================================================================
+
+enum PublicationStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING_VERIFICATION
+  VERIFIED
+  DISPUTED
+  REJECTED
+}
+
+enum CompletenessStatus {
+  STUB
+  PARTIAL
+  COMPLETE
+  ENRICHED
+}
+
+enum BatchStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  PARTIAL_FAILURE
+  FAILED
+}
+
+enum RowProcessingStatus {
+  PENDING
+  VALIDATED
+  APPLIED
+  SKIPPED
+  FAILED
+}
+
+enum CorrectionStatus {
+  OPEN
+  APPROVED
+  APPLIED
+  REJECTED
+}
+
+// ============================================================================
+// 1. PHASE 1 TECHNICAL FOUNDATION & SHARED ACADEMIC CONTEXT
+// ============================================================================
+
+/// Minimal technical foundation entity preserved from Phase 1.
+model SystemSetting {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique @db.VarChar(128)
+  value       Json
+  description String?  @db.VarChar(512)
+  isPublic    Boolean  @default(false) @map("is_public")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("system_settings")
+}
+
+model AcademicSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  code      String    @unique @db.VarChar(32)
+  name      String    @db.VarChar(64)
+  startYear Int       @map("start_year")
+  endYear   Int       @map("end_year")
+  startDate DateTime? @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  isCurrent Boolean   @default(false) @map("is_current")
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institutionApprovals            InstitutionApproval[]
+  programmeOfferings              ProgrammeOffering[]
+  programmeApprovals              ProgrammeApproval[]
+  examinationSessions             ExaminationSession[]
+  examinationSyllabi              ExaminationSyllabus[]
+  examinationInstitutionMappings  ExaminationInstitutionMapping[]
+  admissionCycles                 AdmissionCycle[]
+  seatMatrices                    SeatMatrix[]
+  historicalCutoffs               HistoricalCutoff[]
+  feeStructures                   FeeStructure[]
+  hostelFees                      HostelFee[]
+  scholarshipApplicationSchedules ScholarshipApplicationSchedule[]
+  placementStatistics             PlacementStatistics[]
+  sourceDatasets                  SourceDataset[]
+  importBatches                   ImportBatch[]
+  studentEducationHistories       StudentEducationHistory[]
+  studentExaminationRecords       StudentExaminationRecord[]
+
+  @@index([startYear, endYear])
+  @@index([isCurrent, isActive])
+  @@map("academic_sessions")
+}
+
+model CreditSystem {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  programmes Programme[]
+
+  @@map("credit_systems")
+}
+
+model StudyMode {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  defaultProgrammes          Programme[]                 @relation("ProgrammeDefaultStudyMode")
+  programmeOfferings         ProgrammeOffering[]
+  studentPreferredStudyModes StudentPreferredStudyMode[]
+
+  @@map("study_modes")
+}
+
+model LearningMode {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  defaultProgrammes  Programme[]         @relation("ProgrammeDefaultLearningMode")
+  programmeOfferings ProgrammeOffering[]
+
+  @@map("learning_modes")
+}
+
+model ProgrammeDuration {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String   @unique @db.VarChar(64)
+  displayLabel String   @map("display_label") @db.VarChar(128)
+  years        Int?
+  months       Int?
+  semesters    Int?
+  minYears     Decimal? @map("min_years") @db.Decimal(4, 2)
+  maxYears     Decimal? @map("max_years") @db.Decimal(4, 2)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  defaultProgrammes  Programme[]         @relation("ProgrammeDefaultDuration")
+  programmeOfferings ProgrammeOffering[]
+
+  @@map("programme_durations")
+}
+
+// ============================================================================
+// 2. GEOGRAPHY HIERARCHY (ALL-INDIA SUPPORT)
+// ============================================================================
+
+model Country {
+  id             String   @id @default(uuid()) @db.Uuid
+  iso2           String   @unique @db.VarChar(2)
+  iso3           String   @unique @db.VarChar(3)
+  numericCode    String?  @unique @map("numeric_code") @db.VarChar(8)
+  name           String   @db.VarChar(128)
+  officialName   String?  @map("official_name") @db.VarChar(255)
+  phoneCode      String?  @map("phone_code") @db.VarChar(16)
+  currencyCode   String?  @map("currency_code") @db.VarChar(8)
+  alternateNames String[] @default([]) @map("alternate_names")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  statesAndUts         StateUnionTerritory[]
+  universities         University[]
+  institutions         EducationalInstitution[]
+  campuses             InstitutionCampus[]
+  addresses            InstitutionAddress[]
+  educationBoards      EducationBoard[]
+  examinations         Examination[]
+  examAuthorities      ExaminationAuthority[]
+  admissionAuthorities AdmissionAuthority[]
+  scholarshipProviders ScholarshipProvider[]
+  studentProfiles      StudentProfile[]
+
+  @@index([name])
+  @@map("countries")
+}
+
+model StateUnionTerritory {
+  id               String   @id @default(uuid()) @db.Uuid
+  countryId        String   @map("country_id") @db.Uuid
+  code             String   @db.VarChar(16)
+  lgdCode          String?  @unique @map("lgd_code") @db.VarChar(32)
+  censusCode       String?  @unique @map("census_code") @db.VarChar(32)
+  name             String   @db.VarChar(128)
+  shortName        String?  @map("short_name") @db.VarChar(64)
+  isUnionTerritory Boolean  @default(false) @map("is_union_territory")
+  capitalName      String?  @map("capital_name") @db.VarChar(128)
+  alternateNames   String[] @default([]) @map("alternate_names")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country                  Country                  @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  districts                District[]
+  universities             University[]
+  institutions             EducationalInstitution[]
+  campuses                 InstitutionCampus[]
+  addresses                InstitutionAddress[]
+  educationBoards          EducationBoard[]
+  examinations             Examination[]
+  examAuthorities          ExaminationAuthority[]
+  admissionAuthorities     AdmissionAuthority[]
+  admissionCycles          AdmissionCycle[]
+  admissionQuotas          AdmissionQuota[]
+  reservationCategories    ReservationCategory[]
+  domicileRules            DomicileRule[]
+  scholarshipProviders     ScholarshipProvider[]
+  scholarshipEligibilities ScholarshipEligibility[]
+  dataSources              DataSource[]
+  sourceDatasets           SourceDataset[]
+  studentProfiles          StudentProfile[]         @relation("StudentResidentialState")
+  domicileStudentProfiles  StudentProfile[]         @relation("StudentDomicileState")
+  studentPreferredStates   StudentPreferredState[]
+
+  @@unique([countryId, code])
+  @@unique([countryId, name])
+  @@index([countryId, isUnionTerritory])
+  @@map("states_and_uts")
+}
+
+model District {
+  id             String   @id @default(uuid()) @db.Uuid
+  stateId        String   @map("state_id") @db.Uuid
+  lgdCode        String?  @unique @map("lgd_code") @db.VarChar(32)
+  censusCode     String?  @unique @map("census_code") @db.VarChar(32)
+  name           String   @db.VarChar(128)
+  alternateNames String[] @default([]) @map("alternate_names")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  state                      StateUnionTerritory         @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  subDistricts               SubDistrict[]
+  cities                     City[]
+  towns                      Town[]
+  villages                   Village[]
+  postalAreas                PostalArea[]
+  universities               University[]
+  institutions               EducationalInstitution[]
+  studentPreferredOwnerships StudentPreferredOwnership[]
+  campuses                   InstitutionCampus[]
+  addresses                  InstitutionAddress[]
+  studentProfiles            StudentProfile[]
+  studentPreferredDistricts  StudentPreferredDistrict[]
+
+  @@unique([stateId, name])
+  @@index([stateId])
+  @@index([name])
+  @@map("districts")
+}
+
+model SubDistrict {
+  id              String   @id @default(uuid()) @db.Uuid
+  districtId      String   @map("district_id") @db.Uuid
+  lgdCode         String?  @unique @map("lgd_code") @db.VarChar(32)
+  censusCode      String?  @unique @map("census_code") @db.VarChar(32)
+  name            String   @db.VarChar(128)
+  subDistrictType String?  @map("sub_district_type") @db.VarChar(64)
+  alternateNames  String[] @default([]) @map("alternate_names")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  district               District               @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  cities                 City[]
+  towns                  Town[]
+  villages               Village[]
+  postalAreas            PostalArea[]
+  campuses               InstitutionCampus[]
+  addresses              InstitutionAddress[]
+  studentProfiles        StudentProfile[]
+  studentPreferredCities StudentPreferredCity[]
+
+  @@unique([districtId, name])
+  @@index([districtId])
+  @@map("sub_districts")
+}
+
+model City {
+  id             String   @id @default(uuid()) @db.Uuid
+  districtId     String   @map("district_id") @db.Uuid
+  subDistrictId  String?  @map("sub_district_id") @db.Uuid
+  lgdCode        String?  @unique @map("lgd_code") @db.VarChar(32)
+  censusCode     String?  @unique @map("census_code") @db.VarChar(32)
+  name           String   @db.VarChar(128)
+  tier           String?  @db.VarChar(16)
+  latitude       Decimal? @db.Decimal(9, 6)
+  longitude      Decimal? @db.Decimal(9, 6)
+  alternateNames String[] @default([]) @map("alternate_names")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  district               District               @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  subDistrict            SubDistrict?           @relation(fields: [subDistrictId], references: [id], onDelete: Restrict)
+  postalAreas            PostalArea[]
+  campuses               InstitutionCampus[]
+  addresses              InstitutionAddress[]
+  studentProfiles        StudentProfile[]
+  studentPreferredCities StudentPreferredCity[]
+
+  @@unique([districtId, name])
+  @@index([districtId])
+  @@index([name])
+  @@map("cities")
+}
+
+model Town {
+  id             String   @id @default(uuid()) @db.Uuid
+  districtId     String   @map("district_id") @db.Uuid
+  subDistrictId  String?  @map("sub_district_id") @db.Uuid
+  lgdCode        String?  @unique @map("lgd_code") @db.VarChar(32)
+  censusCode     String?  @unique @map("census_code") @db.VarChar(32)
+  name           String   @db.VarChar(128)
+  latitude       Decimal? @db.Decimal(9, 6)
+  longitude      Decimal? @db.Decimal(9, 6)
+  alternateNames String[] @default([]) @map("alternate_names")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  district               District               @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  subDistrict            SubDistrict?           @relation(fields: [subDistrictId], references: [id], onDelete: Restrict)
+  postalAreas            PostalArea[]
+  campuses               InstitutionCampus[]
+  addresses              InstitutionAddress[]
+  studentProfiles        StudentProfile[]
+  studentPreferredCities StudentPreferredCity[]
+
+  @@unique([districtId, name])
+  @@index([districtId])
+  @@map("towns")
+}
+
+model Village {
+  id             String   @id @default(uuid()) @db.Uuid
+  districtId     String   @map("district_id") @db.Uuid
+  subDistrictId  String?  @map("sub_district_id") @db.Uuid
+  lgdCode        String?  @unique @map("lgd_code") @db.VarChar(32)
+  censusCode     String?  @unique @map("census_code") @db.VarChar(32)
+  name           String   @db.VarChar(128)
+  latitude       Decimal? @db.Decimal(9, 6)
+  longitude      Decimal? @db.Decimal(9, 6)
+  alternateNames String[] @default([]) @map("alternate_names")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  district               District               @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  subDistrict            SubDistrict?           @relation(fields: [subDistrictId], references: [id], onDelete: Restrict)
+  postalAreas            PostalArea[]
+  campuses               InstitutionCampus[]
+  addresses              InstitutionAddress[]
+  studentProfiles        StudentProfile[]
+  studentPreferredCities StudentPreferredCity[]
+
+  @@index([districtId, name])
+  @@index([subDistrictId])
+  @@map("villages")
+}
+
+model PostalArea {
+  id            String   @id @default(uuid()) @db.Uuid
+  districtId    String   @map("district_id") @db.Uuid
+  subDistrictId String?  @map("sub_district_id") @db.Uuid
+  cityId        String?  @map("city_id") @db.Uuid
+  townId        String?  @map("town_id") @db.Uuid
+  villageId     String?  @map("village_id") @db.Uuid
+  pincode       String   @db.VarChar(12)
+  postOffice    String   @map("post_office") @db.VarChar(128)
+  deliveryScope String?  @map("delivery_scope") @db.VarChar(64)
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  district               District               @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  subDistrict            SubDistrict?           @relation(fields: [subDistrictId], references: [id], onDelete: Restrict)
+  city                   City?                  @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  town                   Town?                  @relation(fields: [townId], references: [id], onDelete: Restrict)
+  village                Village?               @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  campuses               InstitutionCampus[]
+  addresses              InstitutionAddress[]
+  studentProfiles        StudentProfile[]
+  studentPreferredCities StudentPreferredCity[]
+
+  @@unique([pincode, postOffice, districtId])
+  @@index([pincode])
+  @@index([districtId])
+  @@map("postal_areas")
+}
+
+// ============================================================================
+// 3. EDUCATIONAL CLASSIFICATION, PATHWAYS & PROGRAMME MASTER MODELS
+// ============================================================================
+
+model EducationLevel {
+  id             String   @id @default(uuid()) @db.Uuid
+  parentId       String?  @map("parent_id") @db.Uuid
+  code           String   @unique @db.VarChar(64)
+  name           String   @db.VarChar(128)
+  slug           String   @unique @db.VarChar(128)
+  hierarchyOrder Int      @default(0) @map("hierarchy_order")
+  isPostClass10  Boolean  @default(true) @map("is_post_class_10")
+  description    String?  @db.Text
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  parent                    EducationLevel?               @relation("EducationLevelHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children                  EducationLevel[]              @relation("EducationLevelHierarchy")
+  qualifications            Qualification[]
+  subjectCombinations       SubjectCombination[]
+  programmes                Programme[]
+  sourcePathways            HigherEducationPathway[]      @relation("PathwaySourceLevel")
+  targetPathways            HigherEducationPathway[]      @relation("PathwayTargetLevel")
+  scholarshipEligibilities  ScholarshipEligibility[]
+  scholarshipMappings       ScholarshipProgrammeMapping[]
+  sourceDatasets            SourceDataset[]
+  studentProfiles           StudentProfile[]
+  studentEducationHistories StudentEducationHistory[]
+  desiredStudentPreferences StudentEducationPreference[]
+
+  @@index([parentId])
+  @@index([hierarchyOrder, isPostClass10])
+  @@map("education_levels")
+}
+
+model EntryQualificationLevel {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  rankOrder   Int      @default(0) @map("rank_order")
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  programmeEligibilities    ProgrammeEligibility[]
+  examEligibilities         ExaminationEligibility[]
+  admissionRules            EligibilityRule[]
+  careerPathways            CareerPathway[]
+  studentEducationHistories StudentEducationHistory[]
+
+  @@index([rankOrder])
+  @@map("entry_qualification_levels")
+}
+
+model Stream {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  slug        String   @unique @db.VarChar(128)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  disciplines               DisciplineStreamMapping[]
+  subjectCombinations       SubjectCombination[]
+  programmes                Programme[]
+  programmeEligibilities    ProgrammeEligibility[]
+  examEligibilities         ExaminationEligibility[]
+  scholarshipEligibilities  ScholarshipEligibility[]
+  studentCurrentProfiles    StudentProfile[]          @relation("StudentCurrentStream")
+  studentEducationHistories StudentEducationHistory[]
+  studentPreferredStreams   StudentPreferredStream[]
+
+  @@index([sortOrder, isActive])
+  @@map("streams")
+}
+
+model Discipline {
+  id                  String   @id @default(uuid()) @db.Uuid
+  code                String   @unique @db.VarChar(64)
+  name                String   @db.VarChar(160)
+  slug                String   @unique @db.VarChar(160)
+  isInterdisciplinary Boolean  @default(false) @map("is_interdisciplinary")
+  description         String?  @db.Text
+  isActive            Boolean  @default(true) @map("is_active")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  streamMappings              DisciplineStreamMapping[]
+  subDisciplines              SubDiscipline[]
+  branches                    Branch[]
+  specialisations             Specialisation[]
+  subjects                    Subject[]
+  departments                 InstitutionDepartment[]
+  programmes                  Programme[]
+  scholarshipMappings         ScholarshipProgrammeMapping[]
+  certifications              ProfessionalCertification[]
+  studentEducationHistories   StudentEducationHistory[]
+  studentPreferredDisciplines StudentPreferredDiscipline[]
+
+  @@index([name])
+  @@map("disciplines")
+}
+
+model DisciplineStreamMapping {
+  id           String   @id @default(uuid()) @db.Uuid
+  disciplineId String   @map("discipline_id") @db.Uuid
+  streamId     String   @map("stream_id") @db.Uuid
+  isPrimary    Boolean  @default(false) @map("is_primary")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Cascade)
+  stream     Stream     @relation(fields: [streamId], references: [id], onDelete: Cascade)
+
+  @@unique([disciplineId, streamId])
+  @@index([streamId])
+  @@map("discipline_stream_mappings")
+}
+
+model SubDiscipline {
+  id           String   @id @default(uuid()) @db.Uuid
+  disciplineId String   @map("discipline_id") @db.Uuid
+  code         String   @db.VarChar(64)
+  name         String   @db.VarChar(160)
+  slug         String   @unique @db.VarChar(160)
+  description  String?  @db.Text
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  discipline Discipline  @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+  branches   Branch[]
+  programmes Programme[]
+
+  @@unique([disciplineId, code])
+  @@index([disciplineId])
+  @@map("sub_disciplines")
+}
+
+model QualificationCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  qualifications Qualification[]
+
+  @@map("qualification_categories")
+}
+
+model DegreeType {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(160)
+  shortName   String   @map("short_name") @db.VarChar(32)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  qualifications Qualification[]
+
+  @@map("degree_types")
+}
+
+model Qualification {
+  id                      String   @id @default(uuid()) @db.Uuid
+  qualificationCategoryId String   @map("qualification_category_id") @db.Uuid
+  degreeTypeId            String?  @map("degree_type_id") @db.Uuid
+  educationLevelId        String   @map("education_level_id") @db.Uuid
+  code                    String   @unique @db.VarChar(64)
+  name                    String   @db.VarChar(160)
+  shortName               String?  @map("short_name") @db.VarChar(64)
+  isRecognised            Boolean  @default(true) @map("is_recognised")
+  description             String?  @db.Text
+  isActive                Boolean  @default(true) @map("is_active")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category                       QualificationCategory           @relation(fields: [qualificationCategoryId], references: [id], onDelete: Restrict)
+  degreeType                     DegreeType?                     @relation(fields: [degreeTypeId], references: [id], onDelete: Restrict)
+  educationLevel                 EducationLevel                  @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
+  programmes                     Programme[]
+  studentHighestProfiles         StudentProfile[]                @relation("StudentHighestQualification")
+  studentEducationHistories      StudentEducationHistory[]
+  studentPreferredQualifications StudentPreferredQualification[]
+
+  @@index([qualificationCategoryId])
+  @@index([educationLevelId])
+  @@map("qualifications")
+}
+
+model Branch {
+  id              String   @id @default(uuid()) @db.Uuid
+  disciplineId    String   @map("discipline_id") @db.Uuid
+  subDisciplineId String?  @map("sub_discipline_id") @db.Uuid
+  code            String   @db.VarChar(64)
+  name            String   @db.VarChar(160)
+  slug            String   @unique @db.VarChar(160)
+  description     String?  @db.Text
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  discipline                Discipline                @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+  subDiscipline             SubDiscipline?            @relation(fields: [subDisciplineId], references: [id], onDelete: Restrict)
+  specialisations           Specialisation[]
+  programmes                Programme[]
+  studentEducationHistories StudentEducationHistory[]
+  studentPreferredBranches  StudentPreferredBranch[]
+
+  @@unique([disciplineId, code])
+  @@index([disciplineId])
+  @@index([subDisciplineId])
+  @@map("branches")
+}
+
+model Specialisation {
+  id           String   @id @default(uuid()) @db.Uuid
+  branchId     String?  @map("branch_id") @db.Uuid
+  disciplineId String   @map("discipline_id") @db.Uuid
+  code         String   @db.VarChar(64)
+  name         String   @db.VarChar(160)
+  slug         String   @unique @db.VarChar(160)
+  description  String?  @db.Text
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch                          Branch?                          @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  discipline                      Discipline                       @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+  programmes                      Programme[]
+  studentEducationHistories       StudentEducationHistory[]
+  studentPreferredSpecialisations StudentPreferredSpecialisation[]
+
+  @@unique([disciplineId, code])
+  @@index([branchId])
+  @@index([disciplineId])
+  @@map("specialisations")
+}
+
+model Subject {
+  id           String   @id @default(uuid()) @db.Uuid
+  disciplineId String?  @map("discipline_id") @db.Uuid
+  code         String   @unique @db.VarChar(64)
+  name         String   @db.VarChar(160)
+  slug         String   @unique @db.VarChar(160)
+  subjectType  String?  @map("subject_type") @db.VarChar(64)
+  description  String?  @db.Text
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  discipline          Discipline?              @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+  combinationItems    SubjectCombinationItem[]
+  programmeSubjects   ProgrammeSubject[]
+  examinationSubjects ExaminationSubject[]
+  examinationSyllabi  ExaminationSyllabus[]
+
+  @@index([disciplineId])
+  @@index([name])
+  @@map("subjects")
+}
+
+model SubjectCombination {
+  id               String   @id @default(uuid()) @db.Uuid
+  educationLevelId String?  @map("education_level_id") @db.Uuid
+  streamId         String?  @map("stream_id") @db.Uuid
+  code             String   @unique @db.VarChar(64)
+  name             String   @db.VarChar(160)
+  description      String?  @db.Text
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  educationLevel            EducationLevel?           @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
+  stream                    Stream?                   @relation(fields: [streamId], references: [id], onDelete: Restrict)
+  items                     SubjectCombinationItem[]
+  programmeEligibilities    ProgrammeEligibility[]
+  studentEducationHistories StudentEducationHistory[]
+
+  @@index([educationLevelId, streamId])
+  @@map("subject_combinations")
+}
+
+model SubjectCombinationItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  combinationId String   @map("combination_id") @db.Uuid
+  subjectId     String   @map("subject_id") @db.Uuid
+  isMandatory   Boolean  @default(true) @map("is_mandatory")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  combination SubjectCombination @relation(fields: [combinationId], references: [id], onDelete: Cascade)
+  subject     Subject            @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  @@unique([combinationId, subjectId])
+  @@index([subjectId])
+  @@map("subject_combination_items")
+}
+
+model Programme {
+  id                    String             @id @default(uuid()) @db.Uuid
+  code                  String             @unique @db.VarChar(96)
+  name                  String             @db.VarChar(255)
+  shortName             String?            @map("short_name") @db.VarChar(96)
+  slug                  String             @unique @db.VarChar(255)
+  educationLevelId      String             @map("education_level_id") @db.Uuid
+  qualificationId       String             @map("qualification_id") @db.Uuid
+  streamId              String?            @map("stream_id") @db.Uuid
+  disciplineId          String?            @map("discipline_id") @db.Uuid
+  subDisciplineId       String?            @map("sub_discipline_id") @db.Uuid
+  branchId              String?            @map("branch_id") @db.Uuid
+  specialisationId      String?            @map("specialisation_id") @db.Uuid
+  defaultDurationId     String?            @map("default_duration_id") @db.Uuid
+  defaultStudyModeId    String?            @map("default_study_mode_id") @db.Uuid
+  defaultLearningModeId String?            @map("default_learning_mode_id") @db.Uuid
+  creditSystemId        String?            @map("credit_system_id") @db.Uuid
+  isLateralEntryAllowed Boolean            @default(false) @map("is_lateral_entry_allowed")
+  isInterdisciplinary   Boolean            @default(false) @map("is_interdisciplinary")
+  description           String?            @db.Text
+  verificationStatus    VerificationStatus @default(UNVERIFIED) @map("verification_status")
+  completenessStatus    CompletenessStatus @default(STUB) @map("completeness_status")
+  publicationStatus     PublicationStatus  @default(DRAFT) @map("publication_status")
+  lastVerifiedAt        DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  recordVersion         Int                @default(1) @map("record_version")
+  isActive              Boolean            @default(true) @map("is_active")
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  educationLevel             EducationLevel                @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
+  qualification              Qualification                 @relation(fields: [qualificationId], references: [id], onDelete: Restrict)
+  stream                     Stream?                       @relation(fields: [streamId], references: [id], onDelete: Restrict)
+  discipline                 Discipline?                   @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+  subDiscipline              SubDiscipline?                @relation(fields: [subDisciplineId], references: [id], onDelete: Restrict)
+  branch                     Branch?                       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  specialisation             Specialisation?               @relation(fields: [specialisationId], references: [id], onDelete: Restrict)
+  defaultDuration            ProgrammeDuration?            @relation("ProgrammeDefaultDuration", fields: [defaultDurationId], references: [id], onDelete: Restrict)
+  defaultStudyMode           StudyMode?                    @relation("ProgrammeDefaultStudyMode", fields: [defaultStudyModeId], references: [id], onDelete: Restrict)
+  defaultLearningMode        LearningMode?                 @relation("ProgrammeDefaultLearningMode", fields: [defaultLearningModeId], references: [id], onDelete: Restrict)
+  creditSystem               CreditSystem?                 @relation(fields: [creditSystemId], references: [id], onDelete: Restrict)
+  programmeSubjects          ProgrammeSubject[]
+  eligibilities              ProgrammeEligibility[]
+  offerings                  ProgrammeOffering[]
+  examMappings               ExaminationProgrammeMapping[]
+  eligibilityRules           EligibilityRule[]
+  scholarshipMappings        ScholarshipProgrammeMapping[]
+  careerMappings             ProgrammeCareerMapping[]
+  skillMappings              ProgrammeSkillMapping[]
+  internships                InternshipOpportunity[]
+  sourcePathways             HigherEducationPathway[]      @relation("PathwaySourceProgramme")
+  targetPathways             HigherEducationPathway[]      @relation("PathwayTargetProgramme")
+  studentEducationHistories  StudentEducationHistory[]
+  studentPreferredProgrammes StudentPreferredProgramme[]
+
+  @@index([educationLevelId, streamId, disciplineId])
+  @@index([qualificationId, branchId, specialisationId])
+  @@index([publicationStatus, isActive])
+  @@map("programmes")
+}
+
+model ProgrammeSubject {
+  id             String   @id @default(uuid()) @db.Uuid
+  programmeId    String   @map("programme_id") @db.Uuid
+  subjectId      String   @map("subject_id") @db.Uuid
+  semesterNumber Int?     @map("semester_number")
+  isMandatory    Boolean  @default(true) @map("is_mandatory")
+  credits        Decimal? @db.Decimal(5, 2)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  subject   Subject   @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  @@unique([programmeId, subjectId, semesterNumber])
+  @@index([subjectId])
+  @@map("programme_subjects")
+}
+
+model ProgrammeEligibility {
+  id                           String   @id @default(uuid()) @db.Uuid
+  programmeId                  String   @map("programme_id") @db.Uuid
+  entryQualificationLevelId    String   @map("entry_qualification_level_id") @db.Uuid
+  pathwayType                  String   @map("pathway_type") @db.VarChar(64)
+  requiredStreamId             String?  @map("required_stream_id") @db.Uuid
+  requiredSubjectCombinationId String?  @map("required_subject_combination_id") @db.Uuid
+  minPercentage                Decimal? @map("min_percentage") @db.Decimal(5, 2)
+  minAge                       Int?     @map("min_age")
+  maxAge                       Int?     @map("max_age")
+  isLateralEntry               Boolean  @default(false) @map("is_lateral_entry")
+  isAlternativePathway         Boolean  @default(false) @map("is_alternative_pathway")
+  notes                        String?  @db.Text
+  createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  programme                  Programme               @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  entryQualificationLevel    EntryQualificationLevel @relation(fields: [entryQualificationLevelId], references: [id], onDelete: Restrict)
+  requiredStream             Stream?                 @relation(fields: [requiredStreamId], references: [id], onDelete: Restrict)
+  requiredSubjectCombination SubjectCombination?     @relation(fields: [requiredSubjectCombinationId], references: [id], onDelete: Restrict)
+
+  @@index([programmeId, pathwayType])
+  @@index([entryQualificationLevelId])
+  @@map("programme_eligibilities")
+}
+
+model HigherEducationPathway {
+  id                     String   @id @default(uuid()) @db.Uuid
+  sourceEducationLevelId String?  @map("source_education_level_id") @db.Uuid
+  sourceProgrammeId      String?  @map("source_programme_id") @db.Uuid
+  targetEducationLevelId String?  @map("target_education_level_id") @db.Uuid
+  targetProgrammeId      String?  @map("target_programme_id") @db.Uuid
+  pathwayName            String   @map("pathway_name") @db.VarChar(192)
+  isLateralEntry         Boolean  @default(false) @map("is_lateral_entry")
+  description            String?  @db.Text
+  isActive               Boolean  @default(true) @map("is_active")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  sourceEducationLevel EducationLevel? @relation("PathwaySourceLevel", fields: [sourceEducationLevelId], references: [id], onDelete: Restrict)
+  sourceProgramme      Programme?      @relation("PathwaySourceProgramme", fields: [sourceProgrammeId], references: [id], onDelete: Restrict)
+  targetEducationLevel EducationLevel? @relation("PathwayTargetLevel", fields: [targetEducationLevelId], references: [id], onDelete: Restrict)
+  targetProgramme      Programme?      @relation("PathwayTargetProgramme", fields: [targetProgrammeId], references: [id], onDelete: Restrict)
+
+  @@index([sourceEducationLevelId, targetEducationLevelId])
+  @@index([sourceProgrammeId, targetProgrammeId])
+  @@map("higher_education_pathways")
+}
+
+// ============================================================================
+// 4. INSTITUTIONS, GOVERNANCE, CAMPUSES & PROGRAMME OFFERINGS
+// ============================================================================
+
+model InstitutionType {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institutions              EducationalInstitution[]
+  sourceDatasets            SourceDataset[]
+  studentPreferredInstTypes StudentPreferredInstitutionType[]
+
+  @@map("institution_types")
+}
+
+model InstitutionOwnership {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institutions               EducationalInstitution[]
+  studentPreferredOwnerships StudentPreferredOwnership[]
+
+  @@map("institution_ownerships")
+}
+
+model University {
+  id                 String             @id @default(uuid()) @db.Uuid
+  name               String             @db.VarChar(255)
+  shortName          String?            @map("short_name") @db.VarChar(64)
+  slug               String             @unique @db.VarChar(255)
+  universityCategory String             @map("university_category") @db.VarChar(64)
+  aisheCode          String?            @unique @map("aishe_code") @db.VarChar(64)
+  ugcId              String?            @unique @map("ugc_id") @db.VarChar(64)
+  countryId          String             @map("country_id") @db.Uuid
+  stateId            String?            @map("state_id") @db.Uuid
+  districtId         String?            @map("district_id") @db.Uuid
+  establishedYear    Int?               @map("established_year")
+  websiteUrl         String?            @map("website_url") @db.VarChar(512)
+  verificationStatus VerificationStatus @default(UNVERIFIED) @map("verification_status")
+  publicationStatus  PublicationStatus  @default(DRAFT) @map("publication_status")
+  lastVerifiedAt     DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  isActive           Boolean            @default(true) @map("is_active")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country                   Country                   @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state                     StateUnionTerritory?      @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  district                  District?                 @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  ownedInstitutions         EducationalInstitution[]  @relation("InstitutionParentUniversity")
+  affiliations              InstitutionAffiliation[]
+  studentEducationHistories StudentEducationHistory[]
+
+  @@index([stateId, districtId])
+  @@index([universityCategory])
+  @@index([name])
+  @@map("universities")
+}
+
+model EducationalInstitution {
+  id                              String             @id @default(uuid()) @db.Uuid
+  canonicalName                   String             @map("canonical_name") @db.VarChar(255)
+  shortName                       String?            @map("short_name") @db.VarChar(96)
+  slug                            String             @unique @db.VarChar(255)
+  institutionTypeId               String             @map("institution_type_id") @db.Uuid
+  ownershipId                     String             @map("ownership_id") @db.Uuid
+  universityStatus                String             @default("NON_UNIVERSITY") @map("university_status") @db.VarChar(64)
+  autonomyStatus                  String             @default("NON_AUTONOMOUS") @map("autonomy_status") @db.VarChar(64)
+  isInstituteOfNationalImportance Boolean            @default(false) @map("is_institute_of_national_importance")
+  isOpenEducation                 Boolean            @default(false) @map("is_open_education")
+  isOnlineEducation               Boolean            @default(false) @map("is_online_education")
+  parentUniversityId              String?            @map("parent_university_id") @db.Uuid
+  countryId                       String             @map("country_id") @db.Uuid
+  stateId                         String?            @map("state_id") @db.Uuid
+  districtId                      String?            @map("district_id") @db.Uuid
+  establishedYear                 Int?               @map("established_year")
+  description                     String?            @db.Text
+  verificationStatus              VerificationStatus @default(UNVERIFIED) @map("verification_status")
+  completenessStatus              CompletenessStatus @default(STUB) @map("completeness_status")
+  publicationStatus               PublicationStatus  @default(DRAFT) @map("publication_status")
+  lastVerifiedAt                  DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  recordVersion                   Int                @default(1) @map("record_version")
+  isActive                        Boolean            @default(true) @map("is_active")
+  createdAt                       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institutionType              InstitutionType                 @relation(fields: [institutionTypeId], references: [id], onDelete: Restrict)
+  ownership                    InstitutionOwnership            @relation(fields: [ownershipId], references: [id], onDelete: Restrict)
+  parentUniversity             University?                     @relation("InstitutionParentUniversity", fields: [parentUniversityId], references: [id], onDelete: Restrict)
+  country                      Country                         @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state                        StateUnionTerritory?            @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  district                     District?                       @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  identifiers                  InstitutionIdentifier[]
+  campuses                     InstitutionCampus[]
+  departments                  InstitutionDepartment[]
+  addresses                    InstitutionAddress[]
+  contacts                     InstitutionContact[]
+  websites                     InstitutionWebsite[]
+  media                        InstitutionMedia[]
+  facilities                   InstitutionFacility[]
+  affiliations                 InstitutionAffiliation[]
+  boardAffiliations            InstitutionBoardAffiliation[]
+  recognitions                 InstitutionRecognition[]
+  approvals                    InstitutionApproval[]
+  accreditations               InstitutionAccreditation[]
+  rankings                     InstitutionRanking[]
+  programmeOfferings           ProgrammeOffering[]
+  examMappings                 ExaminationInstitutionMapping[]
+  hostelFees                   HostelFee[]
+  assistanceSchemes            FinancialAssistanceScheme[]
+  placementStats               PlacementStatistics[]
+  internships                  InternshipOpportunity[]
+  studentEducationHistories    StudentEducationHistory[]
+  studentPreferredInstitutions StudentPreferredInstitution[]
+
+  @@index([stateId, districtId])
+  @@index([institutionTypeId, ownershipId])
+  @@index([universityStatus, autonomyStatus])
+  @@index([publicationStatus, verificationStatus, isActive])
+  @@index([canonicalName])
+  @@map("educational_institutions")
+}
+
+model InstitutionIdentifier {
+  id               String   @id @default(uuid()) @db.Uuid
+  institutionId    String   @map("institution_id") @db.Uuid
+  identifierType   String   @map("identifier_type") @db.VarChar(64)
+  identifierValue  String   @map("identifier_value") @db.VarChar(128)
+  issuingAuthority String?  @map("issuing_authority") @db.VarChar(128)
+  isPrimary        Boolean  @default(false) @map("is_primary")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([identifierType, identifierValue])
+  @@index([institutionId])
+  @@map("institution_identifiers")
+}
+
+model InstitutionCampus {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  campusName    String   @map("campus_name") @db.VarChar(192)
+  campusCode    String?  @map("campus_code") @db.VarChar(64)
+  isMainCampus  Boolean  @default(false) @map("is_main_campus")
+  countryId     String   @map("country_id") @db.Uuid
+  stateId       String?  @map("state_id") @db.Uuid
+  districtId    String?  @map("district_id") @db.Uuid
+  subDistrictId String?  @map("sub_district_id") @db.Uuid
+  cityId        String?  @map("city_id") @db.Uuid
+  townId        String?  @map("town_id") @db.Uuid
+  villageId     String?  @map("village_id") @db.Uuid
+  postalAreaId  String?  @map("postal_area_id") @db.Uuid
+  latitude      Decimal? @db.Decimal(9, 6)
+  longitude     Decimal? @db.Decimal(9, 6)
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution        EducationalInstitution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  country            Country                 @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state              StateUnionTerritory?    @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  district           District?               @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  subDistrict        SubDistrict?            @relation(fields: [subDistrictId], references: [id], onDelete: Restrict)
+  city               City?                   @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  town               Town?                   @relation(fields: [townId], references: [id], onDelete: Restrict)
+  village            Village?                @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  postalArea         PostalArea?             @relation(fields: [postalAreaId], references: [id], onDelete: Restrict)
+  departments        InstitutionDepartment[]
+  addresses          InstitutionAddress[]
+  contacts           InstitutionContact[]
+  websites           InstitutionWebsite[]
+  media              InstitutionMedia[]
+  facilities         InstitutionFacility[]
+  programmeOfferings ProgrammeOffering[]
+  hostelFees         HostelFee[]
+
+  @@unique([institutionId, campusName])
+  @@index([institutionId, isMainCampus])
+  @@index([stateId, districtId])
+  @@map("institution_campuses")
+}
+
+model InstitutionDepartment {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  campusId      String?  @map("campus_id") @db.Uuid
+  disciplineId  String?  @map("discipline_id") @db.Uuid
+  name          String   @db.VarChar(192)
+  code          String?  @db.VarChar(64)
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution        EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  campus             InstitutionCampus?     @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  discipline         Discipline?            @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+  programmeOfferings ProgrammeOffering[]
+
+  @@unique([institutionId, name])
+  @@index([campusId])
+  @@index([disciplineId])
+  @@map("institution_departments")
+}
+
+model InstitutionAddress {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  campusId      String?  @map("campus_id") @db.Uuid
+  addressType   String   @map("address_type") @db.VarChar(64)
+  addressLine1  String   @map("address_line_1") @db.VarChar(255)
+  addressLine2  String?  @map("address_line_2") @db.VarChar(255)
+  landmark      String?  @db.VarChar(192)
+  countryId     String   @map("country_id") @db.Uuid
+  stateId       String?  @map("state_id") @db.Uuid
+  districtId    String?  @map("district_id") @db.Uuid
+  subDistrictId String?  @map("sub_district_id") @db.Uuid
+  cityId        String?  @map("city_id") @db.Uuid
+  townId        String?  @map("town_id") @db.Uuid
+  villageId     String?  @map("village_id") @db.Uuid
+  postalAreaId  String?  @map("postal_area_id") @db.Uuid
+  pincode       String?  @db.VarChar(12)
+  isPrimary     Boolean  @default(false) @map("is_primary")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  campus      InstitutionCampus?     @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  country     Country                @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state       StateUnionTerritory?   @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  district    District?              @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  subDistrict SubDistrict?           @relation(fields: [subDistrictId], references: [id], onDelete: Restrict)
+  city        City?                  @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  town        Town?                  @relation(fields: [townId], references: [id], onDelete: Restrict)
+  village     Village?               @relation(fields: [villageId], references: [id], onDelete: Restrict)
+  postalArea  PostalArea?            @relation(fields: [postalAreaId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, isPrimary])
+  @@index([stateId, districtId, pincode])
+  @@map("institution_addresses")
+}
+
+model InstitutionContact {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  campusId      String?  @map("campus_id") @db.Uuid
+  contactType   String   @map("contact_type") @db.VarChar(64)
+  contactPerson String?  @map("contact_person") @db.VarChar(128)
+  designation   String?  @db.VarChar(128)
+  email         String?  @db.VarChar(192)
+  phone         String?  @db.VarChar(32)
+  isPublic      Boolean  @default(true) @map("is_public")
+  isPrimary     Boolean  @default(false) @map("is_primary")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  campus      InstitutionCampus?     @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId, contactType])
+  @@map("institution_contacts")
+}
+
+model InstitutionWebsite {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  campusId      String?  @map("campus_id") @db.Uuid
+  websiteType   String   @map("website_type") @db.VarChar(64)
+  url           String   @db.VarChar(512)
+  isPrimary     Boolean  @default(false) @map("is_primary")
+  isVerified    Boolean  @default(false) @map("is_verified")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  campus      InstitutionCampus?     @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId, isPrimary])
+  @@map("institution_websites")
+}
+
+model InstitutionMedia {
+  id                String   @id @default(uuid()) @db.Uuid
+  institutionId     String   @map("institution_id") @db.Uuid
+  campusId          String?  @map("campus_id") @db.Uuid
+  mediaType         String   @map("media_type") @db.VarChar(64)
+  title             String?  @db.VarChar(192)
+  url               String   @db.VarChar(512)
+  sourceAttribution String?  @map("source_attribution") @db.VarChar(255)
+  isVerified        Boolean  @default(false) @map("is_verified")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  campus      InstitutionCampus?     @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId, mediaType])
+  @@map("institution_media")
+}
+
+model InstitutionFacility {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  campusId      String?  @map("campus_id") @db.Uuid
+  facilityCode  String   @map("facility_code") @db.VarChar(64)
+  facilityName  String   @map("facility_name") @db.VarChar(128)
+  details       String?  @db.Text
+  isAvailable   Boolean  @default(true) @map("is_available")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  campus      InstitutionCampus?     @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, campusId, facilityCode])
+  @@index([institutionId])
+  @@map("institution_facilities")
+}
+
+model InstitutionAffiliation {
+  id              String    @id @default(uuid()) @db.Uuid
+  institutionId   String    @map("institution_id") @db.Uuid
+  universityId    String    @map("university_id") @db.Uuid
+  affiliationType String    @map("affiliation_type") @db.VarChar(64)
+  referenceNumber String?   @map("reference_number") @db.VarChar(128)
+  effectiveFrom   DateTime? @map("effective_from") @db.Date
+  effectiveTo     DateTime? @map("effective_to") @db.Date
+  isCurrent       Boolean   @default(true) @map("is_current")
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  university  University             @relation(fields: [universityId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, isCurrent])
+  @@index([universityId, isCurrent])
+  @@map("institution_affiliations")
+}
+
+model EducationBoard {
+  id         String   @id @default(uuid()) @db.Uuid
+  code       String   @unique @db.VarChar(64)
+  name       String   @db.VarChar(255)
+  shortName  String?  @map("short_name") @db.VarChar(64)
+  boardScope String   @map("board_scope") @db.VarChar(64)
+  countryId  String   @map("country_id") @db.Uuid
+  stateId    String?  @map("state_id") @db.Uuid
+  websiteUrl String?  @map("website_url") @db.VarChar(512)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country                   Country                       @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state                     StateUnionTerritory?          @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  affiliations              InstitutionBoardAffiliation[]
+  studentEducationHistories StudentEducationHistory[]
+
+  @@index([boardScope, stateId])
+  @@map("education_boards")
+}
+
+model InstitutionBoardAffiliation {
+  id              String    @id @default(uuid()) @db.Uuid
+  institutionId   String    @map("institution_id") @db.Uuid
+  boardId         String    @map("board_id") @db.Uuid
+  affiliationCode String?   @map("affiliation_code") @db.VarChar(128)
+  effectiveFrom   DateTime? @map("effective_from") @db.Date
+  effectiveTo     DateTime? @map("effective_to") @db.Date
+  isCurrent       Boolean   @default(true) @map("is_current")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  board       EducationBoard         @relation(fields: [boardId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, isCurrent])
+  @@index([boardId, affiliationCode])
+  @@map("institution_board_affiliations")
+}
+
+model RegulatoryAuthority {
+  id                String   @id @default(uuid()) @db.Uuid
+  code              String   @unique @db.VarChar(64)
+  name              String   @db.VarChar(255)
+  shortName         String?  @map("short_name") @db.VarChar(64)
+  jurisdictionScope String   @map("jurisdiction_scope") @db.VarChar(64)
+  websiteUrl        String?  @map("website_url") @db.VarChar(512)
+  description       String?  @db.Text
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  recognitions       InstitutionRecognition[]
+  approvals          InstitutionApproval[]
+  programmeApprovals ProgrammeApproval[]
+
+  @@map("regulatory_authorities")
+}
+
+model InstitutionRecognition {
+  id              String    @id @default(uuid()) @db.Uuid
+  institutionId   String    @map("institution_id") @db.Uuid
+  authorityId     String    @map("authority_id") @db.Uuid
+  recognitionType String    @map("recognition_type") @db.VarChar(96)
+  referenceNumber String?   @map("reference_number") @db.VarChar(128)
+  validFrom       DateTime? @map("valid_from") @db.Date
+  validTo         DateTime? @map("valid_to") @db.Date
+  isCurrent       Boolean   @default(true) @map("is_current")
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  authority   RegulatoryAuthority    @relation(fields: [authorityId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, isCurrent])
+  @@index([authorityId])
+  @@map("institution_recognitions")
+}
+
+model InstitutionApproval {
+  id                String    @id @default(uuid()) @db.Uuid
+  institutionId     String    @map("institution_id") @db.Uuid
+  authorityId       String    @map("authority_id") @db.Uuid
+  academicSessionId String?   @map("academic_session_id") @db.Uuid
+  approvalType      String    @map("approval_type") @db.VarChar(96)
+  approvalNumber    String?   @map("approval_number") @db.VarChar(128)
+  approvedIntake    Int?      @map("approved_intake")
+  validFrom         DateTime? @map("valid_from") @db.Date
+  validTo           DateTime? @map("valid_to") @db.Date
+  isCurrent         Boolean   @default(true) @map("is_current")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution     EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  authority       RegulatoryAuthority    @relation(fields: [authorityId], references: [id], onDelete: Restrict)
+  academicSession AcademicSession?       @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, academicSessionId, isCurrent])
+  @@index([authorityId])
+  @@map("institution_approvals")
+}
+
+model InstitutionAccreditation {
+  id              String    @id @default(uuid()) @db.Uuid
+  institutionId   String    @map("institution_id") @db.Uuid
+  accreditingBody String    @map("accrediting_body") @db.VarChar(128)
+  gradeOrStatus   String    @map("grade_or_status") @db.VarChar(64)
+  score           Decimal?  @db.Decimal(6, 3)
+  cycleNumber     Int?      @map("cycle_number")
+  validFrom       DateTime? @map("valid_from") @db.Date
+  validTo         DateTime? @map("valid_to") @db.Date
+  isCurrent       Boolean   @default(true) @map("is_current")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, accreditingBody, isCurrent])
+  @@map("institution_accreditations")
+}
+
+model InstitutionRanking {
+  id              String   @id @default(uuid()) @db.Uuid
+  institutionId   String   @map("institution_id") @db.Uuid
+  rankingAgency   String   @map("ranking_agency") @db.VarChar(128)
+  rankingCategory String   @map("ranking_category") @db.VarChar(128)
+  rankPosition    Int?     @map("rank_position")
+  rankBand        String?  @map("rank_band") @db.VarChar(64)
+  score           Decimal? @db.Decimal(6, 2)
+  academicYear    Int      @map("academic_year")
+  sourceUrl       String?  @map("source_url") @db.VarChar(512)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+
+  @@unique([institutionId, rankingAgency, rankingCategory, academicYear])
+  @@index([rankingAgency, rankingCategory, academicYear, rankPosition])
+  @@map("institution_rankings")
+}
+
+model ProgrammeOffering {
+  id                 String             @id @default(uuid()) @db.Uuid
+  institutionId      String             @map("institution_id") @db.Uuid
+  campusId           String             @map("campus_id") @db.Uuid
+  departmentId       String?            @map("department_id") @db.Uuid
+  programmeId        String             @map("programme_id") @db.Uuid
+  academicSessionId  String             @map("academic_session_id") @db.Uuid
+  studyModeId        String             @map("study_mode_id") @db.Uuid
+  learningModeId     String             @map("learning_mode_id") @db.Uuid
+  durationId         String?            @map("duration_id") @db.Uuid
+  admissionMethodId  String?            @map("admission_method_id") @db.Uuid
+  offeringCode       String?            @map("offering_code") @db.VarChar(96)
+  totalIntake        Int?               @map("total_intake")
+  isActive           Boolean            @default(true) @map("is_active")
+  verificationStatus VerificationStatus @default(UNVERIFIED) @map("verification_status")
+  completenessStatus CompletenessStatus @default(STUB) @map("completeness_status")
+  publicationStatus  PublicationStatus  @default(DRAFT) @map("publication_status")
+  lastVerifiedAt     DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  recordVersion      Int                @default(1) @map("record_version")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution         EducationalInstitution          @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  campus              InstitutionCampus               @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  department          InstitutionDepartment?          @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  programme           Programme                       @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  academicSession     AcademicSession                 @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  studyMode           StudyMode                       @relation(fields: [studyModeId], references: [id], onDelete: Restrict)
+  learningMode        LearningMode                    @relation(fields: [learningModeId], references: [id], onDelete: Restrict)
+  duration            ProgrammeDuration?              @relation(fields: [durationId], references: [id], onDelete: Restrict)
+  admissionMethod     AdmissionMethod?                @relation(fields: [admissionMethodId], references: [id], onDelete: Restrict)
+  approvals           ProgrammeApproval[]
+  examMappings        ExaminationInstitutionMapping[]
+  eligibilityRules    EligibilityRule[]
+  seatMatrices        SeatMatrix[]
+  historicalCutoffs   HistoricalCutoff[]
+  documentRules       AdmissionDocumentRequirement[]
+  feeStructures       FeeStructure[]
+  placementStatistics PlacementStatistics[]
+
+  @@unique([institutionId, campusId, programmeId, academicSessionId, studyModeId, learningModeId])
+  @@index([programmeId, academicSessionId, isActive])
+  @@index([institutionId, academicSessionId])
+  @@index([publicationStatus, isActive])
+  @@map("programme_offerings")
+}
+
+model ProgrammeApproval {
+  id                String    @id @default(uuid()) @db.Uuid
+  offeringId        String    @map("offering_id") @db.Uuid
+  authorityId       String    @map("authority_id") @db.Uuid
+  academicSessionId String?   @map("academic_session_id") @db.Uuid
+  approvedSeats     Int?      @map("approved_seats")
+  approvalCode      String?   @map("approval_code") @db.VarChar(128)
+  validFrom         DateTime? @map("valid_from") @db.Date
+  validTo           DateTime? @map("valid_to") @db.Date
+  isActive          Boolean   @default(true) @map("is_active")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  offering        ProgrammeOffering   @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  authority       RegulatoryAuthority @relation(fields: [authorityId], references: [id], onDelete: Restrict)
+  academicSession AcademicSession?    @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+
+  @@index([offeringId, isActive])
+  @@index([authorityId])
+  @@map("programme_approvals")
+}
+
+// ============================================================================
+// 5. EXAMINATION DATABASE MODELS
+// ============================================================================
+
+model ExaminationCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examinations              Examination[]
+  studentExaminationRecords StudentExaminationRecord[]
+
+  @@map("examination_categories")
+}
+
+model ExaminationAuthority {
+  id         String   @id @default(uuid()) @db.Uuid
+  code       String   @unique @db.VarChar(64)
+  name       String   @db.VarChar(255)
+  shortName  String?  @map("short_name") @db.VarChar(64)
+  scope      String   @db.VarChar(64)
+  countryId  String   @map("country_id") @db.Uuid
+  stateId    String?  @map("state_id") @db.Uuid
+  websiteUrl String?  @map("website_url") @db.VarChar(512)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country      Country              @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state        StateUnionTerritory? @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  examinations Examination[]
+
+  @@index([scope, stateId])
+  @@map("examination_authorities")
+}
+
+model ExaminationScoreType {
+  id               String   @id @default(uuid()) @db.Uuid
+  code             String   @unique @db.VarChar(64)
+  name             String   @db.VarChar(128)
+  scaleDescription String?  @map("scale_description") @db.VarChar(255)
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examinations              Examination[]
+  studentExaminationRecords StudentExaminationRecord[]
+
+  @@map("examination_score_types")
+}
+
+model ExaminationRankType {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.VarChar(255)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examinations              Examination[]
+  studentExaminationRecords StudentExaminationRecord[]
+
+  @@map("examination_rank_types")
+}
+
+model Examination {
+  id                 String             @id @default(uuid()) @db.Uuid
+  code               String             @unique @db.VarChar(64)
+  name               String             @db.VarChar(255)
+  shortName          String?            @map("short_name") @db.VarChar(64)
+  slug               String             @unique @db.VarChar(255)
+  categoryId         String             @map("category_id") @db.Uuid
+  authorityId        String             @map("authority_id") @db.Uuid
+  scoreTypeId        String?            @map("score_type_id") @db.Uuid
+  rankTypeId         String?            @map("rank_type_id") @db.Uuid
+  examPurpose        String             @map("exam_purpose") @db.VarChar(64)
+  scopeLevel         String             @map("scope_level") @db.VarChar(64)
+  countryId          String             @map("country_id") @db.Uuid
+  stateId            String?            @map("state_id") @db.Uuid
+  officialUrl        String?            @map("official_url") @db.VarChar(512)
+  description        String?            @db.Text
+  verificationStatus VerificationStatus @default(UNVERIFIED) @map("verification_status")
+  completenessStatus CompletenessStatus @default(STUB) @map("completeness_status")
+  publicationStatus  PublicationStatus  @default(DRAFT) @map("publication_status")
+  lastVerifiedAt     DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  recordVersion      Int                @default(1) @map("record_version")
+  isActive           Boolean            @default(true) @map("is_active")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category                  ExaminationCategory             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  authority                 ExaminationAuthority            @relation(fields: [authorityId], references: [id], onDelete: Restrict)
+  scoreType                 ExaminationScoreType?           @relation(fields: [scoreTypeId], references: [id], onDelete: Restrict)
+  rankType                  ExaminationRankType?            @relation(fields: [rankTypeId], references: [id], onDelete: Restrict)
+  country                   Country                         @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state                     StateUnionTerritory?            @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  sessions                  ExaminationSession[]
+  eligibilities             ExaminationEligibility[]
+  patterns                  ExaminationPattern[]
+  subjects                  ExaminationSubject[]
+  syllabi                   ExaminationSyllabus[]
+  programmeMappings         ExaminationProgrammeMapping[]
+  institutionMappings       ExaminationInstitutionMapping[]
+  historicalCutoffs         HistoricalCutoff[]
+  studentExaminationRecords StudentExaminationRecord[]
+
+  @@index([categoryId, examPurpose])
+  @@index([scopeLevel, stateId])
+  @@index([publicationStatus, isActive])
+  @@map("examinations")
+}
+
+model ExaminationSession {
+  id                String   @id @default(uuid()) @db.Uuid
+  examinationId     String   @map("examination_id") @db.Uuid
+  academicSessionId String   @map("academic_session_id") @db.Uuid
+  sessionCode       String   @map("session_code") @db.VarChar(64)
+  sessionLabel      String   @map("session_label") @db.VarChar(128)
+  attemptNumber     Int?     @map("attempt_number")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examination               Examination                 @relation(fields: [examinationId], references: [id], onDelete: Restrict)
+  academicSession           AcademicSession             @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  schedules                 ExaminationSchedule[]
+  applications              ExaminationApplication[]
+  fees                      ExaminationFee[]
+  resultSchedules           ExaminationResultSchedule[]
+  studentExaminationRecords StudentExaminationRecord[]
+
+  @@unique([examinationId, academicSessionId, sessionCode])
+  @@index([academicSessionId])
+  @@map("examination_sessions")
+}
+
+model ExaminationSchedule {
+  id            String    @id @default(uuid()) @db.Uuid
+  examSessionId String    @map("exam_session_id") @db.Uuid
+  eventType     String    @map("event_type") @db.VarChar(64)
+  eventName     String    @map("event_name") @db.VarChar(192)
+  startDate     DateTime? @map("start_date") @db.Timestamptz(6)
+  endDate       DateTime? @map("end_date") @db.Timestamptz(6)
+  isTentative   Boolean   @default(false) @map("is_tentative")
+  notes         String?   @db.Text
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examSession ExaminationSession @relation(fields: [examSessionId], references: [id], onDelete: Cascade)
+
+  @@index([examSessionId, eventType])
+  @@map("examination_schedules")
+}
+
+model ExaminationEligibility {
+  id                        String   @id @default(uuid()) @db.Uuid
+  examinationId             String   @map("examination_id") @db.Uuid
+  entryQualificationLevelId String?  @map("entry_qualification_level_id") @db.Uuid
+  requiredStreamId          String?  @map("required_stream_id") @db.Uuid
+  minAge                    Int?     @map("min_age")
+  maxAge                    Int?     @map("max_age")
+  maxAttempts               Int?     @map("max_attempts")
+  minPercentage             Decimal? @map("min_percentage") @db.Decimal(5, 2)
+  domicileNotes             String?  @map("domicile_notes") @db.Text
+  eligibilitySummary        String   @map("eligibility_summary") @db.Text
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examination             Examination              @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  entryQualificationLevel EntryQualificationLevel? @relation(fields: [entryQualificationLevelId], references: [id], onDelete: Restrict)
+  requiredStream          Stream?                  @relation(fields: [requiredStreamId], references: [id], onDelete: Restrict)
+
+  @@index([examinationId])
+  @@map("examination_eligibilities")
+}
+
+model ExaminationPattern {
+  id               String   @id @default(uuid()) @db.Uuid
+  examinationId    String   @map("examination_id") @db.Uuid
+  paperName        String   @map("paper_name") @db.VarChar(160)
+  modeOfExam       String   @map("mode_of_exam") @db.VarChar(64)
+  durationMinutes  Int?     @map("duration_minutes")
+  totalMarks       Decimal? @map("total_marks") @db.Decimal(8, 2)
+  totalQuestions   Int?     @map("total_questions")
+  markingScheme    String?  @map("marking_scheme") @db.Text
+  languagesOffered String[] @default([]) @map("languages_offered")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examination Examination @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+
+  @@index([examinationId])
+  @@map("examination_patterns")
+}
+
+model ExaminationSubject {
+  id               String   @id @default(uuid()) @db.Uuid
+  examinationId    String   @map("examination_id") @db.Uuid
+  subjectId        String   @map("subject_id") @db.Uuid
+  paperName        String?  @map("paper_name") @db.VarChar(128)
+  isMandatory      Boolean  @default(true) @map("is_mandatory")
+  weightagePercent Decimal? @map("weightage_percent") @db.Decimal(5, 2)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  examination Examination @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  @@unique([examinationId, subjectId, paperName])
+  @@index([subjectId])
+  @@map("examination_subjects")
+}
+
+model ExaminationSyllabus {
+  id                  String   @id @default(uuid()) @db.Uuid
+  examinationId       String   @map("examination_id") @db.Uuid
+  subjectId           String?  @map("subject_id") @db.Uuid
+  academicSessionId   String?  @map("academic_session_id") @db.Uuid
+  title               String   @db.VarChar(255)
+  syllabusSummary     String?  @map("syllabus_summary") @db.Text
+  officialDocumentUrl String?  @map("official_document_url") @db.VarChar(512)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examination     Examination      @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  subject         Subject?         @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+
+  @@index([examinationId, academicSessionId])
+  @@map("examination_syllabi")
+}
+
+model ExaminationApplication {
+  id                    String   @id @default(uuid()) @db.Uuid
+  examSessionId         String   @map("exam_session_id") @db.Uuid
+  applicationMode       String   @map("application_mode") @db.VarChar(64)
+  applicationUrl        String?  @map("application_url") @db.VarChar(512)
+  correctionWindowNotes String?  @map("correction_window_notes") @db.Text
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examSession ExaminationSession @relation(fields: [examSessionId], references: [id], onDelete: Cascade)
+
+  @@index([examSessionId])
+  @@map("examination_applications")
+}
+
+model ExaminationFee {
+  id                     String   @id @default(uuid()) @db.Uuid
+  examSessionId          String   @map("exam_session_id") @db.Uuid
+  reservationCategoryId  String?  @map("reservation_category_id") @db.Uuid
+  applicantCategoryLabel String   @map("applicant_category_label") @db.VarChar(128)
+  amount                 Decimal  @db.Decimal(14, 2)
+  currencyCode           String   @default("INR") @map("currency_code") @db.VarChar(8)
+  notes                  String?  @db.Text
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examSession         ExaminationSession   @relation(fields: [examSessionId], references: [id], onDelete: Cascade)
+  reservationCategory ReservationCategory? @relation(fields: [reservationCategoryId], references: [id], onDelete: Restrict)
+
+  @@index([examSessionId])
+  @@map("examination_fees")
+}
+
+model ExaminationProgrammeMapping {
+  id               String   @id @default(uuid()) @db.Uuid
+  examinationId    String   @map("examination_id") @db.Uuid
+  programmeId      String   @map("programme_id") @db.Uuid
+  isPrimaryPathway Boolean  @default(true) @map("is_primary_pathway")
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  examination Examination @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  programme   Programme   @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+
+  @@unique([examinationId, programmeId])
+  @@index([programmeId])
+  @@map("examination_programme_mappings")
+}
+
+model ExaminationInstitutionMapping {
+  id                String   @id @default(uuid()) @db.Uuid
+  examinationId     String   @map("examination_id") @db.Uuid
+  institutionId     String   @map("institution_id") @db.Uuid
+  offeringId        String?  @map("offering_id") @db.Uuid
+  academicSessionId String?  @map("academic_session_id") @db.Uuid
+  isMandatory       Boolean  @default(true) @map("is_mandatory")
+  notes             String?  @db.Text
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  examination     Examination            @relation(fields: [examinationId], references: [id], onDelete: Restrict)
+  institution     EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  offering        ProgrammeOffering?     @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  academicSession AcademicSession?       @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+
+  @@unique([examinationId, institutionId, offeringId, academicSessionId])
+  @@index([institutionId, academicSessionId])
+  @@index([offeringId])
+  @@map("examination_institution_mappings")
+}
+
+model ExaminationResultSchedule {
+  id              String    @id @default(uuid()) @db.Uuid
+  examSessionId   String    @map("exam_session_id") @db.Uuid
+  resultType      String    @map("result_type") @db.VarChar(64)
+  expectedDate    DateTime? @map("expected_date") @db.Timestamptz(6)
+  declaredAt      DateTime? @map("declared_at") @db.Timestamptz(6)
+  resultPortalUrl String?   @map("result_portal_url") @db.VarChar(512)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  examSession ExaminationSession @relation(fields: [examSessionId], references: [id], onDelete: Cascade)
+
+  @@index([examSessionId])
+  @@map("examination_result_schedules")
+}
+
+// ============================================================================
+// 6. ADMISSION & COUNSELLING DATABASE MODELS
+// ============================================================================
+
+model AdmissionAuthority {
+  id             String   @id @default(uuid()) @db.Uuid
+  code           String   @unique @db.VarChar(64)
+  name           String   @db.VarChar(255)
+  shortName      String?  @map("short_name") @db.VarChar(64)
+  authorityScope String   @map("authority_scope") @db.VarChar(64)
+  countryId      String   @map("country_id") @db.Uuid
+  stateId        String?  @map("state_id") @db.Uuid
+  websiteUrl     String?  @map("website_url") @db.VarChar(512)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country         Country              @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state           StateUnionTerritory? @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  admissionCycles AdmissionCycle[]
+
+  @@index([authorityScope, stateId])
+  @@map("admission_authorities")
+}
+
+model AdmissionMethod {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  programmeOfferings               ProgrammeOffering[]
+  studentPreferredAdmissionMethods StudentPreferredAdmissionMethod[]
+
+  @@map("admission_methods")
+}
+
+model AdmissionCycle {
+  id                String   @id @default(uuid()) @db.Uuid
+  academicSessionId String   @map("academic_session_id") @db.Uuid
+  authorityId       String   @map("authority_id") @db.Uuid
+  stateId           String?  @map("state_id") @db.Uuid
+  cycleCode         String   @map("cycle_code") @db.VarChar(64)
+  cycleName         String   @map("cycle_name") @db.VarChar(192)
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  academicSession    AcademicSession                @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  authority          AdmissionAuthority             @relation(fields: [authorityId], references: [id], onDelete: Restrict)
+  state              StateUnionTerritory?           @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  counsellingSchemes CounsellingScheme[]
+  eligibilityRules   EligibilityRule[]
+  domicileRules      DomicileRule[]
+  seatMatrices       SeatMatrix[]
+  documentRules      AdmissionDocumentRequirement[]
+
+  @@unique([academicSessionId, authorityId, cycleCode])
+  @@index([academicSessionId, stateId])
+  @@map("admission_cycles")
+}
+
+model CounsellingScheme {
+  id               String   @id @default(uuid()) @db.Uuid
+  admissionCycleId String   @map("admission_cycle_id") @db.Uuid
+  schemeCode       String   @map("scheme_code") @db.VarChar(64)
+  schemeName       String   @map("scheme_name") @db.VarChar(192)
+  officialUrl      String?  @map("official_url") @db.VarChar(512)
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  admissionCycle AdmissionCycle     @relation(fields: [admissionCycleId], references: [id], onDelete: Restrict)
+  rounds         CounsellingRound[]
+
+  @@unique([admissionCycleId, schemeCode])
+  @@map("counselling_schemes")
+}
+
+model CounsellingRound {
+  id                  String    @id @default(uuid()) @db.Uuid
+  counsellingSchemeId String    @map("counselling_scheme_id") @db.Uuid
+  roundNumber         Int       @map("round_number")
+  roundName           String    @map("round_name") @db.VarChar(128)
+  roundType           String    @map("round_type") @db.VarChar(64)
+  startDate           DateTime? @map("start_date") @db.Timestamptz(6)
+  endDate             DateTime? @map("end_date") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  counsellingScheme  CounsellingScheme   @relation(fields: [counsellingSchemeId], references: [id], onDelete: Restrict)
+  seatAvailabilities SeatAvailability[]
+  historicalCutoffs  HistoricalCutoff[]
+  schedules          AdmissionSchedule[]
+
+  @@unique([counsellingSchemeId, roundNumber])
+  @@map("counselling_rounds")
+}
+
+model AdmissionQuota {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  scope       String   @db.VarChar(64)
+  stateId     String?  @map("state_id") @db.Uuid
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  state              StateUnionTerritory? @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  domicileRules      DomicileRule[]
+  seatAvailabilities SeatAvailability[]
+  historicalCutoffs  HistoricalCutoff[]
+  feeStructures      FeeStructure[]
+
+  @@index([scope, stateId])
+  @@map("admission_quotas")
+}
+
+model ReservationCategory {
+  id                String   @id @default(uuid()) @db.Uuid
+  code              String   @unique @db.VarChar(64)
+  name              String   @db.VarChar(128)
+  stateId           String?  @map("state_id") @db.Uuid
+  isCentralCategory Boolean  @default(false) @map("is_central_category")
+  description       String?  @db.Text
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  state                    StateUnionTerritory?     @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  examinationFees          ExaminationFee[]
+  seatAvailabilities       SeatAvailability[]
+  historicalCutoffs        HistoricalCutoff[]
+  feeStructures            FeeStructure[]
+  scholarshipEligibilities ScholarshipEligibility[]
+
+  @@index([stateId, isCentralCategory])
+  @@map("reservation_categories")
+}
+
+model EligibilityRule {
+  id                        String   @id @default(uuid()) @db.Uuid
+  admissionCycleId          String?  @map("admission_cycle_id") @db.Uuid
+  offeringId                String?  @map("offering_id") @db.Uuid
+  programmeId               String?  @map("programme_id") @db.Uuid
+  entryQualificationLevelId String?  @map("entry_qualification_level_id") @db.Uuid
+  minPercentage             Decimal? @map("min_percentage") @db.Decimal(5, 2)
+  ruleDescription           String   @map("rule_description") @db.Text
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  admissionCycle          AdmissionCycle?          @relation(fields: [admissionCycleId], references: [id], onDelete: Restrict)
+  offering                ProgrammeOffering?       @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  programme               Programme?               @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  entryQualificationLevel EntryQualificationLevel? @relation(fields: [entryQualificationLevelId], references: [id], onDelete: Restrict)
+
+  @@index([admissionCycleId, offeringId])
+  @@index([programmeId])
+  @@map("eligibility_rules")
+}
+
+model DomicileRule {
+  id                     String   @id @default(uuid()) @db.Uuid
+  admissionCycleId       String?  @map("admission_cycle_id") @db.Uuid
+  stateId                String   @map("state_id") @db.Uuid
+  quotaId                String?  @map("quota_id") @db.Uuid
+  ruleName               String   @map("rule_name") @db.VarChar(192)
+  residencyYearsRequired Int?     @map("residency_years_required")
+  ruleDetails            String   @map("rule_details") @db.Text
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  admissionCycle AdmissionCycle?     @relation(fields: [admissionCycleId], references: [id], onDelete: Restrict)
+  state          StateUnionTerritory @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  quota          AdmissionQuota?     @relation(fields: [quotaId], references: [id], onDelete: Restrict)
+
+  @@index([stateId, admissionCycleId])
+  @@map("domicile_rules")
+}
+
+model SeatMatrix {
+  id                 String   @id @default(uuid()) @db.Uuid
+  admissionCycleId   String   @map("admission_cycle_id") @db.Uuid
+  offeringId         String   @map("offering_id") @db.Uuid
+  academicSessionId  String   @map("academic_session_id") @db.Uuid
+  totalApprovedSeats Int      @map("total_approved_seats")
+  intakeNotes        String?  @map("intake_notes") @db.Text
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  admissionCycle  AdmissionCycle     @relation(fields: [admissionCycleId], references: [id], onDelete: Restrict)
+  offering        ProgrammeOffering  @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  academicSession AcademicSession    @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  availabilities  SeatAvailability[]
+
+  @@unique([admissionCycleId, offeringId, academicSessionId])
+  @@index([offeringId, academicSessionId])
+  @@map("seat_matrices")
+}
+
+model SeatAvailability {
+  id                    String   @id @default(uuid()) @db.Uuid
+  seatMatrixId          String   @map("seat_matrix_id") @db.Uuid
+  counsellingRoundId    String?  @map("counselling_round_id") @db.Uuid
+  quotaId               String   @map("quota_id") @db.Uuid
+  reservationCategoryId String   @map("reservation_category_id") @db.Uuid
+  totalSeats            Int      @map("total_seats")
+  availableSeats        Int      @map("available_seats")
+  filledSeats           Int?     @map("filled_seats")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  seatMatrix          SeatMatrix          @relation(fields: [seatMatrixId], references: [id], onDelete: Cascade)
+  counsellingRound    CounsellingRound?   @relation(fields: [counsellingRoundId], references: [id], onDelete: Restrict)
+  quota               AdmissionQuota      @relation(fields: [quotaId], references: [id], onDelete: Restrict)
+  reservationCategory ReservationCategory @relation(fields: [reservationCategoryId], references: [id], onDelete: Restrict)
+
+  @@unique([seatMatrixId, counsellingRoundId, quotaId, reservationCategoryId])
+  @@index([quotaId, reservationCategoryId])
+  @@map("seat_availabilities")
+}
+
+model HistoricalCutoff {
+  id                    String   @id @default(uuid()) @db.Uuid
+  offeringId            String   @map("offering_id") @db.Uuid
+  academicSessionId     String   @map("academic_session_id") @db.Uuid
+  examinationId         String?  @map("examination_id") @db.Uuid
+  counsellingRoundId    String?  @map("counselling_round_id") @db.Uuid
+  quotaId               String   @map("quota_id") @db.Uuid
+  reservationCategoryId String   @map("reservation_category_id") @db.Uuid
+  cutoffType            String   @map("cutoff_type") @db.VarChar(64)
+  openingRank           Int?     @map("opening_rank")
+  closingRank           Int?     @map("closing_rank")
+  openingScore          Decimal? @map("opening_score") @db.Decimal(10, 4)
+  closingScore          Decimal? @map("closing_score") @db.Decimal(10, 4)
+  cutoffPercentage      Decimal? @map("cutoff_percentage") @db.Decimal(5, 2)
+  sourceUrl             String?  @map("source_url") @db.VarChar(512)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  offering            ProgrammeOffering   @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  academicSession     AcademicSession     @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  examination         Examination?        @relation(fields: [examinationId], references: [id], onDelete: Restrict)
+  counsellingRound    CounsellingRound?   @relation(fields: [counsellingRoundId], references: [id], onDelete: Restrict)
+  quota               AdmissionQuota      @relation(fields: [quotaId], references: [id], onDelete: Restrict)
+  reservationCategory ReservationCategory @relation(fields: [reservationCategoryId], references: [id], onDelete: Restrict)
+
+  @@index([offeringId, academicSessionId, quotaId, reservationCategoryId])
+  @@index([examinationId, academicSessionId])
+  @@index([closingRank])
+  @@map("historical_cutoffs")
+}
+
+model AdmissionSchedule {
+  id                 String    @id @default(uuid()) @db.Uuid
+  counsellingRoundId String    @map("counselling_round_id") @db.Uuid
+  eventName          String    @map("event_name") @db.VarChar(192)
+  eventDate          DateTime? @map("event_date") @db.Timestamptz(6)
+  endDate            DateTime? @map("end_date") @db.Timestamptz(6)
+  isTentative        Boolean   @default(false) @map("is_tentative")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  counsellingRound CounsellingRound @relation(fields: [counsellingRoundId], references: [id], onDelete: Cascade)
+
+  @@index([counsellingRoundId])
+  @@map("admission_schedules")
+}
+
+model AdmissionDocumentRequirement {
+  id               String   @id @default(uuid()) @db.Uuid
+  admissionCycleId String?  @map("admission_cycle_id") @db.Uuid
+  offeringId       String?  @map("offering_id") @db.Uuid
+  documentCode     String   @map("document_code") @db.VarChar(64)
+  documentName     String   @map("document_name") @db.VarChar(192)
+  isMandatory      Boolean  @default(true) @map("is_mandatory")
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  admissionCycle AdmissionCycle?    @relation(fields: [admissionCycleId], references: [id], onDelete: Restrict)
+  offering       ProgrammeOffering? @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+
+  @@index([admissionCycleId, offeringId])
+  @@map("admission_document_requirements")
+}
+
+// ============================================================================
+// 7. FEES & SCHOLARSHIPS (FIXED DECIMAL PRECISION)
+// ============================================================================
+
+model FeeCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  feeComponents FeeComponent[]
+
+  @@map("fee_categories")
+}
+
+model FeeStructure {
+  id                    String    @id @default(uuid()) @db.Uuid
+  offeringId            String    @map("offering_id") @db.Uuid
+  academicSessionId     String    @map("academic_session_id") @db.Uuid
+  quotaId               String?   @map("quota_id") @db.Uuid
+  reservationCategoryId String?   @map("reservation_category_id") @db.Uuid
+  totalAnnualAmount     Decimal   @map("total_annual_amount") @db.Decimal(14, 2)
+  totalProgrammeAmount  Decimal?  @map("total_programme_amount") @db.Decimal(14, 2)
+  currencyCode          String    @default("INR") @map("currency_code") @db.VarChar(8)
+  effectiveFrom         DateTime? @map("effective_from") @db.Date
+  notes                 String?   @db.Text
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  offering            ProgrammeOffering    @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  academicSession     AcademicSession      @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  quota               AdmissionQuota?      @relation(fields: [quotaId], references: [id], onDelete: Restrict)
+  reservationCategory ReservationCategory? @relation(fields: [reservationCategoryId], references: [id], onDelete: Restrict)
+  components          FeeComponent[]
+
+  @@unique([offeringId, academicSessionId, quotaId, reservationCategoryId])
+  @@index([offeringId, academicSessionId])
+  @@map("fee_structures")
+}
+
+model FeeComponent {
+  id             String   @id @default(uuid()) @db.Uuid
+  feeStructureId String   @map("fee_structure_id") @db.Uuid
+  feeCategoryId  String   @map("fee_category_id") @db.Uuid
+  frequency      String   @db.VarChar(64)
+  amount         Decimal  @db.Decimal(14, 2)
+  currencyCode   String   @default("INR") @map("currency_code") @db.VarChar(8)
+  isRefundable   Boolean  @default(false) @map("is_refundable")
+  isMandatory    Boolean  @default(true) @map("is_mandatory")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  feeStructure FeeStructure @relation(fields: [feeStructureId], references: [id], onDelete: Cascade)
+  feeCategory  FeeCategory  @relation(fields: [feeCategoryId], references: [id], onDelete: Restrict)
+
+  @@index([feeStructureId])
+  @@index([feeCategoryId])
+  @@map("fee_components")
+}
+
+model HostelFee {
+  id                String   @id @default(uuid()) @db.Uuid
+  institutionId     String   @map("institution_id") @db.Uuid
+  campusId          String?  @map("campus_id") @db.Uuid
+  academicSessionId String   @map("academic_session_id") @db.Uuid
+  roomType          String   @map("room_type") @db.VarChar(96)
+  genderScope       String?  @map("gender_scope") @db.VarChar(32)
+  includesMess      Boolean  @default(false) @map("includes_mess")
+  annualAmount      Decimal  @map("annual_amount") @db.Decimal(14, 2)
+  cautionDeposit    Decimal? @map("caution_deposit") @db.Decimal(14, 2)
+  currencyCode      String   @default("INR") @map("currency_code") @db.VarChar(8)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution     EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  campus          InstitutionCampus?     @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  academicSession AcademicSession        @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, academicSessionId])
+  @@map("hostel_fees")
+}
+
+model ScholarshipProvider {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String   @unique @db.VarChar(64)
+  name         String   @db.VarChar(255)
+  shortName    String?  @map("short_name") @db.VarChar(64)
+  providerType String   @map("provider_type") @db.VarChar(64)
+  countryId    String   @map("country_id") @db.Uuid
+  stateId      String?  @map("state_id") @db.Uuid
+  websiteUrl   String?  @map("website_url") @db.VarChar(512)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country           Country                     @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state             StateUnionTerritory?        @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  scholarships      Scholarship[]
+  assistanceSchemes FinancialAssistanceScheme[]
+
+  @@index([providerType, stateId])
+  @@map("scholarship_providers")
+}
+
+model Scholarship {
+  id                 String             @id @default(uuid()) @db.Uuid
+  providerId         String             @map("provider_id") @db.Uuid
+  code               String             @unique @db.VarChar(64)
+  name               String             @db.VarChar(255)
+  slug               String             @unique @db.VarChar(255)
+  portalName         String?            @map("portal_name") @db.VarChar(128)
+  officialUrl        String?            @map("official_url") @db.VarChar(512)
+  benefitType        String             @map("benefit_type") @db.VarChar(64)
+  maxAnnualAmount    Decimal?           @map("max_annual_amount") @db.Decimal(14, 2)
+  currencyCode       String             @default("INR") @map("currency_code") @db.VarChar(8)
+  description        String?            @db.Text
+  verificationStatus VerificationStatus @default(UNVERIFIED) @map("verification_status")
+  publicationStatus  PublicationStatus  @default(DRAFT) @map("publication_status")
+  lastVerifiedAt     DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  isActive           Boolean            @default(true) @map("is_active")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  provider             ScholarshipProvider              @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  eligibilities        ScholarshipEligibility[]
+  applicationSchedules ScholarshipApplicationSchedule[]
+  programmeMappings    ScholarshipProgrammeMapping[]
+
+  @@index([providerId, isActive])
+  @@index([publicationStatus, isActive])
+  @@map("scholarships")
+}
+
+model ScholarshipEligibility {
+  id                    String   @id @default(uuid()) @db.Uuid
+  scholarshipId         String   @map("scholarship_id") @db.Uuid
+  educationLevelId      String?  @map("education_level_id") @db.Uuid
+  streamId              String?  @map("stream_id") @db.Uuid
+  reservationCategoryId String?  @map("reservation_category_id") @db.Uuid
+  stateId               String?  @map("state_id") @db.Uuid
+  maxFamilyIncome       Decimal? @map("max_family_income") @db.Decimal(14, 2)
+  minPercentage         Decimal? @map("min_percentage") @db.Decimal(5, 2)
+  genderScope           String?  @map("gender_scope") @db.VarChar(32)
+  eligibilitySummary    String   @map("eligibility_summary") @db.Text
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  scholarship         Scholarship          @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+  educationLevel      EducationLevel?      @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
+  stream              Stream?              @relation(fields: [streamId], references: [id], onDelete: Restrict)
+  reservationCategory ReservationCategory? @relation(fields: [reservationCategoryId], references: [id], onDelete: Restrict)
+  state               StateUnionTerritory? @relation(fields: [stateId], references: [id], onDelete: Restrict)
+
+  @@index([scholarshipId])
+  @@index([stateId, educationLevelId])
+  @@map("scholarship_eligibilities")
+}
+
+model ScholarshipApplicationSchedule {
+  id                String    @id @default(uuid()) @db.Uuid
+  scholarshipId     String    @map("scholarship_id") @db.Uuid
+  academicSessionId String    @map("academic_session_id") @db.Uuid
+  openDate          DateTime? @map("open_date") @db.Timestamptz(6)
+  closeDate         DateTime? @map("close_date") @db.Timestamptz(6)
+  renewalDeadline   DateTime? @map("renewal_deadline") @db.Timestamptz(6)
+  applicationUrl    String?   @map("application_url") @db.VarChar(512)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  scholarship     Scholarship     @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+  academicSession AcademicSession @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+
+  @@unique([scholarshipId, academicSessionId])
+  @@map("scholarship_application_schedules")
+}
+
+model ScholarshipProgrammeMapping {
+  id               String   @id @default(uuid()) @db.Uuid
+  scholarshipId    String   @map("scholarship_id") @db.Uuid
+  programmeId      String?  @map("programme_id") @db.Uuid
+  educationLevelId String?  @map("education_level_id") @db.Uuid
+  disciplineId     String?  @map("discipline_id") @db.Uuid
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  scholarship    Scholarship     @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+  programme      Programme?      @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  educationLevel EducationLevel? @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
+  discipline     Discipline?     @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+
+  @@index([scholarshipId, programmeId])
+  @@index([educationLevelId, disciplineId])
+  @@map("scholarship_programme_mappings")
+}
+
+model FinancialAssistanceScheme {
+  id                   String   @id @default(uuid()) @db.Uuid
+  institutionId        String?  @map("institution_id") @db.Uuid
+  providerId           String?  @map("provider_id") @db.Uuid
+  code                 String   @unique @db.VarChar(64)
+  name                 String   @db.VarChar(255)
+  assistanceType       String   @map("assistance_type") @db.VarChar(64)
+  maxBenefitAmount     Decimal? @map("max_benefit_amount") @db.Decimal(14, 2)
+  currencyCode         String   @default("INR") @map("currency_code") @db.VarChar(8)
+  interestSubsidyNotes String?  @map("interest_subsidy_notes") @db.Text
+  officialUrl          String?  @map("official_url") @db.VarChar(512)
+  isActive             Boolean  @default(true) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution? @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  provider    ScholarshipProvider?    @relation(fields: [providerId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId])
+  @@index([providerId])
+  @@map("financial_assistance_schemes")
+}
+
+// ============================================================================
+// 8. CAREER, SKILLS & PLACEMENT ARCHITECTURE
+// ============================================================================
+
+model CareerCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  parentId    String?  @map("parent_id") @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  slug        String   @unique @db.VarChar(128)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  parent      CareerCategory?  @relation("CareerCategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children    CareerCategory[] @relation("CareerCategoryHierarchy")
+  careerRoles CareerRole[]
+
+  @@index([parentId])
+  @@map("career_categories")
+}
+
+model CareerRole {
+  id         String   @id @default(uuid()) @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  code       String   @unique @db.VarChar(64)
+  title      String   @db.VarChar(160)
+  slug       String   @unique @db.VarChar(160)
+  summary    String?  @db.Text
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category          CareerCategory           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  pathways          CareerPathway[]
+  programmeMappings ProgrammeCareerMapping[]
+
+  @@index([categoryId])
+  @@map("career_roles")
+}
+
+model CareerPathway {
+  id                        String   @id @default(uuid()) @db.Uuid
+  careerRoleId              String   @map("career_role_id") @db.Uuid
+  entryQualificationLevelId String?  @map("entry_qualification_level_id") @db.Uuid
+  pathwayTitle              String   @map("pathway_title") @db.VarChar(192)
+  typicalTimeline           String?  @map("typical_timeline") @db.VarChar(128)
+  description               String   @db.Text
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  careerRole              CareerRole               @relation(fields: [careerRoleId], references: [id], onDelete: Cascade)
+  entryQualificationLevel EntryQualificationLevel? @relation(fields: [entryQualificationLevelId], references: [id], onDelete: Restrict)
+
+  @@index([careerRoleId])
+  @@map("career_pathways")
+}
+
+model ProgrammeCareerMapping {
+  id             String   @id @default(uuid()) @db.Uuid
+  programmeId    String   @map("programme_id") @db.Uuid
+  careerRoleId   String   @map("career_role_id") @db.Uuid
+  relevanceLevel String   @map("relevance_level") @db.VarChar(32)
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  programme  Programme  @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  careerRole CareerRole @relation(fields: [careerRoleId], references: [id], onDelete: Restrict)
+
+  @@unique([programmeId, careerRoleId])
+  @@index([careerRoleId])
+  @@map("programme_career_mappings")
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  slug        String   @unique @db.VarChar(128)
+  skillType   String   @map("skill_type") @db.VarChar(64)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  programmeMappings ProgrammeSkillMapping[]
+
+  @@map("skills")
+}
+
+model ProgrammeSkillMapping {
+  id                String   @id @default(uuid()) @db.Uuid
+  programmeId       String   @map("programme_id") @db.Uuid
+  skillId           String   @map("skill_id") @db.Uuid
+  proficiencyTarget String?  @map("proficiency_target") @db.VarChar(64)
+  isCore            Boolean  @default(true) @map("is_core")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  skill     Skill     @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@unique([programmeId, skillId])
+  @@index([skillId])
+  @@map("programme_skill_mappings")
+}
+
+model ProfessionalCertification {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String   @unique @db.VarChar(64)
+  name         String   @db.VarChar(255)
+  shortName    String?  @map("short_name") @db.VarChar(64)
+  issuingBody  String   @map("issuing_body") @db.VarChar(192)
+  disciplineId String?  @map("discipline_id") @db.Uuid
+  officialUrl  String?  @map("official_url") @db.VarChar(512)
+  description  String?  @db.Text
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  discipline Discipline? @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+
+  @@index([disciplineId])
+  @@map("professional_certifications")
+}
+
+model PlacementStatistics {
+  id                    String   @id @default(uuid()) @db.Uuid
+  institutionId         String   @map("institution_id") @db.Uuid
+  offeringId            String?  @map("offering_id") @db.Uuid
+  academicSessionId     String   @map("academic_session_id") @db.Uuid
+  eligibleStudents      Int?     @map("eligible_students")
+  placedStudents        Int?     @map("placed_students")
+  higherStudiesStudents Int?     @map("higher_studies_students")
+  medianCtc             Decimal? @map("median_ctc") @db.Decimal(14, 2)
+  highestCtc            Decimal? @map("highest_ctc") @db.Decimal(14, 2)
+  averageCtc            Decimal? @map("average_ctc") @db.Decimal(14, 2)
+  currencyCode          String   @default("INR") @map("currency_code") @db.VarChar(8)
+  sourceUrl             String?  @map("source_url") @db.VarChar(512)
+  notes                 String?  @db.Text
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution     EducationalInstitution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  offering        ProgrammeOffering?     @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  academicSession AcademicSession        @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  recruiters      PlacementRecruiter[]
+
+  @@unique([institutionId, offeringId, academicSessionId])
+  @@index([institutionId, academicSessionId])
+  @@map("placement_statistics")
+}
+
+model PlacementRecruiter {
+  id              String   @id @default(uuid()) @db.Uuid
+  placementStatId String   @map("placement_stat_id") @db.Uuid
+  recruiterName   String   @map("recruiter_name") @db.VarChar(192)
+  sector          String?  @db.VarChar(128)
+  offersCount     Int?     @map("offers_count")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  placementStat PlacementStatistics @relation(fields: [placementStatId], references: [id], onDelete: Cascade)
+
+  @@index([placementStatId])
+  @@map("placement_recruiters")
+}
+
+model InternshipOpportunity {
+  id                   String   @id @default(uuid()) @db.Uuid
+  institutionId        String?  @map("institution_id") @db.Uuid
+  programmeId          String?  @map("programme_id") @db.Uuid
+  title                String   @db.VarChar(192)
+  sector               String?  @db.VarChar(128)
+  isMandatory          Boolean  @default(false) @map("is_mandatory")
+  typicalDurationWeeks Int?     @map("typical_duration_weeks")
+  stipendMin           Decimal? @map("stipend_min") @db.Decimal(14, 2)
+  stipendMax           Decimal? @map("stipend_max") @db.Decimal(14, 2)
+  currencyCode         String   @default("INR") @map("currency_code") @db.VarChar(8)
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  institution EducationalInstitution? @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  programme   Programme?              @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, programmeId])
+  @@map("internship_opportunities")
+}
+
+// ============================================================================
+// 9. DATA PROVENANCE, SOURCE REGISTRY & BULK IMPORT ARCHITECTURE
+// ============================================================================
+
+model DataSource {
+  id                String   @id @default(uuid()) @db.Uuid
+  code              String   @unique @db.VarChar(64)
+  name              String   @db.VarChar(255)
+  shortName         String?  @map("short_name") @db.VarChar(64)
+  organisationName  String   @map("organisation_name") @db.VarChar(255)
+  sourceCategory    String   @map("source_category") @db.VarChar(64)
+  officialDomain    String?  @map("official_domain") @db.VarChar(192)
+  officialUrl       String?  @map("official_url") @db.VarChar(512)
+  jurisdictionScope String   @map("jurisdiction_scope") @db.VarChar(64)
+  stateId           String?  @map("state_id") @db.Uuid
+  isOfficial        Boolean  @default(true) @map("is_official")
+  isActive          Boolean  @default(true) @map("is_active")
+  description       String?  @db.Text
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  state             StateUnionTerritory?     @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  datasets          SourceDataset[]
+  recordIdentifiers SourceRecordIdentifier[]
+  verifications     DataVerification[]
+  importBatches     ImportBatch[]
+
+  @@index([sourceCategory, jurisdictionScope])
+  @@index([stateId])
+  @@map("data_sources")
+}
+
+model SourceDataset {
+  id                String    @id @default(uuid()) @db.Uuid
+  dataSourceId      String    @map("data_source_id") @db.Uuid
+  datasetCode       String    @map("dataset_code") @db.VarChar(96)
+  datasetName       String    @map("dataset_name") @db.VarChar(255)
+  academicSessionId String?   @map("academic_session_id") @db.Uuid
+  educationLevelId  String?   @map("education_level_id") @db.Uuid
+  stateId           String?   @map("state_id") @db.Uuid
+  institutionTypeId String?   @map("institution_type_id") @db.Uuid
+  sourceUrl         String?   @map("source_url") @db.VarChar(512)
+  publishedAt       DateTime? @map("published_at") @db.Timestamptz(6)
+  checksum          String?   @db.VarChar(128)
+  coverageNotes     String?   @map("coverage_notes") @db.Text
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  dataSource        DataSource               @relation(fields: [dataSourceId], references: [id], onDelete: Restrict)
+  academicSession   AcademicSession?         @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  educationLevel    EducationLevel?          @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
+  state             StateUnionTerritory?     @relation(fields: [stateId], references: [id], onDelete: Restrict)
+  institutionType   InstitutionType?         @relation(fields: [institutionTypeId], references: [id], onDelete: Restrict)
+  recordIdentifiers SourceRecordIdentifier[]
+  importBatches     ImportBatch[]
+
+  @@unique([dataSourceId, datasetCode])
+  @@index([academicSessionId, stateId])
+  @@map("source_datasets")
+}
+
+model SourceRecordIdentifier {
+  id                 String    @id @default(uuid()) @db.Uuid
+  dataSourceId       String    @map("data_source_id") @db.Uuid
+  datasetId          String?   @map("dataset_id") @db.Uuid
+  importBatchId      String?   @map("import_batch_id") @db.Uuid
+  entityType         String    @map("entity_type") @db.VarChar(64)
+  entityId           String    @map("entity_id") @db.Uuid
+  externalIdentifier String    @map("external_identifier") @db.VarChar(192)
+  officialSourceUrl  String?   @map("official_source_url") @db.VarChar(512)
+  academicYear       String?   @map("academic_year") @db.VarChar(32)
+  sourcePublishedAt  DateTime? @map("source_published_at") @db.Timestamptz(6)
+  lastSyncedAt       DateTime? @map("last_synced_at") @db.Timestamptz(6)
+  isPrimary          Boolean   @default(false) @map("is_primary")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  dataSource  DataSource     @relation(fields: [dataSourceId], references: [id], onDelete: Restrict)
+  dataset     SourceDataset? @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+  importBatch ImportBatch?   @relation(fields: [importBatchId], references: [id], onDelete: Restrict)
+
+  @@unique([dataSourceId, entityType, externalIdentifier])
+  @@index([entityType, entityId])
+  @@index([importBatchId])
+  @@map("source_record_identifiers")
+}
+
+model DataVerification {
+  id                 String             @id @default(uuid()) @db.Uuid
+  entityType         String             @map("entity_type") @db.VarChar(64)
+  entityId           String             @map("entity_id") @db.Uuid
+  dataSourceId       String?            @map("data_source_id") @db.Uuid
+  verificationStatus VerificationStatus @map("verification_status")
+  verifiedBy         String?            @map("verified_by") @db.VarChar(128)
+  verifiedAt         DateTime?          @map("verified_at") @db.Timestamptz(6)
+  notes              String?            @db.Text
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  dataSource DataSource? @relation(fields: [dataSourceId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId])
+  @@index([verificationStatus])
+  @@map("data_verifications")
+}
+
+model DataVersion {
+  id            String   @id @default(uuid()) @db.Uuid
+  entityType    String   @map("entity_type") @db.VarChar(64)
+  entityId      String   @map("entity_id") @db.Uuid
+  versionNumber Int      @map("version_number")
+  changeSummary String   @map("change_summary") @db.Text
+  snapshotHash  String?  @map("snapshot_hash") @db.VarChar(128)
+  changedBy     String?  @map("changed_by") @db.VarChar(128)
+  changedAt     DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  @@unique([entityType, entityId, versionNumber])
+  @@index([entityType, entityId])
+  @@map("data_versions")
+}
+
+model ImportBatch {
+  id                String      @id @default(uuid()) @db.Uuid
+  dataSourceId      String      @map("data_source_id") @db.Uuid
+  datasetId         String?     @map("dataset_id") @db.Uuid
+  academicSessionId String?     @map("academic_session_id") @db.Uuid
+  batchCode         String      @unique @map("batch_code") @db.VarChar(96)
+  status            BatchStatus @default(QUEUED)
+  totalRows         Int         @default(0) @map("total_rows")
+  processedRows     Int         @default(0) @map("processed_rows")
+  succeededRows     Int         @default(0) @map("succeeded_rows")
+  failedRows        Int         @default(0) @map("failed_rows")
+  startedAt         DateTime?   @map("started_at") @db.Timestamptz(6)
+  completedAt       DateTime?   @map("completed_at") @db.Timestamptz(6)
+  initiatedBy       String?     @map("initiated_by") @db.VarChar(128)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  dataSource        DataSource               @relation(fields: [dataSourceId], references: [id], onDelete: Restrict)
+  dataset           SourceDataset?           @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+  academicSession   AcademicSession?         @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  files             ImportFile[]
+  rows              ImportRow[]
+  errors            ImportError[]
+  recordIdentifiers SourceRecordIdentifier[]
+
+  @@index([dataSourceId, status])
+  @@index([createdAt])
+  @@map("import_batches")
+}
+
+model ImportFile {
+  id             String   @id @default(uuid()) @db.Uuid
+  importBatchId  String   @map("import_batch_id") @db.Uuid
+  fileName       String   @map("file_name") @db.VarChar(255)
+  mimeType       String   @map("mime_type") @db.VarChar(128)
+  fileSizeBytes  BigInt   @map("file_size_bytes")
+  checksumSha256 String   @map("checksum_sha256") @db.VarChar(64)
+  storageKey     String?  @map("storage_key") @db.VarChar(512)
+  rowCount       Int      @default(0) @map("row_count")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  importBatch ImportBatch @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  rows        ImportRow[]
+
+  @@index([importBatchId])
+  @@index([checksumSha256])
+  @@map("import_files")
+}
+
+model ImportRow {
+  id               String              @id @default(uuid()) @db.Uuid
+  importBatchId    String              @map("import_batch_id") @db.Uuid
+  importFileId     String?             @map("import_file_id") @db.Uuid
+  rowNumber        Int                 @map("row_number")
+  externalRowKey   String?             @map("external_row_key") @db.VarChar(192)
+  rawPayloadHash   String              @map("raw_payload_hash") @db.VarChar(64)
+  rawPayload       Json                @map("raw_payload")
+  status           RowProcessingStatus @default(PENDING)
+  targetEntityType String?             @map("target_entity_type") @db.VarChar(64)
+  targetEntityId   String?             @map("target_entity_id") @db.Uuid
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  importBatch ImportBatch   @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  importFile  ImportFile?   @relation(fields: [importFileId], references: [id], onDelete: Cascade)
+  errors      ImportError[]
+
+  @@unique([importBatchId, rowNumber])
+  @@index([importBatchId, status])
+  @@index([externalRowKey])
+  @@map("import_rows")
+}
+
+model ImportError {
+  id            String   @id @default(uuid()) @db.Uuid
+  importBatchId String   @map("import_batch_id") @db.Uuid
+  importRowId   String?  @map("import_row_id") @db.Uuid
+  errorCode     String   @map("error_code") @db.VarChar(64)
+  fieldName     String?  @map("field_name") @db.VarChar(128)
+  errorMessage  String   @map("error_message") @db.Text
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  importBatch ImportBatch @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  importRow   ImportRow?  @relation(fields: [importRowId], references: [id], onDelete: Cascade)
+
+  @@index([importBatchId])
+  @@index([importRowId])
+  @@map("import_errors")
+}
+
+model DataCorrection {
+  id              String           @id @default(uuid()) @db.Uuid
+  entityType      String           @map("entity_type") @db.VarChar(64)
+  entityId        String           @map("entity_id") @db.Uuid
+  fieldName       String           @map("field_name") @db.VarChar(128)
+  oldValueSummary String?          @map("old_value_summary") @db.Text
+  newValueSummary String           @map("new_value_summary") @db.Text
+  reason          String           @db.Text
+  sourceUrl       String?          @map("source_url") @db.VarChar(512)
+  status          CorrectionStatus @default(OPEN)
+  requestedBy     String?          @map("requested_by") @db.VarChar(128)
+  reviewedBy      String?          @map("reviewed_by") @db.VarChar(128)
+  appliedAt       DateTime?        @map("applied_at") @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([entityType, entityId, status])
+  @@map("data_corrections")
+}
+
+// ============================================================================
+// 10. PHASE 3: AUTHENTICATION, RBAC, STUDENTS, CONSENT & AUDIT ARCHITECTURE
+// ============================================================================
+
+enum AccountStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+  DELETION_PENDING
+}
+
+enum SessionStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+  COMPROMISED
+}
+
+enum TokenStatus {
+  ACTIVE
+  ROTATED
+  REVOKED
+  EXPIRED
+  REUSED_COMPROMISED
+}
+
+enum SecurityEventSeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum DeletionRequestStatus {
+  PENDING
+  APPROVED
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+  DENIED
+}
+
+enum ConsentType {
+  TERMS_OF_SERVICE
+  PRIVACY_POLICY
+  MARKETING_COMMUNICATION
+  DATA_PROCESSING
+}
+
+enum StudentExamQualificationStatus {
+  APPEARED
+  QUALIFIED
+  NOT_QUALIFIED
+  RESULT_AWAITED
+  ABSENT
+}
+
+enum AcademicRecordStatus {
+  IN_PROGRESS
+  COMPLETED
+  DISCONTINUED
+}
+
+enum GradingScaleType {
+  PERCENTAGE
+  CGPA_10
+  CGPA_4
+  LETTER_GRADE
+  PASS_FAIL
+}
+
+enum ProfileCompletionLevel {
+  INCOMPLETE
+  BASIC
+  INTERMEDIATE
+  COMPLETE
+}
+
+model Role {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String   @unique @db.VarChar(32)
+  name         String   @db.VarChar(64)
+  description  String?  @db.VarChar(255)
+  isSystemRole Boolean  @default(true) @map("is_system_role")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  users           User[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(96)
+  name        String   @db.VarChar(128)
+  module      String   @db.VarChar(64)
+  description String?  @db.VarChar(255)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  rolePermissions RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String   @id @default(uuid()) @db.Uuid
+  roleId       String   @map("role_id") @db.Uuid
+  permissionId String   @map("permission_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id                    String        @id @default(uuid()) @db.Uuid
+  email                 String?       @unique @db.VarChar(255)
+  mobileNumber          String?       @unique @map("mobile_number") @db.VarChar(20)
+  passwordHash          String?       @map("password_hash") @db.VarChar(512)
+  roleId                String        @map("role_id") @db.Uuid
+  accountStatus         AccountStatus @default(PENDING_VERIFICATION) @map("account_status")
+  mobileVerifiedAt      DateTime?     @map("mobile_verified_at") @db.Timestamptz(6)
+  emailVerifiedAt       DateTime?     @map("email_verified_at") @db.Timestamptz(6)
+  lastLoginAt           DateTime?     @map("last_login_at") @db.Timestamptz(6)
+  passwordChangedAt     DateTime?     @map("password_changed_at") @db.Timestamptz(6)
+  suspendedAt           DateTime?     @map("suspended_at") @db.Timestamptz(6)
+  suspensionReason      String?       @map("suspension_reason") @db.VarChar(512)
+  deactivatedAt         DateTime?     @map("deactivated_at") @db.Timestamptz(6)
+  deletionRequestedAt   DateTime?     @map("deletion_requested_at") @db.Timestamptz(6)
+  deletedAt             DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  mfaEnabled            Boolean       @default(false) @map("mfa_enabled")
+  mfaEnrolledAt         DateTime?     @map("mfa_enrolled_at") @db.Timestamptz(6)
+  mfaSecretEncrypted    String?       @map("mfa_secret_encrypted") @db.VarChar(512)
+  mfaRecoveryCodeHashes String[]      @default([]) @map("mfa_recovery_code_hashes")
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  role                  Role                     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  userProfile           UserProfile?
+  studentProfile        StudentProfile?
+  adminProfile          AdminProfile?
+  userPreference        UserPreference?
+  sessions              UserSession[]
+  refreshTokens         RefreshToken[]
+  emailVerifications    EmailVerification[]
+  passwordResetRequests PasswordResetRequest[]
+  loginAttempts         LoginAttempt[]
+  securityEvents        UserSecurityEvent[]
+  consents              UserConsent[]
+  deletionRequests      AccountDeletionRequest[]
+  actorAuditLogs        AuditLog[]               @relation("AuditActor")
+
+  @@index([accountStatus, roleId])
+  @@index([createdAt])
+  @@index([mobileVerifiedAt])
+  @@index([emailVerifiedAt])
+  @@map("users")
+}
+
+model UserProfile {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @unique @map("user_id") @db.Uuid
+  fullName          String    @map("full_name") @db.VarChar(160)
+  profileImageUrl   String?   @map("profile_image_url") @db.VarChar(512)
+  profileImageKey   String?   @map("profile_image_key") @db.VarChar(255)
+  dateOfBirth       DateTime? @map("date_of_birth") @db.Date
+  gender            String?   @db.VarChar(32)
+  preferredLanguage String?   @map("preferred_language") @db.VarChar(32)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([fullName])
+  @@map("user_profiles")
+}
+
+model StudentProfile {
+  id                      String                 @id @default(uuid()) @db.Uuid
+  userId                  String                 @unique @map("user_id") @db.Uuid
+  countryId               String?                @map("country_id") @db.Uuid
+  stateId                 String?                @map("state_id") @db.Uuid
+  districtId              String?                @map("district_id") @db.Uuid
+  cityId                  String?                @map("city_id") @db.Uuid
+  domicileStateId         String?                @map("domicile_state_id") @db.Uuid
+  postalCode              String?                @map("postal_code") @db.VarChar(12)
+  currentEducationLevelId String?                @map("current_education_level_id") @db.Uuid
+  highestQualificationId  String?                @map("highest_qualification_id") @db.Uuid
+  currentStreamId         String?                @map("current_stream_id") @db.Uuid
+  completionStatus        ProfileCompletionLevel @default(INCOMPLETE) @map("completion_status")
+  completionPercentage    Int                    @default(0) @map("completion_percentage")
+  completedSections       String[]               @default([]) @map("completed_sections")
+  pendingSections         String[]               @default([]) @map("pending_sections")
+  lastProfileUpdatedAt    DateTime?              @map("last_profile_updated_at") @db.Timestamptz(6)
+  createdAt               DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user                  User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country               Country?                    @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  state                 StateUnionTerritory?        @relation("StudentResidentialState", fields: [stateId], references: [id], onDelete: Restrict)
+  district              District?                   @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  city                  City?                       @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  domicileState         StateUnionTerritory?        @relation("StudentDomicileState", fields: [domicileStateId], references: [id], onDelete: Restrict)
+  currentEducationLevel EducationLevel?             @relation(fields: [currentEducationLevelId], references: [id], onDelete: Restrict)
+  highestQualification  Qualification?              @relation("StudentHighestQualification", fields: [highestQualificationId], references: [id], onDelete: Restrict)
+  currentStream         Stream?                     @relation("StudentCurrentStream", fields: [currentStreamId], references: [id], onDelete: Restrict)
+  educationHistories    StudentEducationHistory[]
+  educationPreference   StudentEducationPreference?
+  examinationRecords    StudentExaminationRecord[]
+  subDistrict           SubDistrict?                @relation(fields: [subDistrictId], references: [id])
+  subDistrictId         String?                     @db.Uuid
+  town                  Town?                       @relation(fields: [townId], references: [id])
+  townId                String?                     @db.Uuid
+  village               Village?                    @relation(fields: [villageId], references: [id])
+  villageId             String?                     @db.Uuid
+  postalArea            PostalArea?                 @relation(fields: [postalAreaId], references: [id])
+  postalAreaId          String?                     @db.Uuid
+
+  @@index([stateId, districtId])
+  @@index([currentEducationLevelId])
+  @@index([completionStatus, completionPercentage])
+  @@map("student_profiles")
+}
+
+model AdminProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  displayName String   @map("display_name") @db.VarChar(160)
+  designation String?  @db.VarChar(128)
+  department  String?  @db.VarChar(128)
+  notes       String?  @db.VarChar(512)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_profiles")
+}
+
+model StudentEducationHistory {
+  id                        String               @id @default(uuid()) @db.Uuid
+  studentProfileId          String               @map("student_profile_id") @db.Uuid
+  educationLevelId          String               @map("education_level_id") @db.Uuid
+  entryQualificationLevelId String?              @map("entry_qualification_level_id") @db.Uuid
+  institutionId             String?              @map("institution_id") @db.Uuid
+  customInstitutionName     String?              @map("custom_institution_name") @db.VarChar(255)
+  educationBoardId          String?              @map("education_board_id") @db.Uuid
+  customBoardName           String?              @map("custom_board_name") @db.VarChar(192)
+  universityId              String?              @map("university_id") @db.Uuid
+  customUniversityName      String?              @map("custom_university_name") @db.VarChar(255)
+  streamId                  String?              @map("stream_id") @db.Uuid
+  disciplineId              String?              @map("discipline_id") @db.Uuid
+  qualificationId           String?              @map("qualification_id") @db.Uuid
+  programmeId               String?              @map("programme_id") @db.Uuid
+  branchId                  String?              @map("branch_id") @db.Uuid
+  specialisationId          String?              @map("specialisation_id") @db.Uuid
+  subjectCombinationId      String?              @map("subject_combination_id") @db.Uuid
+  academicSessionId         String?              @map("academic_session_id") @db.Uuid
+  tradeOrCourseName         String?              @map("trade_or_course_name") @db.VarChar(255)
+  startYear                 Int?                 @map("start_year")
+  completionYear            Int?                 @map("completion_year")
+  completionStatus          AcademicRecordStatus @default(COMPLETED) @map("completion_status")
+  gradingScale              GradingScaleType     @default(PERCENTAGE) @map("grading_scale")
+  percentage                Decimal?             @db.Decimal(5, 2)
+  cgpa                      Decimal?             @db.Decimal(4, 2)
+  grade                     String?              @db.VarChar(32)
+  isHighestQualification    Boolean              @default(false) @map("is_highest_qualification")
+  createdAt                 DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile          StudentProfile           @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  educationLevel          EducationLevel           @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
+  entryQualificationLevel EntryQualificationLevel? @relation(fields: [entryQualificationLevelId], references: [id], onDelete: Restrict)
+  institution             EducationalInstitution?  @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  educationBoard          EducationBoard?          @relation(fields: [educationBoardId], references: [id], onDelete: Restrict)
+  university              University?              @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  stream                  Stream?                  @relation(fields: [streamId], references: [id], onDelete: Restrict)
+  discipline              Discipline?              @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+  qualification           Qualification?           @relation(fields: [qualificationId], references: [id], onDelete: Restrict)
+  programme               Programme?               @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  branch                  Branch?                  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  specialisation          Specialisation?          @relation(fields: [specialisationId], references: [id], onDelete: Restrict)
+  subjectCombination      SubjectCombination?      @relation(fields: [subjectCombinationId], references: [id], onDelete: Restrict)
+  academicSession         AcademicSession?         @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+
+  @@index([studentProfileId, educationLevelId])
+  @@index([studentProfileId, isHighestQualification])
+  @@map("student_education_histories")
+}
+
+model StudentEducationPreference {
+  id                      String   @id @default(uuid()) @db.Uuid
+  studentProfileId        String   @unique @map("student_profile_id") @db.Uuid
+  desiredEducationLevelId String?  @map("desired_education_level_id") @db.Uuid
+  minAnnualBudget         Decimal? @map("min_annual_budget") @db.Decimal(14, 2)
+  maxAnnualBudget         Decimal? @map("max_annual_budget") @db.Decimal(14, 2)
+  scholarshipInterest     Boolean  @default(false) @map("scholarship_interest")
+  hostelRequired          Boolean  @default(false) @map("hostel_required")
+  notes                   String?  @db.VarChar(512)
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile            StudentProfile                    @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  desiredEducationLevel     EducationLevel?                   @relation(fields: [desiredEducationLevelId], references: [id], onDelete: Restrict)
+  preferredStreams          StudentPreferredStream[]
+  preferredDisciplines      StudentPreferredDiscipline[]
+  preferredProgrammes       StudentPreferredProgramme[]
+  preferredQualifications   StudentPreferredQualification[]
+  preferredBranches         StudentPreferredBranch[]
+  preferredSpecialisations  StudentPreferredSpecialisation[]
+  preferredStates           StudentPreferredState[]
+  preferredDistricts        StudentPreferredDistrict[]
+  preferredCities           StudentPreferredCity[]
+  preferredInstitutions     StudentPreferredInstitution[]
+  preferredInstitutionTypes StudentPreferredInstitutionType[]
+  preferredOwnerships       StudentPreferredOwnership[]
+  preferredStudyModes       StudentPreferredStudyMode[]
+  preferredAdmissionMethods StudentPreferredAdmissionMethod[]
+
+  @@map("student_education_preferences")
+}
+
+model StudentPreferredStream {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  streamId     String   @map("stream_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  stream     Stream                     @relation(fields: [streamId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, streamId])
+  @@index([streamId])
+  @@map("student_preferred_streams")
+}
+
+model StudentPreferredDiscipline {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  disciplineId String   @map("discipline_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  discipline Discipline                 @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, disciplineId])
+  @@index([disciplineId])
+  @@map("student_preferred_disciplines")
+}
+
+model StudentPreferredProgramme {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  programmeId  String   @map("programme_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  programme  Programme                  @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, programmeId])
+  @@index([programmeId])
+  @@map("student_preferred_programmes")
+}
+
+model StudentPreferredQualification {
+  id              String   @id @default(uuid()) @db.Uuid
+  preferenceId    String   @map("preference_id") @db.Uuid
+  qualificationId String   @map("qualification_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference    StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  qualification Qualification              @relation(fields: [qualificationId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, qualificationId])
+  @@index([qualificationId])
+  @@map("student_preferred_qualifications")
+}
+
+model StudentPreferredBranch {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  branchId     String   @map("branch_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  branch     Branch                     @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, branchId])
+  @@index([branchId])
+  @@map("student_preferred_branches")
+}
+
+model StudentPreferredSpecialisation {
+  id               String   @id @default(uuid()) @db.Uuid
+  preferenceId     String   @map("preference_id") @db.Uuid
+  specialisationId String   @map("specialisation_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference     StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  specialisation Specialisation             @relation(fields: [specialisationId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, specialisationId])
+  @@index([specialisationId])
+  @@map("student_preferred_specialisations")
+}
+
+model StudentPreferredState {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  stateId      String   @map("state_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  state      StateUnionTerritory        @relation(fields: [stateId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, stateId])
+  @@index([stateId])
+  @@map("student_preferred_states")
+}
+
+model StudentPreferredDistrict {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  districtId   String   @map("district_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  district   District                   @relation(fields: [districtId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, districtId])
+  @@index([districtId])
+  @@map("student_preferred_districts")
+}
+
+model StudentPreferredCity {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  cityId       String   @map("city_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference    StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  city          City                       @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  subDistrict   SubDistrict?               @relation(fields: [subDistrictId], references: [id])
+  subDistrictId String?                    @db.Uuid
+  town          Town?                      @relation(fields: [townId], references: [id])
+  townId        String?                    @db.Uuid
+  village       Village?                   @relation(fields: [villageId], references: [id])
+  villageId     String?                    @db.Uuid
+  postalArea    PostalArea?                @relation(fields: [postalAreaId], references: [id])
+  postalAreaId  String?                    @db.Uuid
+
+  @@unique([preferenceId, cityId])
+  @@index([cityId])
+  @@map("student_preferred_cities")
+}
+
+model StudentPreferredInstitution {
+  id            String   @id @default(uuid()) @db.Uuid
+  preferenceId  String   @map("preference_id") @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference  StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  institution EducationalInstitution     @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, institutionId])
+  @@index([institutionId])
+  @@map("student_preferred_institutions")
+}
+
+model StudentPreferredInstitutionType {
+  id                String   @id @default(uuid()) @db.Uuid
+  preferenceId      String   @map("preference_id") @db.Uuid
+  institutionTypeId String   @map("institution_type_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference      StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  institutionType InstitutionType            @relation(fields: [institutionTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, institutionTypeId])
+  @@index([institutionTypeId])
+  @@map("student_preferred_institution_types")
+}
+
+model StudentPreferredOwnership {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  ownershipId  String   @map("ownership_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  ownership  InstitutionOwnership       @relation(fields: [ownershipId], references: [id], onDelete: Restrict)
+  district   District?                  @relation(fields: [districtId], references: [id])
+  districtId String?                    @db.Uuid
+
+  @@unique([preferenceId, ownershipId])
+  @@index([ownershipId])
+  @@map("student_preferred_ownerships")
+}
+
+model StudentPreferredStudyMode {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  studyModeId  String   @map("study_mode_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  studyMode  StudyMode                  @relation(fields: [studyModeId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, studyModeId])
+  @@index([studyModeId])
+  @@map("student_preferred_study_modes")
+}
+
+model StudentPreferredAdmissionMethod {
+  id                String   @id @default(uuid()) @db.Uuid
+  preferenceId      String   @map("preference_id") @db.Uuid
+  admissionMethodId String   @map("admission_method_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  preference      StudentEducationPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  admissionMethod AdmissionMethod            @relation(fields: [admissionMethodId], references: [id], onDelete: Restrict)
+
+  @@unique([preferenceId, admissionMethodId])
+  @@index([admissionMethodId])
+  @@map("student_preferred_admission_methods")
+}
+
+model StudentExaminationRecord {
+  id                    String                         @id @default(uuid()) @db.Uuid
+  studentProfileId      String                         @map("student_profile_id") @db.Uuid
+  examinationId         String?                        @map("examination_id") @db.Uuid
+  customExaminationName String?                        @map("custom_examination_name") @db.VarChar(192)
+  examinationCategoryId String?                        @map("examination_category_id") @db.Uuid
+  examinationSessionId  String?                        @map("examination_session_id") @db.Uuid
+  academicSessionId     String?                        @map("academic_session_id") @db.Uuid
+  academicYear          Int?                           @map("academic_year")
+  score                 Decimal?                       @db.Decimal(10, 4)
+  maxScore              Decimal?                       @map("max_score") @db.Decimal(10, 4)
+  scoreTypeId           String?                        @map("score_type_id") @db.Uuid
+  percentile            Decimal?                       @db.Decimal(6, 3)
+  rank                  Int?
+  rankTypeId            String?                        @map("rank_type_id") @db.Uuid
+  qualificationStatus   StudentExamQualificationStatus @default(APPEARED) @map("qualification_status")
+  attemptNumber         Int?                           @map("attempt_number")
+  examDate              DateTime?                      @map("exam_date") @db.Date
+  verificationStatus    VerificationStatus             @default(UNVERIFIED) @map("verification_status")
+  createdAt             DateTime                       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime                       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile      StudentProfile        @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  examination         Examination?          @relation(fields: [examinationId], references: [id], onDelete: Restrict)
+  examinationCategory ExaminationCategory?  @relation(fields: [examinationCategoryId], references: [id], onDelete: Restrict)
+  examinationSession  ExaminationSession?   @relation(fields: [examinationSessionId], references: [id], onDelete: Restrict)
+  academicSession     AcademicSession?      @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
+  scoreType           ExaminationScoreType? @relation(fields: [scoreTypeId], references: [id], onDelete: Restrict)
+  rankType            ExaminationRankType?  @relation(fields: [rankTypeId], references: [id], onDelete: Restrict)
+
+  @@index([studentProfileId, academicYear])
+  @@index([examinationId])
+  @@index([examinationCategoryId])
+  @@map("student_examination_records")
+}
+
+model UserSession {
+  id               String        @id @default(uuid()) @db.Uuid
+  userId           String        @map("user_id") @db.Uuid
+  status           SessionStatus @default(ACTIVE)
+  deviceName       String?       @map("device_name") @db.VarChar(128)
+  userAgent        String?       @map("user_agent") @db.VarChar(512)
+  ipAddressHash    String?       @map("ip_address_hash") @db.VarChar(64)
+  expiresAt        DateTime      @map("expires_at") @db.Timestamptz(6)
+  lastActivityAt   DateTime      @default(now()) @map("last_activity_at") @db.Timestamptz(6)
+  revokedAt        DateTime?     @map("revoked_at") @db.Timestamptz(6)
+  revokedBy        String?       @map("revoked_by") @db.Uuid
+  revocationReason String?       @map("revocation_reason") @db.VarChar(255)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId, status])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model RefreshToken {
+  id                String      @id @default(uuid()) @db.Uuid
+  sessionId         String      @map("session_id") @db.Uuid
+  userId            String      @map("user_id") @db.Uuid
+  tokenFamilyId     String      @map("token_family_id") @db.Uuid
+  tokenHash         String      @unique @map("token_hash") @db.VarChar(128)
+  status            TokenStatus @default(ACTIVE)
+  expiresAt         DateTime    @map("expires_at") @db.Timestamptz(6)
+  rotatedAt         DateTime?   @map("rotated_at") @db.Timestamptz(6)
+  revokedAt         DateTime?   @map("revoked_at") @db.Timestamptz(6)
+  replacedByTokenId String?     @map("replaced_by_token_id") @db.Uuid
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  session UserSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, status])
+  @@index([userId, tokenFamilyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model EmailVerification {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  email      String    @db.VarChar(255)
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(128)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("email_verifications")
+}
+
+model PasswordResetRequest {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  tokenHash       String    @unique @map("token_hash") @db.VarChar(128)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt      DateTime? @map("consumed_at") @db.Timestamptz(6)
+  requestedIpHash String?   @map("requested_ip_hash") @db.VarChar(64)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_requests")
+}
+
+model LoginAttempt {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  identifierHash String   @map("identifier_hash") @db.VarChar(64)
+  channel        String   @db.VarChar(48)
+  isSuccess      Boolean  @map("is_success")
+  failureReason  String?  @map("failure_reason") @db.VarChar(128)
+  ipAddressHash  String?  @map("ip_address_hash") @db.VarChar(64)
+  userAgent      String?  @map("user_agent") @db.VarChar(512)
+  correlationId  String?  @map("correlation_id") @db.VarChar(128)
+  attemptedAt    DateTime @default(now()) @map("attempted_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, attemptedAt])
+  @@index([identifierHash, attemptedAt])
+  @@map("login_attempts")
+}
+
+model UserSecurityEvent {
+  id            String                @id @default(uuid()) @db.Uuid
+  userId        String                @map("user_id") @db.Uuid
+  eventType     String                @map("event_type") @db.VarChar(64)
+  severity      SecurityEventSeverity @default(INFO)
+  description   String                @db.VarChar(512)
+  ipAddressHash String?               @map("ip_address_hash") @db.VarChar(64)
+  userAgent     String?               @map("user_agent") @db.VarChar(512)
+  correlationId String?               @map("correlation_id") @db.VarChar(128)
+  metadata      Json?
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([eventType, severity])
+  @@map("user_security_events")
+}
+
+model UserPreference {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @map("user_id") @db.Uuid
+  emailNotifications Boolean  @default(true) @map("email_notifications")
+  smsNotifications   Boolean  @default(true) @map("sms_notifications")
+  securityAlerts     Boolean  @default(true) @map("security_alerts")
+  marketingOptIn     Boolean  @default(false) @map("marketing_opt_in")
+  preferredLanguage  String   @default("en") @map("preferred_language") @db.VarChar(32)
+  timezone           String   @default("Asia/Kolkata") @db.VarChar(64)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model ConsentPolicyVersion {
+  id            String      @id @default(uuid()) @db.Uuid
+  consentType   ConsentType @map("consent_type")
+  version       String      @db.VarChar(32)
+  title         String      @db.VarChar(192)
+  summary       String      @db.Text
+  documentUrl   String?     @map("document_url") @db.VarChar(512)
+  isMandatory   Boolean     @default(true) @map("is_mandatory")
+  isActive      Boolean     @default(true) @map("is_active")
+  effectiveFrom DateTime    @map("effective_from") @db.Timestamptz(6)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  userConsents UserConsent[]
+
+  @@unique([consentType, version])
+  @@index([consentType, isActive])
+  @@map("consent_policy_versions")
+}
+
+model UserConsent {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  policyVersionId String    @map("policy_version_id") @db.Uuid
+  isGranted       Boolean   @map("is_granted")
+  acceptedAt      DateTime  @default(now()) @map("accepted_at") @db.Timestamptz(6)
+  withdrawnAt     DateTime? @map("withdrawn_at") @db.Timestamptz(6)
+  ipAddressHash   String?   @map("ip_address_hash") @db.VarChar(64)
+  userAgent       String?   @map("user_agent") @db.VarChar(512)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  policyVersion ConsentPolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, policyVersionId])
+  @@index([policyVersionId])
+  @@map("user_consents")
+}
+
+model AuditLog {
+  id             String       @id @default(uuid()) @db.Uuid
+  actorId        String?      @map("actor_id") @db.Uuid
+  actorRole      String?      @map("actor_role") @db.VarChar(32)
+  action         String       @db.VarChar(96)
+  targetEntity   String       @map("target_entity") @db.VarChar(96)
+  targetRecordId String?      @map("target_record_id") @db.VarChar(128)
+  outcome        AuditOutcome @default(SUCCESS)
+  correlationId  String?      @map("correlation_id") @db.VarChar(128)
+  statusBefore   String?      @map("status_before") @db.VarChar(64)
+  statusAfter    String?      @map("status_after") @db.VarChar(64)
+  metadata       Json?
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetEntity, targetRecordId])
+  @@map("audit_logs")
+}
+
+model AccountDeletionRequest {
+  id                 String                @id @default(uuid()) @db.Uuid
+  userId             String                @map("user_id") @db.Uuid
+  status             DeletionRequestStatus @default(PENDING)
+  reason             String?               @db.VarChar(512)
+  requestedAt        DateTime              @default(now()) @map("requested_at") @db.Timestamptz(6)
+  identityVerifiedAt DateTime?             @map("identity_verified_at") @db.Timestamptz(6)
+  reviewedBy         String?               @map("reviewed_by") @db.Uuid
+  reviewedAt         DateTime?             @map("reviewed_at") @db.Timestamptz(6)
+  reviewNotes        String?               @map("review_notes") @db.VarChar(512)
+  completedAt        DateTime?             @map("completed_at") @db.Timestamptz(6)
+  retentionUntil     DateTime?             @map("retention_until") @db.Timestamptz(6)
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@index([status, requestedAt])
+  @@map("account_deletion_requests")
+}

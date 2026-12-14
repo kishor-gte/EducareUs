@@ -1,0 +1,20 @@
+# Compiled output
+/dist
+/coverage
+/src/generated
+
+# Dependencies
+/node_modules
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+logs
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db

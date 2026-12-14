@@ -1,0 +1,3056 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/consent/policies": {
+      "get": {
+        "operationId": "ConsentController_getPolicies_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Active consent policy versions retrieved"
+          }
+        },
+        "summary": "List active terms, privacy, and consent policy versions",
+        "tags": [
+          "Consent & Privacy"
+        ]
+      }
+    },
+    "/api/v1/consent/me": {
+      "get": {
+        "operationId": "ConsentController_getMyConsents_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "User consent history retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get authenticated user consent acceptance history",
+        "tags": [
+          "Consent & Privacy"
+        ]
+      },
+      "patch": {
+        "operationId": "ConsentController_updateMyConsent_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User consent updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update or withdraw optional user consent",
+        "tags": [
+          "Consent & Privacy"
+        ]
+      }
+    },
+    "/api/v1/consent/deletion-request": {
+      "post": {
+        "operationId": "ConsentController_requestDeletion_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestAccountDeletionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account deletion request recorded"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Submit an account deletion request with identity confirmation",
+        "tags": [
+          "Consent & Privacy"
+        ]
+      }
+    },
+    "/api/v1/auth/register/student": {
+      "post": {
+        "operationId": "AuthController_registerStudent_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pending student account created and OTP dispatched"
+          }
+        },
+        "summary": "Register a new student account and dispatch mobile verification OTP",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/send": {
+      "post": {
+        "operationId": "AuthController_sendOtp_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP dispatch processed"
+          }
+        },
+        "summary": "Send OTP to a registered Indian mobile number",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/resend": {
+      "post": {
+        "operationId": "AuthController_resendOtp_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP resend processed"
+          }
+        },
+        "summary": "Resend OTP enforcing cooldown and send limits",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "operationId": "AuthController_verifyOtp_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account verified and authenticated"
+          }
+        },
+        "summary": "Verify mobile OTP, activate student account, and create session",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/student/login": {
+      "post": {
+        "operationId": "AuthController_studentLogin_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student authenticated successfully"
+          }
+        },
+        "summary": "Student login via email+password or mobile+password",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/student/login/otp": {
+      "post": {
+        "operationId": "AuthController_studentOtpLogin_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentOtpLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student authenticated via OTP"
+          }
+        },
+        "summary": "Student login via mobile number and OTP",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/admin/login": {
+      "post": {
+        "operationId": "AuthController_adminLogin_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Admin login processed"
+          }
+        },
+        "summary": "Administrator login (returns MFA challenge if MFA enabled; rejects non-admin accounts)",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/admin/mfa/verify": {
+      "post": {
+        "operationId": "AuthController_verifyAdminMfa_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminMfaVerifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Administrator MFA verified and session created"
+          }
+        },
+        "summary": "Verify administrator TOTP or single-use recovery code to complete login",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/admin/mfa/enroll": {
+      "post": {
+        "operationId": "AuthController_enrollAdminMfa_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "TOTP secret and otpauth URI generated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Initiate TOTP MFA enrolment for current administrator",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/admin/mfa/confirm": {
+      "post": {
+        "operationId": "AuthController_confirmAdminMfa_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminMfaConfirmDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MFA enabled and single-use recovery codes issued"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Confirm TOTP code to enable administrator MFA and issue recovery codes",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access and refresh credentials rotated"
+          }
+        },
+        "summary": "Rotate refresh credential atomically using HttpOnly cookie or body token",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Logged out of current session"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Revoke current session and clear refresh cookie",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutAll_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All active sessions revoked"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Revoke all active sessions across all devices",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/email/send-verification": {
+      "post": {
+        "operationId": "AuthController_sendEmailVerification_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Email verification processed"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Send verification email to authenticated user email",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/email/verify": {
+      "post": {
+        "operationId": "AuthController_verifyEmail_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email verified successfully"
+          }
+        },
+        "summary": "Verify email address using single-use token",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "operationId": "AuthController_forgotPassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset request accepted"
+          }
+        },
+        "summary": "Request password reset email (enumeration-safe)",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetPassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset completed"
+          }
+        },
+        "summary": "Reset password using single-use token and revoke active sessions",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/change-password": {
+      "post": {
+        "operationId": "AuthController_changePassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password updated successfully"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Change password for authenticated user",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_getMe_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Authenticated user summary retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get sanitized summary for currently authenticated user",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "operationId": "AuthController_listMySessions_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "User sessions retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List active and recent sessions for current user",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions/{id}": {
+      "delete": {
+        "operationId": "AuthController_revokeMySession_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session revoked"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Revoke a specific owned session",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/students/me": {
+      "get": {
+        "operationId": "StudentsController_getMyProfile_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Student profile retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get authenticated student full profile",
+        "tags": [
+          "Students"
+        ]
+      },
+      "patch": {
+        "operationId": "StudentsController_updateMyProfile_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student profile updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update authenticated student profile",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/profile-completion": {
+      "get": {
+        "operationId": "StudentsController_getProfileCompletion_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Profile completion evaluated dynamically"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Calculate pathway-aware student profile completion status",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/education": {
+      "get": {
+        "operationId": "StudentsController_listEducation_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Student academic history retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List authenticated student academic history records",
+        "tags": [
+          "Students"
+        ]
+      },
+      "post": {
+        "operationId": "StudentsController_addEducation_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentEducationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Academic history record created"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add a student academic history record",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/education/{id}": {
+      "patch": {
+        "operationId": "StudentsController_updateEducation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentEducationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Academic history record updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update an owned student academic history record",
+        "tags": [
+          "Students"
+        ]
+      },
+      "delete": {
+        "operationId": "StudentsController_deleteEducation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Academic history record deleted"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an owned student academic history record",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/preferences": {
+      "get": {
+        "operationId": "StudentsController_getPreferences_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Student educational preferences retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get authenticated student educational preferences",
+        "tags": [
+          "Students"
+        ]
+      },
+      "put": {
+        "operationId": "StudentsController_upsertPreferences_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertStudentPreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student educational preferences updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Replace authenticated student relational educational preferences",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/examinations": {
+      "get": {
+        "operationId": "StudentsController_listExaminations_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Student examination records retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List authenticated student examination records",
+        "tags": [
+          "Students"
+        ]
+      },
+      "post": {
+        "operationId": "StudentsController_addExamination_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentExaminationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student examination record created"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add a student examination record",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/examinations/{id}": {
+      "patch": {
+        "operationId": "StudentsController_updateExamination_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentExaminationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student examination record updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update an owned student examination record",
+        "tags": [
+          "Students"
+        ]
+      },
+      "delete": {
+        "operationId": "StudentsController_deleteExamination_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Student examination record deleted"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an owned student examination record",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/settings": {
+      "get": {
+        "operationId": "StudentsController_getSettings_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Student settings retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get student notification preferences and consent history",
+        "tags": [
+          "Students"
+        ]
+      },
+      "patch": {
+        "operationId": "StudentsController_updateSettings_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student settings updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update student notification and optional marketing settings",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/admin/me": {
+      "get": {
+        "operationId": "AdminController_getMyProfile_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Administrator profile retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get authenticated administrator profile",
+        "tags": [
+          "Administrator"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_updateMyProfile_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAdminProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Administrator profile updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update permitted administrator profile fields",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students": {
+      "get": {
+        "operationId": "AdminController_listStudents_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "default": "createdAt",
+              "example": "createdAt",
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "lastLoginAt",
+                "accountStatus",
+                "completionPercentage"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by full name, normalised email, or E.164 mobile",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_VERIFICATION",
+                "ACTIVE",
+                "SUSPENDED",
+                "DEACTIVATED",
+                "DELETION_PENDING"
+              ]
+            }
+          },
+          {
+            "name": "verificationStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "VERIFIED",
+                "MOBILE_VERIFIED",
+                "EMAIL_VERIFIED",
+                "UNVERIFIED"
+              ]
+            }
+          },
+          {
+            "name": "stateId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "educationLevelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "registeredFrom",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601 start date/time",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "registeredTo",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601 end date/time",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "profileCompletionStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INCOMPLETE",
+                "BASIC",
+                "INTERMEDIATE",
+                "COMPLETE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List registered students with server-side filtering and pagination",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}": {
+      "get": {
+        "operationId": "AdminController_getStudentDetail_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "View full non-sensitive student account details",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/education": {
+      "get": {
+        "operationId": "AdminController_getStudentEducation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "View student academic history records",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/preferences": {
+      "get": {
+        "operationId": "AdminController_getStudentPreferences_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "View student educational preferences",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/examinations": {
+      "get": {
+        "operationId": "AdminController_getStudentExaminations_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "View student examination records",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/suspend": {
+      "post": {
+        "operationId": "AdminController_suspendStudent_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Suspend a student account and revoke all active sessions",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/reactivate": {
+      "post": {
+        "operationId": "AdminController_reactivateStudent_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactivateStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Reactivate a suspended or deactivated student",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/revoke-sessions": {
+      "post": {
+        "operationId": "AdminController_revokeStudentSessions_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeStudentSessionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Revoke all active sessions for a student",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/roles": {
+      "get": {
+        "operationId": "AdminController_listRoles_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List system roles and assigned permissions",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/permissions": {
+      "get": {
+        "operationId": "AdminController_listPermissions_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all platform permissions",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "operationId": "AdminController_listAuditLogs_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "default": "createdAt",
+              "example": "createdAt",
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "action",
+                "outcome",
+                "targetEntity"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 96,
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetEntity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 96,
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SUCCESS",
+                "FAILURE",
+                "DENIED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Query administrative and security audit logs",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/security-events": {
+      "get": {
+        "operationId": "AdminController_listSecurityEvents_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "default": "createdAt",
+              "example": "createdAt",
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "eventType",
+                "severity"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INFO",
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Query user account security events",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/deletion-requests": {
+      "get": {
+        "operationId": "AdminController_listDeletionRequests_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "default": "requestedAt",
+              "example": "createdAt",
+              "type": "string",
+              "enum": [
+                "requestedAt",
+                "status"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "COMPLETED",
+                "REJECTED",
+                "CANCELLED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List account deletion requests",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/deletion-requests/{id}/review": {
+      "post": {
+        "operationId": "AdminController_reviewDeletionRequest_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDeletionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Approve, reject, or complete/anonymise an account deletion request",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/dashboard/statistics": {
+      "get": {
+        "operationId": "AdminController_getDashboardStatistics_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Retrieve dynamic Phase 3 student & account statistics computed from PostgreSQL",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_getHealth_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Service health overview including dependency statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get overall service and dependency health status",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_getLive_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Application process is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness probe confirming process responsiveness",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "HealthController_getReady_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Application and all critical dependencies are ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One or more critical dependencies are unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Readiness probe verifying PostgreSQL and Redis connectivity",
+        "tags": [
+          "Health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "EducareUs API",
+    "description": "EducareUs Enterprise Backend API — Nationwide Indian Education Discovery, Career Guidance, Entrance Examinations & Admission Counselling Platform",
+    "version": "v1",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Service liveness, readiness, and dependency health probes"
+    },
+    {
+      "name": "Authentication & Sessions",
+      "description": "Student & admin authentication, OTP verification, MFA, email verification, password reset, and session lifecycle"
+    },
+    {
+      "name": "Students",
+      "description": "Student self-service profile, academic history, educational preferences, examinations, completion, and settings"
+    },
+    {
+      "name": "Administrator",
+      "description": "Protected administrative profile, student governance, RBAC visibility, audit logs, security events, and dynamic statistics"
+    },
+    {
+      "name": "Consent & Privacy",
+      "description": "Policy versions, consent tracking, withdrawal, and account deletion requests"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "JWT-auth": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "name": "Authorization",
+        "description": "Enter JWT access token obtained from login or registration",
+        "in": "header"
+      },
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "educareus_refresh_token",
+        "description": "HttpOnly refresh credential cookie used on /auth/refresh and /auth/logout"
+      }
+    },
+    "schemas": {
+      "UpdateConsentDto": {
+        "type": "object",
+        "properties": {
+          "consentType": {
+            "type": "string",
+            "enum": [
+              "TERMS_OF_SERVICE",
+              "PRIVACY_POLICY",
+              "MARKETING_COMMUNICATION",
+              "DATA_PROCESSING"
+            ],
+            "example": "MARKETING_COMMUNICATION"
+          },
+          "isGranted": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "consentType",
+          "isGranted"
+        ]
+      },
+      "RequestAccountDeletionDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Optional reason for account deletion request",
+            "maxLength": 500
+          },
+          "password": {
+            "type": "string",
+            "description": "Current password for identity verification when password auth is enabled"
+          }
+        }
+      },
+      "RegisterStudentDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Aarav Sharma",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "mobileNumber": {
+            "type": "string",
+            "description": "10-digit Indian mobile number or E.164 +91 number",
+            "example": "9876543210"
+          },
+          "email": {
+            "type": "string",
+            "example": "aarav.sharma@example.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "8-128 chars with uppercase, lowercase, numeric, and special characters",
+            "example": "Educare@2026!"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "example": "Educare@2026!"
+          },
+          "termsAccepted": {
+            "type": "boolean",
+            "example": true
+          },
+          "privacyAccepted": {
+            "type": "boolean",
+            "example": true
+          },
+          "marketingOptIn": {
+            "type": "boolean",
+            "description": "Optional marketing consent (never preselected)",
+            "default": false
+          }
+        },
+        "required": [
+          "fullName",
+          "mobileNumber",
+          "password",
+          "confirmPassword",
+          "termsAccepted",
+          "privacyAccepted"
+        ]
+      },
+      "SendOtpDto": {
+        "type": "object",
+        "properties": {
+          "mobileNumber": {
+            "type": "string",
+            "example": "9876543210"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "registration",
+              "login",
+              "mobile_verification",
+              "recovery"
+            ],
+            "example": "login"
+          }
+        },
+        "required": [
+          "mobileNumber",
+          "purpose"
+        ]
+      },
+      "VerifyOtpDto": {
+        "type": "object",
+        "properties": {
+          "mobileNumber": {
+            "type": "string",
+            "example": "9876543210"
+          },
+          "otp": {
+            "type": "string",
+            "example": "123456"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "registration",
+              "mobile_verification",
+              "recovery"
+            ],
+            "example": "registration"
+          },
+          "deviceName": {
+            "type": "string",
+            "example": "Chrome on Windows"
+          }
+        },
+        "required": [
+          "mobileNumber",
+          "otp",
+          "purpose"
+        ]
+      },
+      "StudentLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "aarav.sharma@example.com"
+          },
+          "mobileNumber": {
+            "type": "string",
+            "example": "9876543210"
+          },
+          "password": {
+            "type": "string",
+            "example": "Educare@2026!"
+          },
+          "deviceName": {
+            "type": "string",
+            "example": "Chrome on Windows"
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "StudentOtpLoginDto": {
+        "type": "object",
+        "properties": {
+          "mobileNumber": {
+            "type": "string",
+            "example": "9876543210"
+          },
+          "otp": {
+            "type": "string",
+            "example": "123456"
+          },
+          "deviceName": {
+            "type": "string",
+            "example": "Android Mobile"
+          }
+        },
+        "required": [
+          "mobileNumber",
+          "otp"
+        ]
+      },
+      "AdminLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@educareus.in"
+          },
+          "password": {
+            "type": "string",
+            "example": "StrongAdminPass@2026!"
+          },
+          "deviceName": {
+            "type": "string",
+            "example": "Admin Workstation"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "AdminMfaVerifyDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string",
+            "description": "Short-lived MFA challenge token from admin login"
+          },
+          "totpCode": {
+            "type": "string",
+            "example": "654321"
+          },
+          "recoveryCode": {
+            "type": "string",
+            "example": "A1B2C-3D4E5"
+          },
+          "deviceName": {
+            "type": "string",
+            "example": "Admin Workstation"
+          }
+        },
+        "required": [
+          "challengeToken"
+        ]
+      },
+      "AdminMfaConfirmDto": {
+        "type": "object",
+        "properties": {
+          "totpCode": {
+            "type": "string",
+            "example": "654321"
+          }
+        },
+        "required": [
+          "totpCode"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Refresh token (optional if transmitted via HttpOnly refresh cookie)"
+          }
+        }
+      },
+      "VerifyEmailDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Single-use email verification token"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "aarav.sharma@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Single-use password reset token"
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "NewStrongPass@2026!"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "example": "NewStrongPass@2026!"
+          }
+        },
+        "required": [
+          "token",
+          "newPassword",
+          "confirmPassword"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "example": "Educare@2026!"
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "NewStrongPass@2026!"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "example": "NewStrongPass@2026!"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword",
+          "confirmPassword"
+        ]
+      },
+      "UpdateStudentProfileDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Aarav Sharma"
+          },
+          "profileImageUrl": {
+            "type": "string",
+            "example": "https://cdn.educareus.in/avatars/sample.png"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "example": "2007-05-14"
+          },
+          "gender": {
+            "type": "string",
+            "example": "MALE"
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "example": "en"
+          },
+          "countryId": {
+            "type": "string"
+          },
+          "stateId": {
+            "type": "string"
+          },
+          "districtId": {
+            "type": "string"
+          },
+          "cityId": {
+            "type": "string"
+          },
+          "domicileStateId": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string",
+            "example": "560001"
+          },
+          "currentEducationLevelId": {
+            "type": "string"
+          },
+          "highestQualificationId": {
+            "type": "string"
+          },
+          "currentStreamId": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateStudentEducationDto": {
+        "type": "object",
+        "properties": {
+          "educationLevelId": {
+            "type": "string",
+            "description": "EducationLevel UUID from Phase 2 reference data"
+          },
+          "entryQualificationLevelId": {
+            "type": "string"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "customInstitutionName": {
+            "type": "string",
+            "example": "National Public School, Bengaluru"
+          },
+          "educationBoardId": {
+            "type": "string"
+          },
+          "customBoardName": {
+            "type": "string",
+            "example": "CBSE"
+          },
+          "universityId": {
+            "type": "string"
+          },
+          "customUniversityName": {
+            "type": "string"
+          },
+          "streamId": {
+            "type": "string"
+          },
+          "disciplineId": {
+            "type": "string"
+          },
+          "qualificationId": {
+            "type": "string"
+          },
+          "programmeId": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "specialisationId": {
+            "type": "string"
+          },
+          "subjectCombinationId": {
+            "type": "string"
+          },
+          "academicSessionId": {
+            "type": "string"
+          },
+          "tradeOrCourseName": {
+            "type": "string",
+            "example": "Electrician (NCVT) / PUC Science PCMB"
+          },
+          "startYear": {
+            "type": "number",
+            "example": 2023
+          },
+          "completionYear": {
+            "type": "number",
+            "example": 2025
+          },
+          "completionStatus": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "COMPLETED",
+              "DISCONTINUED"
+            ],
+            "default": "COMPLETED"
+          },
+          "gradingScale": {
+            "type": "string",
+            "enum": [
+              "PERCENTAGE",
+              "CGPA_10",
+              "CGPA_4",
+              "LETTER_GRADE",
+              "PASS_FAIL"
+            ],
+            "default": "PERCENTAGE"
+          },
+          "percentage": {
+            "type": "number",
+            "example": 92.4
+          },
+          "cgpa": {
+            "type": "number",
+            "example": 9.1
+          },
+          "grade": {
+            "type": "string",
+            "example": "A1"
+          },
+          "isHighestQualification": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "educationLevelId"
+        ]
+      },
+      "UpdateStudentEducationDto": {
+        "type": "object",
+        "properties": {
+          "educationLevelId": {
+            "type": "string"
+          },
+          "entryQualificationLevelId": {
+            "type": "string"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "customInstitutionName": {
+            "type": "string"
+          },
+          "educationBoardId": {
+            "type": "string"
+          },
+          "customBoardName": {
+            "type": "string"
+          },
+          "universityId": {
+            "type": "string"
+          },
+          "customUniversityName": {
+            "type": "string"
+          },
+          "streamId": {
+            "type": "string"
+          },
+          "disciplineId": {
+            "type": "string"
+          },
+          "qualificationId": {
+            "type": "string"
+          },
+          "programmeId": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "specialisationId": {
+            "type": "string"
+          },
+          "subjectCombinationId": {
+            "type": "string"
+          },
+          "academicSessionId": {
+            "type": "string"
+          },
+          "tradeOrCourseName": {
+            "type": "string"
+          },
+          "startYear": {
+            "type": "number"
+          },
+          "completionYear": {
+            "type": "number"
+          },
+          "completionStatus": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "COMPLETED",
+              "DISCONTINUED"
+            ]
+          },
+          "gradingScale": {
+            "type": "string",
+            "enum": [
+              "PERCENTAGE",
+              "CGPA_10",
+              "CGPA_4",
+              "LETTER_GRADE",
+              "PASS_FAIL"
+            ]
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "cgpa": {
+            "type": "number"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "isHighestQualification": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpsertStudentPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "desiredEducationLevelId": {
+            "type": "string"
+          },
+          "minAnnualBudget": {
+            "type": "number",
+            "example": 50000
+          },
+          "maxAnnualBudget": {
+            "type": "number",
+            "example": 250000
+          },
+          "scholarshipInterest": {
+            "type": "boolean",
+            "default": false
+          },
+          "hostelRequired": {
+            "type": "boolean",
+            "default": false
+          },
+          "notes": {
+            "type": "string"
+          },
+          "preferredStreamIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredDisciplineIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredProgrammeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredQualificationIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredBranchIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredSpecialisationIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredStateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredDistrictIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredCityIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredInstitutionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredInstitutionTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredOwnershipIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredStudyModeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredAdmissionMethodIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CreateStudentExaminationDto": {
+        "type": "object",
+        "properties": {
+          "examinationId": {
+            "type": "string",
+            "description": "Reference to populated Examination master table when available"
+          },
+          "customExaminationName": {
+            "type": "string",
+            "example": "JEE Main 2026"
+          },
+          "examinationCategoryId": {
+            "type": "string"
+          },
+          "examinationSessionId": {
+            "type": "string"
+          },
+          "academicSessionId": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "number",
+            "example": 2026
+          },
+          "score": {
+            "type": "number",
+            "example": 245
+          },
+          "maxScore": {
+            "type": "number",
+            "example": 300
+          },
+          "scoreTypeId": {
+            "type": "string"
+          },
+          "percentile": {
+            "type": "number",
+            "example": 98.45
+          },
+          "rank": {
+            "type": "number",
+            "example": 14250
+          },
+          "rankTypeId": {
+            "type": "string"
+          },
+          "qualificationStatus": {
+            "type": "string",
+            "enum": [
+              "APPEARED",
+              "QUALIFIED",
+              "NOT_QUALIFIED",
+              "RESULT_AWAITED",
+              "ABSENT"
+            ],
+            "default": "APPEARED"
+          },
+          "attemptNumber": {
+            "type": "number",
+            "example": 1
+          },
+          "examDate": {
+            "type": "string",
+            "example": "2026-04-08"
+          }
+        }
+      },
+      "UpdateStudentExaminationDto": {
+        "type": "object",
+        "properties": {
+          "examinationId": {
+            "type": "string"
+          },
+          "customExaminationName": {
+            "type": "string"
+          },
+          "examinationCategoryId": {
+            "type": "string"
+          },
+          "examinationSessionId": {
+            "type": "string"
+          },
+          "academicSessionId": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "number"
+          },
+          "score": {
+            "type": "number"
+          },
+          "maxScore": {
+            "type": "number"
+          },
+          "scoreTypeId": {
+            "type": "string"
+          },
+          "percentile": {
+            "type": "number"
+          },
+          "rank": {
+            "type": "number"
+          },
+          "rankTypeId": {
+            "type": "string"
+          },
+          "qualificationStatus": {
+            "type": "string",
+            "enum": [
+              "APPEARED",
+              "QUALIFIED",
+              "NOT_QUALIFIED",
+              "RESULT_AWAITED",
+              "ABSENT"
+            ]
+          },
+          "attemptNumber": {
+            "type": "number"
+          },
+          "examDate": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateStudentSettingsDto": {
+        "type": "object",
+        "properties": {
+          "emailNotifications": {
+            "type": "boolean"
+          },
+          "smsNotifications": {
+            "type": "boolean"
+          },
+          "securityAlerts": {
+            "type": "boolean"
+          },
+          "marketingOptIn": {
+            "type": "boolean"
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "example": "en"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Kolkata"
+          }
+        }
+      },
+      "UpdateAdminProfileDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "designation": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "profileImageUrl": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "maxLength": 32
+          }
+        }
+      },
+      "SuspendStudentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ReactivateStudentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      },
+      "RevokeStudentSessionsDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          }
+        }
+      },
+      "ReviewDeletionRequestDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "COMPLETE"
+            ]
+          },
+          "reviewNotes": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "LivenessResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "service": {
+            "type": "string",
+            "example": "EducareUs"
+          },
+          "version": {
+            "type": "string",
+            "example": "0.0.1"
+          },
+          "uptimeSeconds": {
+            "type": "number",
+            "example": 42.15
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-11T06:30:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "version",
+          "uptimeSeconds",
+          "timestamp"
+        ]
+      },
+      "DependencyStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          },
+          "latencyMs": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "HealthDependenciesDto": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "$ref": "#/components/schemas/DependencyStatusDto"
+          },
+          "redis": {
+            "$ref": "#/components/schemas/DependencyStatusDto"
+          }
+        },
+        "required": [
+          "database",
+          "redis"
+        ]
+      },
+      "ReadinessResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "example": "ok"
+          },
+          "service": {
+            "type": "string",
+            "example": "EducareUs"
+          },
+          "version": {
+            "type": "string",
+            "example": "0.0.1"
+          },
+          "uptimeSeconds": {
+            "type": "number",
+            "example": 42.15
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-11T06:30:00.000Z"
+          },
+          "dependencies": {
+            "$ref": "#/components/schemas/HealthDependenciesDto"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "version",
+          "uptimeSeconds",
+          "timestamp",
+          "dependencies"
+        ]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "statusCode": {
+            "type": "number",
+            "example": 503
+          },
+          "code": {
+            "type": "string",
+            "example": "SERVICE_UNAVAILABLE"
+          },
+          "message": {
+            "type": "string",
+            "example": "One or more critical dependencies are unavailable"
+          },
+          "errors": {
+            "example": [],
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "correlationId": {
+            "type": "string",
+            "example": "8d9b8f30-1c4f-4e6d-9f6b-1a2b3c4d5e6f"
+          }
+        },
+        "required": [
+          "success",
+          "statusCode",
+          "code",
+          "message",
+          "errors",
+          "correlationId"
+        ]
+      }
+    }
+  }
+}

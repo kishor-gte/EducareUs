@@ -1,0 +1,86 @@
+name: educareus
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: educareus-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-educareus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-educareus_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-educareus_dev}
+      TZ: Asia/Kolkata
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - educareus_postgres_data:/var/lib/postgresql/data
+      - ./backend/scripts/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-educareus} -d ${POSTGRES_DB:-educareus_dev}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - educareus-internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: educareus-redis
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+    volumes:
+      - educareus_redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - educareus-internal
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: educareus-backend
+    restart: unless-stopped
+    profiles:
+      - app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-educareus}:${POSTGRES_PASSWORD:-educareus_dev_password}@postgres:5432/${POSTGRES_DB:-educareus_dev}?schema=public
+      REDIS_URL: redis://redis:6379
+    ports:
+      - '127.0.0.1:4000:4000'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4000/api/v1/health/live || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - educareus-internal
+
+volumes:
+  educareus_postgres_data:
+    name: educareus_postgres_data
+  educareus_redis_data:
+    name: educareus_redis_data
+
+networks:
+  educareus-internal:
+    name: educareus_internal
+    driver: bridge
