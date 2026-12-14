@@ -1918,10 +1918,13 @@ export class StudentsService {
       );
     }
     if (file.size > 5 * 1024 * 1024) {
-      throw new AppException('Image size must not exceed the permitted limit.', {
-        statusCode: HttpStatus.BAD_REQUEST,
-        code: ErrorCode.VALIDATION_ERROR,
-      });
+      throw new AppException(
+        'Image size must not exceed the permitted limit.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
     }
 
     const dir = path.join(process.cwd(), 'uploads', 'students', userId);

@@ -362,7 +362,12 @@ export class StudentsController {
   async uploadProfilePhoto(
     @CurrentUser() user: AuthenticatedUser,
     @UploadedFile()
-    file: { mimetype: string; size: number; buffer: Buffer; originalname: string },
+    file: {
+      mimetype: string;
+      size: number;
+      buffer: Buffer;
+      originalname: string;
+    },
     @CorrelationId() correlationId: string,
   ) {
     return this.studentsService.uploadProfilePhoto(

@@ -12,7 +12,6 @@ import {
   Edit3,
   Plus,
   Save,
-  ShieldCheck,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -342,98 +341,110 @@ export function StudentProfileWizard() {
     const up = (u.userProfile as Record<string, unknown> | undefined) ?? {};
     const draftData = (d?.data ?? {}) as Record<string, unknown>;
 
-    setFullName(
-      String(up.fullName ?? draftData.fullName ?? user?.profile?.fullName ?? ''),
-    );
-    const rawDob = up.dateOfBirth
-      ? String(up.dateOfBirth).slice(0, 10)
-      : String(draftData.dateOfBirth ?? '');
-    setDateOfBirth(rawDob);
-    setGender(String(up.gender ?? draftData.gender ?? ''));
-    setPreferredLanguage(
-      String(up.preferredLanguage ?? draftData.preferredLanguage ?? 'en'),
-    );
-    setNationality(String(draftData.nationality ?? 'Indian'));
-    setProfileImageUrl(
-      String(up.profileImageUrl ?? draftData.profileImageUrl ?? ''),
-    );
+    queueMicrotask(() => {
+      setFullName(
+        String(
+          up.fullName ?? draftData.fullName ?? user?.profile?.fullName ?? '',
+        ),
+      );
+      const rawDob = up.dateOfBirth
+        ? String(up.dateOfBirth).slice(0, 10)
+        : String(draftData.dateOfBirth ?? '');
+      setDateOfBirth(rawDob);
+      setGender(String(up.gender ?? draftData.gender ?? ''));
+      setPreferredLanguage(
+        String(up.preferredLanguage ?? draftData.preferredLanguage ?? 'en'),
+      );
+      setNationality(String(draftData.nationality ?? 'Indian'));
+      setProfileImageUrl(
+        String(up.profileImageUrl ?? draftData.profileImageUrl ?? ''),
+      );
 
-    setCountryId(String(p.countryId ?? draftData.countryId ?? ''));
-    setStateId(String(p.stateId ?? draftData.stateId ?? ''));
-    setDistrictId(String(p.districtId ?? draftData.districtId ?? ''));
-    setSubDistrictId(String(p.subDistrictId ?? draftData.subDistrictId ?? ''));
-    setCityId(String(p.cityId ?? draftData.cityId ?? ''));
-    setPostalCode(String(p.postalCode ?? draftData.postalCode ?? ''));
-    setDomicileStateId(
-      String(p.domicileStateId ?? draftData.domicileStateId ?? ''),
-    );
-    setReservationCategory(String(draftData.reservationCategory ?? ''));
-    setPwdStatus(String(draftData.pwdStatus ?? 'NO'));
+      setCountryId(String(p.countryId ?? draftData.countryId ?? ''));
+      setStateId(String(p.stateId ?? draftData.stateId ?? ''));
+      setDistrictId(String(p.districtId ?? draftData.districtId ?? ''));
+      setSubDistrictId(String(p.subDistrictId ?? draftData.subDistrictId ?? ''));
+      setCityId(String(p.cityId ?? draftData.cityId ?? ''));
+      setPostalCode(String(p.postalCode ?? draftData.postalCode ?? ''));
+      setDomicileStateId(
+        String(p.domicileStateId ?? draftData.domicileStateId ?? ''),
+      );
+      setReservationCategory(String(draftData.reservationCategory ?? ''));
+      setPwdStatus(String(draftData.pwdStatus ?? 'NO'));
 
-    setCurrentEducationLevelId(
-      String(
-        p.currentEducationLevelId ?? draftData.currentEducationLevelId ?? '',
-      ),
-    );
-    setHighestQualificationId(
-      String(
-        p.highestQualificationId ?? draftData.highestQualificationId ?? '',
-      ),
-    );
-    setCurrentStreamId(
-      String(p.currentStreamId ?? draftData.currentStreamId ?? ''),
-    );
-    setCurrentInstitutionName(String(draftData.currentInstitutionName ?? ''));
-    setCurrentBoardOrUniversity(
-      String(draftData.currentBoardOrUniversity ?? ''),
-    );
-    setCurrentClassYearSemester(
-      String(draftData.currentClassYearSemester ?? ''),
-    );
-    setCurrentAcademicYear(String(draftData.currentAcademicYear ?? '2026-27'));
-    setCurrentEducationStatus(
-      String(draftData.currentEducationStatus ?? 'PURSUING'),
-    );
-    setExpectedCompletionYear(String(draftData.expectedCompletionYear ?? ''));
+      setCurrentEducationLevelId(
+        String(
+          p.currentEducationLevelId ?? draftData.currentEducationLevelId ?? '',
+        ),
+      );
+      setHighestQualificationId(
+        String(
+          p.highestQualificationId ?? draftData.highestQualificationId ?? '',
+        ),
+      );
+      setCurrentStreamId(
+        String(p.currentStreamId ?? draftData.currentStreamId ?? ''),
+      );
+      setCurrentInstitutionName(String(draftData.currentInstitutionName ?? ''));
+      setCurrentBoardOrUniversity(
+        String(draftData.currentBoardOrUniversity ?? ''),
+      );
+      setCurrentClassYearSemester(
+        String(draftData.currentClassYearSemester ?? ''),
+      );
+      setCurrentAcademicYear(
+        String(draftData.currentAcademicYear ?? '2026-27'),
+      );
+      setCurrentEducationStatus(
+        String(draftData.currentEducationStatus ?? 'PURSUING'),
+      );
+      setExpectedCompletionYear(
+        String(draftData.expectedCompletionYear ?? ''),
+      );
 
-    if (d) {
-      setNoPreviousAcademicRecords(Boolean(d.noPreviousAcademicRecords));
-      setNoEntranceExamsYet(Boolean(d.noEntranceExamsYet));
-      setLastSavedAt(d.lastSavedAt ?? null);
-    }
+      if (d) {
+        setNoPreviousAcademicRecords(Boolean(d.noPreviousAcademicRecords));
+        setNoEntranceExamsYet(Boolean(d.noEntranceExamsYet));
+        setLastSavedAt(d.lastSavedAt ?? null);
+      }
+    });
   }, [profileQuery.data, draftQuery.data, user]);
 
   useEffect(() => {
     const prefs = prefsQuery.data;
     const draftData = (draftQuery.data?.data ?? {}) as Record<string, unknown>;
-    if (prefs) {
-      setDesiredEducationLevelId(prefs.desiredEducationLevelId ?? '');
-      setPreferredStreamIds(prefs.preferredStreamIds ?? []);
-      setPreferredStateIds(prefs.preferredStateIds ?? []);
-      setMinAnnualBudget(
-        prefs.minAnnualBudget != null ? String(prefs.minAnnualBudget) : '',
-      );
-      setMaxAnnualBudget(
-        prefs.maxAnnualBudget != null ? String(prefs.maxAnnualBudget) : '',
-      );
-      setHostelRequired(Boolean(prefs.hostelRequired));
-      setScholarshipInterest(Boolean(prefs.scholarshipInterest));
-    }
-    if (draftData.preferredCourse) {
-      setPreferredCourse(String(draftData.preferredCourse));
-    }
-    if (draftData.preferredInstitutionType) {
-      setPreferredInstitutionType(String(draftData.preferredInstitutionType));
-    }
-    if (draftData.intendedAdmissionYear) {
-      setIntendedAdmissionYear(String(draftData.intendedAdmissionYear));
-    }
-    if (draftData.careerInterests) {
-      setCareerInterests(String(draftData.careerInterests));
-    }
-    if (draftData.counsellingInterest !== undefined) {
-      setCounsellingInterest(Boolean(draftData.counsellingInterest));
-    }
+    queueMicrotask(() => {
+      if (prefs) {
+        setDesiredEducationLevelId(prefs.desiredEducationLevelId ?? '');
+        setPreferredStreamIds(prefs.preferredStreamIds ?? []);
+        setPreferredStateIds(prefs.preferredStateIds ?? []);
+        setMinAnnualBudget(
+          prefs.minAnnualBudget != null ? String(prefs.minAnnualBudget) : '',
+        );
+        setMaxAnnualBudget(
+          prefs.maxAnnualBudget != null ? String(prefs.maxAnnualBudget) : '',
+        );
+        setHostelRequired(Boolean(prefs.hostelRequired));
+        setScholarshipInterest(Boolean(prefs.scholarshipInterest));
+      }
+      if (draftData.preferredCourse) {
+        setPreferredCourse(String(draftData.preferredCourse));
+      }
+      if (draftData.preferredInstitutionType) {
+        setPreferredInstitutionType(
+          String(draftData.preferredInstitutionType),
+        );
+      }
+      if (draftData.intendedAdmissionYear) {
+        setIntendedAdmissionYear(String(draftData.intendedAdmissionYear));
+      }
+      if (draftData.careerInterests) {
+        setCareerInterests(String(draftData.careerInterests));
+      }
+      if (draftData.counsellingInterest !== undefined) {
+        setCounsellingInterest(Boolean(draftData.counsellingInterest));
+      }
+    });
   }, [prefsQuery.data, draftQuery.data]);
 
   // Determine initial step from URL query, draft, or first incomplete section
@@ -441,27 +452,29 @@ export function StudentProfileWizard() {
     if (stepInitialized) return;
     const stepParam = searchParams.get('step');
     const sectionParam = searchParams.get('section');
-    if (stepParam && Number(stepParam) >= 1 && Number(stepParam) <= 7) {
-      setStep(Number(stepParam));
-      setStepInitialized(true);
-      return;
-    }
-    if (sectionParam && SECTION_PARAM_TO_STEP[sectionParam]) {
-      setStep(SECTION_PARAM_TO_STEP[sectionParam]);
-      setStepInitialized(true);
-      return;
-    }
-    if (completionQuery.data) {
-      if (completionQuery.data.completionPercentage === 100) {
-        setStep(7);
-      } else if (draftQuery.data?.lastStep) {
-        setStep(draftQuery.data.lastStep);
-      } else if (completionQuery.data.pendingSections.length > 0) {
-        const firstPending = completionQuery.data.pendingSections[0];
-        setStep(SECTION_PARAM_TO_STEP[firstPending] ?? 1);
+    queueMicrotask(() => {
+      if (stepParam && Number(stepParam) >= 1 && Number(stepParam) <= 7) {
+        setStep(Number(stepParam));
+        setStepInitialized(true);
+        return;
       }
-      setStepInitialized(true);
-    }
+      if (sectionParam && SECTION_PARAM_TO_STEP[sectionParam]) {
+        setStep(SECTION_PARAM_TO_STEP[sectionParam]);
+        setStepInitialized(true);
+        return;
+      }
+      if (completionQuery.data) {
+        if (completionQuery.data.completionPercentage === 100) {
+          setStep(7);
+        } else if (draftQuery.data?.lastStep) {
+          setStep(draftQuery.data.lastStep);
+        } else if (completionQuery.data.pendingSections.length > 0) {
+          const firstPending = completionQuery.data.pendingSections[0];
+          setStep(SECTION_PARAM_TO_STEP[firstPending] ?? 1);
+        }
+        setStepInitialized(true);
+      }
+    });
   }, [searchParams, completionQuery.data, draftQuery.data, stepInitialized]);
 
   // Auto-calculate percentage in Step 4 when marks obtained & max marks are entered
@@ -477,7 +490,9 @@ export function StudentProfileWizard() {
       obtained >= 0 &&
       obtained <= max
     ) {
-      setEduPercentage(((obtained / max) * 100).toFixed(2));
+      queueMicrotask(() => {
+        setEduPercentage(((obtained / max) * 100).toFixed(2));
+      });
     }
   }, [eduMarksObtained, eduMaxMarks]);
 

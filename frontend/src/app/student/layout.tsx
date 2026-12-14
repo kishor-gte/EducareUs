@@ -10,10 +10,8 @@ import {
   Compass,
   FileCheck2,
   GitCompare,
-  GraduationCap,
   LayoutDashboard,
   Shield,
-  SlidersHorizontal,
   User,
 } from 'lucide-react';
 import {
