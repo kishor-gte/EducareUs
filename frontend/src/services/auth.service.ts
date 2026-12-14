@@ -1,4 +1,8 @@
-import { apiData, setAccessToken } from '@/lib/api-client';
+import {
+  apiData,
+  refreshAccessToken,
+  setAccessToken,
+} from '@/lib/api-client';
 import type {
   AuthSessionResponse,
   AuthUserSummary,
@@ -170,22 +174,9 @@ export const authService = {
     return data;
   },
 
-  async refresh(): Promise<{ accessToken: string; sessionId: string } | null> {
-    try {
-      const data = await apiData<{ accessToken: string; sessionId: string }>(
-        '/auth/refresh',
-        {
-          method: 'POST',
-          body: JSON.stringify({}),
-          skipAuthRefresh: true,
-        },
-      );
-      setAccessToken(data.accessToken);
-      return data;
-    } catch {
-      setAccessToken(null);
-      return null;
-    }
+  async refresh(): Promise<{ accessToken: string } | null> {
+    const token = await refreshAccessToken();
+    return token ? { accessToken: token } : null;
   },
 
   async logout(): Promise<void> {

@@ -4,17 +4,66 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Building2,
   CheckCircle2,
   Circle,
+  Compass,
   FileCheck2,
   GraduationCap,
+  Landmark,
+  MapPin,
+  ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   User,
 } from 'lucide-react';
-import { Badge, Card } from '@/components/ui/card';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { useAuth } from '@/providers/auth-provider';
+import { discoveryService } from '@/services/discovery.service';
 import { studentService } from '@/services/student.service';
+
+const SECTION_META: Record<
+  string,
+  { label: string; step: number; hint: string }
+> = {
+  account_verification: {
+    label: 'Account Verification',
+    step: 1,
+    hint: 'Mobile & email verified',
+  },
+  basic_info: {
+    label: 'Basic Information',
+    step: 1,
+    hint: 'Personal details & language',
+  },
+  location: {
+    label: 'Location & Domicile',
+    step: 2,
+    hint: 'State, district & domicile',
+  },
+  current_education: {
+    label: 'Current Education',
+    step: 3,
+    hint: 'Current level & institution',
+  },
+  academic_history: {
+    label: 'Academic History',
+    step: 4,
+    hint: 'Past qualifications & marks',
+  },
+  examination_records: {
+    label: 'Examination Records',
+    step: 5,
+    hint: 'Entrance exams & participation',
+  },
+  education_preferences: {
+    label: 'Education Preferences',
+    step: 6,
+    hint: 'Streams, budget & goals',
+  },
+};
 
 export default function StudentDashboardPage() {
   const { user } = useAuth();
@@ -22,6 +71,11 @@ export default function StudentDashboardPage() {
   const completionQuery = useQuery({
     queryKey: ['student-completion'],
     queryFn: () => studentService.getProfileCompletion(),
+  });
+
+  const draftQuery = useQuery({
+    queryKey: ['student-profile-draft'],
+    queryFn: () => studentService.getProfileDraft(),
   });
 
   const educationQuery = useQuery({
@@ -39,14 +93,38 @@ export default function StudentDashboardPage() {
     queryFn: () => studentService.getPreferences(),
   });
 
+  const institutionsPreviewQuery = useQuery({
+    queryKey: ['dashboard-institutions-preview'],
+    queryFn: () => discoveryService.listInstitutions({ limit: 2, page: 1 }),
+  });
+
+  const universitiesPreviewQuery = useQuery({
+    queryKey: ['dashboard-universities-preview'],
+    queryFn: () => discoveryService.listUniversities(),
+  });
+
+  const programmesPreviewQuery = useQuery({
+    queryKey: ['dashboard-programmes-preview'],
+    queryFn: () => discoveryService.listProgrammes({}),
+  });
+
+  const examsPublicPreviewQuery = useQuery({
+    queryKey: ['dashboard-exams-preview'],
+    queryFn: () => discoveryService.listExaminations({}),
+  });
+
   if (completionQuery.isLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-24 w-full" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
+      <div className="w-full max-w-[1440px] space-y-6">
+        <Skeleton className="h-44 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Skeleton className="h-36 rounded-2xl" />
+          <Skeleton className="h-36 rounded-2xl" />
+          <Skeleton className="h-36 rounded-2xl" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <Skeleton className="h-72 lg:col-span-7 rounded-2xl" />
+          <Skeleton className="h-72 lg:col-span-5 rounded-2xl" />
         </div>
       </div>
     );
@@ -62,188 +140,645 @@ export default function StudentDashboardPage() {
   }
 
   const completion = completionQuery.data;
+  const percentage = completion?.completionPercentage ?? 0;
+  const isComplete = percentage === 100;
+  const completedSections = completion?.completedSections ?? [];
+  const pendingSections = completion?.pendingSections ?? [];
+  const totalSections = completedSections.length + pendingSections.length;
+
   const educationCount = educationQuery.data?.length ?? 0;
   const examCount = examsQuery.data?.length ?? 0;
   const prefs = prefsQuery.data;
+  const draft = draftQuery.data;
+  const draftData = (draft?.data ?? {}) as Record<string, unknown>;
+  const examParticipation = draftData.examParticipation as string | undefined;
+  const noExamsOptOut =
+    Boolean(draft?.noEntranceExamsYet) || examParticipation === 'NO';
+  const preparingForExam = examParticipation === 'PREPARING';
+  const noPrevAcademics = Boolean(draft?.noPreviousAcademicRecords);
+
+  const ringRadius = 34;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference - (percentage / 100) * ringCircumference;
+
+  const miniRadius = 20;
+  const miniCircumference = 2 * Math.PI * miniRadius;
+  const miniOffset =
+    miniCircumference - (percentage / 100) * miniCircumference;
 
   return (
-    <div className="space-y-5 max-w-6xl">
-      {/* Welcome Banner */}
-      <Card className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-[var(--color-text)]">
-              Welcome back, {user?.profile?.fullName ?? 'Student'}
-            </h2>
-            <Badge variant={user?.mobileVerified ? 'success' : 'warning'}>
-              {user?.mobileVerified
-                ? 'Verified Account'
-                : 'Verification Pending'}
-            </Badge>
+    <div className="w-full max-w-[1440px] space-y-6">
+      {/* 1. Personalised Welcome Hero */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 p-6 sm:p-7 text-white shadow-sm">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-28 -bottom-20 h-52 w-52 rounded-full bg-violet-400/20 blur-2xl"
+        />
+
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/20">
+                {user?.mobileVerified ? (
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                )}
+                {user?.mobileVerified
+                  ? 'Verified Account'
+                  : 'Verification Pending'}
+              </span>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-950/35 text-indigo-100 border border-white/10">
+                {isComplete
+                  ? 'Profile 100% Ready'
+                  : `${pendingSections.length} Section(s) Pending`}
+              </span>
+            </div>
+
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+                Welcome back, {user?.profile?.fullName ?? 'Student'}
+              </h2>
+              <p className="mt-1 text-sm text-indigo-100/90 leading-relaxed">
+                {isComplete
+                  ? 'Your student profile is complete. Explore verified institutions, courses, and entrance pathways tailored to your goals.'
+                  : (completion?.recommendedNextAction ??
+                    'Complete your 7-step academic profile to unlock personalised college and pathway guidance.')}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/student/profile"
+                className="inline-flex items-center gap-2 h-10 px-4 text-sm font-semibold rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 shadow-xs transition-all"
+              >
+                {isComplete ? 'View / Edit Profile' : 'Complete Profile'}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/colleges"
+                className="inline-flex items-center gap-1.5 h-10 px-4 text-sm font-medium rounded-xl bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-colors"
+              >
+                Explore Colleges
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            {completion?.recommendedNextAction ??
-              'Keep your academic history and preferences updated for accurate guidance.'}
-          </p>
+
+          {/* Right Frosted Progress Widget */}
+          <div className="flex items-center gap-4 rounded-2xl bg-white/12 backdrop-blur-sm border border-white/20 px-5 py-4 shrink-0 self-start lg:self-center">
+            <div className="relative h-20 w-20 flex items-center justify-center">
+              <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80">
+                <circle
+                  cx="40"
+                  cy="40"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.22)"
+                  strokeWidth="7"
+                />
+                <circle
+                  cx="40"
+                  cy="40"
+                  r={ringRadius}
+                  fill="none"
+                  stroke={isComplete ? '#34D399' : '#FFFFFF'}
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                  className="transition-all duration-500"
+                />
+              </svg>
+              <span className="absolute text-base font-bold text-white">
+                {percentage}%
+              </span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-medium uppercase tracking-wider text-indigo-100">
+                Profile Readiness
+              </p>
+              <p className="text-base font-semibold text-white">
+                {completion?.completionStatus ?? 'INCOMPLETE'}
+              </p>
+              <p className="text-xs text-indigo-100/90">
+                {completedSections.length} of {totalSections || 7} sections
+                complete
+              </p>
+            </div>
+          </div>
         </div>
-        <Link
-          href="/student/profile"
-          className="inline-flex items-center gap-1.5 h-9 px-4 text-sm font-medium rounded-md bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shrink-0"
-        >
-          {completion?.completionPercentage === 100
-            ? 'View / Edit Profile'
-            : 'Complete Profile'}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </Card>
+      </section>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-[var(--color-text-secondary)]">
-              Profile Completion
-            </p>
-            <User className="h-4 w-4 text-[var(--color-primary)]" />
+      {/* 2. Metric Cards Row */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Profile Completion Card */}
+        <div className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:border-indigo-300 hover:shadow-sm transition-all min-w-0 overflow-hidden">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                <User className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Profile Completion</span>
+              </span>
+              <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
+                <span className="text-2xl sm:text-3xl font-bold text-slate-900">
+                  {percentage}%
+                </span>
+                <span
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                    isComplete
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {completion?.completionStatus ?? 'INCOMPLETE'}
+                </span>
+              </div>
+            </div>
+            <div className="relative h-12 w-12 flex items-center justify-center shrink-0">
+              <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48">
+                <circle
+                  cx="24"
+                  cy="24"
+                  r={miniRadius}
+                  fill="none"
+                  stroke="#EEF2FF"
+                  strokeWidth="5"
+                />
+                <circle
+                  cx="24"
+                  cy="24"
+                  r={miniRadius}
+                  fill="none"
+                  stroke="#4F46E5"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray={miniCircumference}
+                  strokeDashoffset={miniOffset}
+                />
+              </svg>
+            </div>
           </div>
-          <p className="mt-2 text-2xl font-bold text-[var(--color-text)]">
-            {completion?.completionPercentage ?? 0}%
-          </p>
-          <div className="mt-2 h-1.5 w-full rounded-full bg-[var(--color-surface-secondary)] overflow-hidden">
-            <div
-              className="h-full bg-[var(--color-primary)] rounded-full transition-all"
-              style={{ width: `${completion?.completionPercentage ?? 0}%` }}
-            />
-          </div>
-          <p className="mt-1.5 text-xs text-[var(--color-text-secondary)]">
-            Status: {completion?.completionStatus ?? 'INCOMPLETE'}
-          </p>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-[var(--color-text-secondary)]">
-              Academic Records
-            </p>
-            <GraduationCap className="h-4 w-4 text-[var(--color-secondary)]" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-[var(--color-text)]">
-            {educationCount}
+          <p className="mt-3 text-xs text-slate-500">
+            {isComplete
+              ? 'All required sections verified and saved.'
+              : (completion?.recommendedNextAction ??
+                'Finish pending profile sections.')}
           </p>
           <Link
-            href="/student/education"
-            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline"
+            href="/student/profile"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
           >
-            Manage academic history →
+            {isComplete ? 'Review profile details' : 'Continue profile setup'}
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-        </Card>
+        </div>
 
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-[var(--color-text-secondary)]">
-              Examination Records
-            </p>
-            <FileCheck2 className="h-4 w-4 text-[var(--color-primary)]" />
+        {/* Academic History Card */}
+        <div className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:border-sky-300 hover:shadow-sm transition-all">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-sky-700">
+                <GraduationCap className="h-3.5 w-3.5" />
+                Academic Records
+              </span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-3xl font-bold text-slate-900">
+                  {educationCount}
+                </span>
+                {noPrevAcademics && educationCount === 0 && (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">
+                    First Qualification
+                  </span>
+                )}
+              </div>
+            </div>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-100">
+              <GraduationCap className="h-5 w-5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-[var(--color-text)]">
-            {examCount}
+          <p className="mt-3 text-xs text-slate-500">
+            {educationCount > 0
+              ? `${educationCount} qualification record(s) saved in your academic history.`
+              : noPrevAcademics
+                ? 'Marked as pursuing your first relevant qualification.'
+                : 'Add Class 10, 12/PUC, diploma, or degree records.'}
           </p>
           <Link
-            href="/student/examinations"
-            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline"
+            href="/student/profile?step=4"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-800"
           >
-            Manage exam records →
+            Manage academic history
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-        </Card>
-      </div>
+        </div>
 
-      {/* Profile Sections & Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="p-5 space-y-3">
-          <h3 className="text-[15px] font-semibold text-[var(--color-text)]">
-            Profile Checklist
-          </h3>
-          <div className="space-y-2">
-            {(completion?.completedSections ?? []).map((sec) => (
-              <Link
-                key={sec}
-                href={`/student/profile?section=${sec}`}
-                className="flex items-center gap-2 text-xs text-[var(--color-success)] hover:underline"
-              >
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span className="capitalize">{sec.replace(/_/g, ' ')}</span>
-              </Link>
-            ))}
-            {(completion?.pendingSections ?? []).map((sec) => (
-              <Link
-                key={sec}
-                href={`/student/profile?section=${sec}`}
-                className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:underline"
-              >
-                <Circle className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" />
-                <span className="capitalize">{sec.replace(/_/g, ' ')}</span>
-              </Link>
-            ))}
+        {/* Examination Records Card */}
+        <div className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:border-emerald-300 hover:shadow-sm transition-all">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                <FileCheck2 className="h-3.5 w-3.5" />
+                Examination Records
+              </span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-3xl font-bold text-slate-900">
+                  {examCount}
+                </span>
+                {examCount === 0 && noExamsOptOut && (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                    Not Appeared
+                  </span>
+                )}
+                {examCount === 0 && preparingForExam && (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                    Preparing
+                  </span>
+                )}
+              </div>
+            </div>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+              <FileCheck2 className="h-5 w-5" />
+            </span>
           </div>
-        </Card>
+          <p className="mt-3 text-xs text-slate-500">
+            {examCount > 0
+              ? `${examCount} entrance examination record(s) saved.`
+              : noExamsOptOut
+                ? 'Saved as not appeared for any entrance exam yet.'
+                : preparingForExam
+                  ? 'Marked as preparing for an upcoming entrance exam.'
+                  : 'Add entrance exam attempts or update participation status.'}
+          </p>
+          <Link
+            href="/student/profile?step=5"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+          >
+            Manage exam records
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </section>
 
-        <Card className="p-5 space-y-3">
-          <h3 className="text-[15px] font-semibold text-[var(--color-text)]">
-            Quick Actions &amp; Preferences
-          </h3>
-          <div className="text-xs text-[var(--color-text-secondary)] space-y-1">
-            <p>
-              Scholarship Interest:{' '}
-              <span className="font-medium text-[var(--color-text)]">
-                {prefs?.scholarshipInterest ? 'Yes' : 'Not set'}
+      {/* 3. Main Bento Grid: Profile Readiness Checklist + Quick Actions & Preferences */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Profile Readiness Checklist */}
+        <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Profile Checklist
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Click any section to review or update your saved details.
+                </p>
+              </div>
+              <span
+                className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                  isComplete
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                }`}
+              >
+                {completedSections.length}/{totalSections || 7} Completed
               </span>
-            </p>
-            <p>
-              Hostel Required:{' '}
-              <span className="font-medium text-[var(--color-text)]">
-                {prefs?.hostelRequired ? 'Yes' : 'No'}
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {completedSections.map((sec) => {
+                const meta = SECTION_META[sec] ?? {
+                  label: sec.replace(/_/g, ' '),
+                  step: 1,
+                  hint: 'Completed',
+                };
+                return (
+                  <Link
+                    key={sec}
+                    href={`/student/profile?section=${sec}`}
+                    className="group flex items-center justify-between gap-3 p-3 rounded-xl border border-emerald-200/70 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-300 transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CheckCircle2 className="h-4.5 w-4.5 shrink-0 text-emerald-600" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-slate-900 truncate capitalize">
+                          {meta.label}
+                        </p>
+                        <p className="text-[11px] text-slate-500 truncate">
+                          {meta.hint}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-emerald-600 opacity-60 group-hover:translate-x-0.5 group-hover:opacity-100 transition-all" />
+                  </Link>
+                );
+              })}
+
+              {pendingSections.map((sec) => {
+                const meta = SECTION_META[sec] ?? {
+                  label: sec.replace(/_/g, ' '),
+                  step: 1,
+                  hint: 'Pending',
+                };
+                return (
+                  <Link
+                    key={sec}
+                    href={`/student/profile?section=${sec}`}
+                    className="group flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-indigo-50/60 hover:border-indigo-300 transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Circle className="h-4.5 w-4.5 shrink-0 text-amber-500" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-slate-900 truncate capitalize">
+                          {meta.label}
+                        </p>
+                        <p className="text-[11px] text-amber-700 truncate">
+                          Pending — Click to complete
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" />
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {isComplete && (
+            <div className="rounded-xl bg-emerald-50 border border-emerald-200/80 px-4 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs text-emerald-900">
+                <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+                <span>
+                  All mandatory profile sections are verified and up to date.
+                </span>
+              </div>
+              <Link
+                href="/student/profile?step=7"
+                className="text-xs font-semibold text-emerald-700 hover:underline shrink-0"
+              >
+                View Summary
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Quick Actions & Preferences Column */}
+        <div className="lg:col-span-5 flex flex-col gap-5">
+          {/* Quick Actions */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs space-y-3.5">
+            <h3 className="text-base font-semibold text-slate-900">
+              Quick Actions
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link
+                href="/student/profile?step=4"
+                className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                  <GraduationCap className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900">
+                    Add Academic Record
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Marks, CGPA &amp; board
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href="/student/profile?step=5"
+                className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                  <FileCheck2 className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900">
+                    Add Exam Record
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    NEET, JEE, KCET &amp; more
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href="/student/profile?step=6"
+                className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                  <SlidersHorizontal className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900">
+                    Update Preferences
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Courses, budget &amp; hostel
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href="/pathways"
+                className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600 group-hover:bg-violet-600 group-hover:text-white transition-colors">
+                  <Compass className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900">
+                    Explore Education
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Post-10th &amp; 12th pathways
+                  </p>
+                </div>
+              </Link>
+            </div>
+          </div>
+
+          {/* Education Preferences Summary */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs space-y-3 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Education Preferences
+              </h3>
+              <Link
+                href="/student/profile?step=6"
+                className="text-xs font-semibold text-indigo-600 hover:underline"
+              >
+                Edit
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
+                <span className="text-slate-400">Course:</span>
+                <span className="font-medium text-slate-900">
+                  {String(
+                    draftData.preferredCourse ??
+                      prefs?.notes ??
+                      'Not set',
+                  )}
+                </span>
               </span>
-            </p>
-            {prefs?.minAnnualBudget != null &&
-              prefs?.maxAnnualBudget != null && (
-                <p>
-                  Annual Budget Range:{' '}
-                  <span className="font-medium text-[var(--color-text)]">
-                    ₹{Number(prefs.minAnnualBudget).toLocaleString('en-IN')} – ₹
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
+                <span className="text-slate-400">Admission Year:</span>
+                <span className="font-medium text-slate-900">
+                  {String(draftData.intendedAdmissionYear ?? 'Not set')}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
+                <span className="text-slate-400">Scholarship:</span>
+                <span className="font-medium text-slate-900">
+                  {prefs?.scholarshipInterest ? 'Interested' : 'Not set'}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
+                <span className="text-slate-400">Hostel:</span>
+                <span className="font-medium text-slate-900">
+                  {prefs?.hostelRequired ? 'Required' : 'No'}
+                </span>
+              </span>
+              {prefs?.minAnnualBudget != null &&
+                prefs?.maxAnnualBudget != null && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200/70 text-xs text-indigo-800 font-medium">
+                    Budget: ₹
+                    {Number(prefs.minAnnualBudget).toLocaleString('en-IN')} – ₹
                     {Number(prefs.maxAnnualBudget).toLocaleString('en-IN')}
                   </span>
-                </p>
-              )}
+                )}
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 pt-2">
-            <Link
-              href="/student/profile?step=4"
-              className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)]"
-            >
-              + Add Academic Record
-            </Link>
-            <Link
-              href="/student/profile?step=5"
-              className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)]"
-            >
-              + Add Exam Record
-            </Link>
-            <Link
-              href="/student/profile?step=6"
-              className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] inline-flex items-center gap-1"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              Update Preferences
-            </Link>
-            <Link
-              href="/pathways"
-              className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)]"
-            >
-              Explore Education
-            </Link>
+        </div>
+      </section>
+
+      {/* 4. Educational Discovery Hub */}
+      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-semibold text-slate-900">
+              Educational Discovery
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Jump directly to verified colleges, universities, programmes, and
+              entrance examinations.
+            </p>
           </div>
-        </Card>
-      </div>
+          <Link
+            href="/colleges"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline shrink-0"
+          >
+            Browse full directory
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              title: 'Explore Colleges',
+              href: '/colleges',
+              count: institutionsPreviewQuery.data?.total ?? 0,
+              label: 'Verified institutions',
+              icon: Building2,
+              accent: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+            },
+            {
+              title: 'Explore Universities',
+              href: '/universities',
+              count: universitiesPreviewQuery.data?.length ?? 0,
+              label: 'Published universities',
+              icon: Landmark,
+              accent: 'bg-violet-50 text-violet-600 border-violet-100',
+            },
+            {
+              title: 'Explore Courses',
+              href: '/courses',
+              count: programmesPreviewQuery.data?.length ?? 0,
+              label: 'Active programmes',
+              icon: BookOpen,
+              accent: 'bg-sky-50 text-sky-600 border-sky-100',
+            },
+            {
+              title: 'Explore Examinations',
+              href: '/exams',
+              count: examsPublicPreviewQuery.data?.length ?? 0,
+              label: 'Published exams',
+              icon: FileCheck2,
+              accent: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group rounded-xl border border-slate-200/90 p-4 hover:border-indigo-300 hover:shadow-xs transition-all flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl border ${item.accent}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-indigo-600 transition-colors" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {item.count} {item.label}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        {(institutionsPreviewQuery.data?.items.length ?? 0) > 0 && (
+          <div className="pt-2 border-t border-slate-100">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+              Verified Institution Highlights
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {institutionsPreviewQuery.data?.items.map((inst) => (
+                <Link
+                  key={inst.id}
+                  href={`/colleges/${inst.slug}`}
+                  className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-indigo-300 transition-all"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 truncate group-hover:text-indigo-700">
+                      {inst.canonicalName}
+                    </p>
+                    <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                      {[inst.district?.name, inst.state?.name]
+                        .filter(Boolean)
+                        .join(', ') || 'India'}
+                      {inst.institutionType?.name
+                        ? ` • ${inst.institutionType.name}`
+                        : ''}
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold text-indigo-600 shrink-0">
+                    View →
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

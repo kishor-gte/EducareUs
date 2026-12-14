@@ -47,7 +47,7 @@ const NO_REFRESH_PATHS = [
   '/auth/otp/verify',
 ];
 
-async function refreshAccessToken(): Promise<string | null> {
+export async function refreshAccessToken(): Promise<string | null> {
   if (refreshInFlight) {
     return refreshInFlight;
   }
