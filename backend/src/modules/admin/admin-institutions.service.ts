@@ -1,9 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import {
-  AppException,
-  createPaginatedResult,
-  ErrorCode,
-} from '../../common';
+import { AppException, createPaginatedResult, ErrorCode } from '../../common';
 import {
   AuditOutcome,
   type Prisma,
@@ -39,28 +35,30 @@ export class AdminInstitutionsService {
   ) {}
 
   async getLookups() {
-    const [institutionTypes, ownerships, countries, states] = await Promise.all([
-      this.prisma.institutionType.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-        select: { id: true, code: true, name: true },
-      }),
-      this.prisma.institutionOwnership.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-        select: { id: true, code: true, name: true },
-      }),
-      this.prisma.country.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-        select: { id: true, iso2: true, name: true },
-      }),
-      this.prisma.stateUnionTerritory.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-        select: { id: true, code: true, name: true, countryId: true },
-      }),
-    ]);
+    const [institutionTypes, ownerships, countries, states] = await Promise.all(
+      [
+        this.prisma.institutionType.findMany({
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+          select: { id: true, code: true, name: true },
+        }),
+        this.prisma.institutionOwnership.findMany({
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+          select: { id: true, code: true, name: true },
+        }),
+        this.prisma.country.findMany({
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+          select: { id: true, iso2: true, name: true },
+        }),
+        this.prisma.stateUnionTerritory.findMany({
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+          select: { id: true, code: true, name: true, countryId: true },
+        }),
+      ],
+    );
 
     return { institutionTypes, ownerships, countries, states };
   }
@@ -72,14 +70,22 @@ export class AdminInstitutionsService {
 
     const where: Prisma.EducationalInstitutionWhereInput = {
       ...(query.stateId ? { stateId: query.stateId } : {}),
-      ...(query.institutionTypeId ? { institutionTypeId: query.institutionTypeId } : {}),
+      ...(query.institutionTypeId
+        ? { institutionTypeId: query.institutionTypeId }
+        : {}),
       ...(query.ownershipId ? { ownershipId: query.ownershipId } : {}),
-      ...(query.verificationStatus ? { verificationStatus: query.verificationStatus } : {}),
-      ...(query.publicationStatus ? { publicationStatus: query.publicationStatus } : {}),
+      ...(query.verificationStatus
+        ? { verificationStatus: query.verificationStatus }
+        : {}),
+      ...(query.publicationStatus
+        ? { publicationStatus: query.publicationStatus }
+        : {}),
       ...(query.search
         ? {
             OR: [
-              { canonicalName: { contains: query.search, mode: 'insensitive' } },
+              {
+                canonicalName: { contains: query.search, mode: 'insensitive' },
+              },
               { shortName: { contains: query.search, mode: 'insensitive' } },
               { slug: { contains: query.search, mode: 'insensitive' } },
             ],
@@ -98,7 +104,9 @@ export class AdminInstitutionsService {
           institutionType: { select: { id: true, code: true, name: true } },
           ownership: { select: { id: true, code: true, name: true } },
           state: { select: { id: true, code: true, name: true } },
-          parentUniversity: { select: { id: true, name: true, shortName: true } },
+          parentUniversity: {
+            select: { id: true, name: true, shortName: true },
+          },
         },
       }),
     ]);
@@ -111,7 +119,9 @@ export class AdminInstitutionsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const slug = dto.slug ? toSlug(dto.slug) : `${toSlug(dto.canonicalName)}-${Date.now().toString(36)}`;
+    const slug = dto.slug
+      ? toSlug(dto.slug)
+      : `${toSlug(dto.canonicalName)}-${Date.now().toString(36)}`;
     const created = await this.prisma.educationalInstitution.create({
       data: {
         canonicalName: dto.canonicalName.trim(),
@@ -124,7 +134,8 @@ export class AdminInstitutionsService {
         parentUniversityId: dto.parentUniversityId ?? null,
         establishedYear: dto.establishedYear ?? null,
         universityStatus: dto.universityStatus ?? 'NON_UNIVERSITY',
-        isInstituteOfNationalImportance: dto.isInstituteOfNationalImportance ?? false,
+        isInstituteOfNationalImportance:
+          dto.isInstituteOfNationalImportance ?? false,
         description: dto.description?.trim() || null,
       },
       include: {
@@ -153,7 +164,9 @@ export class AdminInstitutionsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const existing = await this.prisma.educationalInstitution.findUnique({ where: { id } });
+    const existing = await this.prisma.educationalInstitution.findUnique({
+      where: { id },
+    });
     if (!existing) {
       throw new AppException('Institution not found', {
         statusCode: HttpStatus.NOT_FOUND,
@@ -164,12 +177,22 @@ export class AdminInstitutionsService {
     const updated = await this.prisma.educationalInstitution.update({
       where: { id },
       data: {
-        ...(dto.canonicalName !== undefined ? { canonicalName: dto.canonicalName.trim() } : {}),
-        ...(dto.shortName !== undefined ? { shortName: dto.shortName.trim() || null } : {}),
-        ...(dto.institutionTypeId !== undefined ? { institutionTypeId: dto.institutionTypeId } : {}),
-        ...(dto.ownershipId !== undefined ? { ownershipId: dto.ownershipId } : {}),
+        ...(dto.canonicalName !== undefined
+          ? { canonicalName: dto.canonicalName.trim() }
+          : {}),
+        ...(dto.shortName !== undefined
+          ? { shortName: dto.shortName.trim() || null }
+          : {}),
+        ...(dto.institutionTypeId !== undefined
+          ? { institutionTypeId: dto.institutionTypeId }
+          : {}),
+        ...(dto.ownershipId !== undefined
+          ? { ownershipId: dto.ownershipId }
+          : {}),
         ...(dto.stateId !== undefined ? { stateId: dto.stateId || null } : {}),
-        ...(dto.establishedYear !== undefined ? { establishedYear: dto.establishedYear } : {}),
+        ...(dto.establishedYear !== undefined
+          ? { establishedYear: dto.establishedYear }
+          : {}),
         ...(dto.verificationStatus !== undefined
           ? {
               verificationStatus: dto.verificationStatus,
@@ -179,10 +202,16 @@ export class AdminInstitutionsService {
                   : existing.lastVerifiedAt,
             }
           : {}),
-        ...(dto.completenessStatus !== undefined ? { completenessStatus: dto.completenessStatus } : {}),
-        ...(dto.publicationStatus !== undefined ? { publicationStatus: dto.publicationStatus } : {}),
+        ...(dto.completenessStatus !== undefined
+          ? { completenessStatus: dto.completenessStatus }
+          : {}),
+        ...(dto.publicationStatus !== undefined
+          ? { publicationStatus: dto.publicationStatus }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
-        ...(dto.description !== undefined ? { description: dto.description.trim() || null } : {}),
+        ...(dto.description !== undefined
+          ? { description: dto.description.trim() || null }
+          : {}),
         recordVersion: { increment: 1 },
       },
       include: {
@@ -216,7 +245,9 @@ export class AdminInstitutionsService {
 
     const where: Prisma.UniversityWhereInput = {
       ...(query.stateId ? { stateId: query.stateId } : {}),
-      ...(query.verificationStatus ? { verificationStatus: query.verificationStatus } : {}),
+      ...(query.verificationStatus
+        ? { verificationStatus: query.verificationStatus }
+        : {}),
       ...(query.search
         ? {
             OR: [
@@ -249,7 +280,9 @@ export class AdminInstitutionsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const slug = dto.slug ? toSlug(dto.slug) : `${toSlug(dto.name)}-${Date.now().toString(36)}`;
+    const slug = dto.slug
+      ? toSlug(dto.slug)
+      : `${toSlug(dto.name)}-${Date.now().toString(36)}`;
     const created = await this.prisma.university.create({
       data: {
         name: dto.name.trim(),
@@ -296,9 +329,15 @@ export class AdminInstitutionsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.shortName !== undefined ? { shortName: dto.shortName.trim() || null } : {}),
-        ...(dto.universityCategory !== undefined ? { universityCategory: dto.universityCategory.trim() } : {}),
-        ...(dto.websiteUrl !== undefined ? { websiteUrl: dto.websiteUrl.trim() || null } : {}),
+        ...(dto.shortName !== undefined
+          ? { shortName: dto.shortName.trim() || null }
+          : {}),
+        ...(dto.universityCategory !== undefined
+          ? { universityCategory: dto.universityCategory.trim() }
+          : {}),
+        ...(dto.websiteUrl !== undefined
+          ? { websiteUrl: dto.websiteUrl.trim() || null }
+          : {}),
         ...(dto.verificationStatus !== undefined
           ? {
               verificationStatus: dto.verificationStatus,
@@ -308,7 +347,9 @@ export class AdminInstitutionsService {
                   : existing.lastVerifiedAt,
             }
           : {}),
-        ...(dto.publicationStatus !== undefined ? { publicationStatus: dto.publicationStatus } : {}),
+        ...(dto.publicationStatus !== undefined
+          ? { publicationStatus: dto.publicationStatus }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
       include: { state: { select: { id: true, code: true, name: true } } },
@@ -402,7 +443,9 @@ export class AdminInstitutionsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const existing = await this.prisma.educationBoard.findUnique({ where: { id } });
+    const existing = await this.prisma.educationBoard.findUnique({
+      where: { id },
+    });
     if (!existing) {
       throw new AppException('Education board not found', {
         statusCode: HttpStatus.NOT_FOUND,
@@ -414,9 +457,15 @@ export class AdminInstitutionsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.shortName !== undefined ? { shortName: dto.shortName.trim() || null } : {}),
-        ...(dto.boardScope !== undefined ? { boardScope: dto.boardScope.trim().toUpperCase() } : {}),
-        ...(dto.websiteUrl !== undefined ? { websiteUrl: dto.websiteUrl.trim() || null } : {}),
+        ...(dto.shortName !== undefined
+          ? { shortName: dto.shortName.trim() || null }
+          : {}),
+        ...(dto.boardScope !== undefined
+          ? { boardScope: dto.boardScope.trim().toUpperCase() }
+          : {}),
+        ...(dto.websiteUrl !== undefined
+          ? { websiteUrl: dto.websiteUrl.trim() || null }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
       include: { state: { select: { id: true, code: true, name: true } } },

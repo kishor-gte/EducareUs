@@ -66,7 +66,11 @@ export class AdminAcademicsController {
     return {
       success: true,
       message: 'Education level created successfully',
-      data: await this.adminAcademicsService.createLevel(dto, user.userId, correlationId),
+      data: await this.adminAcademicsService.createLevel(
+        dto,
+        user.userId,
+        correlationId,
+      ),
     };
   }
 
@@ -81,7 +85,12 @@ export class AdminAcademicsController {
     return {
       success: true,
       message: 'Education level updated successfully',
-      data: await this.adminAcademicsService.updateLevel(id, dto, user.userId, correlationId),
+      data: await this.adminAcademicsService.updateLevel(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
     };
   }
 
@@ -102,7 +111,11 @@ export class AdminAcademicsController {
     return {
       success: true,
       message: 'Stream created successfully',
-      data: await this.adminAcademicsService.createStream(dto, user.userId, correlationId),
+      data: await this.adminAcademicsService.createStream(
+        dto,
+        user.userId,
+        correlationId,
+      ),
     };
   }
 
@@ -117,7 +130,12 @@ export class AdminAcademicsController {
     return {
       success: true,
       message: 'Stream updated successfully',
-      data: await this.adminAcademicsService.updateStream(id, dto, user.userId, correlationId),
+      data: await this.adminAcademicsService.updateStream(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
     };
   }
 
@@ -138,7 +156,11 @@ export class AdminAcademicsController {
     return {
       success: true,
       message: 'Discipline created successfully',
-      data: await this.adminAcademicsService.createDiscipline(dto, user.userId, correlationId),
+      data: await this.adminAcademicsService.createDiscipline(
+        dto,
+        user.userId,
+        correlationId,
+      ),
     };
   }
 
@@ -153,7 +175,12 @@ export class AdminAcademicsController {
     return {
       success: true,
       message: 'Discipline updated successfully',
-      data: await this.adminAcademicsService.updateDiscipline(id, dto, user.userId, correlationId),
+      data: await this.adminAcademicsService.updateDiscipline(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
     };
   }
 
@@ -174,7 +201,11 @@ export class AdminAcademicsController {
     return {
       success: true,
       message: 'Programme created successfully',
-      data: await this.adminAcademicsService.createProgramme(dto, user.userId, correlationId),
+      data: await this.adminAcademicsService.createProgramme(
+        dto,
+        user.userId,
+        correlationId,
+      ),
     };
   }
 
@@ -189,7 +220,12 @@ export class AdminAcademicsController {
     return {
       success: true,
       message: 'Programme updated successfully',
-      data: await this.adminAcademicsService.updateProgramme(id, dto, user.userId, correlationId),
+      data: await this.adminAcademicsService.updateProgramme(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
     };
   }
 }

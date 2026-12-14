@@ -1,6 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppException, createPaginatedResult, ErrorCode } from '../../common';
-import { AuditOutcome, BatchStatus, type Prisma } from '../../generated/prisma/client';
+import {
+  AuditOutcome,
+  BatchStatus,
+  type Prisma,
+} from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
@@ -48,7 +52,9 @@ export class AdminImportsService {
           OR: [
             { name: { contains: query.search, mode: 'insensitive' } },
             { code: { contains: query.search, mode: 'insensitive' } },
-            { organisationName: { contains: query.search, mode: 'insensitive' } },
+            {
+              organisationName: { contains: query.search, mode: 'insensitive' },
+            },
           ],
         }
       : {};
@@ -122,7 +128,9 @@ export class AdminImportsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.officialUrl !== undefined ? { officialUrl: dto.officialUrl.trim() || null } : {}),
+        ...(dto.officialUrl !== undefined
+          ? { officialUrl: dto.officialUrl.trim() || null }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
     });
@@ -151,7 +159,11 @@ export class AdminImportsService {
         ? {
             OR: [
               { batchCode: { contains: query.search, mode: 'insensitive' } },
-              { dataSource: { name: { contains: query.search, mode: 'insensitive' } } },
+              {
+                dataSource: {
+                  name: { contains: query.search, mode: 'insensitive' },
+                },
+              },
             ],
           }
         : {}),
@@ -165,7 +177,9 @@ export class AdminImportsService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         include: {
-          dataSource: { select: { id: true, code: true, name: true, shortName: true } },
+          dataSource: {
+            select: { id: true, code: true, name: true, shortName: true },
+          },
           academicSession: { select: { id: true, code: true, name: true } },
         },
       }),
@@ -179,7 +193,8 @@ export class AdminImportsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const batchCode = dto.batchCode?.trim() || `BATCH-${Date.now().toString(36).toUpperCase()}`;
+    const batchCode =
+      dto.batchCode?.trim() || `BATCH-${Date.now().toString(36).toUpperCase()}`;
     const created = await this.prisma.importBatch.create({
       data: {
         dataSourceId: dto.dataSourceId,
@@ -189,7 +204,9 @@ export class AdminImportsService {
         initiatedBy: actorId,
       },
       include: {
-        dataSource: { select: { id: true, code: true, name: true, shortName: true } },
+        dataSource: {
+          select: { id: true, code: true, name: true, shortName: true },
+        },
         academicSession: { select: { id: true, code: true, name: true } },
       },
     });
@@ -201,7 +218,10 @@ export class AdminImportsService {
       targetRecordId: created.id,
       outcome: AuditOutcome.SUCCESS,
       correlationId,
-      metadata: { batchCode: created.batchCode, dataSourceId: created.dataSourceId },
+      metadata: {
+        batchCode: created.batchCode,
+        dataSourceId: created.dataSourceId,
+      },
     });
 
     return created;
@@ -213,7 +233,9 @@ export class AdminImportsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const existing = await this.prisma.importBatch.findUnique({ where: { id } });
+    const existing = await this.prisma.importBatch.findUnique({
+      where: { id },
+    });
     if (!existing) {
       throw new AppException('Import batch not found', {
         statusCode: HttpStatus.NOT_FOUND,
@@ -227,10 +249,16 @@ export class AdminImportsService {
       where: { id },
       data: {
         ...(dto.status !== undefined ? { status: dto.status } : {}),
-        ...(dto.processedRows !== undefined ? { processedRows: dto.processedRows } : {}),
-        ...(dto.succeededRows !== undefined ? { succeededRows: dto.succeededRows } : {}),
+        ...(dto.processedRows !== undefined
+          ? { processedRows: dto.processedRows }
+          : {}),
+        ...(dto.succeededRows !== undefined
+          ? { succeededRows: dto.succeededRows }
+          : {}),
         ...(dto.failedRows !== undefined ? { failedRows: dto.failedRows } : {}),
-        ...(nextStatus === BatchStatus.PROCESSING && !existing.startedAt ? { startedAt: now } : {}),
+        ...(nextStatus === BatchStatus.PROCESSING && !existing.startedAt
+          ? { startedAt: now }
+          : {}),
         ...((nextStatus === BatchStatus.COMPLETED ||
           nextStatus === BatchStatus.FAILED ||
           nextStatus === BatchStatus.PARTIAL_FAILURE) &&

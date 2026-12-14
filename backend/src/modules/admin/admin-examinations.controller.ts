@@ -39,7 +39,10 @@ export class AdminExaminationsController {
   ) {}
 
   @Get('lookups')
-  @ApiOperation({ summary: 'Get examination categories, authorities, academic sessions, countries, states' })
+  @ApiOperation({
+    summary:
+      'Get examination categories, authorities, academic sessions, countries, states',
+  })
   async getLookups() {
     return {
       success: true,

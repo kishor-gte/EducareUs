@@ -135,7 +135,9 @@ export class CreateImportBatchDto {
 
   @ApiPropertyOptional({ example: 250 })
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : 0))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : 0,
+  )
   @IsInt()
   @Min(0)
   totalRows?: number;
@@ -149,21 +151,27 @@ export class UpdateImportBatchDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
   @IsInt()
   @Min(0)
   processedRows?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
   @IsInt()
   @Min(0)
   succeededRows?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
   @IsInt()
   @Min(0)
   failedRows?: number;

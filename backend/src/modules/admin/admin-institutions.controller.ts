@@ -47,7 +47,9 @@ export class AdminInstitutionsController {
   ) {}
 
   @Get('institutions/lookups')
-  @ApiOperation({ summary: 'Get institution types, ownerships, countries, and states' })
+  @ApiOperation({
+    summary: 'Get institution types, ownerships, countries, and states',
+  })
   @ApiOkResponse({ description: 'Lookups retrieved' })
   async getLookups() {
     return {

@@ -64,18 +64,32 @@ export class AdminAdmissionsService {
         select: {
           id: true,
           offeringCode: true,
-          institution: { select: { id: true, canonicalName: true, shortName: true } },
-          programme: { select: { id: true, code: true, name: true, shortName: true } },
+          institution: {
+            select: { id: true, canonicalName: true, shortName: true },
+          },
+          programme: {
+            select: { id: true, code: true, name: true, shortName: true },
+          },
         },
       }),
       this.prisma.counsellingRound.findMany({
         orderBy: { roundNumber: 'asc' },
-        select: { id: true, roundNumber: true, roundName: true, roundType: true },
+        select: {
+          id: true,
+          roundNumber: true,
+          roundName: true,
+          roundType: true,
+        },
       }),
       this.prisma.admissionCycle.findMany({
         where: { isActive: true },
         orderBy: { updatedAt: 'desc' },
-        select: { id: true, cycleCode: true, cycleName: true, academicSessionId: true },
+        select: {
+          id: true,
+          cycleCode: true,
+          cycleName: true,
+          academicSessionId: true,
+        },
       }),
       this.prisma.country.findMany({
         where: { isActive: true },
@@ -166,7 +180,9 @@ export class AdminAdmissionsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const existing = await this.prisma.admissionAuthority.findUnique({ where: { id } });
+    const existing = await this.prisma.admissionAuthority.findUnique({
+      where: { id },
+    });
     if (!existing) {
       throw new AppException('Admission authority not found', {
         statusCode: HttpStatus.NOT_FOUND,
@@ -178,7 +194,9 @@ export class AdminAdmissionsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.websiteUrl !== undefined ? { websiteUrl: dto.websiteUrl.trim() || null } : {}),
+        ...(dto.websiteUrl !== undefined
+          ? { websiteUrl: dto.websiteUrl.trim() || null }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
     });
@@ -201,7 +219,9 @@ export class AdminAdmissionsService {
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
     const where: Prisma.AdmissionCycleWhereInput = {
-      ...(query.academicSessionId ? { academicSessionId: query.academicSessionId } : {}),
+      ...(query.academicSessionId
+        ? { academicSessionId: query.academicSessionId }
+        : {}),
       ...(query.search
         ? {
             OR: [
@@ -221,7 +241,9 @@ export class AdminAdmissionsService {
         orderBy: { updatedAt: 'desc' },
         include: {
           academicSession: { select: { id: true, code: true, name: true } },
-          authority: { select: { id: true, code: true, name: true, shortName: true } },
+          authority: {
+            select: { id: true, code: true, name: true, shortName: true },
+          },
           state: { select: { id: true, code: true, name: true } },
         },
       }),
@@ -245,7 +267,9 @@ export class AdminAdmissionsService {
       },
       include: {
         academicSession: { select: { id: true, code: true, name: true } },
-        authority: { select: { id: true, code: true, name: true, shortName: true } },
+        authority: {
+          select: { id: true, code: true, name: true, shortName: true },
+        },
       },
     });
 
@@ -268,7 +292,9 @@ export class AdminAdmissionsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const existing = await this.prisma.admissionCycle.findUnique({ where: { id } });
+    const existing = await this.prisma.admissionCycle.findUnique({
+      where: { id },
+    });
     if (!existing) {
       throw new AppException('Admission cycle not found', {
         statusCode: HttpStatus.NOT_FOUND,
@@ -279,7 +305,9 @@ export class AdminAdmissionsService {
     const updated = await this.prisma.admissionCycle.update({
       where: { id },
       data: {
-        ...(dto.cycleName !== undefined ? { cycleName: dto.cycleName.trim() } : {}),
+        ...(dto.cycleName !== undefined
+          ? { cycleName: dto.cycleName.trim() }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
     });
@@ -302,7 +330,9 @@ export class AdminAdmissionsService {
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
     const where: Prisma.HistoricalCutoffWhereInput = {
-      ...(query.academicSessionId ? { academicSessionId: query.academicSessionId } : {}),
+      ...(query.academicSessionId
+        ? { academicSessionId: query.academicSessionId }
+        : {}),
       ...(query.examinationId ? { examinationId: query.examinationId } : {}),
       ...(query.quotaId ? { quotaId: query.quotaId } : {}),
       ...(query.reservationCategoryId
@@ -314,7 +344,10 @@ export class AdminAdmissionsService {
               OR: [
                 {
                   institution: {
-                    canonicalName: { contains: query.search, mode: 'insensitive' },
+                    canonicalName: {
+                      contains: query.search,
+                      mode: 'insensitive',
+                    },
                   },
                 },
                 {
@@ -337,15 +370,23 @@ export class AdminAdmissionsService {
         orderBy: [{ createdAt: 'desc' }],
         include: {
           academicSession: { select: { id: true, code: true, name: true } },
-          examination: { select: { id: true, code: true, name: true, shortName: true } },
-          counsellingRound: { select: { id: true, roundNumber: true, roundName: true } },
+          examination: {
+            select: { id: true, code: true, name: true, shortName: true },
+          },
+          counsellingRound: {
+            select: { id: true, roundNumber: true, roundName: true },
+          },
           quota: { select: { id: true, code: true, name: true } },
           reservationCategory: { select: { id: true, code: true, name: true } },
           offering: {
             select: {
               id: true,
-              institution: { select: { id: true, canonicalName: true, shortName: true } },
-              programme: { select: { id: true, code: true, name: true, shortName: true } },
+              institution: {
+                select: { id: true, canonicalName: true, shortName: true },
+              },
+              programme: {
+                select: { id: true, code: true, name: true, shortName: true },
+              },
             },
           },
         },
@@ -397,7 +438,9 @@ export class AdminAdmissionsService {
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
     const where: Prisma.SeatMatrixWhereInput = {
-      ...(query.academicSessionId ? { academicSessionId: query.academicSessionId } : {}),
+      ...(query.academicSessionId
+        ? { academicSessionId: query.academicSessionId }
+        : {}),
     };
 
     const [total, items] = await Promise.all([
@@ -409,12 +452,18 @@ export class AdminAdmissionsService {
         orderBy: { updatedAt: 'desc' },
         include: {
           academicSession: { select: { id: true, code: true, name: true } },
-          admissionCycle: { select: { id: true, cycleCode: true, cycleName: true } },
+          admissionCycle: {
+            select: { id: true, cycleCode: true, cycleName: true },
+          },
           offering: {
             select: {
               id: true,
-              institution: { select: { id: true, canonicalName: true, shortName: true } },
-              programme: { select: { id: true, code: true, name: true, shortName: true } },
+              institution: {
+                select: { id: true, canonicalName: true, shortName: true },
+              },
+              programme: {
+                select: { id: true, code: true, name: true, shortName: true },
+              },
             },
           },
         },

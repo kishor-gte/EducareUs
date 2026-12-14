@@ -177,14 +177,18 @@ export class CreateCutoffDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
   @IsInt()
   @Min(1)
   openingRank?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
   @IsInt()
   @Min(1)
   closingRank?: number;

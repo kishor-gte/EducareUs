@@ -40,7 +40,10 @@ export class AdminAdmissionsController {
   ) {}
 
   @Get('lookups')
-  @ApiOperation({ summary: 'Get admission authorities, sessions, quotas, categories, offerings, rounds' })
+  @ApiOperation({
+    summary:
+      'Get admission authorities, sessions, quotas, categories, offerings, rounds',
+  })
   async getLookups() {
     return {
       success: true,

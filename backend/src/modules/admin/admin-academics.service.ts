@@ -35,28 +35,29 @@ export class AdminAcademicsService {
   ) {}
 
   async getLookups() {
-    const [educationLevels, streams, disciplines, qualifications] = await Promise.all([
-      this.prisma.educationLevel.findMany({
-        where: { isActive: true },
-        orderBy: { hierarchyOrder: 'asc' },
-        select: { id: true, code: true, name: true },
-      }),
-      this.prisma.stream.findMany({
-        where: { isActive: true },
-        orderBy: { sortOrder: 'asc' },
-        select: { id: true, code: true, name: true },
-      }),
-      this.prisma.discipline.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-        select: { id: true, code: true, name: true },
-      }),
-      this.prisma.qualification.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-        select: { id: true, code: true, name: true, educationLevelId: true },
-      }),
-    ]);
+    const [educationLevels, streams, disciplines, qualifications] =
+      await Promise.all([
+        this.prisma.educationLevel.findMany({
+          where: { isActive: true },
+          orderBy: { hierarchyOrder: 'asc' },
+          select: { id: true, code: true, name: true },
+        }),
+        this.prisma.stream.findMany({
+          where: { isActive: true },
+          orderBy: { sortOrder: 'asc' },
+          select: { id: true, code: true, name: true },
+        }),
+        this.prisma.discipline.findMany({
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+          select: { id: true, code: true, name: true },
+        }),
+        this.prisma.qualification.findMany({
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+          select: { id: true, code: true, name: true, educationLevelId: true },
+        }),
+      ]);
 
     return { educationLevels, streams, disciplines, qualifications };
   }
@@ -87,7 +88,11 @@ export class AdminAcademicsService {
     return createPaginatedResult(items, total, page, limit);
   }
 
-  async createLevel(dto: CreateEducationLevelDto, actorId: string, correlationId?: string) {
+  async createLevel(
+    dto: CreateEducationLevelDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
     const code = dto.code.trim().toUpperCase();
     const created = await this.prisma.educationLevel.create({
       data: {
@@ -113,8 +118,15 @@ export class AdminAcademicsService {
     return created;
   }
 
-  async updateLevel(id: string, dto: UpdateEducationLevelDto, actorId: string, correlationId?: string) {
-    const existing = await this.prisma.educationLevel.findUnique({ where: { id } });
+  async updateLevel(
+    id: string,
+    dto: UpdateEducationLevelDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const existing = await this.prisma.educationLevel.findUnique({
+      where: { id },
+    });
     if (!existing) {
       throw new AppException('Education level not found', {
         statusCode: HttpStatus.NOT_FOUND,
@@ -127,7 +139,9 @@ export class AdminAcademicsService {
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
-        ...(dto.description !== undefined ? { description: dto.description.trim() || null } : {}),
+        ...(dto.description !== undefined
+          ? { description: dto.description.trim() || null }
+          : {}),
       },
     });
 
@@ -170,7 +184,11 @@ export class AdminAcademicsService {
     return createPaginatedResult(items, total, page, limit);
   }
 
-  async createStream(dto: CreateStreamDto, actorId: string, correlationId?: string) {
+  async createStream(
+    dto: CreateStreamDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
     const code = dto.code.trim().toUpperCase();
     const created = await this.prisma.stream.create({
       data: {
@@ -195,7 +213,12 @@ export class AdminAcademicsService {
     return created;
   }
 
-  async updateStream(id: string, dto: UpdateStreamDto, actorId: string, correlationId?: string) {
+  async updateStream(
+    id: string,
+    dto: UpdateStreamDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
     const existing = await this.prisma.stream.findUnique({ where: { id } });
     if (!existing) {
       throw new AppException('Stream not found', {
@@ -209,7 +232,9 @@ export class AdminAcademicsService {
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
-        ...(dto.description !== undefined ? { description: dto.description.trim() || null } : {}),
+        ...(dto.description !== undefined
+          ? { description: dto.description.trim() || null }
+          : {}),
       },
     });
 
@@ -252,7 +277,11 @@ export class AdminAcademicsService {
     return createPaginatedResult(items, total, page, limit);
   }
 
-  async createDiscipline(dto: CreateDisciplineDto, actorId: string, correlationId?: string) {
+  async createDiscipline(
+    dto: CreateDisciplineDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
     const code = dto.code.trim().toUpperCase();
     const created = await this.prisma.discipline.create({
       data: {
@@ -277,7 +306,12 @@ export class AdminAcademicsService {
     return created;
   }
 
-  async updateDiscipline(id: string, dto: UpdateDisciplineDto, actorId: string, correlationId?: string) {
+  async updateDiscipline(
+    id: string,
+    dto: UpdateDisciplineDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
     const existing = await this.prisma.discipline.findUnique({ where: { id } });
     if (!existing) {
       throw new AppException('Discipline not found', {
@@ -291,7 +325,9 @@ export class AdminAcademicsService {
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
-        ...(dto.description !== undefined ? { description: dto.description.trim() || null } : {}),
+        ...(dto.description !== undefined
+          ? { description: dto.description.trim() || null }
+          : {}),
       },
     });
 
@@ -313,7 +349,9 @@ export class AdminAcademicsService {
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
     const where: Prisma.ProgrammeWhereInput = {
-      ...(query.educationLevelId ? { educationLevelId: query.educationLevelId } : {}),
+      ...(query.educationLevelId
+        ? { educationLevelId: query.educationLevelId }
+        : {}),
       ...(query.streamId ? { streamId: query.streamId } : {}),
       ...(query.search
         ? {
@@ -345,7 +383,11 @@ export class AdminAcademicsService {
     return createPaginatedResult(items, total, page, limit);
   }
 
-  async createProgramme(dto: CreateProgrammeDto, actorId: string, correlationId?: string) {
+  async createProgramme(
+    dto: CreateProgrammeDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
     const code = dto.code.trim().toUpperCase();
     const created = await this.prisma.programme.create({
       data: {
@@ -378,7 +420,12 @@ export class AdminAcademicsService {
     return created;
   }
 
-  async updateProgramme(id: string, dto: UpdateProgrammeDto, actorId: string, correlationId?: string) {
+  async updateProgramme(
+    id: string,
+    dto: UpdateProgrammeDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
     const existing = await this.prisma.programme.findUnique({ where: { id } });
     if (!existing) {
       throw new AppException('Programme not found', {
@@ -391,7 +438,9 @@ export class AdminAcademicsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.shortName !== undefined ? { shortName: dto.shortName.trim() || null } : {}),
+        ...(dto.shortName !== undefined
+          ? { shortName: dto.shortName.trim() || null }
+          : {}),
         ...(dto.verificationStatus !== undefined
           ? {
               verificationStatus: dto.verificationStatus,
@@ -401,7 +450,9 @@ export class AdminAcademicsService {
                   : existing.lastVerifiedAt,
             }
           : {}),
-        ...(dto.publicationStatus !== undefined ? { publicationStatus: dto.publicationStatus } : {}),
+        ...(dto.publicationStatus !== undefined
+          ? { publicationStatus: dto.publicationStatus }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
       include: {

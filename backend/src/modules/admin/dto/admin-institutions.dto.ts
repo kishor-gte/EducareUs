@@ -20,7 +20,9 @@ import {
 } from '../../../generated/prisma/client';
 
 export class AdminListInstitutionsQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional({ description: 'Search by canonical name, short name, or slug' })
+  @ApiPropertyOptional({
+    description: 'Search by canonical name, short name, or slug',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(120)
@@ -53,7 +55,9 @@ export class AdminListInstitutionsQueryDto extends PaginationQueryDto {
 }
 
 export class CreateInstitutionDto {
-  @ApiProperty({ example: 'All India Institute of Medical Sciences, New Delhi' })
+  @ApiProperty({
+    example: 'All India Institute of Medical Sciences, New Delhi',
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
@@ -95,7 +99,9 @@ export class CreateInstitutionDto {
 
   @ApiPropertyOptional({ example: 1956 })
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
   @IsInt()
   @Min(1700)
   @Max(2100)
@@ -149,7 +155,9 @@ export class UpdateInstitutionDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
   @IsInt()
   @Min(1700)
   @Max(2100)
@@ -241,7 +249,9 @@ export class CreateUniversityDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
   @IsInt()
   @Min(1700)
   @Max(2100)

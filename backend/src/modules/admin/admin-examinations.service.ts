@@ -94,7 +94,9 @@ export class AdminExaminationsService {
         orderBy: { updatedAt: 'desc' },
         include: {
           category: { select: { id: true, code: true, name: true } },
-          authority: { select: { id: true, code: true, name: true, shortName: true } },
+          authority: {
+            select: { id: true, code: true, name: true, shortName: true },
+          },
           state: { select: { id: true, code: true, name: true } },
           _count: { select: { sessions: true } },
         },
@@ -127,7 +129,9 @@ export class AdminExaminationsService {
       },
       include: {
         category: { select: { id: true, code: true, name: true } },
-        authority: { select: { id: true, code: true, name: true, shortName: true } },
+        authority: {
+          select: { id: true, code: true, name: true, shortName: true },
+        },
       },
     });
 
@@ -150,7 +154,9 @@ export class AdminExaminationsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const existing = await this.prisma.examination.findUnique({ where: { id } });
+    const existing = await this.prisma.examination.findUnique({
+      where: { id },
+    });
     if (!existing) {
       throw new AppException('Examination not found', {
         statusCode: HttpStatus.NOT_FOUND,
@@ -162,8 +168,12 @@ export class AdminExaminationsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.shortName !== undefined ? { shortName: dto.shortName.trim() || null } : {}),
-        ...(dto.officialUrl !== undefined ? { officialUrl: dto.officialUrl.trim() || null } : {}),
+        ...(dto.shortName !== undefined
+          ? { shortName: dto.shortName.trim() || null }
+          : {}),
+        ...(dto.officialUrl !== undefined
+          ? { officialUrl: dto.officialUrl.trim() || null }
+          : {}),
         ...(dto.verificationStatus !== undefined
           ? {
               verificationStatus: dto.verificationStatus,
@@ -177,7 +187,9 @@ export class AdminExaminationsService {
           ? { publicationStatus: dto.publicationStatus }
           : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
-        ...(dto.description !== undefined ? { description: dto.description.trim() || null } : {}),
+        ...(dto.description !== undefined
+          ? { description: dto.description.trim() || null }
+          : {}),
         recordVersion: { increment: 1 },
       },
     });
@@ -266,7 +278,9 @@ export class AdminExaminationsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const existing = await this.prisma.examinationAuthority.findUnique({ where: { id } });
+    const existing = await this.prisma.examinationAuthority.findUnique({
+      where: { id },
+    });
     if (!existing) {
       throw new AppException('Examination authority not found', {
         statusCode: HttpStatus.NOT_FOUND,
@@ -278,8 +292,12 @@ export class AdminExaminationsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.shortName !== undefined ? { shortName: dto.shortName.trim() || null } : {}),
-        ...(dto.websiteUrl !== undefined ? { websiteUrl: dto.websiteUrl.trim() || null } : {}),
+        ...(dto.shortName !== undefined
+          ? { shortName: dto.shortName.trim() || null }
+          : {}),
+        ...(dto.websiteUrl !== undefined
+          ? { websiteUrl: dto.websiteUrl.trim() || null }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
     });
@@ -314,7 +332,9 @@ export class AdminExaminationsService {
     actorId: string,
     correlationId?: string,
   ) {
-    const exam = await this.prisma.examination.findUnique({ where: { id: examinationId } });
+    const exam = await this.prisma.examination.findUnique({
+      where: { id: examinationId },
+    });
     if (!exam) {
       throw new AppException('Examination not found', {
         statusCode: HttpStatus.NOT_FOUND,

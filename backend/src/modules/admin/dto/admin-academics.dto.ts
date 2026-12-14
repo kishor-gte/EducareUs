@@ -50,7 +50,9 @@ export class CreateEducationLevelDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : 0))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : 0,
+  )
   @IsInt()
   @Min(0)
   hierarchyOrder?: number;
@@ -100,7 +102,9 @@ export class CreateStreamDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined && value !== '' ? Number(value) : 0))
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : 0,
+  )
   @IsInt()
   @Min(0)
   sortOrder?: number;
