@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -1616,9 +1617,12 @@ export function StudentProfileWizard() {
                     <div className="flex flex-wrap items-center gap-4 mt-1 p-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-secondary)]/30">
                       <div className="h-16 w-16 rounded-full overflow-hidden bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center font-semibold text-lg shrink-0 border border-[var(--color-border)]">
                         {photoPreview || profileImageUrl ? (
-                          <img
+                          <Image
                             src={photoPreview || profileImageUrl}
                             alt="Profile photograph"
+                            width={64}
+                            height={64}
+                            unoptimized
                             className="h-full w-full object-cover"
                           />
                         ) : (
