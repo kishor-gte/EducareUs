@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { config as loadDotenv } from 'dotenv';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as argon2 from 'argon2';
 import { Pool } from 'pg';
@@ -177,6 +177,7 @@ const isDirectExecution =
   typeof require !== 'undefined' && require.main === module;
 
 if (isDirectExecution) {
+  loadDotenv({ quiet: true });
   main().catch((error: unknown) => {
     const message = error instanceof Error ? error.message : 'Unknown error';
     console.error(`Admin bootstrap failed: ${message}`);
