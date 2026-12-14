@@ -8,9 +8,12 @@ export default function StudentProfilePage() {
   return (
     <Suspense
       fallback={
-        <div className="space-y-4 max-w-6xl">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-96 w-full" />
+        <div className="w-full max-w-[1440px] space-y-6">
+          <Skeleton className="h-32 w-full rounded-2xl" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <Skeleton className="h-96 lg:col-span-3 rounded-2xl" />
+            <Skeleton className="h-[520px] lg:col-span-9 rounded-2xl" />
+          </div>
         </div>
       }
     >

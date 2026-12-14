@@ -1,4 +1,5 @@
-import { apiData } from '@/lib/api-client';
+import { apiData, getAccessToken } from '@/lib/api-client';
+import { publicEnv } from '@/lib/env';
 import type {
   AcademicRecordStatus,
   GradingScaleType,
@@ -265,19 +266,43 @@ export const studentService = {
   async uploadProfilePhoto(file: File) {
     const formData = new FormData();
     formData.append('file', file);
-    const res = await fetch('/api/v1/students/me/profile-photo', {
-      method: 'POST',
-      credentials: 'include',
-      body: formData,
-    });
-    const json = (await res.json()) as {
-      data?: { profileImageUrl: string };
-      message?: string;
-    };
+    const token = getAccessToken();
+    const res = await fetch(
+      `${publicEnv.apiBaseUrl}/students/me/profile-photo`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body: formData,
+      },
+    );
+    const contentType = res.headers.get('content-type') ?? '';
+    const json = contentType.includes('application/json')
+      ? ((await res.json()) as {
+          data?: { profileImageUrl: string };
+          message?: string;
+        })
+      : null;
+
     if (!res.ok) {
-      throw new Error(json.message ?? 'Image upload failed. Please try again.');
+      if (res.status === 401) {
+        throw new Error('Your session has expired. Please sign in again.');
+      }
+      if (res.status === 413) {
+        throw new Error('Image size must not exceed 5 MB.');
+      }
+      throw new Error(
+        json?.message ?? 'Unable to upload your photograph. Please try again.',
+      );
     }
-    return json.data!;
+    if (!json?.data?.profileImageUrl) {
+      throw new Error('Unable to upload your photograph. Please try again.');
+    }
+    const rawUrl = json.data.profileImageUrl;
+    const apiOrigin = publicEnv.apiBaseUrl.replace(/\/api\/v1\/?$/, '');
+    return {
+      profileImageUrl: rawUrl.startsWith('/') ? `${apiOrigin}${rawUrl}` : rawUrl,
+    };
   },
 
   removeProfilePhoto() {

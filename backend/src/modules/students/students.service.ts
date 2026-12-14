@@ -1921,8 +1921,34 @@ export class StudentsService {
       );
     }
 
+    const buf = file.buffer;
+    const isJpeg =
+      buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    const isPng =
+      buf.length >= 4 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47;
+    const isWebp =
+      buf.length >= 12 &&
+      buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buf.subarray(8, 12).toString('ascii') === 'WEBP';
+    if (!isJpeg && !isPng && !isWebp) {
+      throw new AppException(
+        'Only JPG, JPEG, PNG and WebP images are supported.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+
     const dir = path.join(process.cwd(), 'uploads', 'students', userId);
     await fs.mkdir(dir, { recursive: true });
+    for (const oldExt of ['jpg', 'png', 'webp']) {
+      await fs.rm(path.join(dir, `avatar.${oldExt}`), { force: true });
+    }
     const filePath = path.join(dir, `avatar.${ext}`);
     await fs.writeFile(filePath, file.buffer);
 
@@ -1945,6 +1971,10 @@ export class StudentsService {
   }
 
   async removeProfilePhoto(userId: string, correlationId: string) {
+    const dir = path.join(process.cwd(), 'uploads', 'students', userId);
+    for (const ext of ['jpg', 'png', 'webp']) {
+      await fs.rm(path.join(dir, `avatar.${ext}`), { force: true });
+    }
     await this.prisma.userProfile.updateMany({
       where: { userId },
       data: { profileImageUrl: null },
@@ -1958,6 +1988,30 @@ export class StudentsService {
       correlationId,
     });
     return { removed: true };
+  }
+
+  async serveProfilePhoto(
+    userId: string,
+    res: {
+      setHeader: (k: string, v: string) => void;
+      sendFile: (p: string) => void;
+      status: (c: number) => { json: (b: unknown) => void };
+    },
+  ) {
+    const dir = path.join(process.cwd(), 'uploads', 'students', userId);
+    for (const ext of ['jpg', 'png', 'webp']) {
+      const candidate = path.join(dir, `avatar.${ext}`);
+      try {
+        await fs.access(candidate);
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.sendFile(candidate);
+        return;
+      } catch {
+        // try next extension
+      }
+    }
+    res.status(404).json({ success: false, message: 'Photo not found' });
   }
 
   private normalizeIndianMobile(raw: string): string {

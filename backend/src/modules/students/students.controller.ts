@@ -10,6 +10,7 @@ import {
   Put,
   Query,
   Req,
+  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -20,7 +21,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import {
   type AuthenticatedUser,
   CorrelationId,
@@ -385,6 +386,16 @@ export class StudentsController {
     @CorrelationId() correlationId: string,
   ) {
     return this.studentsService.removeProfilePhoto(user.userId, correlationId);
+  }
+
+  @Get('profile-photo')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({ summary: 'Serve authenticated student profile photograph' })
+  async getProfilePhoto(
+    @CurrentUser() user: AuthenticatedUser,
+    @Res() res: Response,
+  ) {
+    return this.studentsService.serveProfilePhoto(user.userId, res);
   }
 
   @Post('contact/mobile/request-otp')

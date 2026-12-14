@@ -15,13 +15,13 @@ import {
   User,
 } from 'lucide-react';
 import {
-  DashboardShell,
-  type SidebarNavGroup,
-} from '@/components/layout/dashboard-shell';
+  StudentShell,
+  type StudentNavGroup,
+} from '@/components/layout/student-shell';
 import { Skeleton } from '@/components/ui/states';
 import { useAuth } from '@/providers/auth-provider';
 
-const STUDENT_NAV: SidebarNavGroup[] = [
+const STUDENT_NAV: StudentNavGroup[] = [
   {
     title: 'Overview',
     items: [
@@ -125,13 +125,5 @@ export default function StudentLayout({
     );
   }
 
-  return (
-    <DashboardShell
-      title="Student Workspace"
-      groups={STUDENT_NAV}
-      roleLabel="STUDENT"
-    >
-      {children}
-    </DashboardShell>
-  );
+  return <StudentShell groups={STUDENT_NAV}>{children}</StudentShell>;
 }

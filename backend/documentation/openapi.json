@@ -1549,6 +1549,24 @@
         "tags": [
           "Students"
         ]
+      },
+      "get": {
+        "operationId": "StudentsController_getProfilePhoto_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Serve authenticated student profile photograph",
+        "tags": [
+          "Students"
+        ]
       }
     },
     "/api/v1/students/me/contact/mobile/request-otp": {
