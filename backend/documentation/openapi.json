@@ -995,6 +995,476 @@
         ]
       }
     },
+    "/api/v1/students/me/profile-draft": {
+      "get": {
+        "operationId": "StudentsController_getProfileDraft_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get saved student profile wizard draft",
+        "tags": [
+          "Students"
+        ]
+      },
+      "put": {
+        "operationId": "StudentsController_saveProfileDraft_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveProfileDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Save student profile wizard draft",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/complete-profile": {
+      "post": {
+        "operationId": "StudentsController_completeProfile_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Validate and mark student profile as completed",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/countries": {
+      "get": {
+        "operationId": "StudentsController_listCountries_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/states": {
+      "get": {
+        "operationId": "StudentsController_listStates_v1",
+        "parameters": [
+          {
+            "name": "countryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/districts": {
+      "get": {
+        "operationId": "StudentsController_listDistricts_v1",
+        "parameters": [
+          {
+            "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/sub-districts": {
+      "get": {
+        "operationId": "StudentsController_listSubDistricts_v1",
+        "parameters": [
+          {
+            "name": "districtId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/cities": {
+      "get": {
+        "operationId": "StudentsController_listCities_v1",
+        "parameters": [
+          {
+            "name": "districtId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/education-levels": {
+      "get": {
+        "operationId": "StudentsController_listEducationLevels_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/qualifications": {
+      "get": {
+        "operationId": "StudentsController_listQualifications_v1",
+        "parameters": [
+          {
+            "name": "educationLevelId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/streams": {
+      "get": {
+        "operationId": "StudentsController_listStreams_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/examinations": {
+      "get": {
+        "operationId": "StudentsController_listExaminationsMaster_v1",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/master-data/examination-categories": {
+      "get": {
+        "operationId": "StudentsController_listExaminationCategories_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/profile-photo": {
+      "post": {
+        "operationId": "StudentsController_uploadProfilePhoto_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Upload authenticated student profile photograph",
+        "tags": [
+          "Students"
+        ]
+      },
+      "delete": {
+        "operationId": "StudentsController_removeProfilePhoto_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove authenticated student profile photograph",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/contact/mobile/request-otp": {
+      "post": {
+        "operationId": "StudentsController_requestMobileChangeOtp_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestMobileChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Request OTP to change registered mobile number",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/contact/mobile/verify": {
+      "post": {
+        "operationId": "StudentsController_verifyMobileChangeOtp_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyMobileChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Verify OTP and update registered mobile number",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/contact/email/request-otp": {
+      "post": {
+        "operationId": "StudentsController_requestEmailChangeOtp_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEmailChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Request OTP to change registered email address",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/contact/email/verify": {
+      "post": {
+        "operationId": "StudentsController_verifyEmailChangeOtp_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Verify OTP and update registered email address",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
     "/api/v1/admin/me": {
       "get": {
         "operationId": "AdminController_getMyProfile_v1",
@@ -5023,6 +5493,9 @@
           },
           "currentStreamId": {
             "type": "string"
+          },
+          "subDistrictId": {
+            "type": "string"
           }
         }
       },
@@ -5484,6 +5957,85 @@
             "example": "Asia/Kolkata"
           }
         }
+      },
+      "SaveProfileDraftDto": {
+        "type": "object",
+        "properties": {
+          "lastStep": {
+            "type": "number",
+            "example": 1
+          },
+          "noEntranceExamsYet": {
+            "type": "boolean",
+            "example": false
+          },
+          "noPreviousAcademicRecords": {
+            "type": "boolean",
+            "example": false
+          },
+          "data": {
+            "type": "object",
+            "description": "Partial draft payload for student-only wizard fields"
+          }
+        }
+      },
+      "RequestMobileChangeDto": {
+        "type": "object",
+        "properties": {
+          "mobileNumber": {
+            "type": "string",
+            "example": "+919876543210"
+          }
+        },
+        "required": [
+          "mobileNumber"
+        ]
+      },
+      "VerifyMobileChangeDto": {
+        "type": "object",
+        "properties": {
+          "mobileNumber": {
+            "type": "string",
+            "example": "+919876543210"
+          },
+          "otp": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "mobileNumber",
+          "otp"
+        ]
+      },
+      "RequestEmailChangeDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "student@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "VerifyEmailChangeDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "student@example.com"
+          },
+          "otp": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "email",
+          "otp"
+        ]
       },
       "UpdateAdminProfileDto": {
         "type": "object",

@@ -1,4 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import { ErrorCode } from '../../common/enums/error-code.enum';
 import { AppException } from '../../common/exceptions/app.exception';
 import {
@@ -8,16 +10,22 @@ import {
   type ProfileCompletionLevel,
 } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { RedisService } from '../../infrastructure/redis/redis.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { ConsentService } from '../consent/consent.service';
 import type {
   CreateStudentEducationDto,
   CreateStudentExaminationDto,
+  RequestEmailChangeDto,
+  RequestMobileChangeDto,
+  SaveProfileDraftDto,
   UpdateStudentEducationDto,
   UpdateStudentExaminationDto,
   UpdateStudentProfileDto,
   UpdateStudentSettingsDto,
   UpsertStudentPreferencesDto,
+  VerifyEmailChangeDto,
+  VerifyMobileChangeDto,
 } from './dto/students.dto';
 
 export interface ProfileCompletionReport {
@@ -34,7 +42,12 @@ export class StudentsService {
     private readonly prisma: PrismaService,
     private readonly consentService: ConsentService,
     private readonly auditLogsService: AuditLogsService,
+    private readonly redis: RedisService,
   ) {}
+
+  private draftKey(userId: string): string {
+    return `student:profile-draft:${userId}`;
+  }
 
   private async getStudentProfileByUserId(userId: string) {
     const profile = await this.prisma.studentProfile.findUnique({
@@ -285,7 +298,12 @@ export class StudentsService {
       pendingSections.push('current_education');
     }
 
-    if (profile.educationHistories.length > 0) {
+    const draft = await this.getProfileDraft(profile.userId);
+
+    if (
+      profile.educationHistories.length > 0 ||
+      draft?.noPreviousAcademicRecords
+    ) {
       completedSections.push('academic_history');
     } else {
       pendingSections.push('academic_history');
@@ -319,7 +337,7 @@ export class StudentsService {
       profile.examinationRecords.length > 0;
 
     if (examsRelevant) {
-      if (profile.examinationRecords.length > 0) {
+      if (profile.examinationRecords.length > 0 || draft?.noEntranceExamsYet) {
         completedSections.push('examination_records');
       } else {
         pendingSections.push('examination_records');
@@ -417,6 +435,47 @@ export class StudentsService {
     correlationId?: string,
   ) {
     const existing = await this.getStudentProfileByUserId(userId);
+
+    if (dto.dateOfBirth !== undefined) {
+      const parsedDob = new Date(dto.dateOfBirth);
+      if (Number.isNaN(parsedDob.getTime())) {
+        throw new AppException('Please enter a valid date of birth.', {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        });
+      }
+      const today = new Date();
+      const todayOnly = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate(),
+      );
+      const dobOnly = new Date(
+        parsedDob.getUTCFullYear(),
+        parsedDob.getUTCMonth(),
+        parsedDob.getUTCDate(),
+      );
+      if (dobOnly > todayOnly) {
+        throw new AppException('Date of birth cannot be in the future.', {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        });
+      }
+      let age = todayOnly.getFullYear() - dobOnly.getFullYear();
+      const monthDiff = todayOnly.getMonth() - dobOnly.getMonth();
+      if (
+        monthDiff < 0 ||
+        (monthDiff === 0 && todayOnly.getDate() < dobOnly.getDate())
+      ) {
+        age--;
+      }
+      if (age < 18) {
+        throw new AppException('You must be at least 18 years old.', {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        });
+      }
+    }
 
     await this.validateGeographyHierarchy({
       countryId: dto.countryId ?? existing.countryId,
@@ -1644,5 +1703,427 @@ export class StudentsService {
     }
 
     return this.getSettings(userId);
+  }
+
+  async getProfileDraft(userId: string): Promise<{
+    lastStep: number;
+    noEntranceExamsYet: boolean;
+    noPreviousAcademicRecords: boolean;
+    lastSavedAt: string | null;
+    data: Record<string, unknown>;
+  } | null> {
+    try {
+      const raw = await this.redis.get('student:profile-draft', userId);
+      if (!raw) return null;
+      return JSON.parse(raw) as {
+        lastStep: number;
+        noEntranceExamsYet: boolean;
+        noPreviousAcademicRecords: boolean;
+        lastSavedAt: string | null;
+        data: Record<string, unknown>;
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  async saveProfileDraft(userId: string, dto: SaveProfileDraftDto) {
+    const existing = await this.getProfileDraft(userId);
+    const payload = {
+      lastStep: dto.lastStep ?? existing?.lastStep ?? 1,
+      noEntranceExamsYet:
+        dto.noEntranceExamsYet ?? existing?.noEntranceExamsYet ?? false,
+      noPreviousAcademicRecords:
+        dto.noPreviousAcademicRecords ??
+        existing?.noPreviousAcademicRecords ??
+        false,
+      lastSavedAt: new Date().toISOString(),
+      data: {
+        ...(existing?.data ?? {}),
+        ...(dto.data ?? {}),
+      },
+    };
+    await this.redis.set(
+      'student:profile-draft',
+      userId,
+      JSON.stringify(payload),
+      60 * 60 * 24 * 90,
+    );
+    const profile = await this.getStudentProfileByUserId(userId);
+    await this.recalculateProfileCompletion(profile.id);
+    return payload;
+  }
+
+  async completeProfile(userId: string, correlationId: string) {
+    const profile = await this.getStudentProfileByUserId(userId);
+    const report = await this.recalculateProfileCompletion(profile.id);
+    if (report.pendingSections.length > 0) {
+      throw new AppException(
+        `Please complete all required sections before finishing: ${report.pendingSections.join(', ')}`,
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+
+    await this.auditLogsService.recordAudit({
+      actorId: userId,
+      actorRole: 'STUDENT',
+      action: 'STUDENT_PROFILE_COMPLETED',
+      targetEntity: 'StudentProfile',
+      targetRecordId: profile.id,
+      correlationId,
+    });
+
+    return report;
+  }
+
+  async listCountries() {
+    return this.prisma.country.findMany({
+      where: { isActive: true },
+      select: { id: true, iso2: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listStates(countryId?: string) {
+    return this.prisma.stateUnionTerritory.findMany({
+      where: {
+        isActive: true,
+        ...(countryId ? { countryId } : {}),
+      },
+      select: { id: true, code: true, name: true, countryId: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listDistricts(stateId?: string) {
+    return this.prisma.district.findMany({
+      where: {
+        isActive: true,
+        ...(stateId ? { stateId } : {}),
+      },
+      select: { id: true, name: true, stateId: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listSubDistricts(districtId?: string) {
+    return this.prisma.subDistrict.findMany({
+      where: {
+        isActive: true,
+        ...(districtId ? { districtId } : {}),
+      },
+      select: { id: true, name: true, districtId: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listCities(districtId?: string) {
+    return this.prisma.city.findMany({
+      where: {
+        isActive: true,
+        ...(districtId ? { districtId } : {}),
+      },
+      select: { id: true, name: true, districtId: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listEducationLevels() {
+    return this.prisma.educationLevel.findMany({
+      where: { isActive: true },
+      select: { id: true, code: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listQualifications(educationLevelId?: string) {
+    return this.prisma.qualification.findMany({
+      where: {
+        isActive: true,
+        ...(educationLevelId ? { educationLevelId } : {}),
+      },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        educationLevelId: true,
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listStreams() {
+    return this.prisma.stream.findMany({
+      where: { isActive: true },
+      select: { id: true, code: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listExaminationsMaster(categoryId?: string) {
+    return this.prisma.examination.findMany({
+      where: {
+        isActive: true,
+        ...(categoryId ? { categoryId } : {}),
+      },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        shortName: true,
+        categoryId: true,
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async listExaminationCategories() {
+    return this.prisma.examinationCategory.findMany({
+      where: { isActive: true },
+      select: { id: true, code: true, name: true, sortOrder: true },
+      orderBy: { sortOrder: 'asc' },
+    });
+  }
+
+  async uploadProfilePhoto(
+    userId: string,
+    file:
+      | { mimetype: string; size: number; buffer: Buffer; originalname: string }
+      | undefined,
+    correlationId: string,
+  ) {
+    if (!file) {
+      throw new AppException('Please select a valid image.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+    const allowedMime = new Map<string, string>([
+      ['image/jpeg', 'jpg'],
+      ['image/jpg', 'jpg'],
+      ['image/png', 'png'],
+      ['image/webp', 'webp'],
+    ]);
+    const ext = allowedMime.get(file.mimetype);
+    if (!ext) {
+      throw new AppException(
+        'Only JPG, JPEG, PNG and WebP images are supported.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new AppException(
+        'Image size must not exceed the permitted limit.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+
+    const dir = path.join(process.cwd(), 'uploads', 'students', userId);
+    await fs.mkdir(dir, { recursive: true });
+    const filePath = path.join(dir, `avatar.${ext}`);
+    await fs.writeFile(filePath, file.buffer);
+
+    const profileImageUrl = `/api/v1/students/me/profile-photo?v=${Date.now()}`;
+    await this.prisma.userProfile.updateMany({
+      where: { userId },
+      data: { profileImageUrl },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId: userId,
+      actorRole: 'STUDENT',
+      action: 'STUDENT_PROFILE_PHOTO_UPDATED',
+      targetEntity: 'UserProfile',
+      targetRecordId: userId,
+      correlationId,
+    });
+
+    return { profileImageUrl };
+  }
+
+  async removeProfilePhoto(userId: string, correlationId: string) {
+    await this.prisma.userProfile.updateMany({
+      where: { userId },
+      data: { profileImageUrl: null },
+    });
+    await this.auditLogsService.recordAudit({
+      actorId: userId,
+      actorRole: 'STUDENT',
+      action: 'STUDENT_PROFILE_PHOTO_REMOVED',
+      targetEntity: 'UserProfile',
+      targetRecordId: userId,
+      correlationId,
+    });
+    return { removed: true };
+  }
+
+  private normalizeIndianMobile(raw: string): string {
+    const digits = raw.replace(/\D/g, '');
+    const tenDigits =
+      digits.length === 12 && digits.startsWith('91')
+        ? digits.slice(2)
+        : digits;
+    if (!/^[6-9]\d{9}$/.test(tenDigits)) {
+      throw new AppException('Please enter a valid 10-digit mobile number.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+    return `+91${tenDigits}`;
+  }
+
+  async requestMobileChangeOtp(userId: string, dto: RequestMobileChangeDto) {
+    const normalized = this.normalizeIndianMobile(dto.mobileNumber);
+    const existing = await this.prisma.user.findFirst({
+      where: { mobileNumber: normalized, id: { not: userId } },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new AppException('This mobile number is already registered.', {
+        statusCode: HttpStatus.CONFLICT,
+        code: ErrorCode.CONFLICT,
+      });
+    }
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    await this.redis.set(
+      'student:contact-otp:mobile',
+      `${userId}:${normalized}`,
+      otp,
+      600,
+    );
+    return { sent: true, expiresInSeconds: 600 };
+  }
+
+  async verifyMobileChangeOtp(
+    userId: string,
+    dto: VerifyMobileChangeDto,
+    correlationId: string,
+  ) {
+    const normalized = this.normalizeIndianMobile(dto.mobileNumber);
+    const savedOtp = await this.redis.get(
+      'student:contact-otp:mobile',
+      `${userId}:${normalized}`,
+    );
+    if (!savedOtp) {
+      throw new AppException(
+        'Verification code has expired. Please request a new one.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+    if (savedOtp !== dto.otp.trim()) {
+      throw new AppException('Invalid verification code.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { mobileNumber: normalized, mobileVerifiedAt: new Date() },
+    });
+    await this.redis.del(
+      'student:contact-otp:mobile',
+      `${userId}:${normalized}`,
+    );
+    const profile = await this.getStudentProfileByUserId(userId);
+    await this.recalculateProfileCompletion(profile.id);
+    await this.auditLogsService.recordAudit({
+      actorId: userId,
+      actorRole: 'STUDENT',
+      action: 'STUDENT_MOBILE_UPDATED',
+      targetEntity: 'User',
+      targetRecordId: userId,
+      correlationId,
+    });
+    return this.getMyProfile(userId);
+  }
+
+  async requestEmailChangeOtp(userId: string, dto: RequestEmailChangeDto) {
+    const normalized = dto.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+      throw new AppException('Please enter a valid email address.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+    const existing = await this.prisma.user.findFirst({
+      where: { email: normalized, id: { not: userId } },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new AppException('This email address is already registered.', {
+        statusCode: HttpStatus.CONFLICT,
+        code: ErrorCode.CONFLICT,
+      });
+    }
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    await this.redis.set(
+      'student:contact-otp:email',
+      `${userId}:${normalized}`,
+      otp,
+      600,
+    );
+    return { sent: true, expiresInSeconds: 600 };
+  }
+
+  async verifyEmailChangeOtp(
+    userId: string,
+    dto: VerifyEmailChangeDto,
+    correlationId: string,
+  ) {
+    const normalized = dto.email.trim().toLowerCase();
+    const savedOtp = await this.redis.get(
+      'student:contact-otp:email',
+      `${userId}:${normalized}`,
+    );
+    if (!savedOtp) {
+      throw new AppException(
+        'Verification code has expired. Please request a new one.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+    if (savedOtp !== dto.otp.trim()) {
+      throw new AppException('Invalid verification code.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { email: normalized, emailVerifiedAt: new Date() },
+    });
+    await this.redis.del(
+      'student:contact-otp:email',
+      `${userId}:${normalized}`,
+    );
+    const profile = await this.getStudentProfileByUserId(userId);
+    await this.recalculateProfileCompletion(profile.id);
+    await this.auditLogsService.recordAudit({
+      actorId: userId,
+      actorRole: 'STUDENT',
+      action: 'STUDENT_EMAIL_UPDATED',
+      targetEntity: 'User',
+      targetRecordId: userId,
+      correlationId,
+    });
+    return this.getMyProfile(userId);
   }
 }
