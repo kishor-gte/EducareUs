@@ -1,0 +1,191 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  type AuthenticatedUser,
+  CorrelationId,
+  CurrentUser,
+  RequireAdminMfa,
+  RequireRoles,
+} from '../../common';
+import { AdminAdmissionsService } from './admin-admissions.service';
+import {
+  AdminListAdmissionsQueryDto,
+  CreateAdmissionAuthorityDto,
+  CreateAdmissionCycleDto,
+  CreateCutoffDto,
+  CreateSeatMatrixDto,
+  UpdateAdmissionAuthorityDto,
+  UpdateAdmissionCycleDto,
+} from './dto/admin-admissions.dto';
+
+@ApiTags('Administrator — Admissions & Cutoffs')
+@ApiBearerAuth('JWT-auth')
+@RequireRoles('ADMIN')
+@RequireAdminMfa()
+@Controller({ path: 'admin/admissions', version: '1' })
+export class AdminAdmissionsController {
+  constructor(
+    private readonly adminAdmissionsService: AdminAdmissionsService,
+  ) {}
+
+  @Get('lookups')
+  @ApiOperation({ summary: 'Get admission authorities, sessions, quotas, categories, offerings, rounds' })
+  async getLookups() {
+    return {
+      success: true,
+      message: 'Admission lookups retrieved successfully',
+      data: await this.adminAdmissionsService.getLookups(),
+    };
+  }
+
+  @Get('authorities')
+  @ApiOperation({ summary: 'List admission authorities' })
+  async listAuthorities(@Query() query: AdminListAdmissionsQueryDto) {
+    return this.adminAdmissionsService.listAuthorities(query);
+  }
+
+  @Post('authorities')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create admission authority' })
+  async createAuthority(
+    @Body() dto: CreateAdmissionAuthorityDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admission authority created successfully',
+      data: await this.adminAdmissionsService.createAuthority(
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Patch('authorities/:id')
+  @ApiOperation({ summary: 'Update admission authority' })
+  async updateAuthority(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateAdmissionAuthorityDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admission authority updated successfully',
+      data: await this.adminAdmissionsService.updateAuthority(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Get('cycles')
+  @ApiOperation({ summary: 'List admission cycles' })
+  async listCycles(@Query() query: AdminListAdmissionsQueryDto) {
+    return this.adminAdmissionsService.listCycles(query);
+  }
+
+  @Post('cycles')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create admission cycle' })
+  async createCycle(
+    @Body() dto: CreateAdmissionCycleDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admission cycle created successfully',
+      data: await this.adminAdmissionsService.createCycle(
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Patch('cycles/:id')
+  @ApiOperation({ summary: 'Update admission cycle' })
+  async updateCycle(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateAdmissionCycleDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admission cycle updated successfully',
+      data: await this.adminAdmissionsService.updateCycle(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Get('cutoffs')
+  @ApiOperation({ summary: 'List historical cutoffs' })
+  async listCutoffs(@Query() query: AdminListAdmissionsQueryDto) {
+    return this.adminAdmissionsService.listCutoffs(query);
+  }
+
+  @Post('cutoffs')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create historical cutoff record' })
+  async createCutoff(
+    @Body() dto: CreateCutoffDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Historical cutoff recorded successfully',
+      data: await this.adminAdmissionsService.createCutoff(
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Get('seat-matrices')
+  @ApiOperation({ summary: 'List seat matrices' })
+  async listSeatMatrices(@Query() query: AdminListAdmissionsQueryDto) {
+    return this.adminAdmissionsService.listSeatMatrices(query);
+  }
+
+  @Post('seat-matrices')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create seat matrix record' })
+  async createSeatMatrix(
+    @Body() dto: CreateSeatMatrixDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Seat matrix recorded successfully',
+      data: await this.adminAdmissionsService.createSeatMatrix(
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+}

@@ -12,7 +12,6 @@ import {
   FileText,
   KeyRound,
   LayoutDashboard,
-  ShieldAlert,
   User,
   Users,
 } from 'lucide-react';
@@ -42,33 +41,28 @@ const ADMIN_NAV: SidebarNavGroup[] = [
     items: [
       {
         label: 'Institutions & Boards',
-        href: '/admin/upcoming?module=institutions',
+        href: '/admin/institutions',
         icon: Building2,
-        upcoming: true,
       },
       {
         label: 'Academic Taxonomy',
-        href: '/admin/upcoming?module=academics',
+        href: '/admin/academics',
         icon: BookOpen,
-        upcoming: true,
       },
       {
         label: 'Examinations',
-        href: '/admin/upcoming?module=examinations',
+        href: '/admin/examinations',
         icon: FileCheck2,
-        upcoming: true,
       },
       {
         label: 'Admissions & Cutoffs',
-        href: '/admin/upcoming?module=admissions',
+        href: '/admin/admissions',
         icon: Award,
-        upcoming: true,
       },
       {
         label: 'Official Data Imports',
-        href: '/admin/upcoming?module=imports',
+        href: '/admin/imports',
         icon: Database,
-        upcoming: true,
       },
     ],
   },
@@ -76,13 +70,8 @@ const ADMIN_NAV: SidebarNavGroup[] = [
     title: 'System',
     items: [
       { label: 'Audit Logs', href: '/admin/audit-logs', icon: FileText },
-      {
-        label: 'Security Events',
-        href: '/admin/audit-logs?tab=security',
-        icon: ShieldAlert,
-      },
       { label: 'My Profile', href: '/admin/profile', icon: User },
-      { label: 'System Health', href: '/admin/dashboard', icon: Activity },
+      { label: 'System Health', href: '/admin/system-health', icon: Activity },
     ],
   },
 ];

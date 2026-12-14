@@ -1,0 +1,485 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Award, Building, Layers, Plus, Search, Table2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Modal } from '@/components/ui/modal';
+import { Select } from '@/components/ui/select';
+import { adminService } from '@/services/admin.service';
+
+type ResourceKey = 'cutoffs' | 'seat-matrices' | 'cycles' | 'authorities';
+
+export default function AdminAdmissionsPage() {
+  const qc = useQueryClient();
+  const [tab, setTab] = useState<ResourceKey>('cutoffs');
+  const [search, setSearch] = useState('');
+  const [academicSessionId, setAcademicSessionId] = useState('');
+  const [quotaId, setQuotaId] = useState('');
+  const [page, setPage] = useState(1);
+  const [createOpen, setCreateOpen] = useState(false);
+
+  const [cutoffForm, setCutoffForm] = useState({
+    offeringId: '',
+    academicSessionId: '',
+    examinationId: '',
+    quotaId: '',
+    reservationCategoryId: '',
+    cutoffType: 'ALL_INDIA_RANK',
+    openingRank: '',
+    closingRank: '',
+    sourceUrl: '',
+  });
+  const [seatForm, setSeatForm] = useState({
+    admissionCycleId: '',
+    offeringId: '',
+    academicSessionId: '',
+    totalApprovedSeats: '',
+    intakeNotes: '',
+  });
+  const [cycleForm, setCycleForm] = useState({
+    academicSessionId: '',
+    authorityId: '',
+    stateId: '',
+    cycleCode: '',
+    cycleName: '',
+  });
+  const [authForm, setAuthForm] = useState({
+    code: '',
+    name: '',
+    shortName: '',
+    authorityScope: 'CENTRAL',
+    countryId: '',
+    stateId: '',
+    websiteUrl: '',
+  });
+
+  const { data: lookups } = useQuery({
+    queryKey: ['admin-admission-lookups'],
+    queryFn: () => adminService.getAdmissionLookups(),
+  });
+
+  const defaultCountryId = lookups?.countries?.[0]?.id ?? '';
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-admissions', tab, { search, academicSessionId, quotaId, page }],
+    queryFn: () =>
+      adminService.listAdmissionItems(tab, {
+        search: search || undefined,
+        academicSessionId: academicSessionId || undefined,
+        quotaId: tab === 'cutoffs' && quotaId ? quotaId : undefined,
+        page,
+        limit: 15,
+      }),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: () => {
+      if (tab === 'cutoffs') {
+        return adminService.createAdmissionItem('cutoffs', {
+          offeringId: cutoffForm.offeringId,
+          academicSessionId: cutoffForm.academicSessionId,
+          examinationId: cutoffForm.examinationId || undefined,
+          quotaId: cutoffForm.quotaId,
+          reservationCategoryId: cutoffForm.reservationCategoryId,
+          cutoffType: cutoffForm.cutoffType,
+          openingRank: cutoffForm.openingRank ? Number(cutoffForm.openingRank) : undefined,
+          closingRank: cutoffForm.closingRank ? Number(cutoffForm.closingRank) : undefined,
+          sourceUrl: cutoffForm.sourceUrl || undefined,
+        });
+      }
+      if (tab === 'seat-matrices') {
+        return adminService.createAdmissionItem('seat-matrices', {
+          admissionCycleId: seatForm.admissionCycleId,
+          offeringId: seatForm.offeringId,
+          academicSessionId: seatForm.academicSessionId,
+          totalApprovedSeats: Number(seatForm.totalApprovedSeats),
+          intakeNotes: seatForm.intakeNotes || undefined,
+        });
+      }
+      if (tab === 'cycles') {
+        return adminService.createAdmissionItem('cycles', {
+          academicSessionId: cycleForm.academicSessionId,
+          authorityId: cycleForm.authorityId,
+          stateId: cycleForm.stateId || undefined,
+          cycleCode: cycleForm.cycleCode,
+          cycleName: cycleForm.cycleName,
+        });
+      }
+      return adminService.createAdmissionItem('authorities', {
+        code: authForm.code,
+        name: authForm.name,
+        shortName: authForm.shortName || undefined,
+        authorityScope: authForm.authorityScope,
+        countryId: authForm.countryId || defaultCountryId,
+        stateId: authForm.stateId || undefined,
+        websiteUrl: authForm.websiteUrl || undefined,
+      });
+    },
+    onSuccess: () => {
+      toast.success('Record saved successfully');
+      setCreateOpen(false);
+      qc.invalidateQueries({ queryKey: ['admin-admissions'] });
+      qc.invalidateQueries({ queryKey: ['admin-admission-lookups'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Failed to save record'),
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      adminService.updateAdmissionItem(
+        tab === 'cycles' ? 'cycles' : 'authorities',
+        id,
+        { isActive },
+      ),
+    onSuccess: () => {
+      toast.success('Status updated');
+      qc.invalidateQueries({ queryKey: ['admin-admissions'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Update failed'),
+  });
+
+  const items = Array.isArray(data?.data) ? data.data : [];
+  const meta = data?.meta;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Admissions &amp; Cutoffs</h1>
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            Maintain academic-year historical cutoffs, seat matrices, counselling cycles, and admission authorities.
+          </p>
+        </div>
+        <Button onClick={() => setCreateOpen(true)}>
+          <Plus className="w-4 h-4 mr-1.5" />
+          Add {tab === 'cutoffs' ? 'Cutoff' : tab === 'seat-matrices' ? 'Seat Matrix' : tab === 'cycles' ? 'Cycle' : 'Authority'}
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)] pb-2">
+        {[
+          { key: 'cutoffs' as ResourceKey, label: 'Historical Cutoffs', icon: Award },
+          { key: 'seat-matrices' as ResourceKey, label: 'Seat Matrices', icon: Table2 },
+          { key: 'cycles' as ResourceKey, label: 'Admission Cycles', icon: Layers },
+          { key: 'authorities' as ResourceKey, label: 'Authorities', icon: Building },
+        ].map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.key;
+          return (
+            <button
+              key={t.key}
+              onClick={() => { setTab(t.key); setPage(1); }}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                active
+                  ? 'bg-[var(--color-primary)] text-white'
+                  : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)]'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <Card className="p-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
+            <Input
+              className="pl-9"
+              placeholder={`Search ${tab}...`}
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            />
+          </div>
+          {tab !== 'authorities' && (
+            <Select value={academicSessionId} onChange={(e) => { setAcademicSessionId(e.target.value); setPage(1); }}>
+              <option value="">All Academic Sessions</option>
+              {lookups?.academicSessions?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          )}
+          {tab === 'cutoffs' && (
+            <Select value={quotaId} onChange={(e) => { setQuotaId(e.target.value); setPage(1); }}>
+              <option value="">All Quotas</option>
+              {lookups?.quotas?.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
+            </Select>
+          )}
+        </div>
+      </Card>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-16 w-full rounded-xl bg-[var(--color-surface-secondary)] animate-pulse" />
+          ))}
+        </div>
+      ) : items.length === 0 ? (
+        <Card className="p-8 text-center">
+          <p className="font-medium text-[var(--color-text)]">No {tab} records found</p>
+          <p className="text-sm text-[var(--color-text-secondary)] mt-1">
+            Add a new record or import official data to populate this view.
+          </p>
+        </Card>
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
+                <tr>
+                  {tab === 'cutoffs' && (
+                    <>
+                      <th className="px-4 py-3 font-medium">Institution / Programme</th>
+                      <th className="px-4 py-3 font-medium">Session / Quota / Category</th>
+                      <th className="px-4 py-3 font-medium">Opening – Closing Rank</th>
+                      <th className="px-4 py-3 font-medium">Source</th>
+                    </>
+                  )}
+                  {tab === 'seat-matrices' && (
+                    <>
+                      <th className="px-4 py-3 font-medium">Institution / Programme</th>
+                      <th className="px-4 py-3 font-medium">Cycle &amp; Session</th>
+                      <th className="px-4 py-3 font-medium">Approved Seats</th>
+                    </>
+                  )}
+                  {(tab === 'cycles' || tab === 'authorities') && (
+                    <>
+                      <th className="px-4 py-3 font-medium">Name / Code</th>
+                      <th className="px-4 py-3 font-medium">{tab === 'cycles' ? 'Session & Authority' : 'Scope'}</th>
+                      <th className="px-4 py-3 font-medium">Status</th>
+                      <th className="px-4 py-3 font-medium text-right">Actions</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-border)]">
+                {items.map((item) => {
+                  const id = String(item.id);
+                  if (tab === 'cutoffs') {
+                    const off = item.offering as { institution?: { canonicalName?: string }; programme?: { name?: string } } | null;
+                    const sess = item.academicSession as { name?: string } | null;
+                    const quota = item.quota as { name?: string } | null;
+                    const cat = item.reservationCategory as { code?: string } | null;
+                    return (
+                      <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-[var(--color-text)]">{off?.institution?.canonicalName ?? '—'}</div>
+                          <div className="text-xs text-[var(--color-text-muted)]">{off?.programme?.name ?? '—'}</div>
+                        </td>
+                        <td className="px-4 py-3 text-[var(--color-text-secondary)]">
+                          <div>{sess?.name ?? '—'}</div>
+                          <div className="text-xs text-[var(--color-text-muted)]">{quota?.name ?? '—'} · {cat?.code ?? '—'}</div>
+                        </td>
+                        <td className="px-4 py-3 font-medium text-[var(--color-text)]">
+                          {String(item.openingRank ?? '—')} – {String(item.closingRank ?? '—')}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-[var(--color-text-muted)]">
+                          {item.sourceUrl ? (
+                            <a href={String(item.sourceUrl)} target="_blank" rel="noreferrer" className="text-[var(--color-primary)] underline">
+                              Official Source
+                            </a>
+                          ) : 'Not attached'}
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  if (tab === 'seat-matrices') {
+                    const off = item.offering as { institution?: { canonicalName?: string }; programme?: { name?: string } } | null;
+                    const cycle = item.admissionCycle as { cycleName?: string } | null;
+                    const sess = item.academicSession as { name?: string } | null;
+                    return (
+                      <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-[var(--color-text)]">{off?.institution?.canonicalName ?? '—'}</div>
+                          <div className="text-xs text-[var(--color-text-muted)]">{off?.programme?.name ?? '—'}</div>
+                        </td>
+                        <td className="px-4 py-3 text-[var(--color-text-secondary)]">
+                          <div>{cycle?.cycleName ?? '—'}</div>
+                          <div className="text-xs text-[var(--color-text-muted)]">{sess?.name ?? '—'}</div>
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-[var(--color-text)]">
+                          {String(item.totalApprovedSeats ?? 0)}
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  const isActive = Boolean(item.isActive ?? true);
+                  const sess = item.academicSession as { name?: string } | null;
+                  const auth = item.authority as { shortName?: string; name?: string } | null;
+                  return (
+                    <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-[var(--color-text)]">{String(item.cycleName ?? item.name ?? '')}</div>
+                        <div className="text-xs text-[var(--color-text-muted)]">{String(item.cycleCode ?? item.code ?? '')}</div>
+                      </td>
+                      <td className="px-4 py-3 text-[var(--color-text-secondary)]">
+                        {tab === 'cycles'
+                          ? `${sess?.name ?? '—'} · ${auth?.shortName ?? auth?.name ?? '—'}`
+                          : String(item.authorityScope ?? 'CENTRAL')}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                          isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
+                        }`}>
+                          {isActive ? 'ACTIVE' : 'INACTIVE'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Button size="sm" variant="outline" onClick={() => toggleMutation.mutate({ id, isActive: !isActive })}>
+                          {isActive ? 'Deactivate' : 'Activate'}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {meta && meta.totalPages > 1 && (
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-[var(--color-text-secondary)]">
+            Page {meta.page} of {meta.totalPages} ({meta.total} total)
+          </span>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              Previous
+            </Button>
+            <Button size="sm" variant="outline" disabled={page >= meta.totalPages} onClick={() => setPage((p) => p + 1)}>
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <Modal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title={`Add ${tab === 'cutoffs' ? 'Historical Cutoff' : tab === 'seat-matrices' ? 'Seat Matrix' : tab === 'cycles' ? 'Admission Cycle' : 'Admission Authority'}`}
+      >
+        {tab === 'cutoffs' && (
+          <div className="space-y-3">
+            <Select value={cutoffForm.offeringId} onChange={(e) => setCutoffForm({ ...cutoffForm, offeringId: e.target.value })}>
+              <option value="">Select Programme Offering *</option>
+              {lookups?.offerings?.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.institution.shortName ?? o.institution.canonicalName} — {o.programme.shortName ?? o.programme.name}
+                </option>
+              ))}
+            </Select>
+            <Select value={cutoffForm.academicSessionId} onChange={(e) => setCutoffForm({ ...cutoffForm, academicSessionId: e.target.value })}>
+              <option value="">Select Academic Session *</option>
+              {lookups?.academicSessions?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+            <Select value={cutoffForm.quotaId} onChange={(e) => setCutoffForm({ ...cutoffForm, quotaId: e.target.value })}>
+              <option value="">Select Quota *</option>
+              {lookups?.quotas?.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
+            </Select>
+            <Select value={cutoffForm.reservationCategoryId} onChange={(e) => setCutoffForm({ ...cutoffForm, reservationCategoryId: e.target.value })}>
+              <option value="">Select Category *</option>
+              {lookups?.categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+            <div className="grid grid-cols-2 gap-2">
+              <Input type="number" placeholder="Opening Rank" value={cutoffForm.openingRank} onChange={(e) => setCutoffForm({ ...cutoffForm, openingRank: e.target.value })} />
+              <Input type="number" placeholder="Closing Rank" value={cutoffForm.closingRank} onChange={(e) => setCutoffForm({ ...cutoffForm, closingRank: e.target.value })} />
+            </div>
+            <Input placeholder="Official Source URL" value={cutoffForm.sourceUrl} onChange={(e) => setCutoffForm({ ...cutoffForm, sourceUrl: e.target.value })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+              <Button
+                disabled={!cutoffForm.offeringId || !cutoffForm.academicSessionId || !cutoffForm.quotaId || !cutoffForm.reservationCategoryId || createMutation.isPending}
+                onClick={() => createMutation.mutate()}
+              >
+                Save
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {tab === 'seat-matrices' && (
+          <div className="space-y-3">
+            <Select value={seatForm.admissionCycleId} onChange={(e) => setSeatForm({ ...seatForm, admissionCycleId: e.target.value })}>
+              <option value="">Select Admission Cycle *</option>
+              {lookups?.cycles?.map((c) => <option key={c.id} value={c.id}>{c.cycleName}</option>)}
+            </Select>
+            <Select value={seatForm.offeringId} onChange={(e) => setSeatForm({ ...seatForm, offeringId: e.target.value })}>
+              <option value="">Select Programme Offering *</option>
+              {lookups?.offerings?.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.institution.shortName ?? o.institution.canonicalName} — {o.programme.shortName ?? o.programme.name}
+                </option>
+              ))}
+            </Select>
+            <Select value={seatForm.academicSessionId} onChange={(e) => setSeatForm({ ...seatForm, academicSessionId: e.target.value })}>
+              <option value="">Select Academic Session *</option>
+              {lookups?.academicSessions?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+            <Input type="number" placeholder="Total Approved Seats *" value={seatForm.totalApprovedSeats} onChange={(e) => setSeatForm({ ...seatForm, totalApprovedSeats: e.target.value })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+              <Button
+                disabled={!seatForm.admissionCycleId || !seatForm.offeringId || !seatForm.academicSessionId || !seatForm.totalApprovedSeats || createMutation.isPending}
+                onClick={() => createMutation.mutate()}
+              >
+                Save
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {tab === 'cycles' && (
+          <div className="space-y-3">
+            <Input placeholder="Cycle Code * (e.g., MCC_UG_2026)" value={cycleForm.cycleCode} onChange={(e) => setCycleForm({ ...cycleForm, cycleCode: e.target.value })} />
+            <Input placeholder="Cycle Name *" value={cycleForm.cycleName} onChange={(e) => setCycleForm({ ...cycleForm, cycleName: e.target.value })} />
+            <Select value={cycleForm.academicSessionId} onChange={(e) => setCycleForm({ ...cycleForm, academicSessionId: e.target.value })}>
+              <option value="">Select Academic Session *</option>
+              {lookups?.academicSessions?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+            <Select value={cycleForm.authorityId} onChange={(e) => setCycleForm({ ...cycleForm, authorityId: e.target.value })}>
+              <option value="">Select Authority *</option>
+              {lookups?.authorities?.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </Select>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+              <Button
+                disabled={!cycleForm.cycleCode || !cycleForm.cycleName || !cycleForm.academicSessionId || !cycleForm.authorityId || createMutation.isPending}
+                onClick={() => createMutation.mutate()}
+              >
+                Save
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {tab === 'authorities' && (
+          <div className="space-y-3">
+            <Input placeholder="Code * (e.g., MCC)" value={authForm.code} onChange={(e) => setAuthForm({ ...authForm, code: e.target.value })} />
+            <Input placeholder="Name *" value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} />
+            <Select value={authForm.authorityScope} onChange={(e) => setAuthForm({ ...authForm, authorityScope: e.target.value })}>
+              <option value="CENTRAL">Central</option>
+              <option value="STATE">State</option>
+            </Select>
+            <Input placeholder="Website URL" value={authForm.websiteUrl} onChange={(e) => setAuthForm({ ...authForm, websiteUrl: e.target.value })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+              <Button
+                disabled={!authForm.code || !authForm.name || createMutation.isPending}
+                onClick={() => createMutation.mutate()}
+              >
+                Save
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
