@@ -38,21 +38,6 @@ const STUDENT_NAV: SidebarNavGroup[] = [
     title: 'My Education',
     items: [
       { label: 'My Profile', href: '/student/profile', icon: User },
-      {
-        label: 'Academic History',
-        href: '/student/education',
-        icon: GraduationCap,
-      },
-      {
-        label: 'Examination Records',
-        href: '/student/examinations',
-        icon: FileCheck2,
-      },
-      {
-        label: 'Education Preferences',
-        href: '/student/preferences',
-        icon: SlidersHorizontal,
-      },
     ],
   },
   {

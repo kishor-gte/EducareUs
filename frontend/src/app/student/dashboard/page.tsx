@@ -90,7 +90,9 @@ export default function StudentDashboardPage() {
           href="/student/profile"
           className="inline-flex items-center gap-1.5 h-9 px-4 text-sm font-medium rounded-md bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shrink-0"
         >
-          Complete Profile
+          {completion?.completionPercentage === 100
+            ? 'View / Edit Profile'
+            : 'Complete Profile'}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </Card>
@@ -163,22 +165,24 @@ export default function StudentDashboardPage() {
           </h3>
           <div className="space-y-2">
             {(completion?.completedSections ?? []).map((sec) => (
-              <div
+              <Link
                 key={sec}
-                className="flex items-center gap-2 text-xs text-[var(--color-success)]"
+                href={`/student/profile?section=${sec}`}
+                className="flex items-center gap-2 text-xs text-[var(--color-success)] hover:underline"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span className="capitalize">{sec.replace(/_/g, ' ')}</span>
-              </div>
+              </Link>
             ))}
             {(completion?.pendingSections ?? []).map((sec) => (
-              <div
+              <Link
                 key={sec}
-                className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]"
+                href={`/student/profile?section=${sec}`}
+                className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:underline"
               >
                 <Circle className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" />
                 <span className="capitalize">{sec.replace(/_/g, ' ')}</span>
-              </div>
+              </Link>
             ))}
           </div>
         </Card>
@@ -213,19 +217,19 @@ export default function StudentDashboardPage() {
           </div>
           <div className="grid grid-cols-2 gap-2 pt-2">
             <Link
-              href="/student/education"
+              href="/student/profile?step=4"
               className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)]"
             >
               + Add Academic Record
             </Link>
             <Link
-              href="/student/examinations"
+              href="/student/profile?step=5"
               className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)]"
             >
               + Add Exam Record
             </Link>
             <Link
-              href="/student/preferences"
+              href="/student/profile?step=6"
               className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] inline-flex items-center gap-1"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />

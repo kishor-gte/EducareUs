@@ -8,8 +8,12 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Req,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -28,11 +32,16 @@ import {
 import {
   CreateStudentEducationDto,
   CreateStudentExaminationDto,
+  RequestEmailChangeDto,
+  RequestMobileChangeDto,
+  SaveProfileDraftDto,
   UpdateStudentEducationDto,
   UpdateStudentExaminationDto,
   UpdateStudentProfileDto,
   UpdateStudentSettingsDto,
   UpsertStudentPreferencesDto,
+  VerifyEmailChangeDto,
+  VerifyMobileChangeDto,
 } from './dto/students.dto';
 import { StudentsService } from './students.service';
 
@@ -251,5 +260,175 @@ export class StudentsController {
       userAgent: req.headers['user-agent'],
       correlationId,
     });
+  }
+
+  @Get('profile-draft')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({ summary: 'Get saved student profile wizard draft' })
+  async getProfileDraft(@CurrentUser() user: AuthenticatedUser) {
+    return this.studentsService.getProfileDraft(user.userId);
+  }
+
+  @Put('profile-draft')
+  @RequirePermissions('students.update_own')
+  @ApiOperation({ summary: 'Save student profile wizard draft' })
+  async saveProfileDraft(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: SaveProfileDraftDto,
+  ) {
+    return this.studentsService.saveProfileDraft(user.userId, dto);
+  }
+
+  @Post('complete-profile')
+  @RequirePermissions('students.update_own')
+  @ApiOperation({ summary: 'Validate and mark student profile as completed' })
+  async completeProfile(
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId: string,
+  ) {
+    return this.studentsService.completeProfile(user.userId, correlationId);
+  }
+
+  @Get('master-data/countries')
+  @RequirePermissions('students.read_own')
+  async listCountries() {
+    return this.studentsService.listCountries();
+  }
+
+  @Get('master-data/states')
+  @RequirePermissions('students.read_own')
+  async listStates(@Query('countryId') countryId?: string) {
+    return this.studentsService.listStates(countryId);
+  }
+
+  @Get('master-data/districts')
+  @RequirePermissions('students.read_own')
+  async listDistricts(@Query('stateId') stateId?: string) {
+    return this.studentsService.listDistricts(stateId);
+  }
+
+  @Get('master-data/sub-districts')
+  @RequirePermissions('students.read_own')
+  async listSubDistricts(@Query('districtId') districtId?: string) {
+    return this.studentsService.listSubDistricts(districtId);
+  }
+
+  @Get('master-data/cities')
+  @RequirePermissions('students.read_own')
+  async listCities(@Query('districtId') districtId?: string) {
+    return this.studentsService.listCities(districtId);
+  }
+
+  @Get('master-data/education-levels')
+  @RequirePermissions('students.read_own')
+  async listEducationLevels() {
+    return this.studentsService.listEducationLevels();
+  }
+
+  @Get('master-data/qualifications')
+  @RequirePermissions('students.read_own')
+  async listQualifications(
+    @Query('educationLevelId') educationLevelId?: string,
+  ) {
+    return this.studentsService.listQualifications(educationLevelId);
+  }
+
+  @Get('master-data/streams')
+  @RequirePermissions('students.read_own')
+  async listStreams() {
+    return this.studentsService.listStreams();
+  }
+
+  @Get('master-data/examinations')
+  @RequirePermissions('students.read_own')
+  async listExaminationsMaster(@Query('categoryId') categoryId?: string) {
+    return this.studentsService.listExaminationsMaster(categoryId);
+  }
+
+  @Get('master-data/examination-categories')
+  @RequirePermissions('students.read_own')
+  async listExaminationCategories() {
+    return this.studentsService.listExaminationCategories();
+  }
+
+  @Post('profile-photo')
+  @RequirePermissions('students.update_own')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  @ApiOperation({ summary: 'Upload authenticated student profile photograph' })
+  async uploadProfilePhoto(
+    @CurrentUser() user: AuthenticatedUser,
+    @UploadedFile()
+    file: { mimetype: string; size: number; buffer: Buffer; originalname: string },
+    @CorrelationId() correlationId: string,
+  ) {
+    return this.studentsService.uploadProfilePhoto(
+      user.userId,
+      file,
+      correlationId,
+    );
+  }
+
+  @Delete('profile-photo')
+  @RequirePermissions('students.update_own')
+  @ApiOperation({ summary: 'Remove authenticated student profile photograph' })
+  async removeProfilePhoto(
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId: string,
+  ) {
+    return this.studentsService.removeProfilePhoto(user.userId, correlationId);
+  }
+
+  @Post('contact/mobile/request-otp')
+  @RequirePermissions('students.update_own')
+  @ApiOperation({ summary: 'Request OTP to change registered mobile number' })
+  async requestMobileChangeOtp(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: RequestMobileChangeDto,
+  ) {
+    return this.studentsService.requestMobileChangeOtp(user.userId, dto);
+  }
+
+  @Post('contact/mobile/verify')
+  @RequirePermissions('students.update_own')
+  @ApiOperation({ summary: 'Verify OTP and update registered mobile number' })
+  async verifyMobileChangeOtp(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: VerifyMobileChangeDto,
+    @CorrelationId() correlationId: string,
+  ) {
+    return this.studentsService.verifyMobileChangeOtp(
+      user.userId,
+      dto,
+      correlationId,
+    );
+  }
+
+  @Post('contact/email/request-otp')
+  @RequirePermissions('students.update_own')
+  @ApiOperation({ summary: 'Request OTP to change registered email address' })
+  async requestEmailChangeOtp(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: RequestEmailChangeDto,
+  ) {
+    return this.studentsService.requestEmailChangeOtp(user.userId, dto);
+  }
+
+  @Post('contact/email/verify')
+  @RequirePermissions('students.update_own')
+  @ApiOperation({ summary: 'Verify OTP and update registered email address' })
+  async verifyEmailChangeOtp(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: VerifyEmailChangeDto,
+    @CorrelationId() correlationId: string,
+  ) {
+    return this.studentsService.verifyEmailChangeOtp(
+      user.userId,
+      dto,
+      correlationId,
+    );
   }
 }

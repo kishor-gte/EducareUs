@@ -97,6 +97,74 @@ export class UpdateStudentProfileDto {
   @IsOptional()
   @IsUUID()
   currentStreamId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  subDistrictId?: string;
+}
+
+export class SaveProfileDraftDto {
+  @ApiPropertyOptional({ example: 1 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(7)
+  lastStep?: number;
+
+  @ApiPropertyOptional({ example: false })
+  @IsOptional()
+  @IsBoolean()
+  noEntranceExamsYet?: boolean;
+
+  @ApiPropertyOptional({ example: false })
+  @IsOptional()
+  @IsBoolean()
+  noPreviousAcademicRecords?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Partial draft payload for student-only wizard fields',
+  })
+  @IsOptional()
+  data?: Record<string, unknown>;
+}
+
+export class RequestMobileChangeDto {
+  @ApiProperty({ example: '+919876543210' })
+  @IsString()
+  @MaxLength(20)
+  mobileNumber!: string;
+}
+
+export class VerifyMobileChangeDto {
+  @ApiProperty({ example: '+919876543210' })
+  @IsString()
+  @MaxLength(20)
+  mobileNumber!: string;
+
+  @ApiProperty({ example: '123456' })
+  @IsString()
+  @MaxLength(10)
+  otp!: string;
+}
+
+export class RequestEmailChangeDto {
+  @ApiProperty({ example: 'student@example.com' })
+  @IsString()
+  @MaxLength(160)
+  email!: string;
+}
+
+export class VerifyEmailChangeDto {
+  @ApiProperty({ example: 'student@example.com' })
+  @IsString()
+  @MaxLength(160)
+  email!: string;
+
+  @ApiProperty({ example: '123456' })
+  @IsString()
+  @MaxLength(10)
+  otp!: string;
 }
 
 export class CreateStudentEducationDto {
