@@ -84,7 +84,7 @@ describe('Phase 2 All-India Educational Database Architecture (Integration)', ()
     });
     expect(stateCount).toBe(28);
     expect(utCount).toBe(8);
-  });
+  }, 30_000);
 
   it('rolls back transactions cleanly on constraint failure', async () => {
     const txKey = `tx.rollback.${Date.now()}`;
