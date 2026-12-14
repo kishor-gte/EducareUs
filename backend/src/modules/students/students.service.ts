@@ -322,26 +322,18 @@ export class StudentsService {
       pendingSections.push('education_preferences');
     }
 
-    // Pathway-aware check: exams are only considered an expected section for UG/PG/Professional applicants or when entered
-    const levelCode = profile.currentEducationLevel?.code ?? '';
-    const examRelevantLevels = new Set([
-      'UNDERGRADUATE',
-      'INTEGRATED_DEGREE',
-      'POSTGRADUATE',
-      'POSTGRADUATE_DIPLOMA',
-      'PROFESSIONAL_QUALIFICATION',
-      'DOCTORAL',
-    ]);
-    const examsRelevant =
-      examRelevantLevels.has(levelCode) ||
-      profile.examinationRecords.length > 0;
+    const examParticipation = draft?.data?.examParticipation as
+      string | undefined;
+    const examsExplicitlyCompleted =
+      profile.examinationRecords.length > 0 ||
+      Boolean(draft?.noEntranceExamsYet) ||
+      examParticipation === 'NO' ||
+      examParticipation === 'PREPARING';
 
-    if (examsRelevant) {
-      if (profile.examinationRecords.length > 0 || draft?.noEntranceExamsYet) {
-        completedSections.push('examination_records');
-      } else {
-        pendingSections.push('examination_records');
-      }
+    if (examsExplicitlyCompleted) {
+      completedSections.push('examination_records');
+    } else {
+      pendingSections.push('examination_records');
     }
 
     const totalApplicable = completedSections.length + pendingSections.length;
@@ -1867,6 +1859,8 @@ export class StudentsService {
     return this.prisma.examination.findMany({
       where: {
         isActive: true,
+        publicationStatus: 'PUBLISHED',
+        verificationStatus: 'VERIFIED',
         ...(categoryId ? { categoryId } : {}),
       },
       select: {

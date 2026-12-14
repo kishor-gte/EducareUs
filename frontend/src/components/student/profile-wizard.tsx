@@ -174,6 +174,7 @@ export function StudentProfileWizard() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   // Step 1 state
   const [fullName, setFullName] = useState('');
@@ -405,8 +406,19 @@ export function StudentProfileWizard() {
       if (d) {
         setNoPreviousAcademicRecords(Boolean(d.noPreviousAcademicRecords));
         setNoEntranceExamsYet(Boolean(d.noEntranceExamsYet));
+        const savedPart = draftData.examParticipation as
+          | 'YES'
+          | 'PREPARING'
+          | 'NO'
+          | undefined;
+        if (savedPart) {
+          setExamParticipation(savedPart);
+        } else if (d.noEntranceExamsYet) {
+          setExamParticipation('NO');
+        }
         setLastSavedAt(d.lastSavedAt ?? null);
       }
+      setHasUnsavedChanges(false);
     });
   }, [profileQuery.data, draftQuery.data, user]);
 
@@ -591,21 +603,12 @@ export function StudentProfileWizard() {
           'Add at least one academic record or select that previous academic records are not applicable.';
       }
     } else if (targetStep === 5) {
-      const examRelevant = [
-        'UNDERGRADUATE',
-        'INTEGRATED_DEGREE',
-        'POSTGRADUATE',
-        'POSTGRADUATE_DIPLOMA',
-        'PROFESSIONAL_QUALIFICATION',
-        'DOCTORAL',
-      ].includes(selectedLevelCode);
       if (
-        examRelevant &&
-        !noEntranceExamsYet &&
+        examParticipation === 'YES' &&
         (examListQuery.data?.length ?? 0) === 0
       ) {
         nextErrors.examinationRecords =
-          'Add an examination record or select "I have not appeared for any entrance examination yet."';
+          'Add an examination record or select another examination participation option.';
       }
     } else if (targetStep === 6) {
       if (
@@ -672,6 +675,7 @@ export function StudentProfileWizard() {
       intendedAdmissionYear,
       careerInterests: careerInterests.trim(),
       counsellingInterest,
+      examParticipation,
     },
   });
 
@@ -695,6 +699,7 @@ export function StudentProfileWizard() {
         buildDraftPayload(step),
       );
       setLastSavedAt(saved.lastSavedAt);
+      setHasUnsavedChanges(false);
       await queryClient.invalidateQueries({
         queryKey: ['student-profile-draft'],
       });
@@ -764,6 +769,7 @@ export function StudentProfileWizard() {
         buildDraftPayload(nextStep),
       );
       setLastSavedAt(saved.lastSavedAt);
+      setHasUnsavedChanges(false);
       await invalidateAll();
       setStep(nextStep);
       toast.success('Section saved.');
@@ -2685,7 +2691,10 @@ export function StudentProfileWizard() {
                           onChange={() => {
                             const val = opt.value as 'YES' | 'PREPARING' | 'NO';
                             setExamParticipation(val);
-                            setNoEntranceExamsYet(val === 'NO' || val === 'PREPARING');
+                            setNoEntranceExamsYet(
+                              val === 'NO' || val === 'PREPARING',
+                            );
+                            setHasUnsavedChanges(true);
                             if (val === 'NO') setShowExamForm(false);
                           }}
                         />
@@ -3479,7 +3488,7 @@ export function StudentProfileWizard() {
                     Save & Next
                     <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
-                ) : (
+                ) : percentage < 100 ? (
                   <Button
                     type="button"
                     loading={saving}
@@ -3487,6 +3496,23 @@ export function StudentProfileWizard() {
                   >
                     <Sparkles className="h-4 w-4 mr-1" />
                     Complete Profile
+                  </Button>
+                ) : hasUnsavedChanges ? (
+                  <Button
+                    type="button"
+                    loading={saving}
+                    onClick={() => void handleSaveAsDraft()}
+                  >
+                    <Save className="h-4 w-4 mr-1" />
+                    Save Changes
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={() => router.push('/student/dashboard')}
+                  >
+                    Back to Dashboard
+                    <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 )}
               </div>

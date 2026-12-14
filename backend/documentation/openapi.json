@@ -603,6 +603,212 @@
         ]
       }
     },
+    "/api/v1/public/filters": {
+      "get": {
+        "operationId": "PublicDiscoveryController_getFilterOptions_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get dynamic filter options for public directory",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/districts": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listDistricts_v1",
+        "parameters": [
+          {
+            "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get districts for a state",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/institutions": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listInstitutions_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List verified and published institutions with filters",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/institutions/{slug}": {
+      "get": {
+        "operationId": "PublicDiscoveryController_getInstitutionBySlug_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get verified and published institution details by slug",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/universities": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listUniversities_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List verified and published universities",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/education-boards": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listEducationBoards_v1",
+        "parameters": [
+          {
+            "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active education boards",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/programmes": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listProgrammes_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "educationLevelId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "streamId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active programmes with taxonomy filters",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/examinations": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listExaminations_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active examinations with filters",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
     "/api/v1/students/me": {
       "get": {
         "operationId": "StudentsController_getMyProfile_v1",

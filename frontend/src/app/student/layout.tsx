@@ -45,19 +45,16 @@ const STUDENT_NAV: SidebarNavGroup[] = [
         label: 'Explore Colleges',
         href: '/colleges',
         icon: Building2,
-        upcoming: true,
       },
       {
         label: 'Explore Courses',
         href: '/courses',
         icon: BookOpen,
-        upcoming: true,
       },
       {
         label: 'Explore Exams',
         href: '/exams',
         icon: FileCheck2,
-        upcoming: true,
       },
       {
         label: 'Career Pathways',

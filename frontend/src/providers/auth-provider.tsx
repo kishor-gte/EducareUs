@@ -23,6 +23,25 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+let restorePromise: Promise<AuthUserSummary | null> | null = null;
+
+function restoreSessionOnce(): Promise<AuthUserSummary | null> {
+  if (!restorePromise) {
+    restorePromise = (async () => {
+      try {
+        const refreshed = await authService.refresh();
+        if (refreshed?.accessToken) {
+          return await authService.getMe();
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    })();
+  }
+  return restorePromise;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUserSummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -40,32 +59,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      restorePromise = null;
       setAccessToken(null);
       setUser(null);
     });
 
     let active = true;
-    async function restoreSession() {
-      try {
-        const refreshed = await authService.refresh();
-        if (refreshed?.accessToken && active) {
-          const me = await authService.getMe();
-          if (active) {
-            setUser(me);
-          }
-        }
-      } catch {
-        if (active) {
-          setUser(null);
-        }
-      } finally {
-        if (active) {
-          setIsLoading(false);
-        }
+    void restoreSessionOnce().then((me) => {
+      if (active) {
+        setUser(me);
+        setIsLoading(false);
       }
-    }
-
-    void restoreSession();
+    });
     return () => {
       active = false;
       setUnauthorizedHandler(null);
@@ -74,6 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const setAuthenticatedSession = useCallback(
     (session: AuthSessionResponse) => {
+      restorePromise = Promise.resolve(session.user);
       setAccessToken(session.accessToken);
       setUser(session.user);
     },
@@ -84,6 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await authService.logout();
     } finally {
+      restorePromise = null;
       setAccessToken(null);
       setUser(null);
     }

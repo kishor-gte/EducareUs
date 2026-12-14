@@ -37,6 +37,7 @@ import { HealthModule } from './modules/health/health.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
+import { PublicDiscoveryModule } from './modules/public-discovery/public-discovery.module';
 import { StudentsModule } from './modules/students/students.module';
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
@@ -67,6 +68,7 @@ import { VerificationModule } from './modules/verification/verification.module';
     UsersModule,
     ConsentModule,
     AuthModule,
+    PublicDiscoveryModule,
     StudentsModule,
     AdminModule,
     HealthModule,
