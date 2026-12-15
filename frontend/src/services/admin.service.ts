@@ -896,4 +896,410 @@ export const adminService = {
       { method: 'POST' },
     );
   },
+
+  // ── Phase 3: Academic Taxonomy & Programme Intelligence ──────────────────
+
+  getAcademicAiStats() {
+    return apiData<{
+      educationLevels: number;
+      streams: number;
+      disciplines: number;
+      qualifications: number;
+      totalProgrammes: number;
+      publishedProgrammes: number;
+      pendingAiReview: number;
+      unmappedOfferings: number;
+      potentialDuplicates: number;
+    }>('/admin/academics/ai/stats');
+  },
+
+  discoverProgrammeAi(payload: {
+    programmeName: string;
+    country?: string;
+    officialUrl?: string;
+    educationLevelId?: string;
+    streamId?: string;
+  }) {
+    return apiData<Record<string, unknown>>(
+      '/admin/academics/ai/discover-programme',
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+  },
+
+  bulkDiscoverProgrammesAi(payload: {
+    educationLevelName: string;
+    streamName: string;
+    country?: string;
+    maxCount?: number;
+  }) {
+    return apiData<Record<string, unknown>>(
+      '/admin/academics/ai/bulk-discover',
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+  },
+
+  classifyProgrammeAi(payload: {
+    programmeName: string;
+    description?: string;
+  }) {
+    return apiData<Record<string, unknown>>('/admin/academics/ai/classify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getAcademicDataQuality() {
+    return apiData<{
+      totalChecked: number;
+      issues: Array<{
+        programmeId: string;
+        code: string;
+        name: string;
+        missingFields: string[];
+      }>;
+    }>('/admin/academics/ai/data-quality');
+  },
+
+  scanAcademicDuplicates() {
+    return apiData<{
+      groups: Array<{
+        normalizedName: string;
+        programmes: Array<{ id: string; code: string; name: string }>;
+      }>;
+    }>('/admin/academics/ai/duplicates/scan', { method: 'POST' });
+  },
+
+  resolveAcademicDuplicate(payload: {
+    primaryProgrammeId: string;
+    duplicateProgrammeId: string;
+    action: 'MERGE' | 'DISMISS';
+  }) {
+    return apiData<Record<string, unknown>>(
+      '/admin/academics/ai/duplicates/resolve',
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+  },
+
+  listUnmappedOfferings() {
+    return apiData<Array<Record<string, unknown>>>(
+      '/admin/academics/ai/offering-mappings',
+    );
+  },
+
+  resolveOfferingMappings(payload: {
+    offeringId: string;
+    programmeId: string;
+  }) {
+    return apiData<Record<string, unknown>>(
+      '/admin/academics/ai/offering-mappings/resolve',
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+  },
+
+  getProgrammeAiDetails(id: string) {
+    return apiData<Record<string, unknown>>(
+      `/admin/academics/ai/programmes/${id}/details`,
+    );
+  },
+
+  runProgrammeAiAction(
+    id: string,
+    actionType:
+      | 'ENRICH'
+      | 'VERIFY'
+      | 'ELIGIBILITY'
+      | 'SPECIALIZATIONS'
+      | 'PATHWAYS'
+      | 'EXAMINATIONS',
+  ) {
+    return apiData<Record<string, unknown>>(
+      `/admin/academics/ai/programmes/${id}/actions`,
+      { method: 'POST', body: JSON.stringify({ actionType }) },
+    );
+  },
+
+  listProgrammeEligibilities(programmeId: string) {
+    return apiData<Array<Record<string, unknown>>>(
+      `/admin/academics/programmes/${programmeId}/eligibilities`,
+    );
+  },
+
+  createProgrammeEligibility(
+    programmeId: string,
+    payload: {
+      entryQualificationLevelId: string;
+      pathwayType: string;
+      requiredStreamId?: string;
+      minPercentage?: number;
+      isLateralEntry?: boolean;
+      isAlternativePathway?: boolean;
+      notes?: string;
+    },
+  ) {
+    return apiData<Record<string, unknown>>(
+      `/admin/academics/programmes/${programmeId}/eligibilities`,
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+  },
+
+  listProgrammeExams(programmeId: string) {
+    return apiData<Array<Record<string, unknown>>>(
+      `/admin/academics/programmes/${programmeId}/examinations`,
+    );
+  },
+
+  mapProgrammeExam(
+    programmeId: string,
+    payload: { examinationId: string; isMandatory?: boolean },
+  ) {
+    return apiData<Record<string, unknown>>(
+      `/admin/academics/programmes/${programmeId}/examinations`,
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+  },
+
+  listProgrammePathways(programmeId: string) {
+    return apiData<Array<Record<string, unknown>>>(
+      `/admin/academics/programmes/${programmeId}/pathways`,
+    );
+  },
+
+  createProgrammePathway(
+    programmeId: string,
+    payload: {
+      pathwayName: string;
+      targetProgrammeId?: string;
+      targetEducationLevelId?: string;
+      isLateralEntry?: boolean;
+      description?: string;
+    },
+  ) {
+    return apiData<Record<string, unknown>>(
+      `/admin/academics/programmes/${programmeId}/pathways`,
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+  },
+
+  publishProgramme(programmeId: string) {
+    return apiData<Record<string, unknown>>(
+      `/admin/academics/programmes/${programmeId}/publish`,
+      { method: 'POST' },
+    );
+  },
+
+  unpublishProgramme(programmeId: string) {
+    return apiData<Record<string, unknown>>(
+      `/admin/academics/programmes/${programmeId}/unpublish`,
+      { method: 'POST' },
+    );
+  },
+
+  // ── Phase 4: Examination Intelligence ──────────────────────────────────
+
+  getExaminationAiStats() {
+    return apiData<{
+      totalExaminations: number;
+      activeExaminations: number;
+      publishedExaminations: number;
+      sessionsCount: number;
+      schedulesCount: number;
+      missingWebsiteCount: number;
+      unverifiedCount: number;
+    }>('/admin/examinations/ai/stats');
+  },
+
+  discoverExaminationAi(payload: {
+    examinationName: string;
+    country: string;
+    state?: string;
+    academicYear?: string;
+    officialUrl?: string;
+  }) {
+    return apiData<Record<string, unknown>>('/admin/examinations/ai/discover', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  bulkDiscoverExaminationsAi(payload: {
+    country: string;
+    state?: string;
+    categoryName?: string;
+    academicYear?: string;
+    maxCount?: number;
+  }) {
+    return apiData<Record<string, unknown>>(
+      '/admin/examinations/ai/bulk-discover',
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+  },
+
+  getExaminationCalendar(examinationId?: string) {
+    const qs = examinationId ? `?examinationId=${examinationId}` : '';
+    return apiData<Array<Record<string, unknown>>>(
+      `/admin/examinations/calendar${qs}`,
+    );
+  },
+
+  getExaminationDataQuality() {
+    return apiData<{
+      totalChecked: number;
+      issues: Array<{
+        examinationId: string;
+        code: string;
+        name: string;
+        missingFields: string[];
+      }>;
+    }>('/admin/examinations/ai/data-quality');
+  },
+
+  scanExaminationDuplicates() {
+    return apiData<{
+      groups: Array<{
+        normalizedName: string;
+        examinations: Array<{ id: string; code: string; name: string }>;
+      }>;
+    }>('/admin/examinations/ai/duplicates/scan', { method: 'POST' });
+  },
+
+  getExaminationDetail(id: string) {
+    return apiData<Record<string, unknown>>(`/admin/examinations/${id}/detail`);
+  },
+
+  runExaminationAiAction(
+    id: string,
+    actionType: 'ENRICH' | 'VERIFY' | 'FETCH_UPDATES' | 'SYLLABUS',
+  ) {
+    return apiData<Record<string, unknown>>(
+      `/admin/examinations/${id}/ai/action`,
+      { method: 'POST', body: JSON.stringify({ actionType }) },
+    );
+  },
+
+  publishExamination(id: string) {
+    return apiData<Record<string, unknown>>(`/admin/examinations/${id}/publish`, {
+      method: 'POST',
+    });
+  },
+
+  unpublishExamination(id: string) {
+    return apiData<Record<string, unknown>>(
+      `/admin/examinations/${id}/unpublish`,
+      { method: 'POST' },
+    );
+  },
+
+  // ── Phase 5: Admissions & Cutoff Intelligence ──────────────────────────
+
+  getAdmissionAiStats() {
+    return apiData<{
+      totalCutoffs: number;
+      totalSeatMatrices: number;
+      admissionAuthorities: number;
+      activeCycles: number;
+      counsellingRounds: number;
+      feeStructures: number;
+      pendingReviewRows: number;
+    }>('/admin/admissions/ai/stats');
+  },
+
+  discoverAdmissionAi(payload: {
+    examinationName: string;
+    academicYear: string;
+    country?: string;
+    state?: string;
+    importType?: string;
+    officialUrl?: string;
+  }) {
+    return apiData<Record<string, unknown>>('/admin/admissions/ai/discover', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getAdmissionCutoffTrends(params?: {
+    examinationId?: string;
+    academicSessionId?: string;
+  }) {
+    const qs = new URLSearchParams();
+    if (params?.examinationId) qs.set('examinationId', params.examinationId);
+    if (params?.academicSessionId) {
+      qs.set('academicSessionId', params.academicSessionId);
+    }
+    const query = qs.toString();
+    return apiData<{
+      observations: number;
+      minClosingRank: number | null;
+      maxClosingRank: number | null;
+      medianClosingRank: number | null;
+    }>(`/admin/admissions/analytics/cutoff-trends${query ? `?${query}` : ''}`);
+  },
+
+  getAdmissionDataCoverage() {
+    return apiData<{
+      cutoffsCount: number;
+      seatMatricesCount: number;
+      feeStructuresCount: number;
+    }>('/admin/admissions/analytics/coverage');
+  },
+
+  getAdmissionDataQuality() {
+    return apiData<{
+      missingSourceCutoffs: number;
+      zeroSeatMatrices: number;
+      totalIssues: number;
+    }>('/admin/admissions/ai/data-quality');
+  },
+
+  // ── Phase 6: Global AI Admin Assistant ─────────────────────────────────
+
+  getAssistantCapabilities() {
+    return apiData<{
+      tools: Array<{
+        name: string;
+        description: string;
+        module: string;
+        riskLevel: number;
+        requiresConfirmation: boolean;
+      }>;
+    }>('/admin/ai/assistant/capabilities');
+  },
+
+  sendAssistantMessage(payload: {
+    message: string;
+    conversationId?: string;
+    context?: { module?: string; recordId?: string };
+  }) {
+    return apiData<{
+      conversationId: string;
+      mode: string;
+      providerStatus: string;
+      providerMessage?: string | null;
+      reply: string;
+      structuredData: Record<string, unknown> | null;
+      confirmationRequired: {
+        confirmationId: string;
+        toolName: string;
+        riskLevel: number;
+        summary: string;
+      } | null;
+    }>('/admin/ai/assistant/messages', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  confirmAssistantAction(payload: {
+    confirmationId: string;
+    decision: 'APPROVE' | 'REJECT';
+  }) {
+    return apiData<{
+      confirmationId: string;
+      decision: string;
+      status: string;
+    }>('/admin/ai/assistant/confirmations', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
 };

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
+import { AdmissionAiPanel } from '@/components/admin/admission-ai-panel';
 
 type ResourceKey = 'cutoffs' | 'seat-matrices' | 'cycles' | 'authorities';
 
@@ -159,6 +160,8 @@ export default function AdminAdmissionsPage() {
           Add {tab === 'cutoffs' ? 'Cutoff' : tab === 'seat-matrices' ? 'Seat Matrix' : tab === 'cycles' ? 'Cycle' : 'Authority'}
         </Button>
       </div>
+
+      <AdmissionAiPanel />
 
       <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)] pb-2">
         {[

@@ -6780,6 +6780,1153 @@
         ]
       }
     },
+    "/api/v1/admin/academics/ai/stats": {
+      "get": {
+        "operationId": "AcademicAiController_getStats_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get Academic Taxonomy AI dashboard statistics",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/ai/discover": {
+      "post": {
+        "operationId": "AcademicAiController_discoverSingle_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverSingleProgrammeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Discover a single academic programme with AI",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/ai/bulk-discover": {
+      "post": {
+        "operationId": "AcademicAiController_bulkDiscover_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDiscoverProgrammesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Start bulk academic programme discovery job",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/ai/classify": {
+      "post": {
+        "operationId": "AcademicAiController_classify_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassifyProgrammeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Classify an academic programme name",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/ai/data-quality": {
+      "get": {
+        "operationId": "AcademicAiController_getDataQuality_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get deterministic academic data quality metrics",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/ai/duplicates": {
+      "get": {
+        "operationId": "AcademicAiController_scanDuplicates_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Scan for potential duplicate programmes",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/ai/duplicates/resolve": {
+      "post": {
+        "operationId": "AcademicAiController_resolveDuplicate_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveDuplicateProgrammesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Resolve a duplicate programme group",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/ai/unmapped-offerings": {
+      "get": {
+        "operationId": "AcademicAiController_listUnmappedOfferings_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List institution programme offerings",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/ai/resolve-offering-mappings": {
+      "post": {
+        "operationId": "AcademicAiController_resolveOfferingMappings_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveOfferingMappingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Resolve programme offering mappings",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/details": {
+      "get": {
+        "operationId": "AcademicAiController_getProgrammeDetails_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get programme details and offerings",
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/ai/enrich": {
+      "post": {
+        "operationId": "AcademicAiController_enrichProgramme_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/ai/verify": {
+      "post": {
+        "operationId": "AcademicAiController_verifyProgramme_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/ai/discover-eligibility": {
+      "post": {
+        "operationId": "AcademicAiController_discoverEligibility_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/ai/discover-specializations": {
+      "post": {
+        "operationId": "AcademicAiController_discoverSpecializations_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/ai/discover-pathways": {
+      "post": {
+        "operationId": "AcademicAiController_discoverPathways_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/ai/discover-examinations": {
+      "post": {
+        "operationId": "AcademicAiController_discoverExaminations_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/eligibilities": {
+      "get": {
+        "operationId": "AcademicAiController_listEligibilities_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      },
+      "post": {
+        "operationId": "AcademicAiController_createEligibility_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/examinations": {
+      "get": {
+        "operationId": "AcademicAiController_listExams_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      },
+      "post": {
+        "operationId": "AcademicAiController_mapExam_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/pathways": {
+      "get": {
+        "operationId": "AcademicAiController_listPathways_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      },
+      "post": {
+        "operationId": "AcademicAiController_createPathway_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/publish": {
+      "post": {
+        "operationId": "AcademicAiController_publishProgramme_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/{id}/unpublish": {
+      "post": {
+        "operationId": "AcademicAiController_unpublishProgramme_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "tags": [
+          "Administrator — AI Academic Taxonomy & Programme Intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/ai/stats": {
+      "get": {
+        "operationId": "ExaminationAiController_getStats_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get examination AI dashboard stats",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/ai/discover": {
+      "post": {
+        "operationId": "ExaminationAiController_discoverSingle_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverExaminationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Discover a single examination with AI",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/ai/bulk-discover": {
+      "post": {
+        "operationId": "ExaminationAiController_bulkDiscover_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDiscoverExaminationsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bulk discover examinations with AI",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/calendar": {
+      "get": {
+        "operationId": "ExaminationAiController_getCalendar_v1",
+        "parameters": [
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get examination calendar events",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/ai/data-quality": {
+      "get": {
+        "operationId": "ExaminationAiController_getDataQuality_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get examination data quality report",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/ai/duplicates/scan": {
+      "post": {
+        "operationId": "ExaminationAiController_scanDuplicates_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scan for duplicate examinations",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/{id}/detail": {
+      "get": {
+        "operationId": "ExaminationAiController_getDetail_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get examination details workspace data",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/{id}/ai/action": {
+      "post": {
+        "operationId": "ExaminationAiController_runAiAction_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Run AI action on examination",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/{id}/publish": {
+      "post": {
+        "operationId": "ExaminationAiController_publish_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish examination",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/{id}/unpublish": {
+      "post": {
+        "operationId": "ExaminationAiController_unpublish_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unpublish examination",
+        "tags": [
+          "Admin Examination AI"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/ai/stats": {
+      "get": {
+        "operationId": "AdmissionAiController_getStats_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get admission AI dashboard stats",
+        "tags": [
+          "Admin Admission AI"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/ai/discover": {
+      "post": {
+        "operationId": "AdmissionAiController_discover_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverAdmissionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Discover official admission data with AI",
+        "tags": [
+          "Admin Admission AI"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/analytics/cutoff-trends": {
+      "get": {
+        "operationId": "AdmissionAiController_getCutoffTrends_v1",
+        "parameters": [
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicSessionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get deterministic historical cutoff trends",
+        "tags": [
+          "Admin Admission AI"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/analytics/coverage": {
+      "get": {
+        "operationId": "AdmissionAiController_getCoverage_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get admission data coverage",
+        "tags": [
+          "Admin Admission AI"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/ai/data-quality": {
+      "get": {
+        "operationId": "AdmissionAiController_getDataQuality_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get admission data quality issues",
+        "tags": [
+          "Admin Admission AI"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/analytics/ai-summary": {
+      "post": {
+        "operationId": "AdmissionAiController_summarizeAnalytics_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeAdmissionTrendsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Summarize verified admission analytics with AI",
+        "tags": [
+          "Admin Admission AI"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/assistant/capabilities": {
+      "get": {
+        "operationId": "AssistantController_getCapabilities_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List allowlisted AI assistant tools",
+        "tags": [
+          "Admin AI Assistant"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/assistant/messages": {
+      "post": {
+        "operationId": "AssistantController_sendMessage_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a message to the Global AI Admin Assistant",
+        "tags": [
+          "Admin AI Assistant"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/assistant/confirmations": {
+      "post": {
+        "operationId": "AssistantController_confirmAction_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmAssistantActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve or reject a pending assistant action",
+        "tags": [
+          "Admin AI Assistant"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "HealthController_getHealth_v1",
@@ -9565,6 +10712,164 @@
         "required": [
           "boards"
         ]
+      },
+      "DiscoverSingleProgrammeDto": {
+        "type": "object",
+        "properties": {
+          "programmeName": {
+            "type": "string",
+            "example": "B.Tech Artificial Intelligence and Data Science"
+          },
+          "country": {
+            "type": "string",
+            "example": "India"
+          },
+          "educationLevelId": {
+            "type": "string"
+          },
+          "streamId": {
+            "type": "string"
+          },
+          "qualificationId": {
+            "type": "string"
+          },
+          "disciplineId": {
+            "type": "string"
+          },
+          "officialUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "programmeName",
+          "country"
+        ]
+      },
+      "BulkDiscoverProgrammesDto": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "example": "India"
+          },
+          "educationLevelId": {
+            "type": "string"
+          },
+          "streamId": {
+            "type": "string"
+          },
+          "disciplineId": {
+            "type": "string"
+          },
+          "qualificationId": {
+            "type": "string"
+          },
+          "extractionMode": {
+            "type": "string",
+            "example": "COMPLETE"
+          },
+          "sourceMethod": {
+            "type": "string",
+            "example": "AUTO_DISCOVERY"
+          },
+          "batchCode": {
+            "type": "string",
+            "example": "ACAD-UG-ENGINEERING-2026-0001"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "extractionMode",
+          "sourceMethod"
+        ]
+      },
+      "ClassifyProgrammeDto": {
+        "type": "object",
+        "properties": {
+          "programmeName": {
+            "type": "string",
+            "example": "Bachelor of Technology in AI and Data Science"
+          }
+        },
+        "required": [
+          "programmeName"
+        ]
+      },
+      "ResolveDuplicateProgrammesDto": {
+        "type": "object",
+        "properties": {
+          "canonicalProgrammeId": {
+            "type": "string"
+          },
+          "duplicateProgrammeId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "example": "MERGE_ALIAS"
+          }
+        },
+        "required": [
+          "canonicalProgrammeId",
+          "duplicateProgrammeId",
+          "action"
+        ]
+      },
+      "ResolveOfferingMappingDto": {
+        "type": "object",
+        "properties": {
+          "offeringId": {
+            "type": "string"
+          },
+          "programmeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offeringId",
+          "programmeId"
+        ]
+      },
+      "ResolveOfferingMappingsDto": {
+        "type": "object",
+        "properties": {
+          "mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolveOfferingMappingDto"
+            }
+          }
+        },
+        "required": [
+          "mappings"
+        ]
+      },
+      "DiscoverExaminationDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "BulkDiscoverExaminationsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "DiscoverAdmissionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AnalyzeAdmissionTrendsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AssistantMessageDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ConfirmAssistantActionDto": {
+        "type": "object",
+        "properties": {}
       },
       "LivenessResponseDto": {
         "type": "object",

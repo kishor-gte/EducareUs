@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
+import { ExaminationAiPanel } from '@/components/admin/examination-ai-panel';
 
 type TabKey = 'examinations' | 'authorities';
 
@@ -181,6 +182,8 @@ export default function AdminExaminationsPage() {
           Add {tab === 'examinations' ? 'Examination' : 'Authority'}
         </Button>
       </div>
+
+      <ExaminationAiPanel />
 
       <div className="flex gap-2 border-b border-[var(--color-border)] pb-2">
         {[

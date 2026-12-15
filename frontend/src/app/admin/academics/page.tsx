@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
+import { AcademicAiPanel } from '@/components/admin/academic-ai-panel';
 import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
 
@@ -111,6 +112,8 @@ export default function AdminAcademicsPage() {
           Add {tab === 'programmes' ? 'Programme' : tab === 'qualifications' ? 'Qualification' : tab === 'levels' ? 'Level' : tab === 'streams' ? 'Stream' : 'Discipline'}
         </Button>
       </div>
+
+      <AcademicAiPanel />
 
       <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)] pb-2">
         {[
