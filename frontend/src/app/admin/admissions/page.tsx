@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Award, Building, Layers, Plus, Search, Table2 } from 'lucide-react';
+import { Award, Building, IndianRupee, Layers, Pencil, Plus, Search, Table2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -12,7 +12,7 @@ import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
 import { AdmissionAiPanel } from '@/components/admin/admission-ai-panel';
 
-type ResourceKey = 'cutoffs' | 'seat-matrices' | 'cycles' | 'authorities';
+type ResourceKey = 'cutoffs' | 'seat-matrices' | 'fee-structures' | 'cycles' | 'authorities';
 
 export default function AdminAdmissionsPage() {
   const qc = useQueryClient();
@@ -22,6 +22,18 @@ export default function AdminAdmissionsPage() {
   const [quotaId, setQuotaId] = useState('');
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<{
+    resource: 'cutoffs' | 'seat-matrices' | 'fee-structures';
+    id: string;
+    openingRank?: string;
+    closingRank?: string;
+    sourceUrl?: string;
+    totalApprovedSeats?: string;
+    intakeNotes?: string;
+    totalAnnualAmount?: string;
+    totalProgrammeAmount?: string;
+    notes?: string;
+  } | null>(null);
 
   const [cutoffForm, setCutoffForm] = useState({
     offeringId: '',
@@ -40,6 +52,15 @@ export default function AdminAdmissionsPage() {
     academicSessionId: '',
     totalApprovedSeats: '',
     intakeNotes: '',
+  });
+  const [feeForm, setFeeForm] = useState({
+    offeringId: '',
+    academicSessionId: '',
+    quotaId: '',
+    reservationCategoryId: '',
+    totalAnnualAmount: '',
+    totalProgrammeAmount: '',
+    notes: '',
   });
   const [cycleForm, setCycleForm] = useState({
     academicSessionId: '',
@@ -101,6 +122,19 @@ export default function AdminAdmissionsPage() {
           intakeNotes: seatForm.intakeNotes || undefined,
         });
       }
+      if (tab === 'fee-structures') {
+        return adminService.createAdmissionItem('fee-structures', {
+          offeringId: feeForm.offeringId,
+          academicSessionId: feeForm.academicSessionId,
+          quotaId: feeForm.quotaId || undefined,
+          reservationCategoryId: feeForm.reservationCategoryId || undefined,
+          totalAnnualAmount: Number(feeForm.totalAnnualAmount),
+          totalProgrammeAmount: feeForm.totalProgrammeAmount
+            ? Number(feeForm.totalProgrammeAmount)
+            : undefined,
+          notes: feeForm.notes || undefined,
+        });
+      }
       if (tab === 'cycles') {
         return adminService.createAdmissionItem('cycles', {
           academicSessionId: cycleForm.academicSessionId,
@@ -127,6 +161,42 @@ export default function AdminAdmissionsPage() {
       qc.invalidateQueries({ queryKey: ['admin-admission-lookups'] });
     },
     onError: (e: Error) => toast.error(e.message || 'Failed to save record'),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: () => {
+      if (!editTarget) return Promise.resolve({});
+      if (editTarget.resource === 'cutoffs') {
+        return adminService.updateAdmissionItem('cutoffs', editTarget.id, {
+          openingRank: editTarget.openingRank ? Number(editTarget.openingRank) : undefined,
+          closingRank: editTarget.closingRank ? Number(editTarget.closingRank) : undefined,
+          sourceUrl: editTarget.sourceUrl || undefined,
+        });
+      }
+      if (editTarget.resource === 'seat-matrices') {
+        return adminService.updateAdmissionItem('seat-matrices', editTarget.id, {
+          totalApprovedSeats: editTarget.totalApprovedSeats
+            ? Number(editTarget.totalApprovedSeats)
+            : undefined,
+          intakeNotes: editTarget.intakeNotes || undefined,
+        });
+      }
+      return adminService.updateAdmissionItem('fee-structures', editTarget.id, {
+        totalAnnualAmount: editTarget.totalAnnualAmount
+          ? Number(editTarget.totalAnnualAmount)
+          : undefined,
+        totalProgrammeAmount: editTarget.totalProgrammeAmount
+          ? Number(editTarget.totalProgrammeAmount)
+          : undefined,
+        notes: editTarget.notes || undefined,
+      });
+    },
+    onSuccess: () => {
+      toast.success('Record updated successfully');
+      setEditTarget(null);
+      qc.invalidateQueries({ queryKey: ['admin-admissions'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Update failed'),
   });
 
   const toggleMutation = useMutation({
@@ -157,7 +227,7 @@ export default function AdminAdmissionsPage() {
         </div>
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="w-4 h-4 mr-1.5" />
-          Add {tab === 'cutoffs' ? 'Cutoff' : tab === 'seat-matrices' ? 'Seat Matrix' : tab === 'cycles' ? 'Cycle' : 'Authority'}
+          Add {tab === 'cutoffs' ? 'Cutoff' : tab === 'seat-matrices' ? 'Seat Matrix' : tab === 'fee-structures' ? 'Fee Structure' : tab === 'cycles' ? 'Cycle' : 'Authority'}
         </Button>
       </div>
 
@@ -167,6 +237,7 @@ export default function AdminAdmissionsPage() {
         {[
           { key: 'cutoffs' as ResourceKey, label: 'Historical Cutoffs', icon: Award },
           { key: 'seat-matrices' as ResourceKey, label: 'Seat Matrices', icon: Table2 },
+          { key: 'fee-structures' as ResourceKey, label: 'Fee Structures', icon: IndianRupee },
           { key: 'cycles' as ResourceKey, label: 'Admission Cycles', icon: Layers },
           { key: 'authorities' as ResourceKey, label: 'Authorities', icon: Building },
         ].map((t) => {
@@ -240,6 +311,7 @@ export default function AdminAdmissionsPage() {
                       <th className="px-4 py-3 font-medium">Session / Quota / Category</th>
                       <th className="px-4 py-3 font-medium">Opening – Closing Rank</th>
                       <th className="px-4 py-3 font-medium">Source</th>
+                      <th className="px-4 py-3 font-medium text-right">Actions</th>
                     </>
                   )}
                   {tab === 'seat-matrices' && (
@@ -247,6 +319,15 @@ export default function AdminAdmissionsPage() {
                       <th className="px-4 py-3 font-medium">Institution / Programme</th>
                       <th className="px-4 py-3 font-medium">Cycle &amp; Session</th>
                       <th className="px-4 py-3 font-medium">Approved Seats</th>
+                      <th className="px-4 py-3 font-medium text-right">Actions</th>
+                    </>
+                  )}
+                  {tab === 'fee-structures' && (
+                    <>
+                      <th className="px-4 py-3 font-medium">Institution / Programme</th>
+                      <th className="px-4 py-3 font-medium">Session &amp; Quota</th>
+                      <th className="px-4 py-3 font-medium">Annual / Total Fee</th>
+                      <th className="px-4 py-3 font-medium text-right">Actions</th>
                     </>
                   )}
                   {(tab === 'cycles' || tab === 'authorities') && (
@@ -287,6 +368,24 @@ export default function AdminAdmissionsPage() {
                             </a>
                           ) : 'Not attached'}
                         </td>
+                        <td className="px-4 py-3 text-right">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              setEditTarget({
+                                resource: 'cutoffs',
+                                id,
+                                openingRank: String(item.openingRank ?? ''),
+                                closingRank: String(item.closingRank ?? ''),
+                                sourceUrl: String(item.sourceUrl ?? ''),
+                              })
+                            }
+                          >
+                            <Pencil className="w-3.5 h-3.5 mr-1" />
+                            Edit
+                          </Button>
+                        </td>
                       </tr>
                     );
                   }
@@ -307,6 +406,68 @@ export default function AdminAdmissionsPage() {
                         </td>
                         <td className="px-4 py-3 font-semibold text-[var(--color-text)]">
                           {String(item.totalApprovedSeats ?? 0)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              setEditTarget({
+                                resource: 'seat-matrices',
+                                id,
+                                totalApprovedSeats: String(item.totalApprovedSeats ?? ''),
+                                intakeNotes: String(item.intakeNotes ?? ''),
+                              })
+                            }
+                          >
+                            <Pencil className="w-3.5 h-3.5 mr-1" />
+                            Edit
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  if (tab === 'fee-structures') {
+                    const off = item.offering as { institution?: { canonicalName?: string }; programme?: { name?: string } } | null;
+                    const sess = item.academicSession as { name?: string } | null;
+                    const quota = item.quota as { name?: string } | null;
+                    const cat = item.reservationCategory as { code?: string } | null;
+                    return (
+                      <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-[var(--color-text)]">{off?.institution?.canonicalName ?? '—'}</div>
+                          <div className="text-xs text-[var(--color-text-muted)]">{off?.programme?.name ?? '—'}</div>
+                        </td>
+                        <td className="px-4 py-3 text-[var(--color-text-secondary)]">
+                          <div>{sess?.name ?? '—'}</div>
+                          <div className="text-xs text-[var(--color-text-muted)]">{quota?.name ?? 'General'} {cat?.code ? `· ${cat.code}` : ''}</div>
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-[var(--color-text)]">
+                          ₹{Number(item.totalAnnualAmount ?? 0).toLocaleString('en-IN')}/yr
+                          {item.totalProgrammeAmount ? (
+                            <div className="text-xs font-normal text-[var(--color-text-muted)]">
+                              Total: ₹{Number(item.totalProgrammeAmount).toLocaleString('en-IN')}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              setEditTarget({
+                                resource: 'fee-structures',
+                                id,
+                                totalAnnualAmount: String(item.totalAnnualAmount ?? ''),
+                                totalProgrammeAmount: String(item.totalProgrammeAmount ?? ''),
+                                notes: String(item.notes ?? ''),
+                              })
+                            }
+                          >
+                            <Pencil className="w-3.5 h-3.5 mr-1" />
+                            Edit
+                          </Button>
                         </td>
                       </tr>
                     );
@@ -366,7 +527,7 @@ export default function AdminAdmissionsPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title={`Add ${tab === 'cutoffs' ? 'Historical Cutoff' : tab === 'seat-matrices' ? 'Seat Matrix' : tab === 'cycles' ? 'Admission Cycle' : 'Admission Authority'}`}
+        title={`Add ${tab === 'cutoffs' ? 'Historical Cutoff' : tab === 'seat-matrices' ? 'Seat Matrix' : tab === 'fee-structures' ? 'Fee Structure' : tab === 'cycles' ? 'Admission Cycle' : 'Admission Authority'}`}
       >
         {tab === 'cutoffs' && (
           <div className="space-y-3">
@@ -381,6 +542,10 @@ export default function AdminAdmissionsPage() {
             <Select value={cutoffForm.academicSessionId} onChange={(e) => setCutoffForm({ ...cutoffForm, academicSessionId: e.target.value })}>
               <option value="">Select Academic Session *</option>
               {lookups?.academicSessions?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+            <Select value={cutoffForm.examinationId} onChange={(e) => setCutoffForm({ ...cutoffForm, examinationId: e.target.value })}>
+              <option value="">Select Examination (optional)</option>
+              {lookups?.examinations?.map((ex) => <option key={ex.id} value={ex.id}>{ex.shortName ?? ex.name}</option>)}
             </Select>
             <Select value={cutoffForm.quotaId} onChange={(e) => setCutoffForm({ ...cutoffForm, quotaId: e.target.value })}>
               <option value="">Select Quota *</option>
@@ -438,6 +603,45 @@ export default function AdminAdmissionsPage() {
           </div>
         )}
 
+        {tab === 'fee-structures' && (
+          <div className="space-y-3">
+            <Select value={feeForm.offeringId} onChange={(e) => setFeeForm({ ...feeForm, offeringId: e.target.value })}>
+              <option value="">Select Programme Offering *</option>
+              {lookups?.offerings?.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.institution.shortName ?? o.institution.canonicalName} — {o.programme.shortName ?? o.programme.name}
+                </option>
+              ))}
+            </Select>
+            <Select value={feeForm.academicSessionId} onChange={(e) => setFeeForm({ ...feeForm, academicSessionId: e.target.value })}>
+              <option value="">Select Academic Session *</option>
+              {lookups?.academicSessions?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+            <Select value={feeForm.quotaId} onChange={(e) => setFeeForm({ ...feeForm, quotaId: e.target.value })}>
+              <option value="">Select Quota (optional)</option>
+              {lookups?.quotas?.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
+            </Select>
+            <Select value={feeForm.reservationCategoryId} onChange={(e) => setFeeForm({ ...feeForm, reservationCategoryId: e.target.value })}>
+              <option value="">Select Category (optional)</option>
+              {lookups?.categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+            <div className="grid grid-cols-2 gap-2">
+              <Input type="number" placeholder="Annual Amount (INR) *" value={feeForm.totalAnnualAmount} onChange={(e) => setFeeForm({ ...feeForm, totalAnnualAmount: e.target.value })} />
+              <Input type="number" placeholder="Total Programme (INR)" value={feeForm.totalProgrammeAmount} onChange={(e) => setFeeForm({ ...feeForm, totalProgrammeAmount: e.target.value })} />
+            </div>
+            <Input placeholder="Notes / Source" value={feeForm.notes} onChange={(e) => setFeeForm({ ...feeForm, notes: e.target.value })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+              <Button
+                disabled={!feeForm.offeringId || !feeForm.academicSessionId || !feeForm.totalAnnualAmount || createMutation.isPending}
+                onClick={() => createMutation.mutate()}
+              >
+                Save
+              </Button>
+            </div>
+          </div>
+        )}
+
         {tab === 'cycles' && (
           <div className="space-y-3">
             <Input placeholder="Cycle Code * (e.g., MCC_UG_2026)" value={cycleForm.cycleCode} onChange={(e) => setCycleForm({ ...cycleForm, cycleCode: e.target.value })} />
@@ -478,6 +682,55 @@ export default function AdminAdmissionsPage() {
                 onClick={() => createMutation.mutate()}
               >
                 Save
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
+        title={`Edit ${editTarget?.resource === 'cutoffs' ? 'Historical Cutoff' : editTarget?.resource === 'seat-matrices' ? 'Seat Matrix' : 'Fee Structure'}`}
+      >
+        {editTarget?.resource === 'cutoffs' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <Input type="number" placeholder="Opening Rank" value={editTarget.openingRank ?? ''} onChange={(e) => setEditTarget({ ...editTarget, openingRank: e.target.value })} />
+              <Input type="number" placeholder="Closing Rank" value={editTarget.closingRank ?? ''} onChange={(e) => setEditTarget({ ...editTarget, closingRank: e.target.value })} />
+            </div>
+            <Input placeholder="Official Source URL" value={editTarget.sourceUrl ?? ''} onChange={(e) => setEditTarget({ ...editTarget, sourceUrl: e.target.value })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
+              <Button disabled={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
+                Update
+              </Button>
+            </div>
+          </div>
+        )}
+        {editTarget?.resource === 'seat-matrices' && (
+          <div className="space-y-3">
+            <Input type="number" placeholder="Total Approved Seats *" value={editTarget.totalApprovedSeats ?? ''} onChange={(e) => setEditTarget({ ...editTarget, totalApprovedSeats: e.target.value })} />
+            <Input placeholder="Intake Notes" value={editTarget.intakeNotes ?? ''} onChange={(e) => setEditTarget({ ...editTarget, intakeNotes: e.target.value })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
+              <Button disabled={!editTarget.totalApprovedSeats || updateMutation.isPending} onClick={() => updateMutation.mutate()}>
+                Update
+              </Button>
+            </div>
+          </div>
+        )}
+        {editTarget?.resource === 'fee-structures' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <Input type="number" placeholder="Annual Amount (INR) *" value={editTarget.totalAnnualAmount ?? ''} onChange={(e) => setEditTarget({ ...editTarget, totalAnnualAmount: e.target.value })} />
+              <Input type="number" placeholder="Total Programme (INR)" value={editTarget.totalProgrammeAmount ?? ''} onChange={(e) => setEditTarget({ ...editTarget, totalProgrammeAmount: e.target.value })} />
+            </div>
+            <Input placeholder="Notes / Source" value={editTarget.notes ?? ''} onChange={(e) => setEditTarget({ ...editTarget, notes: e.target.value })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
+              <Button disabled={!editTarget.totalAnnualAmount || updateMutation.isPending} onClick={() => updateMutation.mutate()}>
+                Update
               </Button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Type, type Schema } from '@google/genai';
+import { Type } from '@google/genai';
 import { AuditOutcome } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service.js';
@@ -67,7 +67,7 @@ export class AdmissionIntelligenceService {
         Record<string, unknown>
       >({
         prompt: `${ADMISSION_DISCOVERY_PROMPT}\nExamination: ${dto.examinationName}\nAcademic Year: ${dto.academicYear}\nImport Type: ${dto.importType ?? 'Historical Cutoffs'}\nCountry: ${dto.country ?? 'India'}\nState: ${dto.state ?? 'All India'}\nOfficial URL: ${dto.officialUrl ?? 'Not provided'}`,
-        schema: { type: Type.OBJECT } as Schema,
+        schema: { type: Type.OBJECT },
       });
       aiProposal = response.data;
     } catch (err) {
@@ -76,9 +76,7 @@ export class AdmissionIntelligenceService {
         err instanceof Error
           ? err.message
           : 'Gemini AI provider is currently unavailable.';
-      this.logger.warn(
-        `AI admission discovery fallback: ${providerMessage}`,
-      );
+      this.logger.warn(`AI admission discovery fallback: ${providerMessage}`);
     }
 
     await this.auditLogsService.recordAudit({
@@ -185,7 +183,7 @@ export class AdmissionIntelligenceService {
         Record<string, unknown>
       >({
         prompt: `${ADMISSION_ANALYTICS_SUMMARY_PROMPT}\nStats: ${JSON.stringify(trends)}`,
-        schema: { type: Type.OBJECT } as Schema,
+        schema: { type: Type.OBJECT },
       });
       summary = response.data;
     } catch (err) {

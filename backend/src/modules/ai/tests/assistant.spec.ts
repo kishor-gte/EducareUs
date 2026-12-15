@@ -19,11 +19,17 @@ describe('AssistantOrchestratorService', () => {
     gemini = { extractStructured: jest.fn() };
     auditLogsService = { recordAudit: jest.fn().mockResolvedValue(undefined) };
     academicAi = {
-      getDataQuality: jest.fn().mockResolvedValue({ totalChecked: 2, issues: [] }),
-      getDashboardStats: jest.fn().mockResolvedValue({ publishedProgrammes: 3 }),
+      getDataQuality: jest
+        .fn()
+        .mockResolvedValue({ totalChecked: 2, issues: [] }),
+      getDashboardStats: jest
+        .fn()
+        .mockResolvedValue({ publishedProgrammes: 3 }),
     };
     examAi = {
-      getDataQuality: jest.fn().mockResolvedValue({ totalChecked: 1, issues: [] }),
+      getDataQuality: jest
+        .fn()
+        .mockResolvedValue({ totalChecked: 1, issues: [] }),
       getDashboardStats: jest.fn().mockResolvedValue({ totalExaminations: 1 }),
     };
     admissionAi = {

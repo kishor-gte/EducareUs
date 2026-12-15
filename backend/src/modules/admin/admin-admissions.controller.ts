@@ -24,9 +24,13 @@ import {
   CreateAdmissionAuthorityDto,
   CreateAdmissionCycleDto,
   CreateCutoffDto,
+  CreateFeeStructureDto,
   CreateSeatMatrixDto,
   UpdateAdmissionAuthorityDto,
   UpdateAdmissionCycleDto,
+  UpdateCutoffDto,
+  UpdateFeeStructureDto,
+  UpdateSeatMatrixDto,
 } from './dto/admin-admissions.dto';
 
 @ApiTags('Administrator — Admissions & Cutoffs')
@@ -185,6 +189,91 @@ export class AdminAdmissionsController {
       success: true,
       message: 'Seat matrix recorded successfully',
       data: await this.adminAdmissionsService.createSeatMatrix(
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Patch('cutoffs/:id')
+  @ApiOperation({ summary: 'Update historical cutoff record' })
+  async updateCutoff(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateCutoffDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Historical cutoff updated successfully',
+      data: await this.adminAdmissionsService.updateCutoff(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Patch('seat-matrices/:id')
+  @ApiOperation({ summary: 'Update seat matrix record' })
+  async updateSeatMatrix(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateSeatMatrixDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Seat matrix updated successfully',
+      data: await this.adminAdmissionsService.updateSeatMatrix(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Get('fee-structures')
+  @ApiOperation({ summary: 'List fee structures' })
+  async listFeeStructures(@Query() query: AdminListAdmissionsQueryDto) {
+    return this.adminAdmissionsService.listFeeStructures(query);
+  }
+
+  @Post('fee-structures')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create fee structure' })
+  async createFeeStructure(
+    @Body() dto: CreateFeeStructureDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Fee structure recorded successfully',
+      data: await this.adminAdmissionsService.createFeeStructure(
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Patch('fee-structures/:id')
+  @ApiOperation({ summary: 'Update fee structure' })
+  async updateFeeStructure(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateFeeStructureDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Fee structure updated successfully',
+      data: await this.adminAdmissionsService.updateFeeStructure(
+        id,
         dto,
         user.userId,
         correlationId,

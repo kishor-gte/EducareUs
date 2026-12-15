@@ -61,20 +61,151 @@ export class PublicDiscoveryController {
     @Query('search') search?: string,
     @Query('educationLevelId') educationLevelId?: string,
     @Query('streamId') streamId?: string,
+    @Query('disciplineId') disciplineId?: string,
+    @Query('qualificationId') qualificationId?: string,
+    @Query('studyModeId') studyModeId?: string,
   ) {
     return this.discoveryService.listProgrammes({
       search,
       educationLevelId,
       streamId,
+      disciplineId,
+      qualificationId,
+      studyModeId,
     });
   }
 
+  @Get('programmes/:slug')
+  @ApiOperation({ summary: 'Get active programme details by slug or code' })
+  async getProgrammeBySlug(@Param('slug') slug: string) {
+    return this.discoveryService.getProgrammeBySlug(slug);
+  }
+
   @Get('examinations')
-  @ApiOperation({ summary: 'List active examinations with filters' })
+  @ApiOperation({
+    summary: 'List verified and published examinations with filters',
+  })
   async listExaminations(
     @Query('search') search?: string,
     @Query('categoryId') categoryId?: string,
+    @Query('authorityId') authorityId?: string,
+    @Query('scopeLevel') scopeLevel?: string,
+    @Query('stateId') stateId?: string,
+    @Query('sort') sort?: 'name_asc' | 'name_desc',
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ) {
-    return this.discoveryService.listExaminations({ search, categoryId });
+    return this.discoveryService.listExaminations({
+      search,
+      categoryId,
+      authorityId,
+      scopeLevel,
+      stateId,
+      sort,
+      page,
+      limit,
+    });
+  }
+
+  @Get('examinations/:slug')
+  @ApiOperation({
+    summary: 'Get verified and published examination details by slug or code',
+  })
+  async getExaminationBySlug(@Param('slug') slug: string) {
+    return this.discoveryService.getExaminationBySlug(slug);
+  }
+
+  @Get('exam-calendar')
+  @ApiOperation({
+    summary: 'List published examination schedule events for calendar',
+  })
+  async listExamCalendar(
+    @Query('month') month?: string,
+    @Query('eventType') eventType?: string,
+    @Query('examinationId') examinationId?: string,
+    @Query('categoryId') categoryId?: string,
+  ) {
+    return this.discoveryService.listExamCalendar({
+      month,
+      eventType,
+      examinationId,
+      categoryId,
+    });
+  }
+
+  @Get('admissions')
+  @ApiOperation({
+    summary: 'List active admission cycles and associated offerings',
+  })
+  async listAdmissions(
+    @Query('search') search?: string,
+    @Query('academicSessionId') academicSessionId?: string,
+    @Query('authorityId') authorityId?: string,
+    @Query('stateId') stateId?: string,
+    @Query('sort') sort?: 'name_asc' | 'name_desc',
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.discoveryService.listAdmissions({
+      search,
+      academicSessionId,
+      authorityId,
+      stateId,
+      sort,
+      page,
+      limit,
+    });
+  }
+
+  @Get('cutoffs')
+  @ApiOperation({
+    summary: 'List historical cutoffs for published institutions & offerings',
+  })
+  async listCutoffs(
+    @Query('search') search?: string,
+    @Query('examinationId') examinationId?: string,
+    @Query('academicSessionId') academicSessionId?: string,
+    @Query('institutionId') institutionId?: string,
+    @Query('programmeId') programmeId?: string,
+    @Query('quotaId') quotaId?: string,
+    @Query('reservationCategoryId') reservationCategoryId?: string,
+    @Query('cutoffType') cutoffType?: string,
+    @Query('sort') sort?: 'rank_asc' | 'rank_desc' | 'year_desc',
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.discoveryService.listCutoffs({
+      search,
+      examinationId,
+      academicSessionId,
+      institutionId,
+      programmeId,
+      quotaId,
+      reservationCategoryId,
+      cutoffType,
+      sort,
+      page,
+      limit,
+    });
+  }
+
+  @Get('cutoffs/trends')
+  @ApiOperation({
+    summary: 'Get comparable year-wise historical cutoff trends',
+  })
+  async getCutoffTrends(
+    @Query('examinationId') examinationId?: string,
+    @Query('programmeId') programmeId?: string,
+    @Query('quotaId') quotaId?: string,
+    @Query('reservationCategoryId') reservationCategoryId?: string,
+    @Query('institutionId') institutionId?: string,
+  ) {
+    return this.discoveryService.getCutoffTrends({
+      examinationId,
+      programmeId,
+      quotaId,
+      reservationCategoryId,
+      institutionId,
+    });
   }
 }

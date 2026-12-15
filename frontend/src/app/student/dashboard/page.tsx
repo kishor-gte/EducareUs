@@ -9,6 +9,7 @@ import {
   Building2,
   CheckCircle2,
   Circle,
+  ClipboardList,
   Compass,
   FileCheck2,
   GraduationCap,
@@ -17,6 +18,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  TrendingUp,
   User,
 } from 'lucide-react';
 import { ErrorState, Skeleton } from '@/components/ui/states';
@@ -111,6 +113,16 @@ export default function StudentDashboardPage() {
   const examsPublicPreviewQuery = useQuery({
     queryKey: ['dashboard-exams-preview'],
     queryFn: () => discoveryService.listExaminations({}),
+  });
+
+  const admissionsPreviewQuery = useQuery({
+    queryKey: ['dashboard-admissions-preview'],
+    queryFn: () => discoveryService.listAdmissions({ limit: 1 }),
+  });
+
+  const cutoffsPreviewQuery = useQuery({
+    queryKey: ['dashboard-cutoffs-preview'],
+    queryFn: () => discoveryService.listCutoffs({ limit: 1 }),
   });
 
   if (completionQuery.isLoading) {
@@ -668,8 +680,8 @@ export default function StudentDashboardPage() {
               Educational Discovery
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Jump directly to verified colleges, universities, programmes, and
-              entrance examinations.
+              Jump directly to verified colleges, universities, programmes,
+              entrance examinations, admissions, and historical cutoffs.
             </p>
           </div>
           <Link
@@ -681,7 +693,7 @@ export default function StudentDashboardPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             {
               title: 'Explore Colleges',
@@ -710,10 +722,26 @@ export default function StudentDashboardPage() {
             {
               title: 'Explore Examinations',
               href: '/exams',
-              count: examsPublicPreviewQuery.data?.length ?? 0,
+              count: examsPublicPreviewQuery.data?.total ?? 0,
               label: 'Published exams',
               icon: FileCheck2,
               accent: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+            },
+            {
+              title: 'Explore Admissions',
+              href: '/admissions',
+              count: admissionsPreviewQuery.data?.total ?? 0,
+              label: 'Admission cycles',
+              icon: ClipboardList,
+              accent: 'bg-amber-50 text-amber-700 border-amber-100',
+            },
+            {
+              title: 'Historical Cutoffs',
+              href: '/cutoffs',
+              count: cutoffsPreviewQuery.data?.total ?? 0,
+              label: 'Closing ranks & trends',
+              icon: TrendingUp,
+              accent: 'bg-rose-50 text-rose-600 border-rose-100',
             },
           ].map((item) => {
             const Icon = item.icon;

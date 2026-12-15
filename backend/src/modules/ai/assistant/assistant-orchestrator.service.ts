@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { Type, type Schema } from '@google/genai';
+import { Type } from '@google/genai';
 import { AuditOutcome } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service.js';
@@ -139,7 +139,9 @@ export class AssistantOrchestratorService {
           this.academicAi.getDashboardStats(),
           this.examAi.getDashboardStats(),
           this.admissionAi.getDashboardStats(),
-          this.prisma.educationalInstitution.count({ where: { isActive: true } }),
+          this.prisma.educationalInstitution.count({
+            where: { isActive: true },
+          }),
         ]);
 
       await this.auditLogsService.recordAudit({
@@ -178,7 +180,7 @@ export class AssistantOrchestratorService {
         schema: {
           type: Type.OBJECT,
           properties: { reply: { type: Type.STRING } },
-        } as Schema,
+        },
       });
       aiReply = response.data.reply;
     } catch (err) {
