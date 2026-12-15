@@ -1,3 +1,4 @@
+import { SortOrder } from '../../common';
 import { AdminAdmissionsService } from './admin-admissions.service';
 import type { PrismaService } from '../../infrastructure/database/prisma.service';
 import type { AuditLogsService } from '../audit-logs/audit-logs.service';
@@ -128,7 +129,11 @@ describe('AdminAdmissionsService (Phase 4.1 CRUD)', () => {
       }) as Record<string, unknown>,
     });
 
-    const list = await service.listFeeStructures({ page: 1, limit: 20 });
+    const list = await service.listFeeStructures({
+      page: 1,
+      limit: 20,
+      sortOrder: SortOrder.DESC,
+    });
     expect(list.data).toHaveLength(1);
     expect(list.meta.total).toBe(1);
 

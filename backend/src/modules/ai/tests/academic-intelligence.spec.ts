@@ -76,6 +76,7 @@ describe('AcademicIntelligenceService', () => {
         country: 'India',
       },
       'admin-1',
+      'corr-1',
     );
 
     expect(result.providerStatus).toBe('PROVIDER_UNAVAILABLE');
@@ -88,7 +89,7 @@ describe('AcademicIntelligenceService', () => {
     prisma.programme.findUnique.mockResolvedValue(null);
 
     await expect(
-      service.runProgrammeAiAction('missing-id', 'ENRICH', 'admin-1'),
+      service.runProgrammeAiAction('missing-id', 'ENRICH', 'admin-1', 'corr-1'),
     ).rejects.toThrow(NotFoundException);
   });
 });

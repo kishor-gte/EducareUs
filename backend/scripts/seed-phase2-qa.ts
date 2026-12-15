@@ -1,14 +1,17 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
-import { PrismaClient } from '../src/generated/prisma/client';
+import { type Prisma, PrismaClient } from '../src/generated/prisma/client';
 
 const QA_CODES = ['QA-BTECH-CSE', 'QA-MSC-DS', 'QA-DRAFT-PROG'];
 
 async function main() {
   const cleanup = process.argv.includes('--cleanup');
   const dbUrl = process.env.DATABASE_URL ?? '';
-  if (!dbUrl || (!dbUrl.includes('educareus_dev') && !dbUrl.includes('educareus_test'))) {
+  if (
+    !dbUrl ||
+    (!dbUrl.includes('educareus_dev') && !dbUrl.includes('educareus_test'))
+  ) {
     throw new Error('Refusing to run against non-dev/non-test database.');
   }
 
@@ -34,7 +37,9 @@ async function main() {
       await prisma.discipline.deleteMany({
         where: { code: 'QA-CS' },
       });
-      console.log(`Cleaned up ${ids.length} QA programmes and their offerings.`);
+      console.log(
+        `Cleaned up ${ids.length} QA programmes and their offerings.`,
+      );
       return;
     }
 
@@ -72,21 +77,32 @@ async function main() {
       where: { slug: { contains: 'indian-institute-of-technology-madras' } },
     });
 
+    if (!ug || !pg || !engStream || !sciStream || !qual) {
+      throw new Error(
+        'Required academic master data (UG, PG, Engineering, Science, Qualification) not found.',
+      );
+    }
+
+    const btechCreate: Prisma.ProgrammeCreateInput = {
+      code: 'QA-BTECH-CSE',
+      slug: 'qa-btech-cse',
+      name: 'QA B.Tech Computer Science',
+      shortName: 'QA B.Tech CSE',
+      description:
+        'Controlled QA Engineering programme for Phase 2 verification.',
+      isActive: true,
+      educationLevel: { connect: { id: ug.id } },
+      stream: { connect: { id: engStream.id } },
+      qualification: { connect: { id: qual.id } },
+    };
+    if (qaDisc) {
+      btechCreate.discipline = { connect: { id: qaDisc.id } };
+    }
+
     const btech = await prisma.programme.upsert({
       where: { code: 'QA-BTECH-CSE' },
       update: { isActive: true },
-      create: {
-        code: 'QA-BTECH-CSE',
-        slug: 'qa-btech-cse',
-        name: 'QA B.Tech Computer Science',
-        shortName: 'QA B.Tech CSE',
-        description: 'Controlled QA Engineering programme for Phase 2 verification.',
-        isActive: true,
-        educationLevel: ug ? { connect: { id: ug.id } } : undefined,
-        stream: engStream ? { connect: { id: engStream.id } } : undefined,
-        discipline: qaDisc ? { connect: { id: qaDisc.id } } : undefined,
-        qualification: qual ? { connect: { id: qual.id } } : undefined,
-      },
+      create: btechCreate,
     });
 
     await prisma.programme.upsert({
@@ -99,26 +115,30 @@ async function main() {
         shortName: 'QA M.Sc DS',
         description: 'Controlled QA Postgraduate Science programme.',
         isActive: true,
-        educationLevel: pg ? { connect: { id: pg.id } } : undefined,
-        stream: sciStream ? { connect: { id: sciStream.id } } : undefined,
-        qualification: qual ? { connect: { id: qual.id } } : undefined,
+        educationLevel: { connect: { id: pg.id } },
+        stream: { connect: { id: sciStream.id } },
+        qualification: { connect: { id: qual.id } },
       },
     });
+
+    const draftCreate: Prisma.ProgrammeCreateInput = {
+      code: 'QA-DRAFT-PROG',
+      slug: 'qa-draft-prog',
+      name: 'QA Draft Programme',
+      shortName: 'QA Draft',
+      isActive: false,
+      educationLevel: { connect: { id: ug.id } },
+      stream: { connect: { id: engStream.id } },
+      qualification: { connect: { id: qual.id } },
+    };
+    if (qaDisc) {
+      draftCreate.discipline = { connect: { id: qaDisc.id } };
+    }
 
     await prisma.programme.upsert({
       where: { code: 'QA-DRAFT-PROG' },
       update: { isActive: false },
-      create: {
-        code: 'QA-DRAFT-PROG',
-        slug: 'qa-draft-prog',
-        name: 'QA Draft Programme',
-        shortName: 'QA Draft',
-        isActive: false,
-        educationLevel: ug ? { connect: { id: ug.id } } : undefined,
-        stream: engStream ? { connect: { id: engStream.id } } : undefined,
-        discipline: qaDisc ? { connect: { id: qaDisc.id } } : undefined,
-        qualification: qual ? { connect: { id: qual.id } } : undefined,
-      },
+      create: draftCreate,
     });
 
     if (iit && studyMode) {
@@ -159,7 +179,9 @@ async function main() {
       }
     }
 
-    console.log('Seeded 3 QA programmes (2 active, 1 inactive/draft) + 1 offering at IIT Madras.');
+    console.log(
+      'Seeded 3 QA programmes (2 active, 1 inactive/draft) + 1 offering at IIT Madras.',
+    );
   } finally {
     await prisma.$disconnect();
     await pool.end();
