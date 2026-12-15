@@ -288,19 +288,22 @@ test.describe('Phase 6 Comparison Intelligence Full-Stack Flows', () => {
     // Max reached -> Add slot removed
     await expect(page.getByRole('button', { name: /^Add Colleges/ })).toHaveCount(0);
 
-    // Show Differences Only: verify genuinely identical row (e.g. Country: India) hides while differing rows stay
+    // Show Differences Only: verify genuinely identical rows (e.g. Study Modes / Institution Type) hide while differing rows stay
     const diffToggle = page.getByRole('button', { name: /Show Differences Only/i });
-    await expect(table.getByText('Establishment Year', { exact: true })).toBeVisible();
-    await expect(table.getByText('1995', { exact: true })).toBeVisible();
+    await expect(table.getByRole('rowheader', { name: 'Establishment Year' })).toBeVisible();
+    await expect(table.getByRole('rowheader', { name: 'Study Modes' })).toBeVisible();
+    await expect(table.getByText('1982', { exact: true })).toBeVisible();
     const rowsBefore = await page.locator('table tbody tr').count();
     await diffToggle.click();
     await expect(diffToggle).toHaveAttribute('aria-pressed', 'true');
-    await expect(table.getByText('Establishment Year', { exact: true })).toBeVisible();
-    await expect(table.getByText('1995', { exact: true })).toBeVisible();
+    await expect(table.getByRole('rowheader', { name: 'Study Modes' })).toHaveCount(0);
+    await expect(table.getByRole('rowheader', { name: 'Establishment Year' })).toBeVisible();
+    await expect(table.getByText('1982', { exact: true })).toBeVisible();
     const rowsAfter = await page.locator('table tbody tr').count();
     expect(rowsAfter).toBeLessThan(rowsBefore);
     await diffToggle.click();
     await expect(diffToggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(table.getByRole('rowheader', { name: 'Study Modes' })).toBeVisible();
 
     // Remove one entity via slot control
     await page.getByRole('button', { name: 'Remove QAP6 Delta Inst' }).click();
@@ -370,7 +373,11 @@ test.describe('Phase 6 Comparison Intelligence Full-Stack Flows', () => {
     await expect(page.getByText('QA Guest Converted Set', { exact: true })).toBeVisible();
 
     expect(serverErrors).toEqual([]);
-    await deleteAllSaved(page);
+    await page.getByRole('button', { name: 'Delete QA Guest Converted Set' }).click();
+    await page.getByRole('button', { name: /Confirm Delete/i }).click();
+    await expect(page.getByRole('heading', { name: /My Saved Comparisons \(0\)/ })).toBeVisible({
+      timeout: 10000,
+    });
     await context.close();
   });
 
@@ -382,7 +389,6 @@ test.describe('Phase 6 Comparison Intelligence Full-Stack Flows', () => {
     const { serverErrors } = trackErrors(pageA);
 
     await loginStudent(pageA, STUDENT_A);
-    await deleteAllSaved(pageA);
 
     await pageA.goto(`/compare?mode=UNIVERSITY&ids=${IDS.uni.alpha},${IDS.uni.beta}`, {
       waitUntil: 'networkidle',
@@ -578,16 +584,20 @@ test.describe('Phase 6 Comparison Intelligence Full-Stack Flows', () => {
     await loginStudent(page, STUDENT_A);
     await page.goto('/student/shortlist', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'My Shortlist' })).toBeVisible();
-    await expect(page.getByText('QA Phase 6 Alpha Institute', { exact: false }).first()).toBeVisible({
+    await expect(page.getByText('QA Phase 6 Alpha Institute of Technology').first()).toBeVisible({
       timeout: 15000,
     });
-    await expect(page.getByText('QA Phase 6 Beta Institute', { exact: false }).first()).toBeVisible();
+    await expect(page.getByText('QA Phase 6 Beta College of Engineering & Management').first()).toBeVisible();
 
     // Add both shortlisted entities to comparison directly from My Shortlist
-    const alphaCompareBtn = page.getByRole('button', { name: 'Add QAP6 Alpha Inst to comparison' });
-    const betaCompareBtn = page.getByRole('button', { name: 'Add QAP6 Beta Inst to comparison' });
-    if (await alphaCompareBtn.isVisible()) await alphaCompareBtn.click();
-    if (await betaCompareBtn.isVisible()) await betaCompareBtn.click();
+    const alphaCompareBtn = page.getByRole('button', {
+      name: 'Add QA Phase 6 Alpha Institute of Technology to comparison',
+    });
+    const betaCompareBtn = page.getByRole('button', {
+      name: 'Add QA Phase 6 Beta College of Engineering & Management to comparison',
+    });
+    await alphaCompareBtn.click();
+    await betaCompareBtn.click();
 
     await expect(page.getByRole('link', { name: /Compare Selected \(2\)/ })).toBeVisible({
       timeout: 10000,
@@ -602,10 +612,9 @@ test.describe('Phase 6 Comparison Intelligence Full-Stack Flows', () => {
     // Remove Beta from comparison and verify Shortlist still retains both items
     await page.getByRole('button', { name: 'Remove QAP6 Beta Inst' }).click();
     await page.goto('/student/shortlist', { waitUntil: 'networkidle' });
-    await expect(page.getByText('QA Phase 6 Alpha Institute', { exact: false }).first()).toBeVisible({
-      timeout: 15000,
-    });
-    await expect(page.getByText('QA Phase 6 Beta Institute', { exact: false }).first()).toBeVisible();
+    await expect(page.getByText('2 saved').first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('QA Phase 6 Alpha Institute of Technology').first()).toBeVisible();
+    await expect(page.getByText('QA Phase 6 Beta College of Engineering & Management').first()).toBeVisible();
 
     expect(serverErrors).toEqual([]);
     await context.close();

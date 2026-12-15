@@ -7,13 +7,11 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import type { ApiSuccessResponse } from '../src/common';
 import { PrismaService } from '../src/infrastructure/database/prisma.service';
-import { RedisService } from '../src/infrastructure/redis/redis.service';
 import { PasswordService } from '../src/infrastructure/security/password.service';
 
 describe('EducareUs Phase 6 Comparison Intelligence (e2e)', () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
-  let redis: RedisService;
   let passwordService: PasswordService;
 
   const runSuffix = Date.now().toString().slice(-6);
@@ -58,20 +56,7 @@ describe('EducareUs Phase 6 Comparison Intelligence (e2e)', () => {
     await app.init();
 
     prisma = app.get(PrismaService);
-    redis = app.get(RedisService);
     passwordService = app.get(PasswordService);
-
-    const client = redis.getClient();
-    const authKeys = await client.keys('*auth:*');
-    if (authKeys.length > 0) {
-      const prefix = client.options.keyPrefix ?? '';
-      const stripped = prefix
-        ? authKeys.map((k) =>
-            k.startsWith(prefix) ? k.slice(prefix.length) : k,
-          )
-        : authKeys;
-      await client.del(...stripped);
-    }
 
     const studentRole = await prisma.role.findFirstOrThrow({
       where: { code: 'STUDENT' },

@@ -36,6 +36,11 @@ test.describe('Phase 5 Student Shortlist Full-Stack Flows', () => {
     ).toBeVisible();
 
     // Sign in as QA Student A
+    const saveResponsePromise = pageA.waitForResponse(
+      (res) =>
+        res.url().includes('/students/me/shortlist') &&
+        res.request().method() === 'POST',
+    );
     await pageA
       .getByLabel(/Email or Mobile Number/i)
       .fill('qa.student.p5a@educareus.in');
@@ -44,6 +49,8 @@ test.describe('Phase 5 Student Shortlist Full-Stack Flows', () => {
 
     await expect(pageA).toHaveURL(/\/colleges/);
     await expect(pageA).not.toHaveURL(/pendingSave=/);
+    const saveRes = await saveResponsePromise;
+    expect(saveRes.status()).toBe(201);
 
     await pageA.goto('/student/shortlist', { waitUntil: 'networkidle' });
     await expect(pageA.getByRole('heading', { name: 'My Shortlist' })).toBeVisible();
