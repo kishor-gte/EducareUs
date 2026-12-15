@@ -21,6 +21,7 @@ import {
   discoveryService,
   type PublicCutoffItem,
 } from '@/services/discovery.service';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 
 export function CutoffsExplorer() {
   const router = useRouter();
@@ -726,6 +727,7 @@ export function CutoffsExplorer() {
                           <th className="px-4 py-3">Quota &amp; Category</th>
                           <th className="px-4 py-3">Opening</th>
                           <th className="px-4 py-3">Closing</th>
+                          <th className="px-4 py-3 text-right">Shortlist</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -790,6 +792,14 @@ export function CutoffsExplorer() {
                                       c.cutoffPercentage !== undefined
                                     ? `${c.cutoffPercentage}%`
                                     : '—')}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <SaveBookmarkButton
+                                entityType="HISTORICAL_CUTOFF"
+                                entityId={c.id}
+                                label={`${c.offering?.institution?.shortName ?? c.offering?.institution?.canonicalName ?? 'Institution'} Cutoff`}
+                                variant="icon"
+                              />
                             </td>
                           </tr>
                         ))}

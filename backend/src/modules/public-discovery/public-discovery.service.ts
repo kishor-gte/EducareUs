@@ -466,11 +466,86 @@ export class PublicDiscoveryService {
         name: true,
         shortName: true,
         slug: true,
+        universityCategory: true,
         establishedYear: true,
         websiteUrl: true,
         state: { select: { id: true, name: true } },
       },
     });
+  }
+
+  async getUniversityBySlug(slug: string) {
+    const university = await this.prisma.university.findFirst({
+      where: {
+        slug,
+        isActive: true,
+        publicationStatus: 'PUBLISHED',
+        verificationStatus: 'VERIFIED',
+      },
+      select: {
+        id: true,
+        name: true,
+        shortName: true,
+        slug: true,
+        universityCategory: true,
+        aisheCode: true,
+        ugcId: true,
+        establishedYear: true,
+        websiteUrl: true,
+        state: { select: { id: true, name: true } },
+        district: { select: { id: true, name: true } },
+        ownedInstitutions: {
+          where: {
+            isActive: true,
+            publicationStatus: 'PUBLISHED',
+            verificationStatus: 'VERIFIED',
+          },
+          orderBy: { canonicalName: 'asc' },
+          select: {
+            id: true,
+            canonicalName: true,
+            shortName: true,
+            slug: true,
+            institutionType: { select: { name: true } },
+            state: { select: { name: true } },
+            district: { select: { name: true } },
+          },
+        },
+        affiliations: {
+          where: {
+            isCurrent: true,
+            institution: {
+              isActive: true,
+              publicationStatus: 'PUBLISHED',
+              verificationStatus: 'VERIFIED',
+            },
+          },
+          select: {
+            affiliationType: true,
+            institution: {
+              select: {
+                id: true,
+                canonicalName: true,
+                shortName: true,
+                slug: true,
+                institutionType: { select: { name: true } },
+                state: { select: { name: true } },
+                district: { select: { name: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!university) {
+      throw new AppException('University not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    return university;
   }
 
   async listEducationBoards(stateId?: string) {
@@ -804,8 +879,24 @@ export class PublicDiscoveryService {
     month?: string;
     eventType?: string;
     examinationId?: string;
+    examinationIds?: string;
     categoryId?: string;
   }) {
+    const uuidFilter = query.examinationIds
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter((s) =>
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          s,
+        ),
+      );
+    if (
+      query.examinationIds !== undefined &&
+      (!uuidFilter || uuidFilter.length === 0)
+    ) {
+      return [];
+    }
+
     const where: Record<string, unknown> = {
       examSession: {
         isActive: true,
@@ -814,6 +905,9 @@ export class PublicDiscoveryService {
           publicationStatus: 'PUBLISHED',
           verificationStatus: 'VERIFIED',
           ...(query.examinationId ? { id: query.examinationId } : {}),
+          ...(uuidFilter && uuidFilter.length > 0
+            ? { id: { in: uuidFilter } }
+            : {}),
           ...(query.categoryId ? { categoryId: query.categoryId } : {}),
         },
       },
@@ -1155,10 +1249,15 @@ export class PublicDiscoveryService {
       const sortedClose = [...g.closingRanks].sort((a, b) => a - b);
       const minClosing = sortedClose[0] ?? null;
       const maxClosing = sortedClose[sortedClose.length - 1] ?? null;
+      const mid = Math.floor(sortedClose.length / 2);
       const medianClosing =
-        sortedClose.length > 0
-          ? sortedClose[Math.floor(sortedClose.length / 2)]
-          : null;
+        sortedClose.length === 0
+          ? null
+          : sortedClose.length % 2 === 1
+            ? sortedClose[mid]
+            : Number(
+                ((sortedClose[mid - 1] + sortedClose[mid]) / 2).toFixed(2),
+              );
       return {
         session: g.session,
         cutoffType: g.cutoffType,

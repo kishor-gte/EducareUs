@@ -18,6 +18,8 @@ import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
+import { CompareToggleButton } from '@/components/compare/compare-toggle-button';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 
 interface NamedEntity {
   id?: string;
@@ -162,12 +164,34 @@ export default function CourseDetailsPage({
               </div>
             </div>
 
-            <Link href="/courses">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <ArrowLeft className="h-4 w-4" />
-                Back to Courses
-              </Button>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <SaveBookmarkButton
+                entityType="PROGRAMME"
+                entityId={String(prog.id)}
+                label={shortName || name}
+                variant="button"
+                stopPropagation={false}
+              />
+              <CompareToggleButton
+                mode="PROGRAMME"
+                item={{
+                  id: String(prog.id),
+                  label: shortName || name,
+                  sublabel:
+                    [educationLevel?.name, stream?.name]
+                      .filter(Boolean)
+                      .join(' • ') || null,
+                }}
+                variant="button"
+                stopPropagation={false}
+              />
+              <Link href="/courses">
+                <Button variant="outline" size="sm" className="gap-1.5">
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Courses
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -306,13 +330,30 @@ export default function CourseDetailsPage({
                           )}
                         </div>
                       </div>
-                      {o.institution?.slug && (
-                        <Link href={`/colleges/${o.institution.slug}`}>
-                          <Button variant="outline" size="sm">
-                            View Institution
-                          </Button>
-                        </Link>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <CompareToggleButton
+                          mode="PROGRAMME_OFFERING"
+                          item={{
+                            id: o.id,
+                            label: `${shortName || name} — ${o.institution?.shortName || o.institution?.canonicalName || 'College'}`,
+                            sublabel: o.studyMode?.name ?? null,
+                          }}
+                          variant="pill"
+                        />
+                        <SaveBookmarkButton
+                          entityType="PROGRAMME_OFFERING"
+                          entityId={o.id}
+                          label={`${shortName || name} at ${o.institution?.shortName || o.institution?.canonicalName || 'College'}`}
+                          variant="pill"
+                        />
+                        {o.institution?.slug && (
+                          <Link href={`/colleges/${o.institution.slug}`}>
+                            <Button variant="outline" size="sm">
+                              View Institution
+                            </Button>
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>

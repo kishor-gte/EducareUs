@@ -236,9 +236,37 @@ export interface PublicUniversityItem {
   shortName?: string | null;
   slug: string;
   universityType?: string | null;
+  universityCategory?: string | null;
   establishedYear?: number | null;
   websiteUrl?: string | null;
   state?: { id: string; name: string } | null;
+}
+
+export interface PublicUniversityDetail extends PublicUniversityItem {
+  aisheCode?: string | null;
+  ugcId?: string | null;
+  district?: { id: string; name: string } | null;
+  ownedInstitutions?: Array<{
+    id: string;
+    canonicalName: string;
+    shortName?: string | null;
+    slug: string;
+    institutionType?: { name: string } | null;
+    state?: { name: string } | null;
+    district?: { name: string } | null;
+  }>;
+  affiliations?: Array<{
+    affiliationType: string;
+    institution: {
+      id: string;
+      canonicalName: string;
+      shortName?: string | null;
+      slug: string;
+      institutionType?: { name: string } | null;
+      state?: { name: string } | null;
+      district?: { name: string } | null;
+    };
+  }>;
 }
 
 export const discoveryService = {
@@ -280,6 +308,12 @@ export const discoveryService = {
     const qs = sp.toString();
     return apiData<PublicUniversityItem[]>(
       `/public/universities${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  getUniversityBySlug(slug: string) {
+    return apiData<PublicUniversityDetail>(
+      `/public/universities/${encodeURIComponent(slug)}`,
     );
   },
 
@@ -360,6 +394,7 @@ export const discoveryService = {
     month?: string;
     eventType?: string;
     examinationId?: string;
+    examinationIds?: string;
     categoryId?: string;
   }) {
     const sp = new URLSearchParams();

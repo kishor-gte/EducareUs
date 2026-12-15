@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Bookmark,
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +13,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useShortlistSummary } from '@/hooks/use-shortlist';
 import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
@@ -89,8 +91,14 @@ export function ExamCalendarClient() {
   const [eventType, setEventType] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [examinationId, setExaminationId] = useState('');
+  const [savedOnly, setSavedOnly] = useState(false);
   const [selectedEvent, setSelectedEvent] =
     useState<PublicExamCalendarEvent | null>(null);
+  const { isStudent, data: shortlistSummary } = useShortlistSummary();
+  const savedExamIds = useMemo(
+    () => shortlistSummary?.savedExamIds ?? [],
+    [shortlistSummary?.savedExamIds],
+  );
 
   const monthParam = `${year}-${String(month + 1).padStart(2, '0')}`;
 
@@ -114,6 +122,8 @@ export function ExamCalendarClient() {
       categoryId,
       examinationId,
       viewMode,
+      savedOnly,
+      savedOnly ? savedExamIds.join(',') : '',
     ],
     queryFn: () =>
       discoveryService.listExamCalendar({
@@ -121,6 +131,7 @@ export function ExamCalendarClient() {
         eventType: eventType || undefined,
         categoryId: categoryId || undefined,
         examinationId: examinationId || undefined,
+        examinationIds: savedOnly ? savedExamIds.join(',') : undefined,
       }),
   });
 
@@ -298,7 +309,25 @@ export function ExamCalendarClient() {
                 ))}
               </select>
 
-              {(eventType || categoryId || examinationId) && (
+              {isStudent && (
+                <button
+                  type="button"
+                  onClick={() => setSavedOnly((v) => !v)}
+                  aria-pressed={savedOnly}
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                    savedOnly
+                      ? 'border-indigo-600 bg-indigo-600 text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50'
+                  }`}
+                >
+                  <Bookmark
+                    className={`h-3.5 w-3.5 ${savedOnly ? 'fill-current' : ''}`}
+                  />
+                  Saved Exams Only ({savedExamIds.length})
+                </button>
+              )}
+
+              {(eventType || categoryId || examinationId || savedOnly) && (
                 <Button
                   type="button"
                   variant="outline"
@@ -307,6 +336,7 @@ export function ExamCalendarClient() {
                     setEventType('');
                     setCategoryId('');
                     setExaminationId('');
+                    setSavedOnly(false);
                   }}
                 >
                   Reset

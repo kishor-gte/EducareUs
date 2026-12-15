@@ -786,6 +786,8 @@ model Programme {
   targetPathways             HigherEducationPathway[]      @relation("PathwayTargetProgramme")
   studentEducationHistories  StudentEducationHistory[]
   studentPreferredProgrammes StudentPreferredProgramme[]
+  shortlistItems             StudentShortlistItem[]
+  comparisonItems            StudentComparisonItem[]
 
   @@index([educationLevelId, streamId, disciplineId])
   @@index([qualificationId, branchId, specialisationId])
@@ -922,6 +924,8 @@ model University {
   ownedInstitutions         EducationalInstitution[]  @relation("InstitutionParentUniversity")
   affiliations              InstitutionAffiliation[]
   studentEducationHistories StudentEducationHistory[]
+  shortlistItems            StudentShortlistItem[]
+  comparisonItems           StudentComparisonItem[]
 
   @@index([stateId, districtId])
   @@index([universityCategory])
@@ -984,6 +988,8 @@ model EducationalInstitution {
   internships                  InternshipOpportunity[]
   studentEducationHistories    StudentEducationHistory[]
   studentPreferredInstitutions StudentPreferredInstitution[]
+  shortlistItems               StudentShortlistItem[]
+  comparisonItems              StudentComparisonItem[]
 
   @@index([stateId, districtId])
   @@index([institutionTypeId, ownershipId])
@@ -1394,6 +1400,8 @@ model ProgrammeOffering {
   documentRules       AdmissionDocumentRequirement[]
   feeStructures       FeeStructure[]
   placementStatistics PlacementStatistics[]
+  shortlistItems      StudentShortlistItem[]
+  comparisonItems     StudentComparisonItem[]
 
   @@unique([institutionId, campusId, programmeId, academicSessionId, studyModeId, learningModeId])
   @@index([programmeId, academicSessionId, isActive])
@@ -1535,6 +1543,7 @@ model Examination {
   institutionMappings       ExaminationInstitutionMapping[]
   historicalCutoffs         HistoricalCutoff[]
   studentExaminationRecords StudentExaminationRecord[]
+  shortlistItems            StudentShortlistItem[]
 
   @@index([categoryId, examPurpose])
   @@index([scopeLevel, stateId])
@@ -1807,6 +1816,7 @@ model AdmissionCycle {
   domicileRules      DomicileRule[]
   seatMatrices       SeatMatrix[]
   documentRules      AdmissionDocumentRequirement[]
+  shortlistItems     StudentShortlistItem[]
 
   @@unique([academicSessionId, authorityId, cycleCode])
   @@index([academicSessionId, stateId])
@@ -1999,6 +2009,7 @@ model HistoricalCutoff {
   counsellingRound    CounsellingRound?   @relation(fields: [counsellingRoundId], references: [id], onDelete: Restrict)
   quota               AdmissionQuota      @relation(fields: [quotaId], references: [id], onDelete: Restrict)
   reservationCategory ReservationCategory @relation(fields: [reservationCategoryId], references: [id], onDelete: Restrict)
+  shortlistItems      StudentShortlistItem[]
 
   @@index([offeringId, academicSessionId, quotaId, reservationCategoryId])
   @@index([examinationId, academicSessionId])
@@ -2927,6 +2938,9 @@ model StudentProfile {
   educationHistories    StudentEducationHistory[]
   educationPreference   StudentEducationPreference?
   examinationRecords    StudentExaminationRecord[]
+  shortlistCollections  StudentShortlistCollection[]
+  shortlistItems        StudentShortlistItem[]
+  comparisonSets        StudentComparisonSet[]
   subDistrict           SubDistrict?                @relation(fields: [subDistrictId], references: [id])
   subDistrictId         String?                     @db.Uuid
   town                  Town?                       @relation(fields: [townId], references: [id])
@@ -3710,4 +3724,133 @@ model InstitutionDuplicateGroup {
   @@unique([primaryInstitutionId, duplicateInstitutionId])
   @@index([status])
   @@map("institution_duplicate_groups")
+}
+
+// ============================================================================
+// PHASE 5: STUDENT SHORTLIST, BOOKMARKS & COLLECTIONS
+// ============================================================================
+
+enum ShortlistEntityType {
+  INSTITUTION
+  UNIVERSITY
+  PROGRAMME
+  PROGRAMME_OFFERING
+  EXAMINATION
+  ADMISSION_CYCLE
+  HISTORICAL_CUTOFF
+}
+
+enum ShortlistPriority {
+  HIGH
+  INTERESTED
+  EXPLORING
+}
+
+model StudentShortlistCollection {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  name             String   @db.VarChar(80)
+  description      String?  @db.VarChar(255)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile         @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  items          StudentShortlistItem[]
+
+  @@unique([studentProfileId, name])
+  @@index([studentProfileId])
+  @@map("student_shortlist_collections")
+}
+
+model StudentShortlistItem {
+  id                 String              @id @default(uuid()) @db.Uuid
+  studentProfileId   String              @map("student_profile_id") @db.Uuid
+  entityType         ShortlistEntityType @map("entity_type")
+  institutionId      String?             @map("institution_id") @db.Uuid
+  universityId       String?             @map("university_id") @db.Uuid
+  programmeId        String?             @map("programme_id") @db.Uuid
+  offeringId         String?             @map("offering_id") @db.Uuid
+  examinationId      String?             @map("examination_id") @db.Uuid
+  admissionCycleId   String?             @map("admission_cycle_id") @db.Uuid
+  historicalCutoffId String?             @map("historical_cutoff_id") @db.Uuid
+  collectionId       String?             @map("collection_id") @db.Uuid
+  priority           ShortlistPriority?
+  notes              String?             @db.VarChar(1000)
+  savedAt            DateTime            @default(now()) @map("saved_at") @db.Timestamptz(6)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile   StudentProfile              @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  collection       StudentShortlistCollection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  institution      EducationalInstitution?     @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  university       University?                 @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  programme        Programme?                  @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  offering         ProgrammeOffering?          @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  examination      Examination?                @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  admissionCycle   AdmissionCycle?             @relation(fields: [admissionCycleId], references: [id], onDelete: Cascade)
+  historicalCutoff HistoricalCutoff?           @relation(fields: [historicalCutoffId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, entityType, institutionId])
+  @@unique([studentProfileId, entityType, universityId])
+  @@unique([studentProfileId, entityType, programmeId])
+  @@unique([studentProfileId, entityType, offeringId])
+  @@unique([studentProfileId, entityType, examinationId])
+  @@unique([studentProfileId, entityType, admissionCycleId])
+  @@unique([studentProfileId, entityType, historicalCutoffId])
+  @@index([studentProfileId, entityType, savedAt])
+  @@index([studentProfileId, priority])
+  @@index([collectionId])
+  @@map("student_shortlist_items")
+}
+
+// ============================================================================
+// PHASE 6: STUDENT COMPARISON SETS & INTELLIGENCE
+// ============================================================================
+
+enum ComparisonMode {
+  INSTITUTION
+  UNIVERSITY
+  PROGRAMME
+  PROGRAMME_OFFERING
+}
+
+model StudentComparisonSet {
+  id               String         @id @default(uuid()) @db.Uuid
+  studentProfileId String         @map("student_profile_id") @db.Uuid
+  name             String         @db.VarChar(120)
+  mode             ComparisonMode
+  contextJson      Json?          @map("context_json")
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile          @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  items          StudentComparisonItem[]
+
+  @@unique([studentProfileId, name])
+  @@index([studentProfileId, updatedAt])
+  @@map("student_comparison_sets")
+}
+
+model StudentComparisonItem {
+  id              String         @id @default(uuid()) @db.Uuid
+  comparisonSetId String         @map("comparison_set_id") @db.Uuid
+  mode            ComparisonMode
+  displayOrder    Int            @map("display_order")
+  institutionId   String?        @map("institution_id") @db.Uuid
+  universityId    String?        @map("university_id") @db.Uuid
+  programmeId     String?        @map("programme_id") @db.Uuid
+  offeringId      String?        @map("offering_id") @db.Uuid
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  comparisonSet StudentComparisonSet    @relation(fields: [comparisonSetId], references: [id], onDelete: Cascade)
+  institution   EducationalInstitution? @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  university    University?             @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  programme     Programme?              @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  offering      ProgrammeOffering?      @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+
+  @@unique([comparisonSetId, institutionId])
+  @@unique([comparisonSetId, universityId])
+  @@unique([comparisonSetId, programmeId])
+  @@unique([comparisonSetId, offeringId])
+  @@index([comparisonSetId, displayOrder])
+  @@map("student_comparison_items")
 }

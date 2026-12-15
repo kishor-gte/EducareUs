@@ -49,6 +49,14 @@ export class PublicDiscoveryController {
     return this.discoveryService.listUniversities(search, stateId);
   }
 
+  @Get('universities/:slug')
+  @ApiOperation({
+    summary: 'Get verified and published university details by slug',
+  })
+  async getUniversityBySlug(@Param('slug') slug: string) {
+    return this.discoveryService.getUniversityBySlug(slug);
+  }
+
   @Get('education-boards')
   @ApiOperation({ summary: 'List active education boards' })
   async listEducationBoards(@Query('stateId') stateId?: string) {
@@ -123,12 +131,14 @@ export class PublicDiscoveryController {
     @Query('month') month?: string,
     @Query('eventType') eventType?: string,
     @Query('examinationId') examinationId?: string,
+    @Query('examinationIds') examinationIds?: string,
     @Query('categoryId') categoryId?: string,
   ) {
     return this.discoveryService.listExamCalendar({
       month,
       eventType,
       examinationId,
+      examinationIds,
       categoryId,
     });
   }

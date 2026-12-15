@@ -25,6 +25,7 @@ import {
   discoveryService,
   type PublicExaminationItem,
 } from '@/services/discovery.service';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 
 export function ExamsDirectory() {
   const router = useRouter();
@@ -564,11 +565,19 @@ export function ExamsDirectory() {
                         </div>
 
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                          <Link
-                            href={`/exams/${encodeURIComponent(ex.slug || ex.code)}`}
-                          >
-                            <Button size="sm">View Exam Details</Button>
-                          </Link>
+                          <div className="flex items-center gap-1.5">
+                            <Link
+                              href={`/exams/${encodeURIComponent(ex.slug || ex.code)}`}
+                            >
+                              <Button size="sm">View Exam Details</Button>
+                            </Link>
+                            <SaveBookmarkButton
+                              entityType="EXAMINATION"
+                              entityId={ex.id}
+                              label={ex.shortName || ex.name}
+                              variant="icon"
+                            />
+                          </div>
 
                           {ex.officialUrl && (
                             <a

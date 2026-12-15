@@ -6,14 +6,12 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
   Award,
-  Bookmark,
   BookOpen,
   Building2,
   Calendar,
   CheckCircle2,
   ChevronRight,
   ExternalLink,
-  GitCompare,
   Globe,
   GraduationCap,
   HelpCircle,
@@ -28,6 +26,8 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
+import { CompareToggleButton } from '@/components/compare/compare-toggle-button';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
@@ -421,20 +421,23 @@ export default function InstitutionDetailsPage({
                   </Button>
                 </a>
               )}
-              <Link
-                href={`/login?redirect=${encodeURIComponent(`/colleges/${slug}`)}`}
-              >
-                <Button variant="outline" size="sm" className="gap-1.5">
-                  <Bookmark className="h-4 w-4" />
-                  Save
-                </Button>
-              </Link>
-              <Link href="/compare">
-                <Button variant="outline" size="sm" className="gap-1.5">
-                  <GitCompare className="h-4 w-4" />
-                  Compare
-                </Button>
-              </Link>
+              <SaveBookmarkButton
+                entityType="INSTITUTION"
+                entityId={String(inst.id)}
+                label={shortName || canonicalName}
+                variant="button"
+                stopPropagation={false}
+              />
+              <CompareToggleButton
+                mode="INSTITUTION"
+                item={{
+                  id: String(inst.id),
+                  label: shortName || canonicalName,
+                  sublabel: locationStr || null,
+                }}
+                variant="button"
+                stopPropagation={false}
+              />
             </div>
           </div>
         </div>
@@ -612,11 +615,28 @@ export default function InstitutionDetailsPage({
                           )}
                         </div>
                       </div>
-                      {o.intakeCapacity && (
-                        <span className="text-xs font-medium text-slate-600">
-                          Intake: {o.intakeCapacity}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2 shrink-0">
+                        {o.intakeCapacity && (
+                          <span className="text-xs font-medium text-slate-600">
+                            Intake: {o.intakeCapacity}
+                          </span>
+                        )}
+                        <CompareToggleButton
+                          mode="PROGRAMME_OFFERING"
+                          item={{
+                            id: o.id,
+                            label: `${o.programme?.shortName ?? o.programme?.name ?? 'Programme'} — ${shortName || canonicalName}`,
+                            sublabel: o.studyMode?.name ?? null,
+                          }}
+                          variant="pill"
+                        />
+                        <SaveBookmarkButton
+                          entityType="PROGRAMME_OFFERING"
+                          entityId={o.id}
+                          label={`${o.programme?.shortName ?? o.programme?.name ?? 'Programme'} — ${shortName || canonicalName}`}
+                          variant="pill"
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>

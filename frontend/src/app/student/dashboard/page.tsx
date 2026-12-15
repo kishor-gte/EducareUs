@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   ArrowUpRight,
+  Bookmark,
   BookOpen,
   Building2,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   ClipboardList,
   Compass,
   FileCheck2,
+  GitCompare,
   GraduationCap,
   Landmark,
   MapPin,
@@ -22,7 +24,10 @@ import {
   User,
 } from 'lucide-react';
 import { ErrorState, Skeleton } from '@/components/ui/states';
+import { useShortlistSummary } from '@/hooks/use-shortlist';
 import { useAuth } from '@/providers/auth-provider';
+import { MODE_LABEL } from '@/providers/comparison-provider';
+import { comparisonService } from '@/services/comparison.service';
 import { discoveryService } from '@/services/discovery.service';
 import { studentService } from '@/services/student.service';
 
@@ -123,6 +128,18 @@ export default function StudentDashboardPage() {
   const cutoffsPreviewQuery = useQuery({
     queryKey: ['dashboard-cutoffs-preview'],
     queryFn: () => discoveryService.listCutoffs({ limit: 1 }),
+  });
+
+  const shortlistSummaryQuery = useShortlistSummary();
+
+  const savedComparisonsCountQuery = useQuery({
+    queryKey: ['student-comparisons-count'],
+    queryFn: () => comparisonService.getSavedCount(),
+  });
+
+  const savedComparisonsPreviewQuery = useQuery({
+    queryKey: ['student-comparisons'],
+    queryFn: () => comparisonService.listSaved(),
   });
 
   if (completionQuery.isLoading) {
@@ -670,6 +687,154 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* 3b. My Shortlist Overview */}
+      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+              <Bookmark className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-slate-900">
+                My Shortlist
+              </h3>
+              <p className="text-xs text-slate-500">
+                Your saved institutions, courses, exams, admissions, and cutoffs.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/student/shortlist"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline shrink-0"
+          >
+            View All Saved Items
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            {
+              label: 'Total Saved',
+              value: shortlistSummaryQuery.data?.total ?? 0,
+              href: '/student/shortlist',
+            },
+            {
+              label: 'Colleges',
+              value: shortlistSummaryQuery.data?.byType.INSTITUTION ?? 0,
+              href: '/student/shortlist?entityType=INSTITUTION',
+            },
+            {
+              label: 'Universities',
+              value: shortlistSummaryQuery.data?.byType.UNIVERSITY ?? 0,
+              href: '/student/shortlist?entityType=UNIVERSITY',
+            },
+            {
+              label: 'Courses & Offerings',
+              value:
+                (shortlistSummaryQuery.data?.byType.PROGRAMME ?? 0) +
+                (shortlistSummaryQuery.data?.byType.PROGRAMME_OFFERING ?? 0),
+              href: '/student/shortlist?entityType=PROGRAMME',
+            },
+            {
+              label: 'Examinations',
+              value: shortlistSummaryQuery.data?.byType.EXAMINATION ?? 0,
+              href: '/student/shortlist?entityType=EXAMINATION',
+            },
+            {
+              label: 'Admissions & Cutoffs',
+              value:
+                (shortlistSummaryQuery.data?.byType.ADMISSION_CYCLE ?? 0) +
+                (shortlistSummaryQuery.data?.byType.HISTORICAL_CUTOFF ?? 0),
+              href: '/student/shortlist?entityType=ADMISSION_CYCLE',
+            },
+          ].map((stat) => (
+            <Link
+              key={stat.label}
+              href={stat.href}
+              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
+            >
+              <p className="text-lg font-bold text-slate-900 tabular-nums">
+                {stat.value}
+              </p>
+              <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+                {stat.label}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 3b. My Comparisons Summary */}
+      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+              <GitCompare className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-semibold text-slate-900">
+                  My Comparisons
+                </h3>
+                <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                  {savedComparisonsCountQuery.data?.total ?? 0} saved
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                Compare colleges, universities, courses, or programme offerings
+                side by side on fees, cutoffs, rankings, and placements.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/compare#saved-comparisons"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:underline"
+            >
+              View Saved Comparisons
+            </Link>
+            <Link
+              href="/compare"
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              Start Comparison
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {savedComparisonsPreviewQuery.data &&
+        savedComparisonsPreviewQuery.data.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {savedComparisonsPreviewQuery.data.slice(0, 3).map((saved) => (
+              <Link
+                key={saved.id}
+                href={`/compare?savedId=${encodeURIComponent(saved.id)}`}
+                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-xs font-semibold text-slate-900">
+                    {saved.name}
+                  </p>
+                  <span className="shrink-0 rounded-md bg-white border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                    {MODE_LABEL[saved.mode]}
+                  </span>
+                </div>
+                <p className="mt-1 truncate text-[11px] text-slate-500">
+                  {saved.items.map((it) => it.label).join(' • ')}
+                </p>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-500">
+            No saved comparison sets yet. Select any 2–4 colleges, universities,
+            courses, or offerings to evaluate them side by side.
+          </div>
+        )}
       </section>
 
       {/* 4. Educational Discovery Hub */}

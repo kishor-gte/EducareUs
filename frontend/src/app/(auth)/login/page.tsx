@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -11,9 +11,18 @@ import { ApiClientError } from '@/lib/api-client';
 import { useAuth } from '@/providers/auth-provider';
 import { authService } from '@/services/auth.service';
 
-export default function StudentLoginPage() {
+function getSafeRedirect(raw: string | null): string | null {
+  if (!raw) return null;
+  if (!raw.startsWith('/') || raw.startsWith('//')) return null;
+  return raw;
+}
+
+function StudentLoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { setAuthenticatedSession } = useAuth();
+  const safeRedirect = getSafeRedirect(searchParams.get('redirect'));
+  const hasPendingSave = Boolean(safeRedirect?.includes('pendingSave='));
 
   const [mode, setMode] = useState<'password' | 'otp'>('password');
   const [identifier, setIdentifier] = useState('');
@@ -45,7 +54,7 @@ export default function StudentLoginPage() {
       });
       setAuthenticatedSession(session);
       toast.success('Signed in successfully.');
-      router.push('/student/dashboard');
+      router.push(safeRedirect ?? '/student/dashboard');
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.message);
@@ -98,6 +107,16 @@ export default function StudentLoginPage() {
           preferences.
         </p>
       </div>
+
+      {safeRedirect && (
+        <div className="mb-4 p-3 rounded-md bg-indigo-50 border border-indigo-200 text-xs text-indigo-800">
+          {hasPendingSave
+            ? safeRedirect.includes('/compare')
+              ? 'An authenticated student account is required to save comparisons. Sign in to return and save your comparison set.'
+              : 'An authenticated student account is required to maintain a personal shortlist. Sign in to return and complete your save.'
+            : 'Sign in with your student account to continue back to your page.'}
+        </div>
+      )}
 
       {/* Mode Switcher */}
       <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--color-surface-secondary)] rounded-md mb-5">
@@ -212,5 +231,13 @@ export default function StudentLoginPage() {
         </Link>
       </div>
     </Card>
+  );
+}
+
+export default function StudentLoginPage() {
+  return (
+    <Suspense fallback={<Card className="w-full max-w-md p-6 h-96"><div /></Card>}>
+      <StudentLoginContent />
+    </Suspense>
   );
 }

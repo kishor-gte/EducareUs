@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
   Award,
-  Bookmark,
   Building2,
   CheckCircle2,
   ChevronLeft,
@@ -21,6 +20,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { CompareToggleButton } from '@/components/compare/compare-toggle-button';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
@@ -987,20 +988,26 @@ export function CollegesDirectory() {
                             </div>
 
                             <div className="flex items-center gap-1">
-                              <Link
-                                href={`/login?redirect=${encodeURIComponent(`/colleges/${inst.slug}`)}`}
-                                title="Sign in as student to save institution"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
-                              >
-                                <Bookmark className="h-3.5 w-3.5" />
-                              </Link>
-                              <Link
-                                href="/compare"
-                                title="Compare institutions"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
-                              >
-                                <GitCompare className="h-3.5 w-3.5" />
-                              </Link>
+                              <SaveBookmarkButton
+                                entityType="INSTITUTION"
+                                entityId={inst.id}
+                                label={inst.shortName || inst.canonicalName}
+                                variant="icon"
+                              />
+                              <CompareToggleButton
+                                mode="INSTITUTION"
+                                item={{
+                                  id: inst.id,
+                                  label: inst.shortName || inst.canonicalName,
+                                  sublabel: [
+                                    inst.district?.name,
+                                    inst.state?.name,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ') || null,
+                                }}
+                                variant="icon"
+                              />
                             </div>
                           </div>
                         </Card>

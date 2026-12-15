@@ -23,6 +23,7 @@ import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 
 interface NamedEntity {
   id?: string;
@@ -275,6 +276,13 @@ export default function ExamDetailsPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <SaveBookmarkButton
+                entityType="EXAMINATION"
+                entityId={String(exam.id)}
+                label={shortName || name}
+                variant="button"
+                stopPropagation={false}
+              />
               {officialUrl && (
                 <a
                   href={officialUrl}

@@ -55,7 +55,9 @@ test.describe('EducareUs Frontend E2E & Responsive Verification', () => {
         exact: true,
       }),
     ).toBeVisible();
-    await expect(page.getByText('Phase 5 Backend API Pending')).toBeVisible();
+    // Phase 1 directory is live: the legacy "backend pending" placeholder must be gone.
+    await expect(page.getByLabel('Search institutions')).toBeVisible();
+    await expect(page.getByText('Phase 5 Backend API Pending')).toHaveCount(0);
 
     await page.goto('/pathways/after-10th');
     await expect(

@@ -301,7 +301,7 @@ describe('PublicDiscoveryService', () => {
     });
   });
 
-  it('aggregates comparable cutoff trends by academic session and cutoffType', async () => {
+  it('aggregates comparable cutoff trends with true median for even and odd sample sizes', async () => {
     prisma.historicalCutoff.findMany.mockResolvedValue([
       {
         openingRank: 100,
@@ -315,16 +315,42 @@ describe('PublicDiscoveryService', () => {
         cutoffType: 'ALL_INDIA_RANK',
         academicSession: { id: 's1', name: '2026-27' },
       },
+      {
+        openingRank: 120,
+        closingRank: 700,
+        cutoffType: 'ALL_INDIA_RANK',
+        academicSession: { id: 's2', name: '2025-26' },
+      },
+      {
+        openingRank: 80,
+        closingRank: 100,
+        cutoffType: 'ALL_INDIA_RANK',
+        academicSession: { id: 's2', name: '2025-26' },
+      },
+      {
+        openingRank: 100,
+        closingRank: 450,
+        cutoffType: 'ALL_INDIA_RANK',
+        academicSession: { id: 's2', name: '2025-26' },
+      },
     ]);
     const trends = await service.getCutoffTrends({ examinationId: 'ex-1' });
-    expect(trends).toHaveLength(1);
+    expect(trends).toHaveLength(2);
     expect(trends[0]).toMatchObject({
       session: '2026-27',
       cutoffType: 'ALL_INDIA_RANK',
       sampleSize: 2,
       minClosingRank: 400,
-      medianClosingRank: 600,
+      medianClosingRank: 500,
       maxClosingRank: 600,
+    });
+    expect(trends[1]).toMatchObject({
+      session: '2025-26',
+      cutoffType: 'ALL_INDIA_RANK',
+      sampleSize: 3,
+      minClosingRank: 100,
+      medianClosingRank: 450,
+      maxClosingRank: 700,
     });
   });
 });

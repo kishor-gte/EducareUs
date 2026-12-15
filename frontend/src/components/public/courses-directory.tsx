@@ -18,6 +18,8 @@ import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
+import { CompareToggleButton } from '@/components/compare/compare-toggle-button';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 
 export function CoursesDirectory() {
   const router = useRouter();
@@ -538,11 +540,31 @@ export function CoursesDirectory() {
                               ? `${offeringCount} verified institution${offeringCount === 1 ? '' : 's'}`
                               : 'Offerings awaiting publication'}
                           </span>
-                          <Link
-                            href={`/courses/${encodeURIComponent(slugOrCode)}`}
-                          >
-                            <Button size="sm">View Course Details</Button>
-                          </Link>
+                          <div className="flex items-center gap-1.5">
+                            <SaveBookmarkButton
+                              entityType="PROGRAMME"
+                              entityId={p.id}
+                              label={p.shortName || p.name}
+                              variant="icon"
+                            />
+                            <CompareToggleButton
+                              mode="PROGRAMME"
+                              item={{
+                                id: p.id,
+                                label: p.shortName || p.name,
+                                sublabel:
+                                  [p.educationLevel?.name, p.stream?.name]
+                                    .filter(Boolean)
+                                    .join(' • ') || null,
+                              }}
+                              variant="icon"
+                            />
+                            <Link
+                              href={`/courses/${encodeURIComponent(slugOrCode)}`}
+                            >
+                              <Button size="sm">View Course Details</Button>
+                            </Link>
+                          </div>
                         </div>
                       </Card>
                     );

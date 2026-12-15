@@ -22,6 +22,7 @@ import {
 import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 import {
   discoveryService,
   type PublicAdmissionItem,
@@ -551,11 +552,19 @@ export function AdmissionsDirectory() {
                           </div>
 
                           <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                            <Link href="/cutoffs">
-                              <Button variant="outline" size="sm">
-                                View Cutoffs
-                              </Button>
-                            </Link>
+                            <div className="flex items-center gap-1.5">
+                              <Link href="/cutoffs">
+                                <Button variant="outline" size="sm">
+                                  View Cutoffs
+                                </Button>
+                              </Link>
+                              <SaveBookmarkButton
+                                entityType="ADMISSION_CYCLE"
+                                entityId={cycle.id}
+                                label={cycle.cycleName}
+                                variant="pill"
+                              />
+                            </div>
                             {cycle.authority?.websiteUrl && (
                               <a
                                 href={cycle.authority.websiteUrl}

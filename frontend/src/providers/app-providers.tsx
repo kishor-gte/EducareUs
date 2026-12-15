@@ -1,9 +1,11 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './auth-provider';
+import { ComparisonProvider } from './comparison-provider';
+import { ComparisonTray } from '@/components/compare/comparison-tray';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -22,7 +24,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {children}
+        <ComparisonProvider>
+          {children}
+          <Suspense fallback={null}>
+            <ComparisonTray />
+          </Suspense>
+        </ComparisonProvider>
         <Toaster position="top-right" richColors closeButton />
       </AuthProvider>
     </QueryClientProvider>

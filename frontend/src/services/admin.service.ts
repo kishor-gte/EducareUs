@@ -21,6 +21,20 @@ export interface AdminDashboardStatistics {
     complete: number;
   };
   pendingAccountDeletionRequests: number;
+  shortlistAnalytics?: {
+    totalSavedItems: number;
+    totalStudentsUsingShortlist: number;
+    minThresholdApplied: number;
+    countsByEntityType: Record<string, number>;
+    topInstitutions: Array<{ name: string; saveCount: number }>;
+    topProgrammes: Array<{ name: string; saveCount: number }>;
+    topExaminations: Array<{ name: string; saveCount: number }>;
+  };
+  comparisonAnalytics?: {
+    totalSavedComparisons: number;
+    totalStudentsUsingComparisons: number;
+    countsByMode: Record<string, number>;
+  };
 }
 
 export interface AdminStudentListItem {

@@ -1133,6 +1133,136 @@ export class AdminService {
       }),
     ]);
 
+    const [
+      totalSavedItems,
+      shortlistUsers,
+      shortlistByType,
+      rawTopInsts,
+      rawTopProgs,
+      rawTopExams,
+    ] = await Promise.all([
+      this.prisma.studentShortlistItem.count(),
+      this.prisma.studentShortlistItem.groupBy({
+        by: ['studentProfileId'],
+      }),
+      this.prisma.studentShortlistItem.groupBy({
+        by: ['entityType'],
+        _count: { _all: true },
+      }),
+      this.prisma.studentShortlistItem.groupBy({
+        by: ['institutionId'],
+        where: { entityType: 'INSTITUTION', institutionId: { not: null } },
+        _count: { _all: true },
+        orderBy: { _count: { institutionId: 'desc' } },
+        take: 10,
+      }),
+      this.prisma.studentShortlistItem.groupBy({
+        by: ['programmeId'],
+        where: { entityType: 'PROGRAMME', programmeId: { not: null } },
+        _count: { _all: true },
+        orderBy: { _count: { programmeId: 'desc' } },
+        take: 10,
+      }),
+      this.prisma.studentShortlistItem.groupBy({
+        by: ['examinationId'],
+        where: { entityType: 'EXAMINATION', examinationId: { not: null } },
+        _count: { _all: true },
+        orderBy: { _count: { examinationId: 'desc' } },
+        take: 10,
+      }),
+    ]);
+
+    const minAggregateThreshold = 2;
+    const topInstGroups = rawTopInsts.filter(
+      (r) => r.institutionId && r._count._all >= minAggregateThreshold,
+    );
+    const topProgGroups = rawTopProgs.filter(
+      (r) => r.programmeId && r._count._all >= minAggregateThreshold,
+    );
+    const topExamGroups = rawTopExams.filter(
+      (r) => r.examinationId && r._count._all >= minAggregateThreshold,
+    );
+
+    const [topInstEntities, topProgEntities, topExamEntities] =
+      await Promise.all([
+        topInstGroups.length > 0
+          ? this.prisma.educationalInstitution.findMany({
+              where: {
+                id: { in: topInstGroups.map((g) => g.institutionId!) },
+                isActive: true,
+                publicationStatus: 'PUBLISHED',
+                verificationStatus: 'VERIFIED',
+              },
+              select: { id: true, canonicalName: true, shortName: true },
+            })
+          : [],
+        topProgGroups.length > 0
+          ? this.prisma.programme.findMany({
+              where: {
+                id: { in: topProgGroups.map((g) => g.programmeId!) },
+                isActive: true,
+              },
+              select: { id: true, name: true, shortName: true },
+            })
+          : [],
+        topExamGroups.length > 0
+          ? this.prisma.examination.findMany({
+              where: {
+                id: { in: topExamGroups.map((g) => g.examinationId!) },
+                isActive: true,
+                publicationStatus: 'PUBLISHED',
+                verificationStatus: 'VERIFIED',
+              },
+              select: { id: true, name: true, shortName: true },
+            })
+          : [],
+      ]);
+
+    const instNameMap = new Map(
+      topInstEntities.map((i) => [i.id, i.shortName ?? i.canonicalName]),
+    );
+    const progNameMap = new Map(
+      topProgEntities.map((p) => [p.id, p.shortName ?? p.name]),
+    );
+    const examNameMap = new Map(
+      topExamEntities.map((e) => [e.id, e.shortName ?? e.name]),
+    );
+
+    const byEntityType: Record<string, number> = {
+      INSTITUTION: 0,
+      UNIVERSITY: 0,
+      PROGRAMME: 0,
+      PROGRAMME_OFFERING: 0,
+      EXAMINATION: 0,
+      ADMISSION_CYCLE: 0,
+      HISTORICAL_CUTOFF: 0,
+    };
+    for (const row of shortlistByType) {
+      byEntityType[row.entityType] = row._count._all;
+    }
+
+    const [totalSavedComparisons, comparisonUsers, comparisonsByMode] =
+      await Promise.all([
+        this.prisma.studentComparisonSet.count(),
+        this.prisma.studentComparisonSet.groupBy({
+          by: ['studentProfileId'],
+        }),
+        this.prisma.studentComparisonSet.groupBy({
+          by: ['mode'],
+          _count: { _all: true },
+        }),
+      ]);
+
+    const byComparisonMode: Record<string, number> = {
+      INSTITUTION: 0,
+      UNIVERSITY: 0,
+      PROGRAMME: 0,
+      PROGRAMME_OFFERING: 0,
+    };
+    for (const row of comparisonsByMode) {
+      byComparisonMode[row.mode] = row._count._all;
+    }
+
     return {
       totalStudents,
       activeStudents,
@@ -1153,6 +1283,41 @@ export class AdminService {
         complete: completedProfiles,
       },
       pendingAccountDeletionRequests: pendingDeletionRequests,
+      shortlistAnalytics: {
+        totalSavedItems,
+        totalStudentsUsingShortlist: shortlistUsers.length,
+        minThresholdApplied: minAggregateThreshold,
+        countsByEntityType: byEntityType,
+        topInstitutions: topInstGroups
+          .flatMap((g) => {
+            const name = g.institutionId
+              ? instNameMap.get(g.institutionId)
+              : undefined;
+            return name ? [{ name, saveCount: g._count._all }] : [];
+          })
+          .slice(0, 5),
+        topProgrammes: topProgGroups
+          .flatMap((g) => {
+            const name = g.programmeId
+              ? progNameMap.get(g.programmeId)
+              : undefined;
+            return name ? [{ name, saveCount: g._count._all }] : [];
+          })
+          .slice(0, 5),
+        topExaminations: topExamGroups
+          .flatMap((g) => {
+            const name = g.examinationId
+              ? examNameMap.get(g.examinationId)
+              : undefined;
+            return name ? [{ name, saveCount: g._count._all }] : [];
+          })
+          .slice(0, 5),
+      },
+      comparisonAnalytics: {
+        totalSavedComparisons,
+        totalStudentsUsingComparisons: comparisonUsers.length,
+        countsByMode: byComparisonMode,
+      },
     };
   }
 }
