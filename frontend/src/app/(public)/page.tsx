@@ -80,7 +80,6 @@ const TOOLS = [
   { title: 'College Comparison', href: '/compare', icon: GitCompare },
   { title: 'Eligibility Checker', href: '/predictors', icon: FileCheck2 },
   { title: 'Career Recommendations', href: '/careers', icon: Compass },
-  { title: 'Scholarship Finder', href: '/scholarships', icon: Award },
 ];
 
 export default function HomePage() {
@@ -95,8 +94,8 @@ export default function HomePage() {
               Find the right education path for your future.
             </h1>
             <p className="text-sm sm:text-base text-[var(--color-text-secondary)] max-w-xl leading-relaxed">
-              Explore colleges, courses, entrance examinations, career
-              opportunities and scholarships across India.
+              Explore colleges, courses, entrance examinations, and career
+              opportunities across India.
             </p>
 
             <HeroSearchBar />
@@ -155,9 +154,9 @@ export default function HomePage() {
                     icon: FileCheck2,
                   },
                   {
-                    title: 'Scholarships',
-                    sub: 'Central & State Aid',
-                    icon: Award,
+                    title: 'Career Pathways',
+                    sub: 'AI Guidance & Roadmaps',
+                    icon: Compass,
                   },
                 ].map((item) => {
                   const Icon = item.icon;
@@ -331,7 +330,7 @@ export default function HomePage() {
             </div>
             <p className="text-sm text-[var(--color-text-secondary)]">
               Verified examination announcements, counselling schedules, and
-              scholarship notices will be published here without fabricated
+              admission notices will be published here without fabricated
               deadlines.
             </p>
             <Link

@@ -761,7 +761,6 @@ export class CareersService {
             preferredStates: p.educationPreference.preferredStates.map(
               (s) => s.state.name,
             ),
-            scholarshipInterest: p.educationPreference.scholarshipInterest,
             hostelRequired: p.educationPreference.hostelRequired,
             notes: p.educationPreference.notes ?? null,
           }

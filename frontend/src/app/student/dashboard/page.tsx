@@ -743,12 +743,6 @@ export default function StudentDashboardPage() {
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
-                <span className="text-slate-400">Scholarship:</span>
-                <span className="font-medium text-slate-900">
-                  {prefs?.scholarshipInterest ? 'Interested' : 'Not set'}
-                </span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
                 <span className="text-slate-400">Hostel:</span>
                 <span className="font-medium text-slate-900">
                   {prefs?.hostelRequired ? 'Required' : 'No'}

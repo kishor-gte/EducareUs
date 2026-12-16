@@ -65,7 +65,7 @@ export const VERIFIED_INDIAN_PORTALS: OfficialPortalReference[] = [
     category: 'REGULATOR',
     url: 'https://www.ugc.gov.in/',
     description:
-      'Statutory regulator for universities, higher education degree standards, and scholarships/fellowships.',
+      'Statutory regulator for universities, higher education degree standards, and academic fellowships.',
   },
   {
     id: 'aicte',

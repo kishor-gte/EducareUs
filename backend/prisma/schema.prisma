@@ -99,7 +99,6 @@ model AcademicSession {
   historicalCutoffs               HistoricalCutoff[]
   feeStructures                   FeeStructure[]
   hostelFees                      HostelFee[]
-  scholarshipApplicationSchedules ScholarshipApplicationSchedule[]
   placementStatistics             PlacementStatistics[]
   sourceDatasets                  SourceDataset[]
   importBatches                   ImportBatch[]
@@ -204,7 +203,6 @@ model Country {
   examinations         Examination[]
   examAuthorities      ExaminationAuthority[]
   admissionAuthorities AdmissionAuthority[]
-  scholarshipProviders ScholarshipProvider[]
   studentProfiles      StudentProfile[]
 
   @@index([name])
@@ -240,8 +238,6 @@ model StateUnionTerritory {
   admissionQuotas          AdmissionQuota[]
   reservationCategories    ReservationCategory[]
   domicileRules            DomicileRule[]
-  scholarshipProviders     ScholarshipProvider[]
-  scholarshipEligibilities ScholarshipEligibility[]
   dataSources              DataSource[]
   sourceDatasets           SourceDataset[]
   studentProfiles          StudentProfile[]         @relation("StudentResidentialState")
@@ -449,8 +445,6 @@ model EducationLevel {
   programmes                Programme[]
   sourcePathways            HigherEducationPathway[]      @relation("PathwaySourceLevel")
   targetPathways            HigherEducationPathway[]      @relation("PathwayTargetLevel")
-  scholarshipEligibilities  ScholarshipEligibility[]
-  scholarshipMappings       ScholarshipProgrammeMapping[]
   sourceDatasets            SourceDataset[]
   studentProfiles           StudentProfile[]
   studentEducationHistories StudentEducationHistory[]
@@ -497,7 +491,6 @@ model Stream {
   programmes                Programme[]
   programmeEligibilities    ProgrammeEligibility[]
   examEligibilities         ExaminationEligibility[]
-  scholarshipEligibilities  ScholarshipEligibility[]
   studentCurrentProfiles    StudentProfile[]          @relation("StudentCurrentStream")
   studentEducationHistories StudentEducationHistory[]
   studentPreferredStreams   StudentPreferredStream[]
@@ -524,7 +517,6 @@ model Discipline {
   subjects                    Subject[]
   departments                 InstitutionDepartment[]
   programmes                  Programme[]
-  scholarshipMappings         ScholarshipProgrammeMapping[]
   certifications              ProfessionalCertification[]
   studentEducationHistories   StudentEducationHistory[]
   studentPreferredDisciplines StudentPreferredDiscipline[]
@@ -778,7 +770,6 @@ model Programme {
   offerings                  ProgrammeOffering[]
   examMappings               ExaminationProgrammeMapping[]
   eligibilityRules           EligibilityRule[]
-  scholarshipMappings        ScholarshipProgrammeMapping[]
   careerMappings             ProgrammeCareerMapping[]
   skillMappings              ProgrammeSkillMapping[]
   internships                InternshipOpportunity[]
@@ -1897,7 +1888,6 @@ model ReservationCategory {
   seatAvailabilities       SeatAvailability[]
   historicalCutoffs        HistoricalCutoff[]
   feeStructures            FeeStructure[]
-  scholarshipEligibilities ScholarshipEligibility[]
 
   @@index([stateId, isCentralCategory])
   @@map("reservation_categories")
@@ -2052,7 +2042,7 @@ model AdmissionDocumentRequirement {
 }
 
 // ============================================================================
-// 7. FEES & SCHOLARSHIPS (FIXED DECIMAL PRECISION)
+// 7. FEES & FINANCIAL ASSISTANCE (FIXED DECIMAL PRECISION)
 // ============================================================================
 
 model FeeCategory {
@@ -2136,123 +2126,9 @@ model HostelFee {
   @@map("hostel_fees")
 }
 
-model ScholarshipProvider {
-  id           String   @id @default(uuid()) @db.Uuid
-  code         String   @unique @db.VarChar(64)
-  name         String   @db.VarChar(255)
-  shortName    String?  @map("short_name") @db.VarChar(64)
-  providerType String   @map("provider_type") @db.VarChar(64)
-  countryId    String   @map("country_id") @db.Uuid
-  stateId      String?  @map("state_id") @db.Uuid
-  websiteUrl   String?  @map("website_url") @db.VarChar(512)
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  country           Country                     @relation(fields: [countryId], references: [id], onDelete: Restrict)
-  state             StateUnionTerritory?        @relation(fields: [stateId], references: [id], onDelete: Restrict)
-  scholarships      Scholarship[]
-  assistanceSchemes FinancialAssistanceScheme[]
-
-  @@index([providerType, stateId])
-  @@map("scholarship_providers")
-}
-
-model Scholarship {
-  id                 String             @id @default(uuid()) @db.Uuid
-  providerId         String             @map("provider_id") @db.Uuid
-  code               String             @unique @db.VarChar(64)
-  name               String             @db.VarChar(255)
-  slug               String             @unique @db.VarChar(255)
-  portalName         String?            @map("portal_name") @db.VarChar(128)
-  officialUrl        String?            @map("official_url") @db.VarChar(512)
-  benefitType        String             @map("benefit_type") @db.VarChar(64)
-  maxAnnualAmount    Decimal?           @map("max_annual_amount") @db.Decimal(14, 2)
-  currencyCode       String             @default("INR") @map("currency_code") @db.VarChar(8)
-  description        String?            @db.Text
-  verificationStatus VerificationStatus @default(UNVERIFIED) @map("verification_status")
-  publicationStatus  PublicationStatus  @default(DRAFT) @map("publication_status")
-  lastVerifiedAt     DateTime?          @map("last_verified_at") @db.Timestamptz(6)
-  isActive           Boolean            @default(true) @map("is_active")
-  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  provider             ScholarshipProvider              @relation(fields: [providerId], references: [id], onDelete: Restrict)
-  eligibilities        ScholarshipEligibility[]
-  applicationSchedules ScholarshipApplicationSchedule[]
-  programmeMappings    ScholarshipProgrammeMapping[]
-
-  @@index([providerId, isActive])
-  @@index([publicationStatus, isActive])
-  @@map("scholarships")
-}
-
-model ScholarshipEligibility {
-  id                    String   @id @default(uuid()) @db.Uuid
-  scholarshipId         String   @map("scholarship_id") @db.Uuid
-  educationLevelId      String?  @map("education_level_id") @db.Uuid
-  streamId              String?  @map("stream_id") @db.Uuid
-  reservationCategoryId String?  @map("reservation_category_id") @db.Uuid
-  stateId               String?  @map("state_id") @db.Uuid
-  maxFamilyIncome       Decimal? @map("max_family_income") @db.Decimal(14, 2)
-  minPercentage         Decimal? @map("min_percentage") @db.Decimal(5, 2)
-  genderScope           String?  @map("gender_scope") @db.VarChar(32)
-  eligibilitySummary    String   @map("eligibility_summary") @db.Text
-  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  scholarship         Scholarship          @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
-  educationLevel      EducationLevel?      @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
-  stream              Stream?              @relation(fields: [streamId], references: [id], onDelete: Restrict)
-  reservationCategory ReservationCategory? @relation(fields: [reservationCategoryId], references: [id], onDelete: Restrict)
-  state               StateUnionTerritory? @relation(fields: [stateId], references: [id], onDelete: Restrict)
-
-  @@index([scholarshipId])
-  @@index([stateId, educationLevelId])
-  @@map("scholarship_eligibilities")
-}
-
-model ScholarshipApplicationSchedule {
-  id                String    @id @default(uuid()) @db.Uuid
-  scholarshipId     String    @map("scholarship_id") @db.Uuid
-  academicSessionId String    @map("academic_session_id") @db.Uuid
-  openDate          DateTime? @map("open_date") @db.Timestamptz(6)
-  closeDate         DateTime? @map("close_date") @db.Timestamptz(6)
-  renewalDeadline   DateTime? @map("renewal_deadline") @db.Timestamptz(6)
-  applicationUrl    String?   @map("application_url") @db.VarChar(512)
-  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  scholarship     Scholarship     @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
-  academicSession AcademicSession @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
-
-  @@unique([scholarshipId, academicSessionId])
-  @@map("scholarship_application_schedules")
-}
-
-model ScholarshipProgrammeMapping {
-  id               String   @id @default(uuid()) @db.Uuid
-  scholarshipId    String   @map("scholarship_id") @db.Uuid
-  programmeId      String?  @map("programme_id") @db.Uuid
-  educationLevelId String?  @map("education_level_id") @db.Uuid
-  disciplineId     String?  @map("discipline_id") @db.Uuid
-  notes            String?  @db.Text
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  scholarship    Scholarship     @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
-  programme      Programme?      @relation(fields: [programmeId], references: [id], onDelete: Restrict)
-  educationLevel EducationLevel? @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
-  discipline     Discipline?     @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
-
-  @@index([scholarshipId, programmeId])
-  @@index([educationLevelId, disciplineId])
-  @@map("scholarship_programme_mappings")
-}
-
 model FinancialAssistanceScheme {
   id                   String   @id @default(uuid()) @db.Uuid
   institutionId        String?  @map("institution_id") @db.Uuid
-  providerId           String?  @map("provider_id") @db.Uuid
   code                 String   @unique @db.VarChar(64)
   name                 String   @db.VarChar(255)
   assistanceType       String   @map("assistance_type") @db.VarChar(64)
@@ -2265,10 +2141,8 @@ model FinancialAssistanceScheme {
   updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   institution EducationalInstitution? @relation(fields: [institutionId], references: [id], onDelete: Restrict)
-  provider    ScholarshipProvider?    @relation(fields: [providerId], references: [id], onDelete: Restrict)
 
   @@index([institutionId])
-  @@index([providerId])
   @@map("financial_assistance_schemes")
 }
 
@@ -3177,7 +3051,6 @@ model StudentEducationPreference {
   desiredEducationLevelId String?  @map("desired_education_level_id") @db.Uuid
   minAnnualBudget         Decimal? @map("min_annual_budget") @db.Decimal(14, 2)
   maxAnnualBudget         Decimal? @map("max_annual_budget") @db.Decimal(14, 2)
-  scholarshipInterest     Boolean  @default(false) @map("scholarship_interest")
   hostelRequired          Boolean  @default(false) @map("hostel_required")
   notes                   String?  @db.VarChar(512)
   createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)

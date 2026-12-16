@@ -4,7 +4,6 @@ import React, { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Award,
   Bookmark,
   BookOpen,
   Building2,
@@ -69,12 +68,6 @@ const STUDENT_NAV: StudentNavGroup[] = [
         label: 'Career Pathways',
         href: '/careers',
         icon: Compass,
-      },
-      {
-        label: 'Scholarships',
-        href: '/scholarships',
-        icon: Award,
-        upcoming: true,
       },
     ],
   },

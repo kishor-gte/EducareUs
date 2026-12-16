@@ -1,6 +1,6 @@
 # EducareUs — Enterprise Platform Foundation
 
-**EducareUs** is a nationwide Indian education discovery, career guidance, entrance examination, and admission counselling platform built to support every recognised post-Class 10 educational pathway across India (PUC/10+2, ITI, Polytechnic, Engineering, Medical, Commerce, Arts, Science, Law, Management, Agriculture, Architecture, Aviation, Pharmacy, Nursing, Professional Qualifications, UG/PG/PhD, Distance/Online Education, Scholarships, and Entrance Examinations).
+**EducareUs** is a nationwide Indian education discovery, career guidance, entrance examination, and admission counselling platform built to support every recognised post-Class 10 educational pathway across India (PUC/10+2, ITI, Polytechnic, Engineering, Medical, Commerce, Arts, Science, Law, Management, Agriculture, Architecture, Aviation, Pharmacy, Nursing, Professional Qualifications, UG/PG/PhD, Distance/Online Education, and Entrance Examinations).
 
 ## Repository Structure
 

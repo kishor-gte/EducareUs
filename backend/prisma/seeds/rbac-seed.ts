@@ -292,9 +292,9 @@ export const CONSENT_POLICY_SEEDS = [
   {
     consentType: ConsentType.MARKETING_COMMUNICATION,
     version: '1.0.0',
-    title: 'Optional Admission & Scholarship Updates',
+    title: 'Optional Admission & Exam Updates',
     summary:
-      'Optional consent to receive non-essential admission alerts, exam reminders, and scholarship updates.',
+      'Optional consent to receive non-essential admission alerts and exam reminders.',
     documentUrl: 'https://educareus.in/legal/marketing-v1',
     isMandatory: false,
     isActive: true,

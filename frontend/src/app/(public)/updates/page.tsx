@@ -4,7 +4,7 @@ export default function UpdatesPage() {
   return (
     <PublicDirectoryTemplate
       title="Education & Admission Updates"
-      description="Verified examination notifications, counselling schedules, and scholarship announcements will appear here once published."
+      description="Verified examination notifications, counselling schedules, and admission announcements will appear here once published."
       breadcrumb="Updates"
     />
   );

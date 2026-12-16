@@ -15188,10 +15188,6 @@
             "type": "number",
             "example": 250000
           },
-          "scholarshipInterest": {
-            "type": "boolean",
-            "default": false
-          },
           "hostelRequired": {
             "type": "boolean",
             "default": false
