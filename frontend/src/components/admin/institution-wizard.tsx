@@ -268,47 +268,50 @@ export function InstitutionWizard({
   // Hydrate default lookups for new institutions
   useEffect(() => {
     if (!lookups) return;
-    setForm((prev) => ({
-      ...prev,
-      institutionTypeId:
-        prev.institutionTypeId || lookups.institutionTypes[0]?.id || '',
-      ownershipId: prev.ownershipId || lookups.ownerships[0]?.id || '',
-      countryId:
-        prev.countryId ||
-        lookups.countries.find((c) => c.iso2 === 'IN')?.id ||
-        lookups.countries[0]?.id ||
-        '',
-    }));
-    setProgForm((prev) => ({
-      ...prev,
-      academicSessionId:
-        prev.academicSessionId ||
-        lookups.academicSessions.find((s) => s.isCurrent)?.id ||
-        lookups.academicSessions[0]?.id ||
-        '',
-      studyModeId: prev.studyModeId || lookups.studyModes[0]?.id || '',
-      learningModeId: prev.learningModeId || lookups.learningModes[0]?.id || '',
-    }));
-    setAffForm((prev) => ({
-      ...prev,
-      universityId: prev.universityId || lookups.universities[0]?.id || '',
-    }));
-    setFeeForm((prev) => ({
-      ...prev,
-      academicSessionId:
-        prev.academicSessionId ||
-        lookups.academicSessions.find((s) => s.isCurrent)?.id ||
-        lookups.academicSessions[0]?.id ||
-        '',
-    }));
-    setPlacementForm((prev) => ({
-      ...prev,
-      academicSessionId:
-        prev.academicSessionId ||
-        lookups.academicSessions.find((s) => s.isCurrent)?.id ||
-        lookups.academicSessions[0]?.id ||
-        '',
-    }));
+    queueMicrotask(() => {
+      setForm((prev) => ({
+        ...prev,
+        institutionTypeId:
+          prev.institutionTypeId || lookups.institutionTypes[0]?.id || '',
+        ownershipId: prev.ownershipId || lookups.ownerships[0]?.id || '',
+        countryId:
+          prev.countryId ||
+          lookups.countries.find((c) => c.iso2 === 'IN')?.id ||
+          lookups.countries[0]?.id ||
+          '',
+      }));
+      setProgForm((prev) => ({
+        ...prev,
+        academicSessionId:
+          prev.academicSessionId ||
+          lookups.academicSessions.find((s) => s.isCurrent)?.id ||
+          lookups.academicSessions[0]?.id ||
+          '',
+        studyModeId: prev.studyModeId || lookups.studyModes[0]?.id || '',
+        learningModeId:
+          prev.learningModeId || lookups.learningModes[0]?.id || '',
+      }));
+      setAffForm((prev) => ({
+        ...prev,
+        universityId: prev.universityId || lookups.universities[0]?.id || '',
+      }));
+      setFeeForm((prev) => ({
+        ...prev,
+        academicSessionId:
+          prev.academicSessionId ||
+          lookups.academicSessions.find((s) => s.isCurrent)?.id ||
+          lookups.academicSessions[0]?.id ||
+          '',
+      }));
+      setPlacementForm((prev) => ({
+        ...prev,
+        academicSessionId:
+          prev.academicSessionId ||
+          lookups.academicSessions.find((s) => s.isCurrent)?.id ||
+          lookups.academicSessions[0]?.id ||
+          '',
+      }));
+    });
   }, [lookups]);
 
   // Hydrate existing institution detail
@@ -356,7 +359,9 @@ export function InstitutionWizard({
       uStatus === 'INDEPENDENT_DEGREE_AWARDING' ||
       uStatus === 'UNIVERSITY_AUTONOMOUS'
     ) {
-      setAffiliationApplicable(false);
+      queueMicrotask(() => {
+        setAffiliationApplicable(false);
+      });
     }
   }, [detail]);
 
@@ -471,7 +476,7 @@ export function InstitutionWizard({
   const filteredDistricts = useMemo(() => {
     if (!lookups?.districts || !form.stateId) return [];
     return lookups.districts.filter((dist) => dist.stateId === form.stateId);
-  }, [lookups?.districts, form.stateId]);
+  }, [lookups, form.stateId]);
 
   const invalidateDetail = async () => {
     if (!institutionId) return;

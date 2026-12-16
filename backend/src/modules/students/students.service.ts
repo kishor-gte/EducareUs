@@ -320,8 +320,7 @@ export class StudentsService {
 
     const pref = profile.educationPreference;
     const preferredCourseDraft = draft?.data?.preferredCourse as
-      | string
-      | undefined;
+      string | undefined;
     const hasPreferences =
       Boolean(pref?.desiredEducationLevelId) ||
       Boolean(preferredCourseDraft?.trim()) ||

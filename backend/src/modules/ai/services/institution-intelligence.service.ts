@@ -1834,9 +1834,10 @@ export class InstitutionIntelligenceService {
       {
         key: 'accreditation',
         present: Boolean(
-          (institution.accreditations && institution.accreditations.length > 0) ||
-            (institution.recognitions && institution.recognitions.length > 0) ||
-            (institution.approvals && institution.approvals.length > 0),
+          (institution.accreditations &&
+            institution.accreditations.length > 0) ||
+          (institution.recognitions && institution.recognitions.length > 0) ||
+          (institution.approvals && institution.approvals.length > 0),
         ),
       },
       {

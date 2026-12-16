@@ -719,9 +719,7 @@ export class AdminInstitutionsService {
         ...(dto.aisheCode !== undefined
           ? { aisheCode: dto.aisheCode.trim() || null }
           : {}),
-        ...(dto.ugcId !== undefined
-          ? { ugcId: dto.ugcId.trim() || null }
-          : {}),
+        ...(dto.ugcId !== undefined ? { ugcId: dto.ugcId.trim() || null } : {}),
         ...(dto.establishedYear !== undefined
           ? { establishedYear: dto.establishedYear }
           : {}),

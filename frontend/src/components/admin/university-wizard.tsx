@@ -121,14 +121,16 @@ export function UniversityWizard({
 
   useEffect(() => {
     if (!lookups) return;
-    setForm((prev) => ({
-      ...prev,
-      countryId:
-        prev.countryId ||
-        lookups.countries.find((c) => c.iso2 === 'IN')?.id ||
-        lookups.countries[0]?.id ||
-        '',
-    }));
+    queueMicrotask(() => {
+      setForm((prev) => ({
+        ...prev,
+        countryId:
+          prev.countryId ||
+          lookups.countries.find((c) => c.iso2 === 'IN')?.id ||
+          lookups.countries[0]?.id ||
+          '',
+      }));
+    });
   }, [lookups]);
 
   useEffect(() => {
@@ -168,10 +170,11 @@ export function UniversityWizard({
     return () => window.clearTimeout(timer);
   }, [step]);
 
+  const districts = lookups?.districts;
   const filteredDistricts = useMemo(() => {
-    if (!lookups?.districts || !form.stateId) return [];
-    return lookups.districts.filter((dist) => dist.stateId === form.stateId);
-  }, [lookups?.districts, form.stateId]);
+    if (!districts || !form.stateId) return [];
+    return districts.filter((dist) => dist.stateId === form.stateId);
+  }, [districts, form.stateId]);
 
   const validateStep = (targetStep: number): Record<string, string> => {
     const next: Record<string, string> = {};
