@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Award, BookOpen, CheckCircle2, Layers, Plus, Search, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -107,10 +108,19 @@ export default function AdminAcademicsPage() {
             Manage programmes, education levels, streams, and disciplines across all Indian pathways.
           </p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="w-4 h-4 mr-1.5" />
-          Add {tab === 'programmes' ? 'Programme' : tab === 'qualifications' ? 'Qualification' : tab === 'levels' ? 'Level' : tab === 'streams' ? 'Stream' : 'Discipline'}
-        </Button>
+        {tab === 'programmes' ? (
+          <Link href="/admin/academics/programmes/new">
+            <Button>
+              <Plus className="w-4 h-4 mr-1.5" />
+              Add Programme
+            </Button>
+          </Link>
+        ) : (
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="w-4 h-4 mr-1.5" />
+            Add {tab === 'qualifications' ? 'Qualification' : tab === 'levels' ? 'Level' : tab === 'streams' ? 'Stream' : 'Discipline'}
+          </Button>
+        )}
       </div>
 
       <AcademicAiPanel />
