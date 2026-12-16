@@ -1014,7 +1014,7 @@ describe('EducareUs Phase 3 Authentication, RBAC, Students & Admin (e2e)', () =>
       const roleCodes = (
         rolesRes.body as ApiSuccessResponse<Array<{ code: string }>>
       ).data.map((r) => r.code);
-      expect(roleCodes.sort()).toEqual(['ADMIN', 'STUDENT']);
+      expect(roleCodes.sort()).toEqual(['ADMIN', 'COUNSELOR', 'STUDENT']);
 
       const auditRes = await request(app.getHttpServer())
         .get('/api/v1/admin/audit-logs?action=STUDENT_ACCOUNT_SUSPENDED')
