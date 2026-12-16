@@ -45,8 +45,13 @@ export class PublicDiscoveryController {
   async listUniversities(
     @Query('search') search?: string,
     @Query('stateId') stateId?: string,
+    @Query('universityCategory') universityCategory?: string,
   ) {
-    return this.discoveryService.listUniversities(search, stateId);
+    return this.discoveryService.listUniversities(
+      search,
+      stateId,
+      universityCategory,
+    );
   }
 
   @Get('universities/:slug')

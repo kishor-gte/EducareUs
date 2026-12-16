@@ -226,6 +226,11 @@ export class InstitutionIntelligenceService {
         },
         hostelFees: { take: 50 },
         assistanceSchemes: { take: 50 },
+        placementStats: {
+          include: { academicSession: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        },
       },
     });
 
@@ -1793,6 +1798,8 @@ export class InstitutionIntelligenceService {
     contacts?: Array<{ email?: string | null; phone?: string | null }>;
     identifiers?: Array<{ identifierType: string }>;
     accreditations?: Array<unknown>;
+    recognitions?: Array<unknown>;
+    approvals?: Array<unknown>;
     programmeOfferings?: Array<unknown>;
   }) {
     const checks: Array<{ key: string; present: boolean }> = [
@@ -1827,7 +1834,9 @@ export class InstitutionIntelligenceService {
       {
         key: 'accreditation',
         present: Boolean(
-          institution.accreditations && institution.accreditations.length > 0,
+          (institution.accreditations && institution.accreditations.length > 0) ||
+            (institution.recognitions && institution.recognitions.length > 0) ||
+            (institution.approvals && institution.approvals.length > 0),
         ),
       },
       {

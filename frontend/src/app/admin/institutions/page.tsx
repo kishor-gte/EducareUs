@@ -562,10 +562,26 @@ export default function AdminInstitutionsPage() {
             Discover with AI
           </Button>
           {(tab === 'institutions' || tab === 'universities' || tab === 'boards') && (
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="w-4 h-4 mr-1.5" />
-              Add {tab === 'institutions' ? 'Institution' : tab === 'universities' ? 'University' : 'Board'}
-            </Button>
+            tab === 'institutions' ? (
+              <Link href="/admin/institutions/new">
+                <Button>
+                  <Plus className="w-4 h-4 mr-1.5" />
+                  Add Institution
+                </Button>
+              </Link>
+            ) : tab === 'universities' ? (
+              <Link href="/admin/institutions/universities/new">
+                <Button>
+                  <Plus className="w-4 h-4 mr-1.5" />
+                  Add University
+                </Button>
+              </Link>
+            ) : (
+              <Button onClick={() => setCreateOpen(true)}>
+                <Plus className="w-4 h-4 mr-1.5" />
+                Add Board
+              </Button>
+            )
           )}
         </div>
       </div>
@@ -730,6 +746,11 @@ export default function AdminInstitutionsPage() {
                                 <Link href={`/admin/institutions/${id}`}>
                                   <Button size="sm" variant="outline">View</Button>
                                 </Link>
+                                {pubStatus === 'DRAFT' && (
+                                  <Link href={`/admin/institutions/${id}?mode=wizard`}>
+                                    <Button size="sm" variant="outline">Resume Setup</Button>
+                                  </Link>
+                                )}
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -765,6 +786,11 @@ export default function AdminInstitutionsPage() {
                             )}
                             {tab === 'universities' && (
                               <>
+                                <Link href={`/admin/institutions/universities/${id}`}>
+                                  <Button size="sm" variant="outline">
+                                    {pubStatus === 'DRAFT' ? 'Resume Setup' : 'View'}
+                                  </Button>
+                                </Link>
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -773,6 +799,20 @@ export default function AdminInstitutionsPage() {
                                 >
                                   <Sparkles className="w-3.5 h-3.5 mr-1" /> Affiliated Colleges
                                 </Button>
+                                {verStatus !== 'VERIFIED' && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                      updateUnivMutation.mutate({
+                                        id,
+                                        payload: { verificationStatus: 'VERIFIED' },
+                                      })
+                                    }
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Verify
+                                  </Button>
+                                )}
                                 <Button
                                   size="sm"
                                   variant="outline"

@@ -253,6 +253,29 @@ export function StudentProfileWizard() {
   const [stepInitialized, setStepInitialized] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const pendingFocusFieldRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const fieldKey = pendingFocusFieldRef.current;
+    if (!fieldKey) return;
+    pendingFocusFieldRef.current = null;
+    const timer = window.setTimeout(() => {
+      const container = document.querySelector<HTMLElement>(
+        `[data-field="${fieldKey}"], #${CSS.escape(fieldKey)}, [name="${CSS.escape(fieldKey)}"]`,
+      );
+      if (container) {
+        container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const focusable =
+          container.matches('input, select, textarea, button')
+            ? container
+            : container.querySelector<HTMLElement>(
+                'input, select, textarea, button',
+              );
+        focusable?.focus({ preventScroll: true });
+      }
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [step]);
   const [saving, setSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -880,8 +903,60 @@ export function StudentProfileWizard() {
     }
   };
 
+  const validateAllSections = () => {
+    const incompleteSections: Array<{
+      stepId: number;
+      stepTitle: string;
+      errors: Record<string, string>;
+      missingCount: number;
+      firstFieldKey: string;
+      firstErrorMessage: string;
+    }> = [];
+    let totalMissingCount = 0;
+
+    for (let s = 1; s <= 6; s += 1) {
+      const stepErrors = validateStep(s);
+      const keys = Object.keys(stepErrors);
+      if (keys.length > 0) {
+        const stepMeta = STEPS.find((item) => item.id === s);
+        totalMissingCount += keys.length;
+        incompleteSections.push({
+          stepId: s,
+          stepTitle: stepMeta?.title ?? `Step ${s}`,
+          errors: stepErrors,
+          missingCount: keys.length,
+          firstFieldKey: keys[0],
+          firstErrorMessage: stepErrors[keys[0]],
+        });
+      }
+    }
+
+    return { incompleteSections, totalMissingCount };
+  };
+
+  const navigateToFixSection = (
+    targetStep: number,
+    fieldKey: string,
+    stepErrors?: Record<string, string>,
+  ) => {
+    const resolvedErrors = stepErrors ?? validateStep(targetStep);
+    setErrors(resolvedErrors);
+    pendingFocusFieldRef.current = fieldKey;
+    setStep(targetStep);
+  };
+
   const handleCompleteProfile = async () => {
     if (saving) return;
+    const { incompleteSections } = validateAllSections();
+    if (incompleteSections.length > 0) {
+      const first = incompleteSections[0];
+      navigateToFixSection(first.stepId, first.firstFieldKey, first.errors);
+      toast.error(
+        `Please complete your ${first.stepTitle} — ${first.firstErrorMessage}`,
+      );
+      return;
+    }
+
     setSaving(true);
     try {
       await studentService.completeProfile();
@@ -4059,19 +4134,23 @@ export function StudentProfileWizard() {
                   {/* Compact Readiness Strip */}
                   <div
                     className={`rounded-xl px-4 py-3 border flex items-center justify-between gap-3 ${
-                      percentage === 100
+                      percentage === 100 &&
+                      validateAllSections().incompleteSections.length === 0
                         ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
                         : 'bg-amber-50/70 border-amber-200 text-amber-950'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      {percentage === 100 ? (
+                      {percentage === 100 &&
+                      validateAllSections().incompleteSections.length === 0 ? (
                         <ShieldCheck className="h-4.5 w-4.5 text-emerald-600 shrink-0" />
                       ) : (
                         <AlertCircle className="h-4.5 w-4.5 text-amber-600 shrink-0" />
                       )}
                       <p className="text-xs sm:text-sm font-medium truncate">
-                        {percentage === 100 ? (
+                        {percentage === 100 &&
+                        validateAllSections().incompleteSections.length ===
+                          0 ? (
                           <>
                             <span className="font-semibold">
                               Your profile is complete
@@ -4082,17 +4161,61 @@ export function StudentProfileWizard() {
                         ) : (
                           <>
                             <span className="font-semibold">
-                              {completion?.pendingSections.length ?? 0}{' '}
-                              section(s) pending:
-                            </span>{' '}
-                            {completion?.pendingSections
-                              .map((s) => s.replace(/_/g, ' '))
-                              .join(', ')}
+                              {validateAllSections().totalMissingCount} required
+                              field(s) remaining across{' '}
+                              {validateAllSections().incompleteSections
+                                .length ||
+                                (completion?.pendingSections.length ?? 0)}{' '}
+                              section(s)
+                            </span>
                           </>
                         )}
                       </p>
                     </div>
                   </div>
+
+                  {validateAllSections().incompleteSections.length > 0 && (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+                      <p className="text-xs font-bold uppercase tracking-wider text-amber-900">
+                        Incomplete Sections &amp; Missing Fields
+                      </p>
+                      <div className="space-y-2">
+                        {validateAllSections().incompleteSections.map((sec) => (
+                          <div
+                            key={sec.stepId}
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-white px-3.5 py-2.5"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-slate-900">
+                                {sec.stepId}. {sec.stepTitle}{' '}
+                                <span className="text-amber-700 font-medium">
+                                  ({sec.missingCount} remaining)
+                                </span>
+                              </p>
+                              <p className="text-xs text-slate-600 truncate">
+                                {Object.values(sec.errors).join(' · ')}
+                              </p>
+                            </div>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() =>
+                                navigateToFixSection(
+                                  sec.stepId,
+                                  sec.firstFieldKey,
+                                  sec.errors,
+                                )
+                              }
+                              className="shrink-0 border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                            >
+                              Fix Now
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Unified Compact Profile Summary Panel */}
                   <div className="rounded-2xl border border-slate-200/90 bg-white divide-y divide-slate-100">

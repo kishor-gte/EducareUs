@@ -1,13 +1,15 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+﻿import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
+  IsUrl,
   Max,
   MaxLength,
   Min,
@@ -187,6 +189,565 @@ export class UpdateInstitutionDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  countryId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  districtId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  parentUniversityId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  universityStatus?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  autonomyStatus?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isInstituteOfNationalImportance?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  aisheCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  addressLine1?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  addressLine2?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(192)
+  landmark?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(12)
+  pincode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(192)
+  officialEmail?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  officialPhone?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  contactPerson?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  websiteUrl?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  verificationNotes?: string;
+}
+
+export class CreateInstitutionProgrammeOfferingDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  programmeId!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  academicSessionId!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  studyModeId!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  learningModeId!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  durationId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1)
+  @Max(50000)
+  totalIntake?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(96)
+  offeringCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  countryId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  stateId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  districtId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  aisheCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  ugcId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1700)
+  @Max(2100)
+  establishedYear?: number;
+}
+
+export class UpdateInstitutionProgrammeOfferingDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  academicSessionId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  studyModeId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  learningModeId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  durationId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1)
+  @Max(50000)
+  totalIntake?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiPropertyOptional({ enum: PublicationStatus })
+  @IsOptional()
+  @IsEnum(PublicationStatus)
+  publicationStatus?: PublicationStatus;
+}
+
+export class CreateInstitutionAffiliationDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  universityId!: string;
+
+  @ApiProperty({ example: 'AFFILIATED' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  affiliationType!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  referenceNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  effectiveFrom?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  effectiveTo?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isCurrent?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
+export class CreateInstitutionAccreditationDto {
+  @ApiProperty({ example: 'NAAC' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  accreditingBody!: string;
+
+  @ApiProperty({ example: 'A++' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  gradeOrStatus!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsNumber()
+  score?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  cycleNumber?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  validFrom?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  validTo?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isCurrent?: boolean;
+}
+
+export class CreateInstitutionRecognitionDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  authorityId!: string;
+
+  @ApiProperty({ example: 'STATUTORY_APPROVAL' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(96)
+  recognitionType!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  referenceNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  validFrom?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  validTo?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isCurrent?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
+export class CreateInstitutionFeeDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  offeringId!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  academicSessionId!: string;
+
+  @ApiProperty()
+  @Transform(({ value }) => Number(value))
+  @IsNumber()
+  @Min(0)
+  totalAnnualAmount!: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsNumber()
+  @Min(0)
+  totalProgrammeAmount?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(8)
+  currencyCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
+export class CreateInstitutionWebsiteDto {
+  @ApiProperty({ example: 'OFFICIAL' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  websiteType!: string;
+
+  @ApiProperty({ example: 'https://www.iitm.ac.in' })
+  @IsUrl({ require_protocol: true })
+  @MaxLength(512)
+  url!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isPrimary?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isVerified?: boolean;
+}
+
+export class ManualVerifyInstitutionDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  sourceAuthority?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1024)
+  sourceUrl?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
+
+  @ApiPropertyOptional({ enum: VerificationStatus })
+  @IsOptional()
+  @IsEnum(VerificationStatus)
+  status?: VerificationStatus;
+}
+
+export class CreateInstitutionRankingDto {
+  @ApiProperty({ example: 'NIRF' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  rankingAgency!: string;
+
+  @ApiProperty({ example: 'Engineering' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  rankingCategory!: string;
+
+  @ApiPropertyOptional({ example: 1 })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1)
+  @Max(10000)
+  rankPosition?: number;
+
+  @ApiPropertyOptional({ example: '101-150' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  rankBand?: string;
+
+  @ApiProperty({ example: 2025 })
+  @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(2000)
+  @Max(2100)
+  academicYear!: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  sourceUrl?: string;
+}
+
+export class CreateInstitutionFacilityDto {
+  @ApiProperty({ example: 'LIBRARY' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  facilityCode!: string;
+
+  @ApiProperty({ example: 'Central Library' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  facilityName!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  details?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isAvailable?: boolean;
+}
+
+export class CreateInstitutionPlacementDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  academicSessionId!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(0)
+  eligibleStudents?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(0)
+  placedStudents?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsNumber()
+  @Min(0)
+  medianCtc?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsNumber()
+  @Min(0)
+  highestCtc?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  sourceUrl?: string;
+}
+
+export class LinkUniversityConstituentDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  institutionId!: string;
+}
+
+export class LinkUniversityAffiliationDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  institutionId!: string;
+
+  @ApiProperty({ example: 'AFFILIATED' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  affiliationType!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  referenceNumber?: string;
 }
 
 export class AdminListUniversitiesQueryDto extends PaginationQueryDto {
@@ -304,6 +865,43 @@ export class UpdateUniversityDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  countryId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  stateId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  districtId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  aisheCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  ugcId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1700)
+  @Max(2100)
+  establishedYear?: number;
 }
 
 export class AdminListBoardsQueryDto extends PaginationQueryDto {
@@ -396,4 +994,41 @@ export class UpdateBoardDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  countryId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  stateId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  districtId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  aisheCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  ugcId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1700)
+  @Max(2100)
+  establishedYear?: number;
 }

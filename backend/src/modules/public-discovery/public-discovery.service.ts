@@ -216,7 +216,6 @@ export class PublicDiscoveryService {
         {
           OR: [
             { approvals: { some: { authorityId: query.authorityId } } },
-            { accreditations: { some: { authorityId: query.authorityId } } },
             { recognitions: { some: { authorityId: query.authorityId } } },
           ],
         },
@@ -447,16 +446,25 @@ export class PublicDiscoveryService {
     return inst;
   }
 
-  async listUniversities(search?: string, stateId?: string) {
+  async listUniversities(
+    search?: string,
+    stateId?: string,
+    universityCategory?: string,
+  ) {
     const where: Record<string, unknown> = {
       isActive: true,
       publicationStatus: 'PUBLISHED',
       verificationStatus: 'VERIFIED',
     };
     if (search?.trim()) {
-      where.name = { contains: search.trim(), mode: 'insensitive' };
+      const q = search.trim();
+      where.OR = [
+        { name: { contains: q, mode: 'insensitive' } },
+        { shortName: { contains: q, mode: 'insensitive' } },
+      ];
     }
     if (stateId) where.stateId = stateId;
+    if (universityCategory) where.universityCategory = universityCategory;
 
     return this.prisma.university.findMany({
       where,

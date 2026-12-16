@@ -13,6 +13,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input, PasswordInput } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api-client';
+import {
+  indianMobileSchema,
+  sanitizeIndianMobileInput,
+} from '@/lib/validation/mobile';
 import { authService } from '@/services/auth.service';
 import { consentService } from '@/services/consent.service';
 
@@ -23,13 +27,7 @@ const registerSchema = z
       .trim()
       .min(2, 'Full name must be at least 2 characters')
       .max(160),
-    mobileNumber: z
-      .string()
-      .trim()
-      .regex(
-        /^(\+91|91|0)?[6-9]\d{9}$/,
-        'Enter a valid 10-digit Indian mobile number',
-      ),
+    mobileNumber: indianMobileSchema,
     email: z
       .string()
       .trim()
@@ -72,6 +70,7 @@ export default function StudentRegisterPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
@@ -167,11 +166,21 @@ export default function StudentRegisterPage() {
 
         <Input
           label="Indian Mobile Number"
+          type="tel"
           placeholder="10-digit mobile (e.g. 9876543210)"
-          inputMode="tel"
+          inputMode="numeric"
+          maxLength={10}
           autoComplete="tel"
           error={errors.mobileNumber?.message}
-          {...register('mobileNumber')}
+          {...register('mobileNumber', {
+            onChange: (e) => {
+              const sanitized = sanitizeIndianMobileInput(e.target.value);
+              if (sanitized !== e.target.value) {
+                e.target.value = sanitized;
+                setValue('mobileNumber', sanitized, { shouldValidate: true });
+              }
+            },
+          })}
         />
 
         <Input

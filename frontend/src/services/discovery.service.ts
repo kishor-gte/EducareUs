@@ -301,10 +301,15 @@ export const discoveryService = {
     );
   },
 
-  listUniversities(search?: string, stateId?: string) {
+  listUniversities(
+    search?: string,
+    stateId?: string,
+    universityCategory?: string,
+  ) {
     const sp = new URLSearchParams();
     if (search) sp.set('search', search);
     if (stateId) sp.set('stateId', stateId);
+    if (universityCategory) sp.set('universityCategory', universityCategory);
     const qs = sp.toString();
     return apiData<PublicUniversityItem[]>(
       `/public/universities${qs ? `?${qs}` : ''}`,

@@ -314,8 +314,12 @@ export class StudentsService {
     }
 
     const pref = profile.educationPreference;
+    const preferredCourseDraft = draft?.data?.preferredCourse as
+      | string
+      | undefined;
     const hasPreferences =
       Boolean(pref?.desiredEducationLevelId) ||
+      Boolean(preferredCourseDraft?.trim()) ||
       (pref?.preferredStreams.length ?? 0) > 0 ||
       (pref?.preferredDisciplines.length ?? 0) > 0 ||
       (pref?.preferredStates.length ?? 0) > 0;

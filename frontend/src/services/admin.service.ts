@@ -349,6 +349,30 @@ export const adminService = {
       ownerships: Array<{ id: string; code: string; name: string }>;
       countries: Array<{ id: string; iso2: string; name: string }>;
       states: Array<{ id: string; code: string; name: string; countryId: string }>;
+      districts: Array<{ id: string; name: string; stateId: string }>;
+      authorities: Array<{ id: string; code: string; name: string; shortName?: string | null }>;
+      universities: Array<{ id: string; name: string; shortName?: string | null; stateId?: string | null }>;
+      academicSessions: Array<{ id: string; code: string; name: string; isCurrent: boolean }>;
+      studyModes: Array<{ id: string; code: string; name: string }>;
+      learningModes: Array<{ id: string; code: string; name: string }>;
+      durations: Array<{ id: string; displayLabel: string; years?: number | null; months?: number | null }>;
+      programmes: Array<{
+        id: string;
+        name: string;
+        code: string;
+        educationLevel?: { id: string; name: string } | null;
+        stream?: { id: string; name: string } | null;
+        discipline?: { id: string; name: string } | null;
+        qualification?: { id: string; name: string; shortName?: string | null } | null;
+      }>;
+      institutions: Array<{
+        id: string;
+        canonicalName: string;
+        shortName?: string | null;
+        parentUniversityId?: string | null;
+        publicationStatus: string;
+        state?: { name: string } | null;
+      }>;
     }>('/admin/institutions/lookups');
   },
 
@@ -377,6 +401,137 @@ export const adminService = {
     });
   },
 
+  addInstitutionProgramme(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/programmes`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateInstitutionProgramme(id: string, offeringId: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/programmes/${offeringId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionProgramme(id: string, offeringId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/programmes/${offeringId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  addInstitutionAffiliation(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/affiliations`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionAffiliation(id: string, affiliationId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/affiliations/${affiliationId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  addInstitutionAccreditation(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/accreditations`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionAccreditation(id: string, accreditationId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/accreditations/${accreditationId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  addInstitutionRecognition(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/recognitions`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionRecognition(id: string, recognitionId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/recognitions/${recognitionId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  addInstitutionFee(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/fees`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionFee(id: string, feeId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/fees/${feeId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  addInstitutionWebsite(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/websites`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionWebsite(id: string, websiteId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/websites/${websiteId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  manualVerifyInstitution(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/verify`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  addInstitutionRanking(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/rankings`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionRanking(id: string, rankingId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/rankings/${rankingId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  addInstitutionFacility(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/facilities`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionFacility(id: string, facilityId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/facilities/${facilityId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  addInstitutionPlacement(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/institutions/${id}/placements`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteInstitutionPlacement(id: string, placementId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/institutions/${id}/placements/${placementId}`, {
+      method: 'DELETE',
+    });
+  },
+
   listUniversities(params: Record<string, string | number | undefined>) {
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) {
@@ -386,6 +541,36 @@ export const adminService = {
     return apiPaginated<Record<string, unknown>>(
       `/admin/universities${query ? `?${query}` : ''}`,
     );
+  },
+
+  getUniversityDetail(id: string) {
+    return apiData<Record<string, unknown>>(`/admin/universities/${id}`);
+  },
+
+  linkUniversityConstituent(id: string, institutionId: string) {
+    return apiData<Record<string, unknown>>(`/admin/universities/${id}/constituents`, {
+      method: 'POST',
+      body: JSON.stringify({ institutionId }),
+    });
+  },
+
+  unlinkUniversityConstituent(id: string, institutionId: string) {
+    return apiData<{ unlinked: boolean }>(`/admin/universities/${id}/constituents/${institutionId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  linkUniversityAffiliation(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/universities/${id}/affiliations`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  unlinkUniversityAffiliation(id: string, affiliationId: string) {
+    return apiData<{ deleted: boolean }>(`/admin/universities/${id}/affiliations/${affiliationId}`, {
+      method: 'DELETE',
+    });
   },
 
   createUniversity(payload: Record<string, unknown>) {
@@ -672,7 +857,14 @@ export const adminService = {
       educationLevels: Array<{ id: string; code: string; name: string }>;
       streams: Array<{ id: string; code: string; name: string }>;
       disciplines: Array<{ id: string; code: string; name: string }>;
-      qualifications: Array<{ id: string; code: string; name: string; educationLevelId: string }>;
+      qualifications: Array<{
+        id: string;
+        code: string;
+        name: string;
+        shortName?: string | null;
+        educationLevelId: string;
+        qualificationCategoryId?: string;
+      }>;
       qualificationCategories: Array<{ id: string; code: string; name: string }>;
     }>('/admin/academics/lookups');
   },
