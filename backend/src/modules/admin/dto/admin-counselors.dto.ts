@@ -20,7 +20,7 @@ export class AdminListCounselorsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
   @MaxLength(128)
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : undefined,
   )
   search?: string;
@@ -44,20 +44,24 @@ export class CreateCounselorDto {
   @IsString()
   @MinLength(2)
   @MaxLength(160)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   fullName!: string;
 
   @ApiProperty({ maxLength: 20, example: '9876543210' })
   @IsString()
   @MinLength(10)
   @MaxLength(20)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   mobileNumber!: string;
 
   @ApiProperty({ maxLength: 255, example: 'aarav.counselor@educareus.in' })
   @IsEmail()
   @MaxLength(255)
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   email!: string;
@@ -75,7 +79,9 @@ export class UpdateCounselorDto {
   @IsString()
   @MinLength(2)
   @MaxLength(160)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   fullName?: string;
 
   @ApiPropertyOptional({ maxLength: 20 })
@@ -83,14 +89,16 @@ export class UpdateCounselorDto {
   @IsString()
   @MinLength(10)
   @MaxLength(20)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   mobileNumber?: string;
 
   @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsEmail()
   @MaxLength(255)
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   email?: string;

@@ -45,8 +45,7 @@ export function isOriginAllowed(
   if (allowedOrigins.includes(origin)) return true;
 
   const isLocalDev = allowedOrigins.some(
-    (allowed) =>
-      allowed.includes('localhost') || allowed.includes('127.0.0.1'),
+    (allowed) => allowed.includes('localhost') || allowed.includes('127.0.0.1'),
   );
   if (isLocalDev && NGROK_ORIGIN_REGEX.test(origin)) {
     return true;

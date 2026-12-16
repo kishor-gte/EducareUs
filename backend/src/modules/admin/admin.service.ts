@@ -200,7 +200,9 @@ export class AdminService {
             subDistrict: { select: { id: true, name: true } },
             town: { select: { id: true, name: true } },
             village: { select: { id: true, name: true } },
-            postalArea: { select: { id: true, pincode: true, postOffice: true } },
+            postalArea: {
+              select: { id: true, pincode: true, postOffice: true },
+            },
             domicileState: { select: { id: true, code: true, name: true } },
             currentEducationLevel: {
               select: { id: true, code: true, name: true },

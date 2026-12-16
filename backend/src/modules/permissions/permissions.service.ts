@@ -59,7 +59,10 @@ export class PermissionsService {
 
     if (roleCode === 'COUNSELOR' && !codes.includes('profile.read_own')) {
       const baselinePerms = await this.prisma.permission.findMany({
-        where: { code: { in: [...COUNSELOR_BASELINE_PERMISSIONS] }, isActive: true },
+        where: {
+          code: { in: [...COUNSELOR_BASELINE_PERMISSIONS] },
+          isActive: true,
+        },
         select: { id: true, code: true },
       });
       for (const perm of baselinePerms) {

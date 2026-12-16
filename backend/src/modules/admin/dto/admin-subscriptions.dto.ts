@@ -18,7 +18,9 @@ export class CreateSubscriptionPackageDto {
   @IsString()
   @MinLength(2)
   @MaxLength(160)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   name!: string;
 
   @ApiProperty({ example: 45, description: 'Session duration in minutes' })
@@ -44,7 +46,7 @@ export class CreateSubscriptionPackageDto {
   @IsString({ each: true })
   @MinLength(1, { each: true })
   @MaxLength(300, { each: true })
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     Array.isArray(value)
       ? value
           .map((v) => (typeof v === 'string' ? v.trim() : ''))
