@@ -6,7 +6,9 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { WsException } from '@nestjs/websockets';
 import type { Request, Response } from 'express';
+import type { Socket } from 'socket.io';
 import { CORRELATION_ID_HEADER } from '../constants/app.constants';
 import { ErrorCode } from '../enums/error-code.enum';
 import { AppException } from '../exceptions/app.exception';
@@ -38,6 +40,29 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
+    const hostType =
+      typeof host.getType === 'function' ? host.getType() : 'http';
+    if (hostType === 'ws') {
+      const client = host.switchToWs().getClient<Socket>();
+      const errObj =
+        exception instanceof WsException
+          ? exception.getError()
+          : exception instanceof Error
+            ? { code: 'WS_ERROR', message: exception.message }
+            : { code: 'WS_ERROR', message: 'WebSocket request failed' };
+      this.logger.warn(
+        `WS exception (${typeof errObj === 'string' ? errObj : JSON.stringify(errObj)})`,
+      );
+      if (typeof client?.emit === 'function') {
+        client.emit('exception', errObj);
+      }
+      return;
+    }
+
+    if (hostType !== 'http') {
+      return;
+    }
+
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();

@@ -30,6 +30,8 @@ export default function AdminStudentsPage() {
   const [suspendReason, setSuspendReason] = useState('');
   const [reactivateTarget, setReactivateTarget] =
     useState<AdminStudentListItem | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<AdminStudentListItem | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
 
   const studentsQuery = useQuery({
@@ -115,6 +117,28 @@ export default function AdminStudentsPage() {
           ? err.message
           : 'Unable to revoke sessions.',
       );
+    }
+  };
+
+  const handleDeleteStudent = async () => {
+    if (!deleteTarget) return;
+    setActionLoading(true);
+    try {
+      await adminService.deleteStudent(deleteTarget.userId);
+      toast.success('Student account permanently deleted.');
+      setDeleteTarget(null);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin-students'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-dashboard-stats'] }),
+      ]);
+    } catch (err) {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Failed to delete student.',
+      );
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -283,6 +307,13 @@ export default function AdminStudentsPage() {
                       >
                         Revoke Sessions
                       </Button>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => setDeleteTarget(st)}
+                      >
+                        Delete
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -354,6 +385,17 @@ export default function AdminStudentsPage() {
         title="Reactivate Student Account"
         description={`Restore access for ${reactivateTarget?.fullName ?? 'this student'}?`}
         confirmLabel="Reactivate"
+        loading={actionLoading}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => void handleDeleteStudent()}
+        title="Permanently Delete Student"
+        description={`Are you sure you want to permanently delete ${deleteTarget?.fullName ?? 'this student'}? This will remove their account and all associated records.`}
+        confirmLabel="Delete Permanently"
+        danger
         loading={actionLoading}
       />
     </div>

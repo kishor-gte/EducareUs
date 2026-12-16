@@ -1,13 +1,16 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsDateString,
+  IsEmail,
   IsEnum,
   IsIn,
   IsOptional,
   IsString,
   IsUrl,
   IsUUID,
+  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -18,7 +21,9 @@ import {
   DeletionRequestStatus,
   ProfileCompletionLevel,
   SecurityEventSeverity,
+  VerificationStatus,
 } from '../../../generated/prisma/client';
+import { UpdateStudentExaminationDto } from '../../students/dto/students.dto';
 
 export enum StudentVerificationFilter {
   VERIFIED = 'VERIFIED',
@@ -235,4 +240,139 @@ export class ReviewDeletionRequestDto {
   @IsString()
   @MaxLength(512)
   reviewNotes?: string;
+}
+
+export class AdminStudentLocationLookupsQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  stateId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  districtId?: string;
+}
+
+export class AdminUpdateStudentDto {
+  @ApiPropertyOptional({ maxLength: 255, nullable: true })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(255)
+  email?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 20, nullable: true })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\+[1-9]\d{6,14}$/, {
+    message: 'mobileNumber must be in E.164 format (e.g. +919876543210)',
+  })
+  @MaxLength(20)
+  mobileNumber?: string | null;
+
+  @ApiPropertyOptional({ enum: AccountStatus })
+  @IsOptional()
+  @IsEnum(AccountStatus)
+  accountStatus?: AccountStatus;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  mobileVerified?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  emailVerified?: boolean;
+
+  @ApiPropertyOptional({ maxLength: 512, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  suspensionReason?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 160 })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(160)
+  fullName?: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsDateString()
+  dateOfBirth?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 32, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  gender?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 32, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  preferredLanguage?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 512, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  profileImageUrl?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  countryId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  stateId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  districtId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  cityId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  domicileStateId?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 12, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(12)
+  postalCode?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  currentEducationLevelId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  highestQualificationId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  currentStreamId?: string | null;
+}
+
+export class AdminUpdateStudentExaminationDto extends PartialType(
+  UpdateStudentExaminationDto,
+) {
+  @ApiPropertyOptional({ enum: VerificationStatus })
+  @IsOptional()
+  @IsEnum(VerificationStatus)
+  verificationStatus?: VerificationStatus;
 }

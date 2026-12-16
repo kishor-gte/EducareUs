@@ -13,12 +13,21 @@ import { PermissionsService } from '../permissions/permissions.service';
 import { RolesService } from '../roles/roles.service';
 import { SessionsService } from '../sessions/sessions.service';
 import { StudentsService } from '../students/students.service';
+import type {
+  CreateStudentEducationDto,
+  CreateStudentExaminationDto,
+  UpdateStudentEducationDto,
+  UpsertStudentPreferencesDto,
+} from '../students/dto/students.dto';
 import { UsersService } from '../users/users.service';
 import {
   type AdminAuditLogQueryDto,
   type AdminDeletionRequestsQueryDto,
   type AdminListStudentsQueryDto,
   type AdminSecurityEventQueryDto,
+  type AdminStudentLocationLookupsQueryDto,
+  type AdminUpdateStudentDto,
+  type AdminUpdateStudentExaminationDto,
   DeletionReviewDecision,
   type ReactivateStudentDto,
   type ReviewDeletionRequestDto,
@@ -181,12 +190,17 @@ export class AdminService {
       include: {
         role: true,
         userProfile: true,
+        userPreference: true,
         studentProfile: {
           include: {
             country: { select: { id: true, iso2: true, name: true } },
             state: { select: { id: true, code: true, name: true } },
             district: { select: { id: true, name: true } },
             city: { select: { id: true, name: true } },
+            subDistrict: { select: { id: true, name: true } },
+            town: { select: { id: true, name: true } },
+            village: { select: { id: true, name: true } },
+            postalArea: { select: { id: true, pincode: true, postOffice: true } },
             domicileState: { select: { id: true, code: true, name: true } },
             currentEducationLevel: {
               select: { id: true, code: true, name: true },
@@ -368,34 +382,101 @@ export class AdminService {
   ) {
     const user = await this.ensureTargetStudent(studentUserId);
 
-    const [educationCount, examCount, activeSessionCount, consents] =
-      await Promise.all([
-        user.studentProfile
-          ? this.prisma.studentEducationHistory.count({
-              where: { studentProfileId: user.studentProfile.id },
-            })
-          : Promise.resolve(0),
-        user.studentProfile
-          ? this.prisma.studentExaminationRecord.count({
-              where: { studentProfileId: user.studentProfile.id },
-            })
-          : Promise.resolve(0),
-        this.prisma.userSession.count({
-          where: {
-            userId: studentUserId,
-            status: 'ACTIVE',
-            expiresAt: { gt: new Date() },
+    const [
+      educationCount,
+      examCount,
+      activeSessionCount,
+      consents,
+      sessions,
+      securityEvents,
+      auditLogs,
+      deletionRequests,
+      preferenceExists,
+    ] = await Promise.all([
+      user.studentProfile
+        ? this.prisma.studentEducationHistory.count({
+            where: { studentProfileId: user.studentProfile.id },
+          })
+        : Promise.resolve(0),
+      user.studentProfile
+        ? this.prisma.studentExaminationRecord.count({
+            where: { studentProfileId: user.studentProfile.id },
+          })
+        : Promise.resolve(0),
+      this.prisma.userSession.count({
+        where: {
+          userId: studentUserId,
+          status: 'ACTIVE',
+          expiresAt: { gt: new Date() },
+        },
+      }),
+      this.prisma.userConsent.findMany({
+        where: { userId: studentUserId },
+        include: {
+          policyVersion: {
+            select: { consentType: true, version: true, title: true },
           },
-        }),
-        this.prisma.userConsent.findMany({
-          where: { userId: studentUserId },
-          include: {
-            policyVersion: {
-              select: { consentType: true, version: true, title: true },
-            },
-          },
-        }),
-      ]);
+        },
+      }),
+      this.prisma.userSession.findMany({
+        where: { userId: studentUserId },
+        orderBy: { createdAt: 'desc' },
+        take: 25,
+        select: {
+          id: true,
+          status: true,
+          deviceName: true,
+          userAgent: true,
+          expiresAt: true,
+          lastActivityAt: true,
+          revokedAt: true,
+          revocationReason: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.userSecurityEvent.findMany({
+        where: { userId: studentUserId },
+        orderBy: { createdAt: 'desc' },
+        take: 25,
+        select: {
+          id: true,
+          eventType: true,
+          severity: true,
+          description: true,
+          metadata: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.auditLog.findMany({
+        where: {
+          OR: [{ targetRecordId: studentUserId }, { actorId: studentUserId }],
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 25,
+        select: {
+          id: true,
+          actorId: true,
+          actorRole: true,
+          action: true,
+          targetEntity: true,
+          targetRecordId: true,
+          outcome: true,
+          statusBefore: true,
+          statusAfter: true,
+          metadata: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.accountDeletionRequest.findMany({
+        where: { userId: studentUserId },
+        orderBy: { requestedAt: 'desc' },
+      }),
+      user.studentProfile
+        ? this.prisma.studentEducationPreference.count({
+            where: { studentProfileId: user.studentProfile.id },
+          })
+        : Promise.resolve(0),
+    ]);
 
     await this.auditLogsService.recordAudit({
       actorId,
@@ -417,11 +498,15 @@ export class AdminService {
       mobileVerifiedAt: user.mobileVerifiedAt,
       emailVerifiedAt: user.emailVerifiedAt,
       lastLoginAt: user.lastLoginAt,
+      passwordChangedAt: user.passwordChangedAt,
       suspendedAt: user.suspendedAt,
       suspensionReason: user.suspensionReason,
       deactivatedAt: user.deactivatedAt,
       deletionRequestedAt: user.deletionRequestedAt,
+      deletedAt: user.deletedAt,
+      mfaEnabled: user.mfaEnabled,
       registeredAt: user.createdAt,
+      updatedAt: user.updatedAt,
       profile: user.userProfile
         ? {
             fullName: user.userProfile.fullName,
@@ -431,6 +516,7 @@ export class AdminService {
             profileImageUrl: user.userProfile.profileImageUrl,
           }
         : null,
+      userPreference: user.userPreference ?? null,
       studentProfile: user.studentProfile
         ? {
             id: user.studentProfile.id,
@@ -438,6 +524,10 @@ export class AdminService {
             state: user.studentProfile.state,
             district: user.studentProfile.district,
             city: user.studentProfile.city,
+            subDistrict: user.studentProfile.subDistrict,
+            town: user.studentProfile.town,
+            village: user.studentProfile.village,
+            postalArea: user.studentProfile.postalArea,
             domicileState: user.studentProfile.domicileState,
             postalCode: user.studentProfile.postalCode,
             currentEducationLevel: user.studentProfile.currentEducationLevel,
@@ -448,12 +538,17 @@ export class AdminService {
             completedSections: user.studentProfile.completedSections,
             pendingSections: user.studentProfile.pendingSections,
             lastProfileUpdatedAt: user.studentProfile.lastProfileUpdatedAt,
+            createdAt: user.studentProfile.createdAt,
+            updatedAt: user.studentProfile.updatedAt,
           }
         : null,
       summaryCounts: {
         educationRecords: educationCount,
         examinationRecords: examCount,
         activeSessions: activeSessionCount,
+        totalSessions: sessions.length,
+        consentsCount: consents.length,
+        hasPreferences: preferenceExists > 0,
       },
       consents: consents.map((c) => ({
         consentType: c.policyVersion.consentType,
@@ -463,7 +558,682 @@ export class AdminService {
         acceptedAt: c.acceptedAt,
         withdrawnAt: c.withdrawnAt,
       })),
+      sessions,
+      securityEvents,
+      auditLogs,
+      deletionRequests,
     };
+  }
+
+  async getStudentLookups() {
+    const [
+      countries,
+      states,
+      educationLevels,
+      qualifications,
+      streams,
+      disciplines,
+      programmes,
+      branches,
+      specialisations,
+      educationBoards,
+      universities,
+      examinations,
+      examinationCategories,
+      scoreTypes,
+      rankTypes,
+      studyModes,
+      admissionMethods,
+      institutionTypes,
+      ownerships,
+    ] = await Promise.all([
+      this.prisma.country.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, iso2: true, name: true },
+      }),
+      this.prisma.stateUnionTerritory.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true, countryId: true },
+      }),
+      this.prisma.educationLevel.findMany({
+        orderBy: { hierarchyOrder: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.qualification.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.stream.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.discipline.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.programme.findMany({
+        orderBy: { name: 'asc' },
+        take: 500,
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.branch.findMany({
+        orderBy: { name: 'asc' },
+        take: 500,
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.specialisation.findMany({
+        orderBy: { name: 'asc' },
+        take: 500,
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.educationBoard.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.university.findMany({
+        orderBy: { name: 'asc' },
+        take: 500,
+        select: { id: true, name: true },
+      }),
+      this.prisma.examination.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true, categoryId: true },
+      }),
+      this.prisma.examinationCategory.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.examinationScoreType.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.examinationRankType.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.studyMode.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.admissionMethod.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.institutionType.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.institutionOwnership.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+    ]);
+
+    return {
+      countries,
+      states,
+      educationLevels,
+      qualifications,
+      streams,
+      disciplines,
+      programmes,
+      branches,
+      specialisations,
+      educationBoards,
+      universities,
+      examinations,
+      examinationCategories,
+      scoreTypes,
+      rankTypes,
+      studyModes,
+      admissionMethods,
+      institutionTypes,
+      ownerships,
+    };
+  }
+
+  async getStudentLocationLookups(query: AdminStudentLocationLookupsQueryDto) {
+    const [districts, cities] = await Promise.all([
+      query.stateId
+        ? this.prisma.district.findMany({
+            where: { stateId: query.stateId },
+            orderBy: { name: 'asc' },
+            select: { id: true, name: true, stateId: true },
+          })
+        : Promise.resolve([]),
+      query.districtId
+        ? this.prisma.city.findMany({
+            where: { districtId: query.districtId },
+            orderBy: { name: 'asc' },
+            select: { id: true, name: true, districtId: true },
+          })
+        : query.stateId
+          ? this.prisma.city.findMany({
+              where: { district: { stateId: query.stateId } },
+              orderBy: { name: 'asc' },
+              take: 300,
+              select: { id: true, name: true, districtId: true },
+            })
+          : Promise.resolve([]),
+    ]);
+
+    return { districts, cities };
+  }
+
+  async updateStudent(
+    studentUserId: string,
+    dto: AdminUpdateStudentDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const existing = await this.ensureTargetStudent(studentUserId);
+
+    const normalizedEmail =
+      dto.email === undefined
+        ? undefined
+        : dto.email === null
+          ? null
+          : dto.email.trim().toLowerCase();
+    const normalizedMobile =
+      dto.mobileNumber === undefined
+        ? undefined
+        : dto.mobileNumber === null
+          ? null
+          : dto.mobileNumber.trim();
+
+    if (normalizedEmail) {
+      const conflict = await this.prisma.user.findFirst({
+        where: { email: normalizedEmail, id: { not: studentUserId } },
+        select: { id: true },
+      });
+      if (conflict) {
+        throw new AppException('Email address is already in use', {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        });
+      }
+    }
+
+    if (normalizedMobile) {
+      const conflict = await this.prisma.user.findFirst({
+        where: { mobileNumber: normalizedMobile, id: { not: studentUserId } },
+        select: { id: true },
+      });
+      if (conflict) {
+        throw new AppException('Mobile number is already in use', {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        });
+      }
+    }
+
+    const userUpdateData: Prisma.UserUpdateInput = {};
+    if (normalizedEmail !== undefined) {
+      userUpdateData.email = normalizedEmail;
+    }
+    if (normalizedMobile !== undefined) {
+      userUpdateData.mobileNumber = normalizedMobile;
+    }
+    if (dto.mobileVerified !== undefined) {
+      userUpdateData.mobileVerifiedAt = dto.mobileVerified
+        ? (existing.mobileVerifiedAt ?? new Date())
+        : null;
+    }
+    if (dto.emailVerified !== undefined) {
+      userUpdateData.emailVerifiedAt = dto.emailVerified
+        ? (existing.emailVerifiedAt ?? new Date())
+        : null;
+    }
+    if (dto.accountStatus !== undefined) {
+      userUpdateData.accountStatus = dto.accountStatus;
+      if (dto.accountStatus === AccountStatus.ACTIVE) {
+        userUpdateData.suspendedAt = null;
+        userUpdateData.suspensionReason = null;
+        userUpdateData.deactivatedAt = null;
+      } else if (dto.accountStatus === AccountStatus.SUSPENDED) {
+        userUpdateData.suspendedAt = existing.suspendedAt ?? new Date();
+      } else if (dto.accountStatus === AccountStatus.DEACTIVATED) {
+        userUpdateData.deactivatedAt = existing.deactivatedAt ?? new Date();
+      }
+    }
+    if (dto.suspensionReason !== undefined) {
+      userUpdateData.suspensionReason = dto.suspensionReason?.trim() ?? null;
+    }
+
+    const hasUserProfileUpdates =
+      dto.fullName !== undefined ||
+      dto.dateOfBirth !== undefined ||
+      dto.gender !== undefined ||
+      dto.preferredLanguage !== undefined ||
+      dto.profileImageUrl !== undefined;
+
+    const hasStudentProfileUpdates =
+      dto.countryId !== undefined ||
+      dto.stateId !== undefined ||
+      dto.districtId !== undefined ||
+      dto.cityId !== undefined ||
+      dto.domicileStateId !== undefined ||
+      dto.postalCode !== undefined ||
+      dto.currentEducationLevelId !== undefined ||
+      dto.highestQualificationId !== undefined ||
+      dto.currentStreamId !== undefined;
+
+    let studentProfileId = existing.studentProfile?.id;
+
+    await this.prisma.$transaction(async (tx) => {
+      if (Object.keys(userUpdateData).length > 0) {
+        await tx.user.update({
+          where: { id: studentUserId },
+          data: userUpdateData,
+        });
+      }
+
+      if (hasUserProfileUpdates) {
+        await tx.userProfile.upsert({
+          where: { userId: studentUserId },
+          update: {
+            ...(dto.fullName !== undefined
+              ? { fullName: dto.fullName.trim() }
+              : {}),
+            ...(dto.dateOfBirth !== undefined
+              ? {
+                  dateOfBirth: dto.dateOfBirth
+                    ? new Date(dto.dateOfBirth)
+                    : null,
+                }
+              : {}),
+            ...(dto.gender !== undefined
+              ? { gender: dto.gender?.trim() || null }
+              : {}),
+            ...(dto.preferredLanguage !== undefined
+              ? { preferredLanguage: dto.preferredLanguage?.trim() || null }
+              : {}),
+            ...(dto.profileImageUrl !== undefined
+              ? { profileImageUrl: dto.profileImageUrl?.trim() || null }
+              : {}),
+          },
+          create: {
+            userId: studentUserId,
+            fullName: dto.fullName?.trim() || 'Student',
+            dateOfBirth: dto.dateOfBirth ? new Date(dto.dateOfBirth) : null,
+            gender: dto.gender?.trim() || null,
+            preferredLanguage: dto.preferredLanguage?.trim() || 'en',
+            profileImageUrl: dto.profileImageUrl?.trim() || null,
+          },
+        });
+      }
+
+      if (hasStudentProfileUpdates) {
+        const spUpdate: Prisma.StudentProfileUncheckedUpdateInput = {
+          lastProfileUpdatedAt: new Date(),
+        };
+        if (dto.countryId !== undefined) spUpdate.countryId = dto.countryId;
+        if (dto.stateId !== undefined) spUpdate.stateId = dto.stateId;
+        if (dto.districtId !== undefined) spUpdate.districtId = dto.districtId;
+        if (dto.cityId !== undefined) spUpdate.cityId = dto.cityId;
+        if (dto.domicileStateId !== undefined)
+          spUpdate.domicileStateId = dto.domicileStateId;
+        if (dto.postalCode !== undefined)
+          spUpdate.postalCode = dto.postalCode?.trim() || null;
+        if (dto.currentEducationLevelId !== undefined)
+          spUpdate.currentEducationLevelId = dto.currentEducationLevelId;
+        if (dto.highestQualificationId !== undefined)
+          spUpdate.highestQualificationId = dto.highestQualificationId;
+        if (dto.currentStreamId !== undefined)
+          spUpdate.currentStreamId = dto.currentStreamId;
+
+        const sp = await tx.studentProfile.upsert({
+          where: { userId: studentUserId },
+          update: spUpdate,
+          create: {
+            userId: studentUserId,
+            countryId: dto.countryId ?? null,
+            stateId: dto.stateId ?? null,
+            districtId: dto.districtId ?? null,
+            cityId: dto.cityId ?? null,
+            domicileStateId: dto.domicileStateId ?? null,
+            postalCode: dto.postalCode?.trim() || null,
+            currentEducationLevelId: dto.currentEducationLevelId ?? null,
+            highestQualificationId: dto.highestQualificationId ?? null,
+            currentStreamId: dto.currentStreamId ?? null,
+            lastProfileUpdatedAt: new Date(),
+          },
+        });
+        studentProfileId = sp.id;
+      }
+    });
+
+    if (studentProfileId) {
+      await this.studentsService.recalculateProfileCompletion(studentProfileId);
+    }
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_UPDATED',
+      targetEntity: 'User',
+      targetRecordId: studentUserId,
+      statusBefore: existing.accountStatus,
+      statusAfter: dto.accountStatus ?? existing.accountStatus,
+      correlationId,
+      metadata: {
+        updatedFields: Object.keys(dto),
+      },
+    });
+
+    return this.getStudentDetail(studentUserId, actorId, correlationId);
+  }
+
+  async deleteStudent(
+    studentUserId: string,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const existing = await this.ensureTargetStudent(studentUserId);
+
+    await this.sessionsService.revokeAllUserSessions({
+      userId: studentUserId,
+      actorId,
+      actorRole: 'ADMIN',
+      reason: 'Student account permanently deleted by administrator',
+      correlationId,
+    });
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.accountDeletionRequest.deleteMany({
+        where: { userId: studentUserId },
+      });
+      await tx.user.delete({
+        where: { id: studentUserId },
+      });
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_DELETED',
+      targetEntity: 'User',
+      targetRecordId: studentUserId,
+      statusBefore: existing.accountStatus,
+      correlationId,
+      metadata: {
+        email: existing.email,
+        mobileNumber: existing.mobileNumber,
+        fullName: existing.userProfile?.fullName ?? null,
+      },
+    });
+
+    return {
+      deleted: true,
+      userId: studentUserId,
+    };
+  }
+
+  async addStudentEducation(
+    studentUserId: string,
+    dto: CreateStudentEducationDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    await this.ensureTargetStudent(studentUserId);
+    const created = await this.studentsService.addEducationHistory(
+      studentUserId,
+      dto,
+      correlationId,
+    );
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_EDUCATION_CREATED',
+      targetEntity: 'StudentEducationHistory',
+      targetRecordId: created.id,
+      correlationId,
+      metadata: { studentUserId },
+    });
+    return created;
+  }
+
+  async updateStudentEducation(
+    studentUserId: string,
+    recordId: string,
+    dto: UpdateStudentEducationDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    await this.ensureTargetStudent(studentUserId);
+    const updated = await this.studentsService.updateEducationHistory(
+      studentUserId,
+      recordId,
+      dto,
+      correlationId,
+    );
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_EDUCATION_UPDATED',
+      targetEntity: 'StudentEducationHistory',
+      targetRecordId: recordId,
+      correlationId,
+      metadata: { studentUserId },
+    });
+    return updated;
+  }
+
+  async deleteStudentEducation(
+    studentUserId: string,
+    recordId: string,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    await this.ensureTargetStudent(studentUserId);
+    const result = await this.studentsService.deleteEducationHistory(
+      studentUserId,
+      recordId,
+      correlationId,
+    );
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_EDUCATION_DELETED',
+      targetEntity: 'StudentEducationHistory',
+      targetRecordId: recordId,
+      correlationId,
+      metadata: { studentUserId },
+    });
+    return result;
+  }
+
+  async upsertStudentPreferences(
+    studentUserId: string,
+    dto: UpsertStudentPreferencesDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    await this.ensureTargetStudent(studentUserId);
+    const result = await this.studentsService.upsertEducationPreferences(
+      studentUserId,
+      dto,
+      correlationId,
+    );
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_PREFERENCES_UPDATED',
+      targetEntity: 'StudentEducationPreference',
+      targetRecordId: studentUserId,
+      correlationId,
+    });
+    return result;
+  }
+
+  async deleteStudentPreferences(
+    studentUserId: string,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const user = await this.ensureTargetStudent(studentUserId);
+    if (!user.studentProfile) {
+      return { deleted: false };
+    }
+    const existing = await this.prisma.studentEducationPreference.findUnique({
+      where: { studentProfileId: user.studentProfile.id },
+    });
+    if (!existing) {
+      return { deleted: false };
+    }
+    await this.prisma.studentEducationPreference.delete({
+      where: { id: existing.id },
+    });
+    await this.studentsService.recalculateProfileCompletion(
+      user.studentProfile.id,
+    );
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_PREFERENCES_DELETED',
+      targetEntity: 'StudentEducationPreference',
+      targetRecordId: existing.id,
+      correlationId,
+      metadata: { studentUserId },
+    });
+    return { deleted: true, id: existing.id };
+  }
+
+  async addStudentExamination(
+    studentUserId: string,
+    dto: CreateStudentExaminationDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    await this.ensureTargetStudent(studentUserId);
+    const created = await this.studentsService.addExaminationRecord(
+      studentUserId,
+      dto,
+      correlationId,
+    );
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_EXAMINATION_CREATED',
+      targetEntity: 'StudentExaminationRecord',
+      targetRecordId: created.id,
+      correlationId,
+      metadata: { studentUserId },
+    });
+    return created;
+  }
+
+  async updateStudentExamination(
+    studentUserId: string,
+    recordId: string,
+    dto: AdminUpdateStudentExaminationDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    await this.ensureTargetStudent(studentUserId);
+    const { verificationStatus, ...studentDto } = dto;
+    let updated = await this.studentsService.updateExaminationRecord(
+      studentUserId,
+      recordId,
+      studentDto,
+      correlationId,
+    );
+    if (verificationStatus !== undefined) {
+      updated = await this.prisma.studentExaminationRecord.update({
+        where: { id: recordId },
+        data: { verificationStatus },
+        include: {
+          examination: { select: { id: true, code: true, name: true } },
+          examinationCategory: { select: { id: true, code: true, name: true } },
+          examinationSession: {
+            select: { id: true, sessionName: true, academicYear: true },
+          },
+          academicSession: { select: { id: true, code: true, name: true } },
+          scoreType: { select: { id: true, code: true, name: true } },
+          rankType: { select: { id: true, code: true, name: true } },
+        },
+      });
+    }
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_EXAMINATION_UPDATED',
+      targetEntity: 'StudentExaminationRecord',
+      targetRecordId: recordId,
+      correlationId,
+      metadata: { studentUserId, verificationStatus },
+    });
+    return updated;
+  }
+
+  async deleteStudentExamination(
+    studentUserId: string,
+    recordId: string,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    await this.ensureTargetStudent(studentUserId);
+    const result = await this.studentsService.deleteExaminationRecord(
+      studentUserId,
+      recordId,
+      correlationId,
+    );
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_EXAMINATION_DELETED',
+      targetEntity: 'StudentExaminationRecord',
+      targetRecordId: recordId,
+      correlationId,
+      metadata: { studentUserId },
+    });
+    return result;
+  }
+
+  async revokeStudentSession(
+    studentUserId: string,
+    sessionId: string,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    await this.ensureTargetStudent(studentUserId);
+    const session = await this.prisma.userSession.findUnique({
+      where: { id: sessionId },
+    });
+    if (!session || session.userId !== studentUserId) {
+      throw new AppException('Session not found for this student', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+    if (session.status !== 'ACTIVE') {
+      return { sessionId, status: session.status, alreadyRevoked: true };
+    }
+    await this.prisma.$transaction([
+      this.prisma.userSession.update({
+        where: { id: sessionId },
+        data: {
+          status: 'REVOKED',
+          revokedAt: new Date(),
+          revokedBy: actorId,
+          revocationReason: 'Revoked by platform administrator',
+        },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { sessionId, revokedAt: null },
+        data: { revokedAt: new Date(), revocationReason: 'ADMIN_REVOKED' },
+      }),
+    ]);
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_STUDENT_SESSION_REVOKED',
+      targetEntity: 'UserSession',
+      targetRecordId: sessionId,
+      correlationId,
+      metadata: { studentUserId },
+    });
+    return { sessionId, status: 'REVOKED' };
   }
 
   async getStudentEducation(

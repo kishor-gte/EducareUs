@@ -1,5 +1,7 @@
 import { apiData, getAccessToken } from '@/lib/api-client';
-import { publicEnv } from '@/lib/env';
+import { getApiBaseUrl, getApiOrigin } from '@/lib/env';
+import type { CallSessionRecord } from '@/services/calls.service';
+import type { CommunicationQuota } from '@/services/subscriptions.service';
 import type {
   AcademicRecordStatus,
   GradingScaleType,
@@ -49,6 +51,24 @@ export interface StudentPreferences {
   preferredStreamIds?: string[];
   preferredStateIds?: string[];
   preferredStudyModeIds?: string[];
+}
+
+export interface AssignedCounselor {
+  counselorUserId: string;
+  fullName: string;
+  profileImageUrl: string | null;
+  email: string | null;
+  mobileNumber: string | null;
+  isOnline?: boolean;
+  assignedAt: string;
+}
+
+export interface ChatMessageItem {
+  id: string;
+  senderUserId: string;
+  isMine: boolean;
+  body: string;
+  createdAt: string;
 }
 
 export const studentService = {
@@ -268,7 +288,7 @@ export const studentService = {
     formData.append('file', file);
     const token = getAccessToken();
     const res = await fetch(
-      `${publicEnv.apiBaseUrl}/students/me/profile-photo`,
+      `${getApiBaseUrl()}/students/me/profile-photo`,
       {
         method: 'POST',
         credentials: 'include',
@@ -299,7 +319,7 @@ export const studentService = {
       throw new Error('Unable to upload your photograph. Please try again.');
     }
     const rawUrl = json.data.profileImageUrl;
-    const apiOrigin = publicEnv.apiBaseUrl.replace(/\/api\/v1\/?$/, '');
+    const apiOrigin = getApiOrigin();
     return {
       profileImageUrl: rawUrl.startsWith('/') ? `${apiOrigin}${rawUrl}` : rawUrl,
     };
@@ -349,5 +369,25 @@ export const studentService = {
         body: JSON.stringify({ email, otp }),
       },
     );
+  },
+
+  getAssignedCounselor() {
+    return apiData<AssignedCounselor | null>('/students/me/counselor');
+  },
+
+  getMyMessages() {
+    return apiData<{
+      counselor: AssignedCounselor | null;
+      quota: CommunicationQuota | null;
+      messages: ChatMessageItem[];
+      callSessions: CallSessionRecord[];
+    }>('/students/me/messages');
+  },
+
+  sendMyMessage(body: string) {
+    return apiData<ChatMessageItem>('/students/me/messages', {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    });
   },
 };

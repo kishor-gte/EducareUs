@@ -10,6 +10,8 @@ import {
   type ProfileCompletionLevel,
 } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { CommunicationQuotaService } from '../../infrastructure/realtime/communication-quota.service';
+import { MessagesGateway } from '../../infrastructure/realtime/messages.gateway';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { ConsentService } from '../consent/consent.service';
@@ -43,6 +45,8 @@ export class StudentsService {
     private readonly consentService: ConsentService,
     private readonly auditLogsService: AuditLogsService,
     private readonly redis: RedisService,
+    private readonly messagesGateway: MessagesGateway,
+    private readonly quotaService: CommunicationQuotaService,
   ) {}
 
   private draftKey(userId: string): string {
@@ -2173,5 +2177,291 @@ export class StudentsService {
       correlationId,
     });
     return this.getMyProfile(userId);
+  }
+
+  async getOrAssignCounselor(studentUserId: string) {
+    const formatAssignment = (assignment: {
+      assignedAt: Date;
+      counselor: {
+        id: string;
+        email: string | null;
+        mobileNumber: string | null;
+        userProfile: {
+          fullName: string;
+          profileImageUrl?: string | null;
+        } | null;
+      };
+    }) => ({
+      counselorUserId: assignment.counselor.id,
+      fullName: assignment.counselor.userProfile?.fullName ?? 'Counselor',
+      profileImageUrl:
+        assignment.counselor.userProfile?.profileImageUrl ?? null,
+      email: assignment.counselor.email,
+      mobileNumber: assignment.counselor.mobileNumber,
+      assignedAt: assignment.assignedAt,
+    });
+
+    // 1. Return existing permanent assignment if already matched
+    const existing = await this.prisma.counselorAssignment.findUnique({
+      where: { studentUserId },
+      include: {
+        counselor: {
+          select: {
+            id: true,
+            email: true,
+            mobileNumber: true,
+            accountStatus: true,
+            deletedAt: true,
+            userProfile: { select: { fullName: true, profileImageUrl: true } },
+          },
+        },
+      },
+    });
+
+    if (
+      existing &&
+      !existing.counselor.deletedAt &&
+      existing.counselor.accountStatus === 'ACTIVE'
+    ) {
+      return formatAssignment(existing);
+    }
+
+    // 2. Fetch all active counselors with their current assigned student counts
+    const activeCounselors = await this.prisma.user.findMany({
+      where: {
+        role: { code: 'COUNSELOR' },
+        accountStatus: 'ACTIVE',
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        email: true,
+        mobileNumber: true,
+        userProfile: { select: { fullName: true } },
+        _count: {
+          select: {
+            assignedStudents: true,
+          },
+        },
+      },
+    });
+
+    if (activeCounselors.length === 0) {
+      // If previously assigned to an inactive counselor, still return that record; otherwise null
+      return existing ? formatAssignment(existing) : null;
+    }
+
+    // 3. Pick randomly from the least-loaded active counselors so different users get different counselors
+    const minAssigned = Math.min(
+      ...activeCounselors.map((c) => c._count.assignedStudents),
+    );
+    const leastLoadedPool = activeCounselors.filter(
+      (c) => c._count.assignedStudents === minAssigned,
+    );
+    const chosen =
+      leastLoadedPool[Math.floor(Math.random() * leastLoadedPool.length)];
+
+    try {
+      const created = existing
+        ? await this.prisma.counselorAssignment.update({
+            where: { studentUserId },
+            data: {
+              counselorUserId: chosen.id,
+              assignedAt: new Date(),
+            },
+            include: {
+              counselor: {
+                select: {
+                  id: true,
+                  email: true,
+                  mobileNumber: true,
+                  userProfile: { select: { fullName: true } },
+                },
+              },
+            },
+          })
+        : await this.prisma.counselorAssignment.create({
+            data: {
+              studentUserId,
+              counselorUserId: chosen.id,
+            },
+            include: {
+              counselor: {
+                select: {
+                  id: true,
+                  email: true,
+                  mobileNumber: true,
+                  userProfile: { select: { fullName: true } },
+                },
+              },
+            },
+          });
+
+      return formatAssignment(created);
+    } catch (err) {
+      // Handle concurrent first-load race condition safely by reading the winner
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === 'P2002'
+      ) {
+        const raced = await this.prisma.counselorAssignment.findUnique({
+          where: { studentUserId },
+          include: {
+            counselor: {
+              select: {
+                id: true,
+                email: true,
+                mobileNumber: true,
+                userProfile: { select: { fullName: true } },
+              },
+            },
+          },
+        });
+        return raced ? formatAssignment(raced) : null;
+      }
+      throw err;
+    }
+  }
+
+  async getMyMessages(studentUserId: string) {
+    const counselor = await this.getOrAssignCounselor(studentUserId);
+    if (!counselor) {
+      return { counselor: null, quota: null, messages: [], callSessions: [] };
+    }
+
+    const [assignment, isOnline, quota] = await Promise.all([
+      this.prisma.counselorAssignment.findUnique({
+        where: { studentUserId },
+        select: {
+          id: true,
+          messages: {
+            orderBy: { createdAt: 'asc' },
+            select: {
+              id: true,
+              senderUserId: true,
+              body: true,
+              createdAt: true,
+            },
+          },
+          callSessions: {
+            orderBy: { initiatedAt: 'asc' },
+            select: {
+              id: true,
+              callerUserId: true,
+              receiverUserId: true,
+              callType: true,
+              status: true,
+              initiatedAt: true,
+              connectedAt: true,
+              endedAt: true,
+              durationSeconds: true,
+              endedByUserId: true,
+              terminationReason: true,
+            },
+          },
+        },
+      }),
+      this.messagesGateway.isParticipantOnline(counselor.counselorUserId),
+      this.quotaService.getQuotaForStudent(studentUserId),
+    ]);
+
+    return {
+      counselor: {
+        ...counselor,
+        isOnline,
+      },
+      quota,
+      messages: (assignment?.messages ?? []).map((m) => ({
+        id: m.id,
+        senderUserId: m.senderUserId,
+        isMine: m.senderUserId === studentUserId,
+        body: m.body,
+        createdAt: m.createdAt,
+      })),
+      callSessions: (assignment?.callSessions ?? []).map((c) => ({
+        id: c.id,
+        callerUserId: c.callerUserId,
+        receiverUserId: c.receiverUserId,
+        isOutgoing: c.callerUserId === studentUserId,
+        callType: c.callType,
+        status: c.status,
+        initiatedAt: c.initiatedAt,
+        connectedAt: c.connectedAt,
+        endedAt: c.endedAt,
+        durationSeconds: c.durationSeconds,
+        terminationReason: c.terminationReason,
+      })),
+    };
+  }
+
+  async sendMyMessage(studentUserId: string, bodyText: string) {
+    const body = bodyText.trim();
+    if (!body) {
+      throw new AppException('Message cannot be empty', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+
+    const counselor = await this.getOrAssignCounselor(studentUserId);
+    if (!counselor) {
+      throw new AppException('No assigned counselor available to message', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.BAD_REQUEST,
+      });
+    }
+
+    const assignment = await this.prisma.counselorAssignment.findUnique({
+      where: { studentUserId },
+      select: { id: true },
+    });
+
+    if (!assignment) {
+      throw new AppException('Counselor assignment not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    const quota = await this.quotaService.getQuotaByAssignmentId(assignment.id);
+    if (quota && quota.remainingSeconds <= 0) {
+      throw new AppException(
+        'Your 5-minute free time is up. Please take a subscription to continue.',
+        {
+          statusCode: HttpStatus.PAYMENT_REQUIRED,
+          code: ErrorCode.QUOTA_EXCEEDED,
+        },
+      );
+    }
+
+    const created = await this.prisma.counselorMessage.create({
+      data: {
+        assignmentId: assignment.id,
+        senderUserId: studentUserId,
+        body,
+      },
+      select: {
+        id: true,
+        senderUserId: true,
+        body: true,
+        createdAt: true,
+      },
+    });
+
+    this.messagesGateway.emitNewMessage(counselor.counselorUserId, {
+      id: created.id,
+      senderUserId: created.senderUserId,
+      body: created.body,
+      createdAt: created.createdAt,
+      studentUserId,
+    });
+
+    return {
+      id: created.id,
+      senderUserId: created.senderUserId,
+      isMine: true,
+      body: created.body,
+      createdAt: created.createdAt,
+    };
   }
 }

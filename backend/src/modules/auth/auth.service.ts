@@ -33,6 +33,7 @@ import type {
   AdminLoginDto,
   AdminMfaVerifyDto,
   ChangePasswordDto,
+  CounselorLoginDto,
   ForgotPasswordDto,
   RegisterStudentDto,
   ResetPasswordDto,
@@ -709,6 +710,118 @@ export class AuthService {
       actorId: user.id,
       actorRole: 'STUDENT',
       action: 'STUDENT_LOGIN',
+      targetEntity: 'User',
+      targetRecordId: user.id,
+      correlationId: context.correlationId,
+    });
+
+    const summary = await this.usersService.findSanitizedAccountSummary(
+      user.id,
+    );
+    return { tokens, user: summary };
+  }
+
+  async loginCounselorWithPassword(
+    dto: CounselorLoginDto,
+    context: SessionClientContext,
+  ): Promise<{
+    tokens: IssuedSessionTokens;
+    user: Awaited<ReturnType<UsersService['findSanitizedAccountSummary']>>;
+  }> {
+    const email = normalizeEmail(dto.email);
+    await this.checkLoginRateLimit(`counselor:${email}`);
+
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      include: { role: true },
+    });
+
+    if (
+      !user ||
+      !user.passwordHash ||
+      user.role.code !== 'COUNSELOR' ||
+      user.deletedAt
+    ) {
+      await this.recordFailedLogin(`counselor:${email}`);
+      await this.auditLogsService.recordLoginAttempt({
+        userId: user?.id ?? null,
+        identifier: email,
+        channel: 'COUNSELOR_EMAIL_PASSWORD',
+        isSuccess: false,
+        failureReason:
+          user && user.role.code !== 'COUNSELOR'
+            ? 'ROLE_MISMATCH'
+            : 'INVALID_CREDENTIALS',
+        ipAddress: context.ipAddress,
+        userAgent: context.userAgent,
+        correlationId: context.correlationId,
+      });
+      throw new AppException('Invalid credentials', {
+        statusCode: HttpStatus.UNAUTHORIZED,
+        code: ErrorCode.INVALID_CREDENTIALS,
+      });
+    }
+
+    const passwordValid = await this.passwordService.verify(
+      user.passwordHash,
+      dto.password,
+    );
+
+    if (!passwordValid) {
+      await this.recordFailedLogin(`counselor:${email}`);
+      await this.auditLogsService.recordLoginAttempt({
+        userId: user.id,
+        identifier: email,
+        channel: 'COUNSELOR_EMAIL_PASSWORD',
+        isSuccess: false,
+        failureReason: 'WRONG_PASSWORD',
+        ipAddress: context.ipAddress,
+        userAgent: context.userAgent,
+        correlationId: context.correlationId,
+      });
+      await this.auditLogsService.recordSecurityEvent({
+        userId: user.id,
+        eventType: 'LOGIN_FAILED',
+        severity: 'LOW',
+        description: 'Counselor login failed due to invalid password.',
+        ipAddress: context.ipAddress,
+        userAgent: context.userAgent,
+        correlationId: context.correlationId,
+      });
+      throw new AppException('Invalid credentials', {
+        statusCode: HttpStatus.UNAUTHORIZED,
+        code: ErrorCode.INVALID_CREDENTIALS,
+      });
+    }
+
+    this.assertActiveAccountStatus(user.accountStatus);
+
+    await this.clearLoginRateLimit(`counselor:${email}`);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+
+    const tokens = await this.sessionsService.createSession({
+      userId: user.id,
+      role: 'COUNSELOR',
+      mfaVerified: false,
+      context: { ...context, deviceName: dto.deviceName },
+    });
+
+    await this.auditLogsService.recordLoginAttempt({
+      userId: user.id,
+      identifier: email,
+      channel: 'COUNSELOR_EMAIL_PASSWORD',
+      isSuccess: true,
+      ipAddress: context.ipAddress,
+      userAgent: context.userAgent,
+      correlationId: context.correlationId,
+    });
+    await this.auditLogsService.recordAudit({
+      actorId: user.id,
+      actorRole: 'COUNSELOR',
+      action: 'COUNSELOR_LOGIN',
       targetEntity: 'User',
       targetRecordId: user.id,
       correlationId: context.correlationId,

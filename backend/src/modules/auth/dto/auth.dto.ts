@@ -175,6 +175,25 @@ export class AdminLoginDto {
   deviceName?: string;
 }
 
+export class CounselorLoginDto {
+  @ApiProperty({ example: 'counselor@educareus.in' })
+  @IsEmail()
+  @MaxLength(255)
+  email!: string;
+
+  @ApiProperty({ example: 'CounselorPass@2026!' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  password!: string;
+
+  @ApiPropertyOptional({ example: 'EducareUs Web' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  deviceName?: string;
+}
+
 export class AdminMfaVerifyDto {
   @ApiProperty({
     description: 'Short-lived MFA challenge token from admin login',

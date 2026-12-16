@@ -78,7 +78,12 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     }
 
     const roleCode = session.user.role.code;
-    if (roleCode !== 'STUDENT' && roleCode !== 'ADMIN') {
+    if (
+      !session.user.role.isActive ||
+      (roleCode !== 'STUDENT' &&
+        roleCode !== 'ADMIN' &&
+        roleCode !== 'COUNSELOR')
+    ) {
       throw new AppException('Invalid user role configuration', {
         statusCode: HttpStatus.FORBIDDEN,
         code: ErrorCode.ACCESS_DENIED,

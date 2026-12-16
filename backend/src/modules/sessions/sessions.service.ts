@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  HttpStatus,
+  Inject,
+  Injectable,
+  Logger,
+  Optional,
+} from '@nestjs/common';
 import { type ConfigType } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { StringValue } from 'ms';
@@ -12,6 +18,7 @@ import {
 } from '../../common/utils/normalization.util';
 import { authConfig } from '../../config/auth.config';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { MessagesGateway } from '../../infrastructure/realtime/messages.gateway';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { CryptoService } from '../../infrastructure/security/crypto.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
@@ -23,7 +30,7 @@ interface RefreshJwtPayload {
   sid: string;
   jti: string;
   familyId: string;
-  role: 'STUDENT' | 'ADMIN';
+  role: 'STUDENT' | 'ADMIN' | 'COUNSELOR';
   mfaVerified?: boolean;
   tokenType: 'refresh';
 }
@@ -55,6 +62,8 @@ export class SessionsService {
     private readonly jwtService: JwtService,
     private readonly cryptoService: CryptoService,
     private readonly auditLogsService: AuditLogsService,
+    @Optional()
+    private readonly messagesGateway?: MessagesGateway,
   ) {}
 
   private get accessTtlMs(): number {
@@ -70,7 +79,7 @@ export class SessionsService {
 
   async createSession(params: {
     userId: string;
-    role: 'STUDENT' | 'ADMIN';
+    role: 'STUDENT' | 'ADMIN' | 'COUNSELOR';
     mfaVerified: boolean;
     context: SessionClientContext;
   }): Promise<IssuedSessionTokens> {
@@ -229,7 +238,7 @@ export class SessionsService {
           kind: 'REUSE_DETECTED' as const,
           userId: existing.userId,
           sessionId: existing.sessionId,
-          role: existing.user.role.code as 'STUDENT' | 'ADMIN',
+          role: existing.user.role.code as 'STUDENT' | 'ADMIN' | 'COUNSELOR',
         };
       }
 
@@ -278,7 +287,8 @@ export class SessionsService {
         return { kind: 'CONCURRENT_RACE' as const };
       }
 
-      const roleCode = existing.user.role.code as 'STUDENT' | 'ADMIN';
+      const roleCode = existing.user.role.code as
+        'STUDENT' | 'ADMIN' | 'COUNSELOR';
       const nextRefreshToken = await this.signRefreshToken({
         sub: existing.userId,
         sid: existing.sessionId,
@@ -472,6 +482,12 @@ export class SessionsService {
     });
 
     await this.markSessionRevokedInCache(session.id);
+    if (this.messagesGateway) {
+      await this.messagesGateway.handleSessionRevoked(
+        session.userId,
+        session.id,
+      );
+    }
 
     await this.auditLogsService.recordAudit({
       actorId,
@@ -529,6 +545,15 @@ export class SessionsService {
     await Promise.all(
       sessionIds.map((sid) => this.markSessionRevokedInCache(sid)),
     );
+    if (this.messagesGateway && !params.exceptSessionId) {
+      await this.messagesGateway.handleUserLoggedOutAll(params.userId);
+    } else if (this.messagesGateway) {
+      await Promise.all(
+        sessionIds.map((sid) =>
+          this.messagesGateway!.handleSessionRevoked(params.userId, sid),
+        ),
+      );
+    }
 
     await this.auditLogsService.recordAudit({
       actorId: params.actorId,

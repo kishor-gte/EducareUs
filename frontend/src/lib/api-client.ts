@@ -1,4 +1,4 @@
-import { publicEnv } from '@/lib/env';
+import { getApiBaseUrl } from '@/lib/env';
 import type {
   ApiErrorResponse,
   ApiPaginatedResponse,
@@ -24,9 +24,34 @@ export class ApiClientError extends Error {
 let inMemoryAccessToken: string | null = null;
 let refreshInFlight: Promise<string | null> | null = null;
 let unauthorizedHandler: (() => void) | null = null;
+let explicitlyLoggedOut = false;
+const accessTokenListeners = new Set<(token: string | null) => void>();
+
+export function markLoggedOut(loggedOut: boolean): void {
+  explicitlyLoggedOut = loggedOut;
+}
 
 export function setAccessToken(token: string | null): void {
+  if (token) {
+    explicitlyLoggedOut = false;
+  }
   inMemoryAccessToken = token;
+  accessTokenListeners.forEach((listener) => {
+    try {
+      listener(token);
+    } catch {
+      // ignore subscriber errors
+    }
+  });
+}
+
+export function subscribeAccessToken(
+  listener: (token: string | null) => void,
+): () => void {
+  accessTokenListeners.add(listener);
+  return () => {
+    accessTokenListeners.delete(listener);
+  };
 }
 
 export function getAccessToken(): string | null {
@@ -41,6 +66,7 @@ const NO_REFRESH_PATHS = [
   '/auth/refresh',
   '/auth/student/login',
   '/auth/student/login/otp',
+  '/auth/counselor/login',
   '/auth/admin/login',
   '/auth/admin/mfa/verify',
   '/auth/register/student',
@@ -48,13 +74,16 @@ const NO_REFRESH_PATHS = [
 ];
 
 export async function refreshAccessToken(): Promise<string | null> {
+  if (explicitlyLoggedOut) {
+    return null;
+  }
   if (refreshInFlight) {
     return refreshInFlight;
   }
 
   refreshInFlight = (async () => {
     try {
-      const response = await fetch(`${publicEnv.apiBaseUrl}/auth/refresh`, {
+      const response = await fetch(`${getApiBaseUrl()}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -101,7 +130,7 @@ export async function apiRequest<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${publicEnv.apiBaseUrl}${path}`, {
+    response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...rest,
       credentials: 'include',
       headers: buildHeaders(),
@@ -118,13 +147,14 @@ export async function apiRequest<T>(
 
   const canAttemptRefresh =
     !skipAuthRefresh &&
+    !explicitlyLoggedOut &&
     response.status === 401 &&
     !NO_REFRESH_PATHS.some((p) => path.startsWith(p));
 
   if (canAttemptRefresh) {
     const newToken = await refreshAccessToken();
     if (newToken) {
-      response = await fetch(`${publicEnv.apiBaseUrl}${path}`, {
+      response = await fetch(`${getApiBaseUrl()}${path}`, {
         ...rest,
         credentials: 'include',
         headers: buildHeaders(),

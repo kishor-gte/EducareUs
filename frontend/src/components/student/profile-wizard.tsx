@@ -40,7 +40,7 @@ import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { ApiClientError } from '@/lib/api-client';
 import { useAuthenticatedPhoto } from '@/hooks/use-authenticated-photo';
-import { publicEnv } from '@/lib/env';
+import { getApiOrigin } from '@/lib/env';
 import { useAuth } from '@/providers/auth-provider';
 import {
   studentService,
@@ -452,7 +452,7 @@ export function StudentProfileWizard() {
           draftData.profileImageUrl ||
           '',
       );
-      const apiOrigin = publicEnv.apiBaseUrl.replace(/\/api\/v1\/?$/, '');
+      const apiOrigin = getApiOrigin();
       setProfileImageUrl(
         rawImg.startsWith('/api/') ? `${apiOrigin}${rawImg}` : rawImg,
       );

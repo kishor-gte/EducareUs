@@ -11,6 +11,7 @@ import {
   FileCheck2,
   GitCompare,
   LayoutDashboard,
+  MessageSquare,
   Shield,
   User,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ const STUDENT_NAV: StudentNavGroup[] = [
     title: 'My Education',
     items: [
       { label: 'My Profile', href: '/student/profile', icon: User },
+      { label: 'Messages', href: '/student/messages', icon: MessageSquare },
     ],
   },
   {
@@ -113,6 +115,8 @@ export default function StudentLayout({
       router.replace('/login');
     } else if (user.role === 'ADMIN') {
       router.replace('/admin/dashboard');
+    } else if (user.role === 'COUNSELOR') {
+      router.replace('/counselor/dashboard');
     }
   }, [user, isLoading, router]);
 

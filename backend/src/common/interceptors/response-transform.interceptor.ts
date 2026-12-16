@@ -58,6 +58,12 @@ export class ResponseTransformInterceptor<T> implements NestInterceptor<
     context: ExecutionContext,
     next: CallHandler<T>,
   ): Observable<ApiSuccessResponse<T> | ApiPaginatedResponse<unknown> | T> {
+    const ctxType =
+      typeof context.getType === 'function' ? context.getType() : 'http';
+    if (ctxType !== 'http') {
+      return next.handle();
+    }
+
     const skipWrap = this.reflector.getAllAndOverride<boolean>(
       SKIP_RESPONSE_WRAP_KEY,
       [context.getHandler(), context.getClass()],

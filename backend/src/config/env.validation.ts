@@ -328,6 +328,46 @@ export class EnvironmentVariables {
   @Min(1)
   @Max(100)
   AI_MAX_DOCUMENT_SIZE_MB?: number;
+
+  @IsOptional()
+  @IsString()
+  STUN_URLS?: string;
+
+  @IsOptional()
+  @IsString()
+  TURN_URLS?: string;
+
+  @IsOptional()
+  @IsString()
+  TURN_STATIC_SECRET?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => (value === undefined ? undefined : Number(value)))
+  @IsInt()
+  @Min(60)
+  @Max(86400)
+  TURN_CREDENTIAL_TTL_SECONDS?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => (value === undefined ? undefined : Number(value)))
+  @IsInt()
+  @Min(10)
+  @Max(120)
+  CALL_RING_TIMEOUT_SECONDS?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => (value === undefined ? undefined : Number(value)))
+  @IsInt()
+  @Min(5)
+  @Max(120)
+  CALL_MEDIA_CONNECT_TIMEOUT_SECONDS?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => (value === undefined ? undefined : Number(value)))
+  @IsInt()
+  @Min(5)
+  @Max(60)
+  CALL_RECONNECT_GRACE_SECONDS?: number;
 }
 
 export function validateEnv(

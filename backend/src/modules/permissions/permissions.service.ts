@@ -4,6 +4,12 @@ import { RedisService } from '../../infrastructure/redis/redis.service';
 
 const PERMISSION_CACHE_NAMESPACE = 'auth:permissions:role';
 const PERMISSION_CACHE_TTL_SECONDS = 300;
+const COUNSELOR_BASELINE_PERMISSIONS = [
+  'profile.read_own',
+  'profile.update_own',
+  'sessions.read_own',
+  'sessions.revoke_own',
+] as const;
 
 @Injectable()
 export class PermissionsService {
@@ -21,7 +27,10 @@ export class PermissionsService {
         roleCode,
       );
       if (cached) {
-        return JSON.parse(cached) as string[];
+        const parsed = JSON.parse(cached) as string[];
+        if (roleCode !== 'COUNSELOR' || parsed.includes('profile.read_own')) {
+          return parsed;
+        }
       }
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Redis cache miss';
@@ -43,10 +52,29 @@ export class PermissionsService {
       return [];
     }
 
-    const codes = role.rolePermissions
+    let codes = role.rolePermissions
       .filter((rp) => rp.permission.isActive)
       .map((rp) => rp.permission.code)
       .sort();
+
+    if (roleCode === 'COUNSELOR' && !codes.includes('profile.read_own')) {
+      const baselinePerms = await this.prisma.permission.findMany({
+        where: { code: { in: [...COUNSELOR_BASELINE_PERMISSIONS] }, isActive: true },
+        select: { id: true, code: true },
+      });
+      for (const perm of baselinePerms) {
+        await this.prisma.rolePermission.upsert({
+          where: {
+            roleId_permissionId: { roleId: role.id, permissionId: perm.id },
+          },
+          update: {},
+          create: { roleId: role.id, permissionId: perm.id },
+        });
+      }
+      codes = Array.from(
+        new Set([...codes, ...baselinePerms.map((p) => p.code)]),
+      ).sort();
+    }
 
     try {
       await this.redisService.set(

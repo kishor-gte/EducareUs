@@ -13,11 +13,15 @@ import {
   FileCheck2,
   GraduationCap,
   Landmark,
+  Mail,
   MapPin,
+  MessageSquare,
+  Phone,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   User,
+  UserCheck,
 } from 'lucide-react';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { useAuth } from '@/providers/auth-provider';
@@ -111,6 +115,11 @@ export default function StudentDashboardPage() {
   const examsPublicPreviewQuery = useQuery({
     queryKey: ['dashboard-exams-preview'],
     queryFn: () => discoveryService.listExaminations({}),
+  });
+
+  const counselorQuery = useQuery({
+    queryKey: ['student-assigned-counselor'],
+    queryFn: () => studentService.getAssignedCounselor(),
   });
 
   if (completionQuery.isLoading) {
@@ -272,6 +281,74 @@ export default function StudentDashboardPage() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Assigned Counselor Card (Permanent 1-to-1 Match) */}
+      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+              <UserCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Your Assigned Counselor
+                </h3>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Dedicated Match
+                </span>
+              </div>
+              {counselorQuery.isLoading ? (
+                <p className="mt-1 text-xs text-slate-500">
+                  Loading your assigned counselor...
+                </p>
+              ) : counselorQuery.data ? (
+                <div className="mt-1 space-y-1">
+                  <p className="text-base font-bold text-slate-900">
+                    {counselorQuery.data.fullName}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                    {counselorQuery.data.email && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Mail className="h-3.5 w-3.5 text-indigo-600" />
+                        {counselorQuery.data.email}
+                      </span>
+                    )}
+                    {counselorQuery.data.mobileNumber && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Phone className="h-3.5 w-3.5 text-indigo-600" />
+                        {counselorQuery.data.mobileNumber}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-1 text-xs text-slate-500">
+                  No active counselor is available right now. Please check back
+                  soon.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {counselorQuery.data && (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-xs text-slate-500 max-w-xs">
+                This counselor is permanently assigned to your account for
+                personalised guidance.
+              </p>
+              <Link
+                href="/student/messages"
+                aria-label="Message assigned counselor"
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors"
+              >
+                <MessageSquare className="h-4 w-4" />
+                Message
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

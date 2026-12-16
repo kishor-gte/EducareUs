@@ -17,6 +17,18 @@ export class JwtAuthGuard extends AuthGuard('jwt') implements CanActivate {
   }
 
   override canActivate(context: ExecutionContext) {
+    if (context.getType() === 'ws') {
+      const client = context.switchToWs().getClient<{
+        data?: { userId?: string; sessionId?: string; role?: string };
+      }>();
+      return Boolean(
+        client?.data?.userId && client?.data?.sessionId && client?.data?.role,
+      );
+    }
+    if (context.getType() !== 'http') {
+      return true;
+    }
+
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),

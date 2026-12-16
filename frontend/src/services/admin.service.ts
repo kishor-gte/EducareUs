@@ -1,5 +1,5 @@
 import { apiData, apiPaginated, getAccessToken } from '@/lib/api-client';
-import { publicEnv } from '@/lib/env';
+import { getApiBaseUrl } from '@/lib/env';
 import type { AccountStatus, ProfileCompletionLevel } from '@/types/api';
 
 export interface AdminDashboardStatistics {
@@ -21,6 +21,34 @@ export interface AdminDashboardStatistics {
     complete: number;
   };
   pendingAccountDeletionRequests: number;
+}
+
+export interface AdminCounselorItem {
+  userId: string;
+  fullName: string | null;
+  email: string | null;
+  mobileNumber: string | null;
+  accountStatus: AccountStatus;
+  mobileVerified: boolean;
+  emailVerified: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  suspendedAt: string | null;
+  suspensionReason: string | null;
+  activeSessionsCount: number;
+}
+
+export interface SubscriptionPackageItem {
+  id: string;
+  name: string;
+  durationMinutes: number;
+  priceInRupees: number;
+  descriptionPoints: string[];
+  isPopular: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AdminStudentListItem {
@@ -114,6 +142,138 @@ export const adminService = {
         method: 'POST',
         body: JSON.stringify({ reason }),
       },
+    );
+  },
+
+  getStudentLookups() {
+    return apiData<{
+      countries: Array<{ id: string; iso2: string; name: string }>;
+      states: Array<{ id: string; code: string; name: string; countryId: string }>;
+      educationLevels: Array<{ id: string; code: string; name: string }>;
+      qualifications: Array<{ id: string; code: string; name: string }>;
+      streams: Array<{ id: string; code: string; name: string }>;
+      disciplines: Array<{ id: string; code: string; name: string }>;
+      programmes: Array<{ id: string; code: string; name: string }>;
+      branches: Array<{ id: string; code: string; name: string }>;
+      specialisations: Array<{ id: string; code: string; name: string }>;
+      educationBoards: Array<{ id: string; code: string; name: string }>;
+      universities: Array<{ id: string; name: string }>;
+      examinations: Array<{ id: string; code: string; name: string; categoryId: string | null }>;
+      examinationCategories: Array<{ id: string; code: string; name: string }>;
+      scoreTypes: Array<{ id: string; code: string; name: string }>;
+      rankTypes: Array<{ id: string; code: string; name: string }>;
+      studyModes: Array<{ id: string; code: string; name: string }>;
+      admissionMethods: Array<{ id: string; code: string; name: string }>;
+      institutionTypes: Array<{ id: string; code: string; name: string }>;
+      ownerships: Array<{ id: string; code: string; name: string }>;
+    }>('/admin/students/lookups');
+  },
+
+  getStudentLocationLookups(params: { stateId?: string; districtId?: string }) {
+    const qs = new URLSearchParams();
+    if (params.stateId) qs.set('stateId', params.stateId);
+    if (params.districtId) qs.set('districtId', params.districtId);
+    const query = qs.toString();
+    return apiData<{
+      districts: Array<{ id: string; name: string; stateId: string }>;
+      cities: Array<{ id: string; name: string; districtId: string }>;
+    }>(`/admin/students/lookups/locations${query ? `?${query}` : ''}`);
+  },
+
+  updateStudent(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/students/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteStudent(id: string) {
+    return apiData<{ deleted: boolean; userId: string }>(
+      `/admin/students/${id}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  addStudentEducation(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(`/admin/students/${id}/education`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateStudentEducation(
+    id: string,
+    recordId: string,
+    payload: Record<string, unknown>,
+  ) {
+    return apiData<Record<string, unknown>>(
+      `/admin/students/${id}/education/${recordId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
+  deleteStudentEducation(id: string, recordId: string) {
+    return apiData<Record<string, unknown>>(
+      `/admin/students/${id}/education/${recordId}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  upsertStudentPreferences(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(
+      `/admin/students/${id}/preferences`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
+  deleteStudentPreferences(id: string) {
+    return apiData<{ deleted: boolean; id?: string }>(
+      `/admin/students/${id}/preferences`,
+      { method: 'DELETE' },
+    );
+  },
+
+  addStudentExamination(id: string, payload: Record<string, unknown>) {
+    return apiData<Record<string, unknown>>(
+      `/admin/students/${id}/examinations`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
+  updateStudentExamination(
+    id: string,
+    recordId: string,
+    payload: Record<string, unknown>,
+  ) {
+    return apiData<Record<string, unknown>>(
+      `/admin/students/${id}/examinations/${recordId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
+  deleteStudentExamination(id: string, recordId: string) {
+    return apiData<Record<string, unknown>>(
+      `/admin/students/${id}/examinations/${recordId}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  revokeStudentSession(id: string, sessionId: string) {
+    return apiData<{ sessionId: string; status: string }>(
+      `/admin/students/${id}/sessions/${sessionId}`,
+      { method: 'DELETE' },
     );
   },
 
@@ -787,7 +947,7 @@ export const adminService = {
       formData.append('files', file);
     }
     const token = getAccessToken();
-    const res = await fetch(`${publicEnv.apiBaseUrl}/admin/imports/ai/upload`, {
+    const res = await fetch(`${getApiBaseUrl()}/admin/imports/ai/upload`, {
       method: 'POST',
       credentials: 'include',
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
@@ -1301,5 +1461,143 @@ export const adminService = {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+  },
+
+  listCounselors(params: Record<string, string | number | undefined>) {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== '') {
+        qs.set(k, String(v));
+      }
+    }
+    const query = qs.toString();
+    return apiPaginated<AdminCounselorItem>(
+      `/admin/counselors${query ? `?${query}` : ''}`,
+    );
+  },
+
+  createCounselor(payload: {
+    fullName: string;
+    mobileNumber: string;
+    email: string;
+    password: string;
+  }) {
+    return apiData<AdminCounselorItem>('/admin/counselors', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateCounselor(
+    id: string,
+    payload: {
+      fullName?: string;
+      mobileNumber?: string;
+      email?: string;
+    },
+  ) {
+    return apiData<AdminCounselorItem>(`/admin/counselors/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  resetCounselorPassword(
+    id: string,
+    payload: { password: string; revokeSessions?: boolean },
+  ) {
+    return apiData<{ userId: string; revokedSessions: number }>(
+      `/admin/counselors/${id}/reset-password`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
+  suspendCounselor(id: string, reason: string) {
+    return apiData<{
+      userId: string;
+      accountStatus: AccountStatus;
+      revokedSessions: number;
+    }>(`/admin/counselors/${id}/suspend`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  reactivateCounselor(id: string, reason?: string) {
+    return apiData<{ userId: string; accountStatus: AccountStatus }>(
+      `/admin/counselors/${id}/reactivate`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      },
+    );
+  },
+
+  revokeCounselorSessions(id: string, reason?: string) {
+    return apiData<{ userId: string; revokedSessions: number }>(
+      `/admin/counselors/${id}/revoke-sessions`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      },
+    );
+  },
+
+  deleteCounselor(id: string) {
+    return apiData<{ userId: string; deleted: boolean }>(
+      `/admin/counselors/${id}`,
+      {
+        method: 'DELETE',
+      },
+    );
+  },
+
+  listSubscriptionPackages() {
+    return apiData<SubscriptionPackageItem[]>('/admin/subscriptions');
+  },
+
+  createSubscriptionPackage(payload: {
+    name: string;
+    durationMinutes: number;
+    priceInRupees: number;
+    descriptionPoints: string[];
+    isPopular?: boolean;
+    isActive?: boolean;
+    sortOrder?: number;
+  }) {
+    return apiData<SubscriptionPackageItem>('/admin/subscriptions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateSubscriptionPackage(
+    id: string,
+    payload: {
+      name?: string;
+      durationMinutes?: number;
+      priceInRupees?: number;
+      descriptionPoints?: string[];
+      isPopular?: boolean;
+      isActive?: boolean;
+      sortOrder?: number;
+    },
+  ) {
+    return apiData<SubscriptionPackageItem>(`/admin/subscriptions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteSubscriptionPackage(id: string) {
+    return apiData<{ id: string; deleted: boolean }>(
+      `/admin/subscriptions/${id}`,
+      {
+        method: 'DELETE',
+      },
+    );
   },
 };

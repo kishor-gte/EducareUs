@@ -8,7 +8,12 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { setAccessToken, setUnauthorizedHandler } from '@/lib/api-client';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  markLoggedOut,
+  setAccessToken,
+  setUnauthorizedHandler,
+} from '@/lib/api-client';
 import { authService } from '@/services/auth.service';
 import type { AuthSessionResponse, AuthUserSummary } from '@/types/api';
 
@@ -43,6 +48,7 @@ function restoreSessionOnce(): Promise<AuthUserSummary | null> {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUserSummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -87,14 +93,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    markLoggedOut(true);
+    await queryClient.cancelQueries();
     try {
       await authService.logout();
     } finally {
       restorePromise = null;
       setAccessToken(null);
       setUser(null);
+      queryClient.clear();
     }
-  }, []);
+  }, [queryClient]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

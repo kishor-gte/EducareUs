@@ -34,16 +34,31 @@ export function buildHelmetOptions(isSwaggerEnabled: boolean): HelmetOptions {
   };
 }
 
+const NGROK_ORIGIN_REGEX =
+  /^https:\/\/[a-z0-9-]+\.(ngrok-free\.app|ngrok-free\.dev|ngrok\.io|ngrok\.app)$/i;
+
+export function isOriginAllowed(
+  origin: string | undefined,
+  allowedOrigins: string[],
+): boolean {
+  if (!origin) return true;
+  if (allowedOrigins.includes(origin)) return true;
+
+  const isLocalDev = allowedOrigins.some(
+    (allowed) =>
+      allowed.includes('localhost') || allowed.includes('127.0.0.1'),
+  );
+  if (isLocalDev && NGROK_ORIGIN_REGEX.test(origin)) {
+    return true;
+  }
+
+  return false;
+}
+
 export function buildCorsOptions(allowedOrigins: string[]): CorsOptions {
   return {
     origin: (origin, callback) => {
-      // Allow server-to-server / curl requests without an Origin header
-      if (!origin) {
-        callback(null, true);
-        return;
-      }
-
-      if (allowedOrigins.includes(origin)) {
+      if (isOriginAllowed(origin, allowedOrigins)) {
         callback(null, true);
         return;
       }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getAccessToken } from '@/lib/api-client';
-import { publicEnv } from '@/lib/env';
+import { getApiOrigin } from '@/lib/env';
 
 export function useAuthenticatedPhoto(rawUrl?: string | null): string | null {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
@@ -13,7 +13,7 @@ export function useAuthenticatedPhoto(rawUrl?: string | null): string | null {
       return;
     }
 
-    const apiOrigin = publicEnv.apiBaseUrl.replace(/\/api\/v1\/?$/, '');
+    const apiOrigin = getApiOrigin();
     const fullUrl = rawUrl.startsWith('/api/') ? `${apiOrigin}${rawUrl}` : rawUrl;
     if (!fullUrl.includes('/students/me/profile-photo')) {
       queueMicrotask(() => setBlobUrl(fullUrl));

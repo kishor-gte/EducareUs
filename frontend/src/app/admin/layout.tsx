@@ -7,12 +7,14 @@ import {
   Award,
   BookOpen,
   Building2,
+  CreditCard,
   Database,
   FileCheck2,
   FileText,
   KeyRound,
   LayoutDashboard,
   User,
+  UserCheck,
   Users,
 } from 'lucide-react';
 import {
@@ -33,6 +35,8 @@ const ADMIN_NAV: SidebarNavGroup[] = [
     title: 'User Management',
     items: [
       { label: 'Students', href: '/admin/students', icon: Users },
+      { label: 'Counselor', href: '/admin/counselors', icon: UserCheck },
+      { label: 'Subscription', href: '/admin/subscriptions', icon: CreditCard },
       { label: 'Roles & Permissions', href: '/admin/roles', icon: KeyRound },
     ],
   },
@@ -91,6 +95,8 @@ function AdminLayoutInner({
     if (isLoginRoute || isLoading) return;
     if (!user) {
       router.replace('/admin/login');
+    } else if (user.role === 'COUNSELOR') {
+      router.replace('/counselor/dashboard');
     } else if (user.role !== 'ADMIN') {
       router.replace('/student/dashboard');
     }

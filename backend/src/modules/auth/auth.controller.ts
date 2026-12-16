@@ -43,6 +43,7 @@ import {
   AdminMfaConfirmDto,
   AdminMfaVerifyDto,
   ChangePasswordDto,
+  CounselorLoginDto,
   ForgotPasswordDto,
   RefreshTokenDto,
   RegisterStudentDto,
@@ -171,6 +172,41 @@ export class AuthController {
     @CorrelationId() correlationId: string,
   ) {
     const result = await this.authService.loginStudentWithPassword(dto, {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+      correlationId,
+    });
+
+    const cookieCfg = this.authService.getCookieConfig();
+    setRefreshCookie(res, result.tokens.refreshToken, {
+      ...cookieCfg,
+      maxAgeMs: result.tokens.refreshExpiresInMs,
+    });
+
+    return {
+      accessToken: result.tokens.accessToken,
+      refreshToken: result.tokens.refreshToken,
+      expiresInSeconds: Math.floor(result.tokens.accessExpiresInMs / 1000),
+      sessionId: result.tokens.sessionId,
+      user: result.user,
+    };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @Post('counselor/login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Counselor login via email and password',
+  })
+  @ApiOkResponse({ description: 'Counselor authenticated successfully' })
+  async counselorLogin(
+    @Body() dto: CounselorLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @CorrelationId() correlationId: string,
+  ) {
+    const result = await this.authService.loginCounselorWithPassword(dto, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
       correlationId,

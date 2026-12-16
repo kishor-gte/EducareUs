@@ -74,6 +74,27 @@ services:
     networks:
       - educareus-internal
 
+  coturn:
+    image: coturn/coturn:4.6-alpine
+    container_name: educareus-coturn
+    restart: unless-stopped
+    profiles:
+      - turn
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --static-auth-secret=${TURN_STATIC_SECRET:-change_me_turn_secret}
+      - --realm=${TURN_REALM:-turn.educareus.local}
+    ports:
+      - '3478:3478/udp'
+      - '3478:3478/tcp'
+      - '5349:5349/tcp'
+      - '49152-49200:49152-49200/udp'
+    volumes:
+      - ./infrastructure/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    networks:
+      - educareus-internal
+
 volumes:
   educareus_postgres_data:
     name: educareus_postgres_data

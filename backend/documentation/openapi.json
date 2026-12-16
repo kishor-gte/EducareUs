@@ -1,6 +1,264 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/calls/ice-servers": {
+      "get": {
+        "operationId": "CallsController_getIceServers_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get STUN and short-lived ephemeral TURN ICE server credentials",
+        "tags": [
+          "Real-Time Calling"
+        ]
+      }
+    },
+    "/api/v1/calls/presence/{peerUserId}": {
+      "get": {
+        "operationId": "CallsController_getPeerPresence_v1",
+        "parameters": [
+          {
+            "name": "peerUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get real-time online/offline status for an authorized peer",
+        "tags": [
+          "Real-Time Calling"
+        ]
+      }
+    },
+    "/api/v1/calls/active": {
+      "get": {
+        "operationId": "CallsController_getActiveCall_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get current active or ringing call state for session recovery",
+        "tags": [
+          "Real-Time Calling"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/packages": {
+      "get": {
+        "operationId": "SubscriptionsController_listPackages_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List active communication subscription packages",
+        "tags": [
+          "Subscriptions & Communication Quota"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/my-quota": {
+      "get": {
+        "operationId": "SubscriptionsController_getMyQuota_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get cumulative free & paid communication quota",
+        "tags": [
+          "Subscriptions & Communication Quota"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/student-quota/{studentUserId}": {
+      "get": {
+        "operationId": "SubscriptionsController_getStudentQuota_v1",
+        "parameters": [
+          {
+            "name": "studentUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get cumulative communication quota for an assigned student",
+        "tags": [
+          "Subscriptions & Communication Quota"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/quota/chat-tick": {
+      "post": {
+        "operationId": "SubscriptionsController_recordChatTick_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatTickDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Record active chat communication time against cumulative quota",
+        "tags": [
+          "Subscriptions & Communication Quota"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/razorpay/order": {
+      "post": {
+        "operationId": "SubscriptionsController_createRazorpayOrder_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRazorpayOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a Razorpay payment order for a subscription package",
+        "tags": [
+          "Subscriptions & Communication Quota"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/razorpay/verify": {
+      "post": {
+        "operationId": "SubscriptionsController_verifyRazorpayPayment_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRazorpayPaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Verify Razorpay payment signature and activate subscription",
+        "tags": [
+          "Subscriptions & Communication Quota"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/subscribe": {
+      "post": {
+        "operationId": "SubscriptionsController_subscribe_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRazorpayOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Activate a subscription package for communication",
+        "tags": [
+          "Subscriptions & Communication Quota"
+        ]
+      }
+    },
     "/api/v1/consent/policies": {
       "get": {
         "operationId": "ConsentController_getPolicies_v1",
@@ -214,6 +472,31 @@
           }
         },
         "summary": "Student login via email+password or mobile+password",
+        "tags": [
+          "Authentication & Sessions"
+        ]
+      }
+    },
+    "/api/v1/auth/counselor/login": {
+      "post": {
+        "operationId": "AuthController_counselorLogin_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounselorLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Counselor authenticated successfully"
+          }
+        },
+        "summary": "Counselor login via email and password",
         "tags": [
           "Authentication & Sessions"
         ]
@@ -872,6 +1155,64 @@
           }
         ],
         "summary": "Calculate pathway-aware student profile completion status",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/counselor": {
+      "get": {
+        "operationId": "StudentsController_getMyCounselor_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Assigned counselor retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get permanently assigned counselor for the authenticated student (assigns one randomly if not yet assigned)",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/messages": {
+      "get": {
+        "operationId": "StudentsController_getMyMessages_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get messages with permanently assigned counselor",
+        "tags": [
+          "Students"
+        ]
+      },
+      "post": {
+        "operationId": "StudentsController_sendMyMessage_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Send a message to permanently assigned counselor",
         "tags": [
           "Students"
         ]
@@ -1900,6 +2241,65 @@
         ]
       }
     },
+    "/api/v1/admin/students/lookups": {
+      "get": {
+        "operationId": "AdminController_getStudentLookups_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get master data lookups for admin student management",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/lookups/locations": {
+      "get": {
+        "operationId": "AdminController_getStudentLocationLookups_v1",
+        "parameters": [
+          {
+            "name": "stateId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "districtId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get district and city lookups filtered by state/district",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
     "/api/v1/admin/students/{id}": {
       "get": {
         "operationId": "AdminController_getStudentDetail_v1",
@@ -1924,6 +2324,70 @@
           }
         ],
         "summary": "View full non-sensitive student account details",
+        "tags": [
+          "Administrator"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_updateStudent_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUpdateStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update student account, user profile, and student profile",
+        "tags": [
+          "Administrator"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminController_deleteStudent_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Permanently delete a student account and all associated records",
         "tags": [
           "Administrator"
         ]
@@ -1956,6 +2420,43 @@
         "tags": [
           "Administrator"
         ]
+      },
+      "post": {
+        "operationId": "AdminController_addStudentEducation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentEducationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add an academic history record for a student",
+        "tags": [
+          "Administrator"
+        ]
       }
     },
     "/api/v1/admin/students/{id}/preferences": {
@@ -1985,6 +2486,70 @@
         "tags": [
           "Administrator"
         ]
+      },
+      "put": {
+        "operationId": "AdminController_upsertStudentPreferences_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertStudentPreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create or update student educational preferences",
+        "tags": [
+          "Administrator"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminController_deleteStudentPreferences_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Reset/delete student educational preferences",
+        "tags": [
+          "Administrator"
+        ]
       }
     },
     "/api/v1/admin/students/{id}/examinations": {
@@ -2011,6 +2576,244 @@
           }
         ],
         "summary": "View student examination records",
+        "tags": [
+          "Administrator"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_addStudentExamination_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentExaminationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add an examination record for a student",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/education/{recordId}": {
+      "patch": {
+        "operationId": "AdminController_updateStudentEducation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentEducationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a student academic history record",
+        "tags": [
+          "Administrator"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminController_deleteStudentEducation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a student academic history record",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/examinations/{recordId}": {
+      "patch": {
+        "operationId": "AdminController_updateStudentExamination_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUpdateStudentExaminationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a student examination record",
+        "tags": [
+          "Administrator"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminController_deleteStudentExamination_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a student examination record",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{id}/sessions/{sessionId}": {
+      "delete": {
+        "operationId": "AdminController_revokeStudentSession_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Revoke a single active session for a student",
         "tags": [
           "Administrator"
         ]
@@ -5391,6 +6194,684 @@
         ]
       }
     },
+    "/api/v1/admin/counselors": {
+      "get": {
+        "operationId": "AdminCounselorsController_listCounselors_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "default": "createdAt",
+              "example": "createdAt",
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "lastLoginAt",
+                "accountStatus"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by full name, normalised email, or E.164 mobile",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_VERIFICATION",
+                "ACTIVE",
+                "SUSPENDED",
+                "DEACTIVATED",
+                "DELETION_PENDING"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List counselors with server-side filtering and pagination",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCounselorsController_createCounselor_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCounselorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new counselor account",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      }
+    },
+    "/api/v1/admin/counselors/{id}": {
+      "patch": {
+        "operationId": "AdminCounselorsController_updateCounselor_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCounselorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update counselor profile and contact details",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminCounselorsController_deleteCounselor_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a counselor account",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      }
+    },
+    "/api/v1/admin/counselors/{id}/reset-password": {
+      "post": {
+        "operationId": "AdminCounselorsController_resetCounselorPassword_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetCounselorPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Reset counselor password by administrator",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      }
+    },
+    "/api/v1/admin/counselors/{id}/suspend": {
+      "post": {
+        "operationId": "AdminCounselorsController_suspendCounselor_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendCounselorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Suspend counselor account and revoke sessions",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      }
+    },
+    "/api/v1/admin/counselors/{id}/reactivate": {
+      "post": {
+        "operationId": "AdminCounselorsController_reactivateCounselor_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounselorActionReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Reactivate a suspended counselor account",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      }
+    },
+    "/api/v1/admin/counselors/{id}/revoke-sessions": {
+      "post": {
+        "operationId": "AdminCounselorsController_revokeCounselorSessions_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounselorActionReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Revoke all active sessions for a counselor",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions": {
+      "get": {
+        "operationId": "AdminSubscriptionsController_listPackages_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all subscription packages",
+        "tags": [
+          "Administrator - Subscriptions"
+        ]
+      },
+      "post": {
+        "operationId": "AdminSubscriptionsController_createPackage_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubscriptionPackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new subscription package",
+        "tags": [
+          "Administrator - Subscriptions"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions/{id}": {
+      "patch": {
+        "operationId": "AdminSubscriptionsController_updatePackage_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubscriptionPackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a subscription package",
+        "tags": [
+          "Administrator - Subscriptions"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminSubscriptionsController_deletePackage_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a subscription package",
+        "tags": [
+          "Administrator - Subscriptions"
+        ]
+      }
+    },
+    "/api/v1/counselor/users": {
+      "get": {
+        "operationId": "CounselorController_listUsers_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by full name, email, or mobile number",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_VERIFICATION",
+                "ACTIVE",
+                "SUSPENDED",
+                "DEACTIVATED",
+                "DELETION_PENDING"
+              ]
+            }
+          },
+          {
+            "name": "roleCode",
+            "required": false,
+            "in": "query",
+            "description": "Filter by role code (e.g. STUDENT, COUNSELOR, ADMIN)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Fetch users assigned/matched to the authenticated counselor (read-only)",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/users/{id}": {
+      "get": {
+        "operationId": "CounselorController_getUserDetail_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Fetch single assigned user details (read-only) for counselor view",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/messages": {
+      "get": {
+        "operationId": "CounselorController_listMessageThreads_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List message threads with assigned students",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/messages/{studentUserId}": {
+      "get": {
+        "operationId": "CounselorController_getStudentMessages_v1",
+        "parameters": [
+          {
+            "name": "studentUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get messages with an assigned student",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      },
+      "post": {
+        "operationId": "CounselorController_sendStudentMessage_v1",
+        "parameters": [
+          {
+            "name": "studentUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCounselorMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Send a message to an assigned student",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
     "/api/v1/admin/ai/status": {
       "get": {
         "operationId": "AiController_getAiStatus_v1",
@@ -8071,6 +9552,18 @@
       }
     },
     "schemas": {
+      "ChatTickDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateRazorpayOrderDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "VerifyRazorpayPaymentDto": {
+        "type": "object",
+        "properties": {}
+      },
       "UpdateConsentDto": {
         "type": "object",
         "properties": {
@@ -8233,6 +9726,27 @@
           }
         },
         "required": [
+          "password"
+        ]
+      },
+      "CounselorLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "counselor@educareus.in"
+          },
+          "password": {
+            "type": "string",
+            "example": "CounselorPass@2026!"
+          },
+          "deviceName": {
+            "type": "string",
+            "example": "EducareUs Web"
+          }
+        },
+        "required": [
+          "email",
           "password"
         ]
       },
@@ -9011,6 +10525,177 @@
           "preferredLanguage": {
             "type": "string",
             "maxLength": 32
+          }
+        }
+      },
+      "AdminUpdateStudentDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "object",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "mobileNumber": {
+            "type": "object",
+            "maxLength": 20,
+            "nullable": true
+          },
+          "accountStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTIVE",
+              "SUSPENDED",
+              "DEACTIVATED",
+              "DELETION_PENDING"
+            ]
+          },
+          "mobileVerified": {
+            "type": "boolean"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "suspensionReason": {
+            "type": "object",
+            "maxLength": 512,
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "dateOfBirth": {
+            "type": "object",
+            "nullable": true
+          },
+          "gender": {
+            "type": "object",
+            "maxLength": 32,
+            "nullable": true
+          },
+          "preferredLanguage": {
+            "type": "object",
+            "maxLength": 32,
+            "nullable": true
+          },
+          "profileImageUrl": {
+            "type": "object",
+            "maxLength": 512,
+            "nullable": true
+          },
+          "countryId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "stateId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "districtId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "cityId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "domicileStateId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "object",
+            "maxLength": 12,
+            "nullable": true
+          },
+          "currentEducationLevelId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "highestQualificationId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "currentStreamId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "AdminUpdateStudentExaminationDto": {
+        "type": "object",
+        "properties": {
+          "examinationId": {
+            "type": "string"
+          },
+          "customExaminationName": {
+            "type": "string"
+          },
+          "examinationCategoryId": {
+            "type": "string"
+          },
+          "examinationSessionId": {
+            "type": "string"
+          },
+          "academicSessionId": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "number"
+          },
+          "score": {
+            "type": "number"
+          },
+          "maxScore": {
+            "type": "number"
+          },
+          "scoreTypeId": {
+            "type": "string"
+          },
+          "percentile": {
+            "type": "number"
+          },
+          "rank": {
+            "type": "number"
+          },
+          "rankTypeId": {
+            "type": "string"
+          },
+          "qualificationStatus": {
+            "type": "string",
+            "enum": [
+              "APPEARED",
+              "QUALIFIED",
+              "NOT_QUALIFIED",
+              "RESULT_AWAITED",
+              "ABSENT"
+            ]
+          },
+          "attemptNumber": {
+            "type": "number"
+          },
+          "examDate": {
+            "type": "string"
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": [
+              "UNVERIFIED",
+              "PENDING_VERIFICATION",
+              "VERIFIED",
+              "DISPUTED",
+              "REJECTED"
+            ]
           }
         }
       },
@@ -10029,6 +11714,187 @@
             "type": "number"
           }
         }
+      },
+      "CreateCounselorDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 160,
+            "example": "Aarav Sharma"
+          },
+          "mobileNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "9876543210"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "aarav.counselor@educareus.in"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "fullName",
+          "mobileNumber",
+          "email",
+          "password"
+        ]
+      },
+      "UpdateCounselorDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "mobileNumber": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 255
+          }
+        }
+      },
+      "ResetCounselorPasswordDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "revokeSessions": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "SuspendCounselorDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CounselorActionReasonDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      },
+      "CreateSubscriptionPackageDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Career Pro Mentorship",
+            "maxLength": 160
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 45,
+            "description": "Session duration in minutes"
+          },
+          "priceInRupees": {
+            "type": "number",
+            "example": 499,
+            "description": "Package price in Indian Rupees"
+          },
+          "descriptionPoints": {
+            "example": [
+              "1-on-1 counselor session",
+              "College shortlist review"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPopular": {
+            "type": "boolean",
+            "default": false
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "name",
+          "durationMinutes",
+          "priceInRupees",
+          "descriptionPoints"
+        ]
+      },
+      "UpdateSubscriptionPackageDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Career Pro Mentorship",
+            "maxLength": 160
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 45,
+            "description": "Session duration in minutes"
+          },
+          "priceInRupees": {
+            "type": "number",
+            "example": 499,
+            "description": "Package price in Indian Rupees"
+          },
+          "descriptionPoints": {
+            "example": [
+              "1-on-1 counselor session",
+              "College shortlist review"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPopular": {
+            "type": "boolean",
+            "default": false
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        }
+      },
+      "SendCounselorMessageDto": {
+        "type": "object",
+        "properties": {}
       },
       "DiscoverSourcesDto": {
         "type": "object",

@@ -1,8 +1,11 @@
 import { Logger as NestLogger } from '@nestjs/common';
+import { type ConfigType } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
+import { redisConfig } from './config';
+import { CorsIoAdapter } from './infrastructure/realtime';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -13,6 +16,11 @@ async function bootstrap(): Promise<void> {
     enableLogger: true,
     exportOpenApiSpec: true,
   });
+
+  const rCfg = app.get<ConfigType<typeof redisConfig>>(redisConfig.KEY);
+  const ioAdapter = new CorsIoAdapter(app, cfg.corsOrigins);
+  await ioAdapter.connectToRedis(rCfg.url);
+  app.useWebSocketAdapter(ioAdapter);
 
   await app.listen(cfg.port);
 

@@ -3,7 +3,7 @@ import type { AccountStatus } from '../../generated/prisma/client';
 export interface AuthenticatedUser {
   userId: string;
   sessionId: string;
-  role: 'STUDENT' | 'ADMIN';
+  role: 'STUDENT' | 'ADMIN' | 'COUNSELOR';
   accountStatus: AccountStatus;
   mobileVerified: boolean;
   emailVerified: boolean;
@@ -15,7 +15,7 @@ export interface AuthenticatedUser {
 export interface JwtAccessPayload {
   sub: string;
   sid: string;
-  role: 'STUDENT' | 'ADMIN';
+  role: 'STUDENT' | 'ADMIN' | 'COUNSELOR';
   mfaVerified?: boolean;
   tokenType: 'access';
   iat?: number;

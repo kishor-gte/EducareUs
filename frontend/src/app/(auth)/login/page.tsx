@@ -11,19 +11,20 @@ import { ApiClientError } from '@/lib/api-client';
 import { useAuth } from '@/providers/auth-provider';
 import { authService } from '@/services/auth.service';
 
-export default function StudentLoginPage() {
+export default function LoginPage() {
   const router = useRouter();
   const { setAuthenticatedSession } = useAuth();
 
-  const [mode, setMode] = useState<'password' | 'otp'>('password');
+  const [roleTab, setRoleTab] = useState<'student' | 'counselor'>('student');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [mobileForOtp, setMobileForOtp] = useState('');
+  const [counselorEmail, setCounselorEmail] = useState('');
+  const [counselorPassword, setCounselorPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unverifiedHint, setUnverifiedHint] = useState(false);
 
-  const handlePasswordLogin = async (e: React.FormEvent) => {
+  const handleStudentLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setUnverifiedHint(false);
@@ -60,28 +61,33 @@ export default function StudentLoginPage() {
     }
   };
 
-  const handleSendLoginOtp = async (e: React.FormEvent) => {
+  const handleCounselorLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const cleaned = mobileForOtp.trim();
-    if (!cleaned) {
-      setError('Enter your registered 10-digit Indian mobile number.');
+    setUnverifiedHint(false);
+
+    const email = counselorEmail.trim();
+    if (!email || !counselorPassword) {
+      setError('Enter your counselor email and password.');
       return;
     }
 
     setLoading(true);
     try {
-      await authService.sendOtp(cleaned, 'login');
-      toast.success('If registered, a login OTP has been sent.');
-      router.push(
-        `/verify-otp?mobile=${encodeURIComponent(cleaned)}&purpose=login`,
-      );
+      const session = await authService.loginCounselor({
+        email,
+        password: counselorPassword,
+        deviceName: 'EducareUs Web',
+      });
+      setAuthenticatedSession(session);
+      toast.success('Signed in to Counselor Dashboard.');
+      router.push('/counselor/dashboard');
     } catch (err) {
-      setError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'Unable to send OTP right now.',
-      );
+      if (err instanceof ApiClientError) {
+        setError(err.message);
+      } else {
+        setError('Unable to sign in. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -91,43 +97,46 @@ export default function StudentLoginPage() {
     <Card className="w-full max-w-md p-6">
       <div className="mb-5">
         <h1 className="text-xl font-semibold text-[var(--color-text)]">
-          Student Sign In
+          {roleTab === 'student' ? 'Student Sign In' : 'Counselor Sign In'}
         </h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Access your EducareUs student profile, academic history, and
-          preferences.
+          {roleTab === 'student'
+            ? 'Access your EducareUs student profile, academic history, and preferences.'
+            : 'Sign in with your counselor email and password to access your counselor dashboard.'}
         </p>
       </div>
 
-      {/* Mode Switcher */}
+      {/* Role Switcher */}
       <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--color-surface-secondary)] rounded-md mb-5">
         <button
           type="button"
           onClick={() => {
-            setMode('password');
+            setRoleTab('student');
             setError(null);
+            setUnverifiedHint(false);
           }}
           className={`h-8 text-xs font-medium rounded transition-colors cursor-pointer ${
-            mode === 'password'
+            roleTab === 'student'
               ? 'bg-white text-[var(--color-text)] shadow-xs'
               : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
           }`}
         >
-          Email / Password
+          Student Login
         </button>
         <button
           type="button"
           onClick={() => {
-            setMode('otp');
+            setRoleTab('counselor');
             setError(null);
+            setUnverifiedHint(false);
           }}
           className={`h-8 text-xs font-medium rounded transition-colors cursor-pointer ${
-            mode === 'otp'
+            roleTab === 'counselor'
               ? 'bg-white text-[var(--color-text)] shadow-xs'
               : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
           }`}
         >
-          Mobile OTP
+          Counselor Login
         </button>
       </div>
 
@@ -148,8 +157,8 @@ export default function StudentLoginPage() {
         </div>
       )}
 
-      {mode === 'password' ? (
-        <form onSubmit={handlePasswordLogin} className="space-y-4">
+      {roleTab === 'student' ? (
+        <form onSubmit={handleStudentLogin} className="space-y-4">
           <Input
             label="Email or Mobile Number"
             placeholder="student@example.com or 9876543210"
@@ -180,16 +189,26 @@ export default function StudentLoginPage() {
           </Button>
         </form>
       ) : (
-        <form onSubmit={handleSendLoginOtp} className="space-y-4">
+        <form onSubmit={handleCounselorLogin} className="space-y-4">
           <Input
-            label="Registered Indian Mobile Number"
-            placeholder="e.g. 9876543210"
-            value={mobileForOtp}
-            onChange={(e) => setMobileForOtp(e.target.value)}
-            inputMode="tel"
+            label="Counselor Email"
+            type="email"
+            placeholder="counselor@educareus.in"
+            value={counselorEmail}
+            onChange={(e) => setCounselorEmail(e.target.value)}
+            autoComplete="email"
           />
+
+          <PasswordInput
+            label="Password"
+            placeholder="Enter your password"
+            value={counselorPassword}
+            onChange={(e) => setCounselorPassword(e.target.value)}
+            autoComplete="current-password"
+          />
+
           <Button type="submit" size="lg" loading={loading} className="w-full">
-            Send Login OTP
+            Sign In as Counselor
           </Button>
         </form>
       )}

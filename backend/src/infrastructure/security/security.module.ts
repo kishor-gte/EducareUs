@@ -3,10 +3,11 @@ import { type ConfigType } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import type { StringValue } from 'ms';
 import { appConfig } from '../../config/app.config';
 import { authConfig } from '../../config/auth.config';
+import { AppThrottlerGuard } from './app-throttler.guard';
 import { CryptoService } from './crypto.service';
 import { PasswordService } from './password.service';
 import { TotpService } from './totp.service';
@@ -47,7 +48,7 @@ import { TotpService } from './totp.service';
     TotpService,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: AppThrottlerGuard,
     },
   ],
   exports: [

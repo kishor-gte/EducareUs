@@ -1,4 +1,4 @@
-export type UserRole = 'STUDENT' | 'ADMIN';
+export type UserRole = 'STUDENT' | 'ADMIN' | 'COUNSELOR';
 
 export type AccountStatus =
   | 'PENDING_VERIFICATION'

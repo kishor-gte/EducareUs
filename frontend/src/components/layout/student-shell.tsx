@@ -112,7 +112,7 @@ export function StudentShell({
   const renderNav = (isMobile = false) => (
     <nav
       aria-label="Student navigation"
-      className="flex-1 overflow-y-auto py-4 px-3 space-y-5"
+      className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-4 px-3 space-y-5"
     >
       {groups.map((group) => (
         <div key={group.title}>
@@ -171,15 +171,15 @@ export function StudentShell({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC]">
+    <div className="h-screen overflow-hidden flex bg-[#F8FAFC]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col bg-white border-r border-slate-200/90 shrink-0 transition-[width] duration-200 ${
+        className={`hidden lg:flex h-full overflow-hidden flex-col bg-white border-r border-slate-200/90 shrink-0 transition-[width] duration-200 ${
           collapsed ? 'w-[76px]' : 'w-[260px]'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 px-4 border-b border-slate-200/80 flex items-center justify-between gap-2">
+        <div className="h-16 shrink-0 px-4 border-b border-slate-200/80 flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2.5 min-w-0">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
               <GraduationCap className="h-5 w-5" />
@@ -212,7 +212,7 @@ export function StudentShell({
         {renderNav(false)}
 
         {/* Sidebar Footer */}
-        <div className="p-3 pb-4 border-t border-slate-200/80 bg-slate-50/50 space-y-2">
+        <div className="shrink-0 p-3 pb-4 border-t border-slate-200/80 bg-slate-50/50 space-y-2">
           {!collapsed && (
             <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-white border border-slate-200/80">
               <div className="h-8 w-8 rounded-full overflow-hidden bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
@@ -305,8 +305,8 @@ export function StudentShell({
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
+        <header className="shrink-0 z-30 h-16 bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -415,7 +415,9 @@ export function StudentShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">{children}</main>
+        <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 min-w-0">
+          {children}
+        </main>
       </div>
     </div>
   );

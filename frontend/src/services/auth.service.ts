@@ -88,6 +88,19 @@ export const authService = {
     return data;
   },
 
+  async loginCounselor(payload: {
+    email: string;
+    password: string;
+    deviceName?: string;
+  }): Promise<AuthSessionResponse> {
+    const data = await apiData<AuthSessionResponse>('/auth/counselor/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    setAccessToken(data.accessToken);
+    return data;
+  },
+
   async loginStudentOtp(payload: {
     mobileNumber: string;
     otp: string;

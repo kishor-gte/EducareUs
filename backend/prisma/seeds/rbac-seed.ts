@@ -18,6 +18,13 @@ export const SYSTEM_ROLES = [
       'Platform administrator with user, security, audit, and governance permissions',
     isSystemRole: true,
   },
+  {
+    code: 'COUNSELOR',
+    name: 'Counselor',
+    description:
+      'Platform counselor who guides students on academic pathways, admissions, and examinations',
+    isSystemRole: true,
+  },
 ] as const;
 
 export const PERMISSION_DEFINITIONS = [
@@ -335,6 +342,7 @@ export async function seedRbacAndConsents(
 
   const studentRoleId = roleMap.get('STUDENT')!;
   const adminRoleId = roleMap.get('ADMIN')!;
+  const counselorRoleId = roleMap.get('COUNSELOR')!;
 
   const syncRolePermissions = async (
     roleId: string,
@@ -372,6 +380,12 @@ export async function seedRbacAndConsents(
     adminRoleId,
     ADMIN_PERMISSION_CODES,
   );
+  await syncRolePermissions(counselorRoleId, [
+    'profile.read_own',
+    'profile.update_own',
+    'sessions.read_own',
+    'sessions.revoke_own',
+  ]);
 
   for (const policy of CONSENT_POLICY_SEEDS) {
     await prisma.consentPolicyVersion.upsert({

@@ -2869,12 +2869,104 @@ model User {
   consents              UserConsent[]
   deletionRequests      AccountDeletionRequest[]
   actorAuditLogs        AuditLog[]               @relation("AuditActor")
+  counselorAssignment   CounselorAssignment?     @relation("StudentCounselorAssignment")
+  assignedStudents      CounselorAssignment[]    @relation("CounselorAssignedStudents")
+  sentCounselorMessages CounselorMessage[]       @relation("SentCounselorMessages")
+  initiatedCalls        CallSession[]            @relation("CallSessionCaller")
+  receivedCalls         CallSession[]            @relation("CallSessionReceiver")
+  endedCalls            CallSession[]            @relation("CallSessionEndedBy")
+  studentSubscriptions  StudentSubscription[]
 
   @@index([accountStatus, roleId])
   @@index([createdAt])
   @@index([mobileVerifiedAt])
   @@index([emailVerifiedAt])
   @@map("users")
+}
+
+model CounselorAssignment {
+  id               String    @id @default(uuid()) @db.Uuid
+  studentUserId    String    @unique @map("student_user_id") @db.Uuid
+  counselorUserId  String    @map("counselor_user_id") @db.Uuid
+  assignedAt       DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  freeQuotaSeconds Int       @default(300) @map("free_quota_seconds")
+  freeUsedSeconds  Int       @default(0) @map("free_used_seconds")
+  paidQuotaSeconds Int       @default(0) @map("paid_quota_seconds")
+  paidUsedSeconds  Int       @default(0) @map("paid_used_seconds")
+  lastChatTickAt   DateTime? @map("last_chat_tick_at") @db.Timestamptz(6)
+
+  student      User               @relation("StudentCounselorAssignment", fields: [studentUserId], references: [id], onDelete: Cascade)
+  counselor    User               @relation("CounselorAssignedStudents", fields: [counselorUserId], references: [id], onDelete: Cascade)
+  messages     CounselorMessage[]
+  callSessions CallSession[]
+
+  @@index([counselorUserId])
+  @@map("counselor_assignments")
+}
+
+model CounselorMessage {
+  id           String   @id @default(uuid()) @db.Uuid
+  assignmentId String   @map("assignment_id") @db.Uuid
+  senderUserId String   @map("sender_user_id") @db.Uuid
+  body         String   @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  assignment CounselorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  sender     User                @relation("SentCounselorMessages", fields: [senderUserId], references: [id], onDelete: Cascade)
+
+  @@index([assignmentId, createdAt])
+  @@map("counselor_messages")
+}
+
+enum CallType {
+  VOICE
+  VIDEO
+}
+
+enum CallStatus {
+  INITIATED
+  RINGING
+  ACCEPTED
+  CONNECTING
+  CONNECTED
+  RECONNECTING
+  DECLINED
+  CANCELLED
+  MISSED
+  ENDED
+  FAILED
+  DISCONNECTED
+}
+
+model CallSession {
+  id                String     @id @default(uuid()) @db.Uuid
+  assignmentId      String     @map("assignment_id") @db.Uuid
+  callerUserId    String     @map("caller_user_id") @db.Uuid
+  receiverUserId  String     @map("receiver_user_id") @db.Uuid
+  callType          CallType   @map("call_type")
+  status            CallStatus @default(INITIATED)
+  initiatedAt       DateTime   @default(now()) @map("initiated_at") @db.Timestamptz(6)
+  ringingAt         DateTime?  @map("ringing_at") @db.Timestamptz(6)
+  ringExpiresAt     DateTime?  @map("ring_expires_at") @db.Timestamptz(6)
+  acceptedAt        DateTime?  @map("accepted_at") @db.Timestamptz(6)
+  connectedAt       DateTime?  @map("connected_at") @db.Timestamptz(6)
+  endedAt           DateTime?  @map("ended_at") @db.Timestamptz(6)
+  durationSeconds   Int        @default(0) @map("duration_seconds")
+  endedByUserId     String?    @map("ended_by_user_id") @db.Uuid
+  terminationReason String?    @map("termination_reason") @db.VarChar(64)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  assignment CounselorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  caller     User                @relation("CallSessionCaller", fields: [callerUserId], references: [id], onDelete: Cascade)
+  receiver   User                @relation("CallSessionReceiver", fields: [receiverUserId], references: [id], onDelete: Cascade)
+  endedBy    User?               @relation("CallSessionEndedBy", fields: [endedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([assignmentId, initiatedAt])
+  @@index([callerUserId, status])
+  @@index([receiverUserId, status])
+  @@index([status, ringExpiresAt])
+  @@map("call_sessions")
 }
 
 model UserProfile {
@@ -3710,4 +3802,47 @@ model InstitutionDuplicateGroup {
   @@unique([primaryInstitutionId, duplicateInstitutionId])
   @@index([status])
   @@map("institution_duplicate_groups")
+}
+
+model SubscriptionPackage {
+  id                String   @id @default(uuid()) @db.Uuid
+  name              String   @db.VarChar(160)
+  durationMinutes   Int      @map("duration_minutes")
+  priceInRupees     Int      @map("price_in_rupees")
+  descriptionPoints String[] @default([]) @map("description_points")
+  isPopular         Boolean  @default(false) @map("is_popular")
+  isActive          Boolean  @default(true) @map("is_active")
+  sortOrder            Int                   @default(0) @map("sort_order")
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  studentSubscriptions StudentSubscription[]
+
+  @@index([isActive, isPopular])
+  @@map("subscription_packages")
+}
+
+enum StudentSubscriptionStatus {
+  ACTIVE
+  EXHAUSTED
+  CANCELLED
+}
+
+model StudentSubscription {
+  id                String                    @id @default(uuid()) @db.Uuid
+  studentUserId     String                    @map("student_user_id") @db.Uuid
+  packageId         String                    @map("package_id") @db.Uuid
+  packageName       String                    @map("package_name") @db.VarChar(160)
+  grantedSeconds    Int                       @map("granted_seconds")
+  priceInRupees     Int                       @map("price_in_rupees")
+  razorpayOrderId   String?                   @unique @map("razorpay_order_id") @db.VarChar(80)
+  razorpayPaymentId String?                   @unique @map("razorpay_payment_id") @db.VarChar(80)
+  razorpaySignature String?                   @map("razorpay_signature") @db.VarChar(160)
+  status            StudentSubscriptionStatus @default(ACTIVE)
+  purchasedAt       DateTime                  @default(now()) @map("purchased_at") @db.Timestamptz(6)
+
+  student User                @relation(fields: [studentUserId], references: [id], onDelete: Cascade)
+  package SubscriptionPackage @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  @@index([studentUserId, purchasedAt])
+  @@map("student_subscriptions")
 }

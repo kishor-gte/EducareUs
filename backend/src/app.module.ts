@@ -19,6 +19,7 @@ import {
   authConfig,
   databaseConfig,
   redisConfig,
+  rtcConfig,
   validateEnv,
 } from './config';
 import {
@@ -26,6 +27,7 @@ import {
   LoggingModule,
   MailModule,
   QueuesModule,
+  RealtimeModule,
   RedisModule,
   SecurityModule,
   SmsModule,
@@ -35,6 +37,7 @@ import { AiModule } from './modules/ai/ai.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ConsentModule } from './modules/consent/consent.module';
+import { CounselorModule } from './modules/counselor/counselor.module';
 import { HealthModule } from './modules/health/health.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { RolesModule } from './modules/roles/roles.module';
@@ -53,12 +56,20 @@ import { VerificationModule } from './modules/verification/verification.module';
       envFilePath:
         process.env.NODE_ENV === 'test' ? ['.env.test', '.env'] : ['.env'],
       validate: validateEnv,
-      load: [aiConfig, appConfig, databaseConfig, redisConfig, authConfig],
+      load: [
+        aiConfig,
+        appConfig,
+        databaseConfig,
+        redisConfig,
+        authConfig,
+        rtcConfig,
+      ],
     }),
     LoggingModule,
     DatabaseModule,
     RedisModule,
     QueuesModule,
+    RealtimeModule,
     SecurityModule,
     SmsModule,
     MailModule,
@@ -73,6 +84,7 @@ import { VerificationModule } from './modules/verification/verification.module';
     PublicDiscoveryModule,
     StudentsModule,
     AdminModule,
+    CounselorModule,
     AiModule,
     HealthModule,
   ],

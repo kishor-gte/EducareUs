@@ -88,6 +88,38 @@ export class StudentsController {
     return this.studentsService.getMyProfileCompletion(user.userId);
   }
 
+  @Get('counselor')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({
+    summary:
+      'Get permanently assigned counselor for the authenticated student (assigns one randomly if not yet assigned)',
+  })
+  @ApiOkResponse({ description: 'Assigned counselor retrieved' })
+  async getMyCounselor(@CurrentUser() user: AuthenticatedUser) {
+    return this.studentsService.getOrAssignCounselor(user.userId);
+  }
+
+  @Get('messages')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({
+    summary: 'Get messages with permanently assigned counselor',
+  })
+  async getMyMessages(@CurrentUser() user: AuthenticatedUser) {
+    return this.studentsService.getMyMessages(user.userId);
+  }
+
+  @Post('messages')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({
+    summary: 'Send a message to permanently assigned counselor',
+  })
+  async sendMyMessage(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() payload: { body: string },
+  ) {
+    return this.studentsService.sendMyMessage(user.userId, payload?.body ?? '');
+  }
+
   @Get('education')
   @RequirePermissions('students.education.manage_own')
   @ApiOperation({

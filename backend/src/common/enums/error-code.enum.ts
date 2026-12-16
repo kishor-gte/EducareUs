@@ -39,6 +39,7 @@ export enum ErrorCode {
   ROLE_PROTECTED = 'ROLE_PROTECTED',
   LAST_ADMIN_PROTECTED = 'LAST_ADMIN_PROTECTED',
   PROVIDER_UNAVAILABLE = 'PROVIDER_UNAVAILABLE',
+  QUOTA_EXCEEDED = 'QUOTA_EXCEEDED',
 }
 
 export enum SortOrder {
@@ -49,6 +50,7 @@ export enum SortOrder {
 export enum UserRoleCode {
   STUDENT = 'STUDENT',
   ADMIN = 'ADMIN',
+  COUNSELOR = 'COUNSELOR',
 }
 
 export enum OtpPurpose {

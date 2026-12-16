@@ -1,3 +1,4 @@
+export * from './app-throttler.guard';
 export * from './cookie.util';
 export * from './crypto.service';
 export * from './password.service';
