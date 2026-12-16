@@ -1,6 +1,25 @@
 -- CreateEnum
 CREATE TYPE "StudentSubscriptionStatus" AS ENUM ('ACTIVE', 'EXHAUSTED', 'CANCELLED');
 
+-- CreateTable
+CREATE TABLE "subscription_packages" (
+    "id" UUID NOT NULL,
+    "name" VARCHAR(160) NOT NULL,
+    "duration_minutes" INTEGER NOT NULL,
+    "price_in_rupees" INTEGER NOT NULL,
+    "description_points" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "is_popular" BOOLEAN NOT NULL DEFAULT false,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "sort_order" INTEGER NOT NULL DEFAULT 0,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "subscription_packages_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "subscription_packages_is_active_is_popular_idx" ON "subscription_packages"("is_active", "is_popular");
+
 -- AlterTable
 ALTER TABLE "counselor_assignments"
 ADD COLUMN "free_quota_seconds" INTEGER NOT NULL DEFAULT 300,
