@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Award,
   Bookmark,
@@ -13,6 +14,7 @@ import {
   GitCompare,
   LayoutDashboard,
   MessageSquare,
+  Package,
   Shield,
   User,
 } from 'lucide-react';
@@ -21,7 +23,9 @@ import {
   type StudentNavGroup,
 } from '@/components/layout/student-shell';
 import { Skeleton } from '@/components/ui/states';
+import { useMessageSocket } from '@/hooks/use-message-socket';
 import { useAuth } from '@/providers/auth-provider';
+import { studentService } from '@/services/student.service';
 
 const STUDENT_NAV: StudentNavGroup[] = [
   {
@@ -39,6 +43,7 @@ const STUDENT_NAV: StudentNavGroup[] = [
     items: [
       { label: 'My Profile', href: '/student/profile', icon: User },
       { label: 'Messages', href: '/student/messages', icon: MessageSquare },
+      { label: 'Packages', href: '/student/packages', icon: Package },
       { label: 'My Shortlist', href: '/student/shortlist', icon: Bookmark },
     ],
   },
@@ -108,7 +113,38 @@ export default function StudentLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { user, isLoading } = useAuth();
+
+  const unreadQuery = useQuery({
+    queryKey: ['student-unread-messages-count'],
+    queryFn: () => studentService.getMyUnreadMessagesCount(),
+    enabled: Boolean(user && user.role === 'STUDENT'),
+    refetchInterval: 30000,
+  });
+
+  useMessageSocket(
+    () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['student-unread-messages-count'],
+      });
+    },
+    () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['student-unread-messages-count'],
+      });
+    },
+  );
+
+  const navGroups = useMemo(() => {
+    const unread = unreadQuery.data?.unreadCount ?? 0;
+    return STUDENT_NAV.map((group) => ({
+      ...group,
+      items: group.items.map((item) =>
+        item.href === '/student/messages' ? { ...item, badge: unread } : item,
+      ),
+    }));
+  }, [unreadQuery.data?.unreadCount]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -130,5 +166,5 @@ export default function StudentLayout({
     );
   }
 
-  return <StudentShell groups={STUDENT_NAV}>{children}</StudentShell>;
+  return <StudentShell groups={navGroups}>{children}</StudentShell>;
 }

@@ -13,6 +13,7 @@ import { AdminImportsController } from './admin-imports.controller';
 import { AdminImportsService } from './admin-imports.service';
 import { AdminInstitutionsController } from './admin-institutions.controller';
 import { AdminInstitutionsService } from './admin-institutions.service';
+import { AdminMessagesController } from './admin-messages.controller';
 import { AdminSubscriptionsController } from './admin-subscriptions.controller';
 import { AdminSubscriptionsService } from './admin-subscriptions.service';
 import { AdminService } from './admin.service';
@@ -28,6 +29,7 @@ import { AdminService } from './admin.service';
     AdminImportsController,
     AdminCounselorsController,
     AdminSubscriptionsController,
+    AdminMessagesController,
   ],
   providers: [
     AdminService,

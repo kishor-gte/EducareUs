@@ -116,6 +116,7 @@ export default function CounselorDashboardPage() {
           <div className="flex justify-end">
             <Button
               variant="outline"
+              className="w-full md:w-auto"
               onClick={() => void usersQuery.refetch()}
               loading={usersQuery.isFetching}
             >
@@ -149,8 +150,82 @@ export default function CounselorDashboardPage() {
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <>
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-[var(--color-border)]">
+              {rows.map((item) => (
+                <div key={item.userId} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[var(--color-text)] truncate">
+                        {item.fullName || 'Unnamed User'}
+                      </p>
+                      <p className="text-xs text-[var(--color-text-muted)] font-mono">
+                        {item.userId.slice(0, 8)}...
+                      </p>
+                    </div>
+                    <Badge
+                      variant={
+                        item.accountStatus === 'ACTIVE'
+                          ? 'success'
+                          : item.accountStatus === 'SUSPENDED'
+                            ? 'error'
+                            : 'warning'
+                      }
+                    >
+                      {item.accountStatus}
+                    </Badge>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-1 text-xs text-[var(--color-text-secondary)]">
+                    <p className="truncate">
+                      <span className="font-medium text-[var(--color-text)]">
+                        Email:
+                      </span>{' '}
+                      {item.email || '—'}
+                    </p>
+                    <p>
+                      <span className="font-medium text-[var(--color-text)]">
+                        Phone:
+                      </span>{' '}
+                      {item.mobileNumber || '—'}
+                    </p>
+                    <p>
+                      <span className="font-medium text-[var(--color-text)]">
+                        Academic / State:
+                      </span>{' '}
+                      {[item.currentEducationLevel?.name, item.state?.name]
+                        .filter(Boolean)
+                        .join(' • ') || '—'}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <Link
+                      href={`/counselor/messages?studentId=${item.userId}`}
+                      aria-label={`Message ${item.fullName || 'student'}`}
+                      className="flex-1 inline-flex items-center justify-center h-9 px-3 rounded-md border border-[var(--color-border-strong)] bg-white text-xs font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)] transition-colors"
+                    >
+                      <MessageSquare className="h-3.5 w-3.5 mr-1.5 text-[var(--color-primary)]" />
+                      Message
+                    </Link>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 h-9"
+                      onClick={() => setSelectedUserId(item.userId)}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      View
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
               <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-xs uppercase border-b border-[var(--color-border)]">
                 <tr>
                   <th className="text-left px-4 py-3 font-semibold">User</th>
@@ -232,10 +307,11 @@ export default function CounselorDashboardPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {meta && meta.totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-3 border-t border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
             <span>
               Page {meta.page} of {meta.totalPages} ({meta.total} total)
             </span>
@@ -280,7 +356,7 @@ export default function CounselorDashboardPage() {
           />
         ) : (
           <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-3 p-3 rounded-md bg-[var(--color-surface-secondary)]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-md bg-[var(--color-surface-secondary)]">
               <div>
                 <p className="text-xs text-[var(--color-text-muted)]">Name</p>
                 <p className="font-medium text-[var(--color-text)]">

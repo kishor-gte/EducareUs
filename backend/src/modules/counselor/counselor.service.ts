@@ -1,4 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   createPaginatedResult,
   ErrorCode,
@@ -8,6 +10,10 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { CommunicationQuotaService } from '../../infrastructure/realtime/communication-quota.service';
+import {
+  CounselorMessagingService,
+  MESSAGE_RECORD_SELECT,
+} from '../../infrastructure/realtime/counselor-messaging.service';
 import { MessagesGateway } from '../../infrastructure/realtime/messages.gateway';
 import type { CounselorListUsersQueryDto } from './counselor.dto';
 
@@ -34,6 +40,7 @@ export class CounselorService {
     private readonly prisma: PrismaService,
     private readonly messagesGateway: MessagesGateway,
     private readonly quotaService: CommunicationQuotaService,
+    private readonly counselorMessaging: CounselorMessagingService,
   ) {}
 
   async listUsers(
@@ -271,6 +278,30 @@ export class CounselorService {
     };
   }
 
+  private hasStudentPhotoOnDisk(studentUserId: string): boolean {
+    const dir = join(process.cwd(), 'uploads', 'students', studentUserId);
+    return ['jpg', 'png', 'webp'].some((ext) =>
+      existsSync(join(dir, `avatar.${ext}`)),
+    );
+  }
+
+  private resolveStudentPhotoForCounselor(
+    studentUserId: string,
+    rawUrl: string | null | undefined,
+  ): string | null {
+    if (!rawUrl) {
+      return this.hasStudentPhotoOnDisk(studentUserId)
+        ? `/api/v1/counselor/users/${studentUserId}/photo`
+        : null;
+    }
+    if (rawUrl.includes('/students/me/profile-photo')) {
+      const qIdx = rawUrl.indexOf('?');
+      const query = qIdx >= 0 ? rawUrl.slice(qIdx) : '';
+      return `/api/v1/counselor/users/${studentUserId}/photo${query}`;
+    }
+    return rawUrl;
+  }
+
   async listMessageThreads(counselorUserId: string) {
     const assignments = await this.prisma.counselorAssignment.findMany({
       where: {
@@ -290,33 +321,82 @@ export class CounselorService {
           },
         },
         messages: {
+          where: { deletedForCounselor: false },
           orderBy: { createdAt: 'desc' },
           take: 1,
           select: {
             body: true,
+            attachmentName: true,
+            deletedForEveryoneAt: true,
             createdAt: true,
           },
         },
       },
     });
 
-    const onlineStatuses: boolean[] = await Promise.all(
-      assignments.map((a) =>
-        this.messagesGateway.isParticipantOnline(a.student.id),
+    const assignmentIds = assignments.map((a) => a.id);
+    const [onlineStatuses, unreadRows] = await Promise.all([
+      Promise.all(
+        assignments.map((a) =>
+          this.messagesGateway.isParticipantOnline(a.student.id),
+        ),
       ),
-    );
+      assignmentIds.length > 0
+        ? this.prisma.counselorMessage.groupBy({
+            by: ['assignmentId'],
+            where: {
+              assignmentId: { in: assignmentIds },
+              senderUserId: { not: counselorUserId },
+              readAt: null,
+              deletedForCounselor: false,
+              deletedForEveryoneAt: null,
+            },
+            _count: { _all: true },
+          })
+        : Promise.resolve([]),
+    ]);
 
-    return assignments.map((a, idx) => ({
-      studentUserId: a.student.id,
-      fullName: a.student.userProfile?.fullName ?? 'Student',
-      profileImageUrl: a.student.userProfile?.profileImageUrl ?? null,
-      email: a.student.email,
-      mobileNumber: a.student.mobileNumber,
-      isOnline: onlineStatuses[idx] ?? false,
-      assignedAt: a.assignedAt,
-      lastMessage: a.messages[0]?.body ?? null,
-      lastMessageAt: a.messages[0]?.createdAt ?? null,
-    }));
+    const unreadByAssignment = new Map<string, number>();
+    for (const row of unreadRows) {
+      unreadByAssignment.set(row.assignmentId, row._count._all);
+    }
+
+    const threads = assignments.map((a, idx) => {
+      const latest = a.messages[0];
+      const lastMessage = latest
+        ? latest.deletedForEveryoneAt
+          ? 'This message was deleted'
+          : latest.body ||
+            (latest.attachmentName
+              ? `Attachment: ${latest.attachmentName}`
+              : null)
+        : null;
+
+      return {
+        studentUserId: a.student.id,
+        fullName: a.student.userProfile?.fullName ?? 'Student',
+        profileImageUrl: this.resolveStudentPhotoForCounselor(
+          a.student.id,
+          a.student.userProfile?.profileImageUrl,
+        ),
+        email: a.student.email,
+        mobileNumber: a.student.mobileNumber,
+        isOnline: onlineStatuses[idx] ?? false,
+        assignedAt: a.assignedAt,
+        lastMessage,
+        lastMessageAt: latest?.createdAt ?? null,
+        unreadCount: unreadByAssignment.get(a.id) ?? 0,
+      };
+    });
+
+    // WhatsApp-style ordering: most recently messaged threads at the top
+    threads.sort((a, b) => {
+      const aTime = (a.lastMessageAt ?? a.assignedAt).getTime();
+      const bTime = (b.lastMessageAt ?? b.assignedAt).getTime();
+      return bTime - aTime;
+    });
+
+    return threads;
   }
 
   async getStudentMessages(counselorUserId: string, studentUserId: string) {
@@ -337,13 +417,9 @@ export class CounselorService {
           },
         },
         messages: {
+          where: { deletedForCounselor: false },
           orderBy: { createdAt: 'asc' },
-          select: {
-            id: true,
-            senderUserId: true,
-            body: true,
-            createdAt: true,
-          },
+          select: MESSAGE_RECORD_SELECT,
         },
         callSessions: {
           orderBy: { initiatedAt: 'asc' },
@@ -373,6 +449,14 @@ export class CounselorService {
     const [isOnline, quota] = await Promise.all([
       this.messagesGateway.isParticipantOnline(assignment.student.id),
       this.quotaService.getQuotaByAssignmentId(assignment.id),
+      this.prisma.counselorMessage.updateMany({
+        where: {
+          assignmentId: assignment.id,
+          senderUserId: assignment.student.id,
+          readAt: null,
+        },
+        data: { readAt: new Date() },
+      }),
     ]);
 
     return {
@@ -380,19 +464,17 @@ export class CounselorService {
       student: {
         studentUserId: assignment.student.id,
         fullName: assignment.student.userProfile?.fullName ?? 'Student',
-        profileImageUrl:
-          assignment.student.userProfile?.profileImageUrl ?? null,
+        profileImageUrl: this.resolveStudentPhotoForCounselor(
+          assignment.student.id,
+          assignment.student.userProfile?.profileImageUrl,
+        ),
         email: assignment.student.email,
         mobileNumber: assignment.student.mobileNumber,
         isOnline,
       },
-      messages: assignment.messages.map((m) => ({
-        id: m.id,
-        senderUserId: m.senderUserId,
-        isMine: m.senderUserId === counselorUserId,
-        body: m.body,
-        createdAt: m.createdAt,
-      })),
+      messages: assignment.messages.map((m) =>
+        this.counselorMessaging.toMessageDto(m, counselorUserId),
+      ),
       callSessions: assignment.callSessions.map((c) => ({
         id: c.id,
         callerUserId: c.callerUserId,
@@ -413,10 +495,15 @@ export class CounselorService {
     counselorUserId: string,
     studentUserId: string,
     bodyText: string,
+    options?: {
+      replyToMessageId?: string;
+      file?: Express.Multer.File;
+    },
   ) {
     const body = bodyText.trim();
-    if (!body) {
-      throw new AppException('Message cannot be empty', {
+    const file = options?.file;
+    if (!body && !file) {
+      throw new AppException('Message or attachment cannot be empty', {
         statusCode: HttpStatus.BAD_REQUEST,
         code: ErrorCode.VALIDATION_ERROR,
       });
@@ -449,34 +536,185 @@ export class CounselorService {
       );
     }
 
+    const replyToMessageId = await this.counselorMessaging.validateReplyTarget(
+      assignment.id,
+      options?.replyToMessageId,
+    );
+
     const created = await this.prisma.counselorMessage.create({
       data: {
         assignmentId: assignment.id,
         senderUserId: counselorUserId,
         body,
+        replyToMessageId,
+        ...(file
+          ? {
+              attachmentName: file.originalname || 'attachment',
+              attachmentMimeType: file.mimetype || 'application/octet-stream',
+              attachmentSizeBytes: BigInt(file.size ?? 0),
+              attachmentStorageKey: file.filename,
+            }
+          : {}),
       },
-      select: {
-        id: true,
-        senderUserId: true,
-        body: true,
-        createdAt: true,
-      },
+      select: MESSAGE_RECORD_SELECT,
     });
+
+    const dto = this.counselorMessaging.toMessageDto(created, counselorUserId);
 
     this.messagesGateway.emitNewMessage(studentUserId, {
-      id: created.id,
-      senderUserId: created.senderUserId,
-      body: created.body,
-      createdAt: created.createdAt,
+      id: dto.id,
+      senderUserId: dto.senderUserId,
+      body: dto.body,
+      createdAt: dto.createdAt,
       studentUserId,
+      replyTo: dto.replyTo,
+      attachment: dto.attachment,
+      isDeletedForEveryone: dto.isDeletedForEveryone,
     });
 
-    return {
-      id: created.id,
-      senderUserId: created.senderUserId,
-      isMine: true,
-      body: created.body,
-      createdAt: created.createdAt,
+    return dto;
+  }
+
+  async deleteStudentMessage(
+    counselorUserId: string,
+    studentUserId: string,
+    messageId: string,
+    scope: 'me' | 'everyone',
+  ) {
+    const assignment = await this.prisma.counselorAssignment.findFirst({
+      where: {
+        counselorUserId,
+        studentUserId,
+        student: { deletedAt: null },
+      },
+      select: { id: true },
+    });
+
+    if (!assignment) {
+      throw new AppException('Assigned student not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    return this.counselorMessaging.deleteMessage({
+      assignmentId: assignment.id,
+      messageId,
+      requesterUserId: counselorUserId,
+      requesterRole: 'COUNSELOR',
+      scope,
+      studentUserId,
+      counselorUserId,
+    });
+  }
+
+  async getStudentMessageAttachment(
+    counselorUserId: string,
+    studentUserId: string,
+    messageId: string,
+  ) {
+    const assignment = await this.prisma.counselorAssignment.findFirst({
+      where: {
+        counselorUserId,
+        studentUserId,
+        student: { deletedAt: null },
+      },
+      select: { id: true },
+    });
+
+    if (!assignment) {
+      throw new AppException('Assigned student not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    return this.counselorMessaging.getAttachmentFile({
+      assignmentId: assignment.id,
+      messageId,
+      requesterRole: 'COUNSELOR',
+    });
+  }
+
+  async markStudentMessagesRead(
+    counselorUserId: string,
+    studentUserId: string,
+  ) {
+    const assignment = await this.prisma.counselorAssignment.findFirst({
+      where: {
+        counselorUserId,
+        studentUserId,
+        student: { deletedAt: null },
+      },
+      select: { id: true },
+    });
+
+    if (!assignment) {
+      return { marked: 0 };
+    }
+
+    const res = await this.prisma.counselorMessage.updateMany({
+      where: {
+        assignmentId: assignment.id,
+        senderUserId: studentUserId,
+        readAt: null,
+      },
+      data: { readAt: new Date() },
+    });
+
+    return { marked: res.count };
+  }
+
+  async getUnreadMessagesCount(counselorUserId: string) {
+    const unreadCount = await this.prisma.counselorMessage.count({
+      where: {
+        assignment: {
+          counselorUserId,
+          student: { deletedAt: null },
+        },
+        senderUserId: { not: counselorUserId },
+        readAt: null,
+        deletedForCounselor: false,
+        deletedForEveryoneAt: null,
+      },
+    });
+    return { unreadCount };
+  }
+
+  async getStudentPhotoFile(counselorUserId: string, studentUserId: string) {
+    const assignment = await this.prisma.counselorAssignment.findFirst({
+      where: {
+        counselorUserId,
+        studentUserId,
+        student: { deletedAt: null },
+      },
+      select: { id: true },
+    });
+
+    if (!assignment) {
+      throw new AppException('Assigned student not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    const dir = join(process.cwd(), 'uploads', 'students', studentUserId);
+    const mimeMap: Record<string, string> = {
+      jpg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
     };
+
+    for (const ext of ['jpg', 'png', 'webp']) {
+      const filePath = join(dir, `avatar.${ext}`);
+      if (existsSync(filePath)) {
+        return { filePath, mimeType: mimeMap[ext] ?? 'image/jpeg' };
+      }
+    }
+
+    throw new AppException('Student profile photo not found', {
+      statusCode: HttpStatus.NOT_FOUND,
+      code: ErrorCode.NOT_FOUND,
+    });
   }
 }

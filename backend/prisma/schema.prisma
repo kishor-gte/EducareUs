@@ -2882,7 +2882,10 @@ model User {
   actorAuditLogs        AuditLog[]               @relation("AuditActor")
   counselorAssignment   CounselorAssignment?     @relation("StudentCounselorAssignment")
   assignedStudents      CounselorAssignment[]    @relation("CounselorAssignedStudents")
-  sentCounselorMessages CounselorMessage[]       @relation("SentCounselorMessages")
+  sentCounselorMessages            CounselorMessage[]       @relation("SentCounselorMessages")
+  adminCounselorMessagesAsAdmin    AdminCounselorMessage[]  @relation("AdminCounselorMessagesAsAdmin")
+  adminCounselorMessagesAsCounselor AdminCounselorMessage[] @relation("AdminCounselorMessagesAsCounselor")
+  sentAdminCounselorMessages       AdminCounselorMessage[]  @relation("SentAdminCounselorMessages")
   initiatedCalls        CallSession[]            @relation("CallSessionCaller")
   receivedCalls         CallSession[]            @relation("CallSessionReceiver")
   endedCalls            CallSession[]            @relation("CallSessionEndedBy")
@@ -2916,17 +2919,62 @@ model CounselorAssignment {
 }
 
 model CounselorMessage {
-  id           String   @id @default(uuid()) @db.Uuid
-  assignmentId String   @map("assignment_id") @db.Uuid
-  senderUserId String   @map("sender_user_id") @db.Uuid
-  body         String   @db.Text
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id                   String    @id @default(uuid()) @db.Uuid
+  assignmentId         String    @map("assignment_id") @db.Uuid
+  senderUserId         String    @map("sender_user_id") @db.Uuid
+  body                 String    @db.Text
+  replyToMessageId     String?   @map("reply_to_message_id") @db.Uuid
+  attachmentName       String?   @map("attachment_name") @db.VarChar(255)
+  attachmentMimeType   String?   @map("attachment_mime_type") @db.VarChar(160)
+  attachmentSizeBytes  BigInt?   @map("attachment_size_bytes")
+  attachmentStorageKey String?   @map("attachment_storage_key") @db.VarChar(255)
+  deletedForStudent    Boolean   @default(false) @map("deleted_for_student")
+  deletedForCounselor  Boolean   @default(false) @map("deleted_for_counselor")
+  deletedForEveryoneAt DateTime? @map("deleted_for_everyone_at") @db.Timestamptz(6)
+  deletedByUserId      String?   @map("deleted_by_user_id") @db.Uuid
+  readAt               DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  assignment CounselorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  sender     User                @relation("SentCounselorMessages", fields: [senderUserId], references: [id], onDelete: Cascade)
+  assignment     CounselorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  sender         User                @relation("SentCounselorMessages", fields: [senderUserId], references: [id], onDelete: Cascade)
+  replyToMessage CounselorMessage?   @relation("MessageReply", fields: [replyToMessageId], references: [id], onDelete: SetNull)
+  replies        CounselorMessage[]  @relation("MessageReply")
 
   @@index([assignmentId, createdAt])
+  @@index([assignmentId, readAt])
+  @@index([replyToMessageId])
   @@map("counselor_messages")
+}
+
+model AdminCounselorMessage {
+  id                   String    @id @default(uuid()) @db.Uuid
+  adminUserId          String    @map("admin_user_id") @db.Uuid
+  counselorUserId      String    @map("counselor_user_id") @db.Uuid
+  senderUserId         String    @map("sender_user_id") @db.Uuid
+  body                 String    @db.Text
+  replyToMessageId     String?   @map("reply_to_message_id") @db.Uuid
+  attachmentName       String?   @map("attachment_name") @db.VarChar(255)
+  attachmentMimeType   String?   @map("attachment_mime_type") @db.VarChar(160)
+  attachmentSizeBytes  BigInt?   @map("attachment_size_bytes")
+  attachmentStorageKey String?   @map("attachment_storage_key") @db.VarChar(255)
+  deletedForAdmin      Boolean   @default(false) @map("deleted_for_admin")
+  deletedForCounselor  Boolean   @default(false) @map("deleted_for_counselor")
+  deletedForEveryoneAt DateTime? @map("deleted_for_everyone_at") @db.Timestamptz(6)
+  deletedByUserId      String?   @map("deleted_by_user_id") @db.Uuid
+  readAt               DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin          User                    @relation("AdminCounselorMessagesAsAdmin", fields: [adminUserId], references: [id], onDelete: Cascade)
+  counselor      User                    @relation("AdminCounselorMessagesAsCounselor", fields: [counselorUserId], references: [id], onDelete: Cascade)
+  sender         User                    @relation("SentAdminCounselorMessages", fields: [senderUserId], references: [id], onDelete: Cascade)
+  replyToMessage AdminCounselorMessage?  @relation("AdminCounselorMessageReply", fields: [replyToMessageId], references: [id], onDelete: SetNull)
+  replies        AdminCounselorMessage[] @relation("AdminCounselorMessageReply")
+
+  @@index([adminUserId, counselorUserId, createdAt])
+  @@index([counselorUserId, readAt])
+  @@index([adminUserId, readAt])
+  @@index([replyToMessageId])
+  @@map("admin_counselor_messages")
 }
 
 enum CallType {

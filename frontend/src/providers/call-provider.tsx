@@ -97,14 +97,22 @@ interface CallState {
   remoteCameraOff: boolean;
 }
 
+export interface PeerMessagesPresence {
+  inMessagesPage: boolean;
+  peerUserIds: string[];
+}
+
 interface CallContextValue {
   callPhase: CallPhase;
   isSocketConnected: boolean;
   onlinePeers: Record<string, boolean>;
+  peerMessagesPresence: Record<string, PeerMessagesPresence>;
   studentQuota: CommunicationQuota | null;
   quotasByStudent: Record<string, CommunicationQuota>;
   seedPeerPresence: (userId: string, online: boolean) => void;
   seedQuota: (quota: CommunicationQuota | null | undefined) => void;
+  enterMessagesPage: (peerUserId?: string | null) => void;
+  leaveMessagesPage: () => void;
   openSubscriptionModal: () => void;
   startCall: (params: {
     targetUserId: string;
@@ -144,7 +152,7 @@ function getInitials(name: string): string {
   );
 }
 
-export function CallProvider({ children }: { children: React.ReactNode }) {
+function CallProviderInner({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const userRole = user?.role ?? null;
@@ -152,6 +160,9 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
 
   const [isSocketConnected, setIsSocketConnected] = useState(false);
   const [onlinePeers, setOnlinePeers] = useState<Record<string, boolean>>({});
+  const [peerMessagesPresence, setPeerMessagesPresence] = useState<
+    Record<string, PeerMessagesPresence>
+  >({});
   const [studentQuota, setStudentQuota] = useState<CommunicationQuota | null>(
     null,
   );
@@ -204,6 +215,10 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   const facingModeRef = useRef(facingMode);
   const studentQuotaRef = useRef(studentQuota);
   const callStateRef = useRef(callState);
+  const activeMessagesPageRef = useRef<{
+    active: boolean;
+    peerUserId: string | null;
+  }>({ active: false, peerUserId: null });
 
   useEffect(() => {
     facingModeRef.current = facingMode;
@@ -341,6 +356,21 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
 
   const openSubscriptionModal = useCallback(() => {
     setSubscriptionModalOpen(true);
+  }, []);
+
+  const enterMessagesPage = useCallback((peerUserId?: string | null) => {
+    const nextPeer = peerUserId ?? null;
+    activeMessagesPageRef.current = { active: true, peerUserId: nextPeer };
+    if (socketRef.current?.connected) {
+      socketRef.current.emit('messages:enter', { peerUserId: nextPeer });
+    }
+  }, []);
+
+  const leaveMessagesPage = useCallback(() => {
+    activeMessagesPageRef.current = { active: false, peerUserId: null };
+    if (socketRef.current?.connected) {
+      socketRef.current.emit('messages:leave');
+    }
   }, []);
 
   const refreshAudioOutputs = useCallback(async () => {
@@ -613,9 +643,14 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
-  // Global authenticated Socket.IO connection for STUDENT / COUNSELOR
+  // Global authenticated Socket.IO connection for STUDENT / COUNSELOR / ADMIN
   useEffect(() => {
-    if (!userId || (userRole !== 'STUDENT' && userRole !== 'COUNSELOR')) {
+    if (
+      !userId ||
+      (userRole !== 'STUDENT' &&
+        userRole !== 'COUNSELOR' &&
+        userRole !== 'ADMIN')
+    ) {
       return;
     }
 
@@ -685,6 +720,11 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       consecutiveAuthFailuresRef.current = 0;
       setIsSocketConnected(true);
       socket.emit('call:state-sync');
+      if (activeMessagesPageRef.current.active) {
+        socket.emit('messages:enter', {
+          peerUserId: activeMessagesPageRef.current.peerUserId,
+        });
+      }
     });
 
     socket.on('disconnect', (reason) => {
@@ -712,14 +752,70 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     socket.on('presence:offline', (data: { userId: string }) => {
       if (data?.userId) {
         setOnlinePeers((prev) => ({ ...prev, [data.userId]: false }));
+        setPeerMessagesPresence((prev) => ({
+          ...prev,
+          [data.userId]: { inMessagesPage: false, peerUserIds: [] },
+        }));
       }
     });
+
+    socket.on(
+      'messages:peer-status',
+      (data: {
+        userId: string;
+        inMessagesPage: boolean;
+        peerUserIds?: string[];
+      }) => {
+        if (data?.userId) {
+          setPeerMessagesPresence((prev) => ({
+            ...prev,
+            [data.userId]: {
+              inMessagesPage: Boolean(data.inMessagesPage),
+              peerUserIds: Array.isArray(data.peerUserIds)
+                ? data.peerUserIds
+                : [],
+            },
+          }));
+        }
+      },
+    );
 
     socket.on('message:new', (payload: unknown) => {
       window.dispatchEvent(
         new CustomEvent('educareus:message', { detail: payload }),
       );
       invalidateChatQueries();
+    });
+
+    socket.on('message:deleted', (payload: unknown) => {
+      window.dispatchEvent(
+        new CustomEvent('educareus:message-deleted', { detail: payload }),
+      );
+      invalidateChatQueries();
+    });
+
+    socket.on('admin-message:new', (payload: unknown) => {
+      window.dispatchEvent(
+        new CustomEvent('educareus:admin-message', { detail: payload }),
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ['admin-unread-messages-count'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-admin-unread-messages-count'],
+      });
+    });
+
+    socket.on('admin-message:deleted', (payload: unknown) => {
+      window.dispatchEvent(
+        new CustomEvent('educareus:admin-message-deleted', { detail: payload }),
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ['admin-unread-messages-count'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-admin-unread-messages-count'],
+      });
     });
 
     socket.on('call:history-updated', () => {
@@ -1598,8 +1694,12 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   };
 
   const effectiveSocketConnected =
-    Boolean(userId && (userRole === 'STUDENT' || userRole === 'COUNSELOR')) &&
-    isSocketConnected;
+    Boolean(
+      userId &&
+        (userRole === 'STUDENT' ||
+          userRole === 'COUNSELOR' ||
+          userRole === 'ADMIN'),
+    ) && isSocketConnected;
 
   const isActiveMediaPhase =
     callState.phase === 'CONNECTING' ||
@@ -1631,10 +1731,13 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         callPhase: callState.phase,
         isSocketConnected: effectiveSocketConnected,
         onlinePeers,
+        peerMessagesPresence,
         studentQuota,
         quotasByStudent,
         seedPeerPresence,
         seedQuota,
+        enterMessagesPage,
+        leaveMessagesPage,
         openSubscriptionModal,
         startCall,
       }}
@@ -1987,6 +2090,13 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         </div>
       )}
     </CallContext.Provider>
+  );
+}
+
+export function CallProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  return (
+    <CallProviderInner key={user?.id ?? 'anon'}>{children}</CallProviderInner>
   );
 }
 

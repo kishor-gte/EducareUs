@@ -6,23 +6,28 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Clock,
   MessageSquare,
+  Paperclip,
   Phone,
   Send,
   Sparkles,
   UserCheck,
   Video,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { CallHistoryEntry } from '@/components/messages/call-history-entry';
+import { ChatMessageBubble } from '@/components/messages/chat-message-bubble';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import {
   type IncomingRealtimeMessage,
+  type IncomingRealtimeMessageDeleted,
   useMessageSocket,
 } from '@/hooks/use-message-socket';
 import { ApiClientError } from '@/lib/api-client';
 import { getApiOrigin } from '@/lib/env';
+import { formatFileSize } from '@/lib/message-attachments';
 import { useAuth } from '@/providers/auth-provider';
 import { useCall } from '@/providers/call-provider';
 import type { CallSessionRecord } from '@/services/calls.service';
@@ -58,13 +63,25 @@ export default function StudentMessagesPage() {
     callPhase,
     isSocketConnected,
     onlinePeers,
+    peerMessagesPresence,
     studentQuota,
     seedPeerPresence,
     seedQuota,
+    enterMessagesPage,
+    leaveMessagesPage,
     openSubscriptionModal,
   } = useCall();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [replyingTo, setReplyingTo] = useState<ChatMessageItem | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isPageVisible, setIsPageVisible] = useState(() =>
+    typeof document === 'undefined'
+      ? true
+      : document.visibilityState === 'visible',
+  );
   const [tickState, setTickState] = useState<{
     baseUsed: number;
     offset: number;
@@ -80,6 +97,17 @@ export default function StudentMessagesPage() {
   });
 
   const counselor = messagesQuery.data?.counselor ?? null;
+  const isCounselorOnline = counselor
+    ? (onlinePeers[counselor.counselorUserId] ?? counselor.isOnline ?? false)
+    : false;
+  const counselorMsgPresence = counselor
+    ? peerMessagesPresence[counselor.counselorUserId]
+    : undefined;
+  const isCounselorInMessages = Boolean(
+    counselorMsgPresence?.inMessagesPage &&
+    (counselorMsgPresence.peerUserIds.length === 0 ||
+      (user?.id ? counselorMsgPresence.peerUserIds.includes(user.id) : true)),
+  );
   const activeQuota = studentQuota ?? messagesQuery.data?.quota ?? null;
   const currentUsed = activeQuota?.totalUsedSeconds ?? 0;
   const effectiveOffset =
@@ -89,70 +117,104 @@ export default function StudentMessagesPage() {
     (activeQuota?.remainingSeconds ?? 300) - effectiveOffset,
   );
   const isQuotaExhausted = activeQuota ? displayedRemaining <= 0 : false;
+  const isCountdownActive = Boolean(
+    counselor &&
+    activeQuota &&
+    !activeQuota.isExhausted &&
+    callPhase === 'IDLE' &&
+    isSocketConnected &&
+    isPageVisible &&
+    isCounselorOnline &&
+    isCounselorInMessages,
+  );
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsPageVisible(document.visibilityState === 'visible');
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!counselor?.counselorUserId || !isSocketConnected || !isPageVisible) {
+      leaveMessagesPage();
+      return;
+    }
+    enterMessagesPage(counselor.counselorUserId);
+    return () => {
+      leaveMessagesPage();
+    };
+  }, [
+    counselor?.counselorUserId,
+    isSocketConnected,
+    isPageVisible,
+    enterMessagesPage,
+    leaveMessagesPage,
+  ]);
 
   useEffect(() => {
     if (messagesQuery.data?.quota) {
       seedQuota(messagesQuery.data.quota);
     }
-  }, [messagesQuery.data?.quota, seedQuota]);
+    if (messagesQuery.data) {
+      void queryClient.invalidateQueries({
+        queryKey: ['student-unread-messages-count'],
+      });
+    }
+  }, [messagesQuery.data, seedQuota, queryClient]);
 
   useEffect(() => {
-    if (activeQuota && !activeQuota.isExhausted) {
+    if (!messagesQuery.isSuccess || !activeQuota) return;
+    if (!activeQuota.isExhausted || activeQuota.remainingSeconds > 0) {
       exhaustionPopupShownRef.current = false;
-    } else if (activeQuota?.isExhausted && !exhaustionPopupShownRef.current) {
+      return;
+    }
+    if (!activeQuota.activePlan && !exhaustionPopupShownRef.current) {
       exhaustionPopupShownRef.current = true;
       openSubscriptionModal();
     }
-  }, [activeQuota, openSubscriptionModal]);
+  }, [messagesQuery.isSuccess, activeQuota, openSubscriptionModal]);
 
-  // Cumulative active chat metering (5s backend sync + 1s UI countdown)
+  // Cumulative active chat metering: only ticks when BOTH student and counselor
+  // are online and actively present on their messages pages.
   useEffect(() => {
-    if (!counselor || !activeQuota || activeQuota.isExhausted) return;
-    if (callPhase !== 'IDLE') return;
+    if (!isCountdownActive) return;
 
     const uiTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        setTickState((prev) =>
-          prev.baseUsed === currentUsed
-            ? { baseUsed: currentUsed, offset: prev.offset + 1 }
-            : { baseUsed: currentUsed, offset: 1 },
-        );
-      }
+      setTickState((prev) =>
+        prev.baseUsed === currentUsed
+          ? { baseUsed: currentUsed, offset: prev.offset + 1 }
+          : { baseUsed: currentUsed, offset: 1 },
+      );
     }, 1000);
 
     const syncTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void subscriptionsService
-          .recordChatTick(5)
-          .then((res) => {
-            if (res.quota) {
-              seedQuota(res.quota);
-              setTickState({
-                baseUsed: res.quota.totalUsedSeconds,
-                offset: 0,
-              });
-              if (res.quota.isExhausted && !exhaustionPopupShownRef.current) {
-                exhaustionPopupShownRef.current = true;
-                openSubscriptionModal();
-              }
+      void subscriptionsService
+        .recordChatTick(5)
+        .then((res) => {
+          if (res.quota) {
+            seedQuota(res.quota);
+            setTickState({
+              baseUsed: res.quota.totalUsedSeconds,
+              offset: 0,
+            });
+            if (res.quota.isExhausted && !exhaustionPopupShownRef.current) {
+              exhaustionPopupShownRef.current = true;
+              openSubscriptionModal();
             }
-          })
-          .catch(() => {});
-      }
+          }
+        })
+        .catch(() => {});
     }, 5000);
 
     return () => {
       clearInterval(uiTimer);
       clearInterval(syncTimer);
     };
-  }, [
-    counselor,
-    activeQuota,
-    currentUsed,
-    callPhase,
-    seedQuota,
-    openSubscriptionModal,
-  ]);
+  }, [isCountdownActive, currentUsed, seedQuota, openSubscriptionModal]);
 
   useEffect(() => {
     if (counselor && counselor.isOnline !== undefined) {
@@ -181,17 +243,72 @@ export default function StudentMessagesPage() {
                 isMine: incoming.senderUserId === user?.id,
                 body: incoming.body,
                 createdAt: incoming.createdAt,
+                isDeletedForEveryone: incoming.isDeletedForEveryone,
+                replyTo: incoming.replyTo ?? null,
+                attachment: incoming.attachment ?? null,
               },
             ],
           };
         },
       );
+      if (
+        incoming.senderUserId !== user?.id &&
+        document.visibilityState === 'visible'
+      ) {
+        void studentService
+          .markMyMessagesRead()
+          .then(() => {
+            void queryClient.invalidateQueries({
+              queryKey: ['student-unread-messages-count'],
+            });
+          })
+          .catch(() => {});
+      }
       void queryClient.invalidateQueries({ queryKey: ['student-messages'] });
     },
     [queryClient, user?.id],
   );
 
-  useMessageSocket(handleRealtimeMessage);
+  const handleRealtimeMessageDeleted = useCallback(
+    (deleted: IncomingRealtimeMessageDeleted) => {
+      queryClient.setQueryData(
+        ['student-messages'],
+        (
+          prev:
+            | Awaited<ReturnType<typeof studentService.getMyMessages>>
+            | undefined,
+        ) => {
+          if (!prev) return prev;
+          if (deleted.scope === 'me') {
+            return {
+              ...prev,
+              messages: prev.messages.filter((m) => m.id !== deleted.id),
+            };
+          }
+          return {
+            ...prev,
+            messages: prev.messages.map((m) =>
+              m.id === deleted.id
+                ? {
+                    ...m,
+                    body: '',
+                    attachment: null,
+                    isDeletedForEveryone: true,
+                  }
+                : m,
+            ),
+          };
+        },
+      );
+      void queryClient.invalidateQueries({ queryKey: ['student-messages'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['student-unread-messages-count'],
+      });
+    },
+    [queryClient],
+  );
+
+  useMessageSocket(handleRealtimeMessage, handleRealtimeMessageDeleted);
 
   const timeline = useMemo<TimelineEntry[]>(() => {
     const msgs = (messagesQuery.data?.messages ?? [])
@@ -220,13 +337,38 @@ export default function StudentMessagesPage() {
       return;
     }
     const body = text.trim();
-    if (!body) return;
+    if (!body && !selectedFile) return;
 
     setSending(true);
+    setUploadProgress(selectedFile ? 0 : null);
     try {
-      await studentService.sendMyMessage(body);
+      const created = selectedFile
+        ? await studentService.uploadMyMessageAttachment(selectedFile, {
+            body,
+            replyToMessageId: replyingTo?.id,
+            onProgress: (pct) => setUploadProgress(pct),
+          })
+        : await studentService.sendMyMessage(body, replyingTo?.id);
+
       setText('');
-      await queryClient.invalidateQueries({ queryKey: ['student-messages'] });
+      setSelectedFile(null);
+      setReplyingTo(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+
+      queryClient.setQueryData(
+        ['student-messages'],
+        (
+          prev:
+            | Awaited<ReturnType<typeof studentService.getMyMessages>>
+            | undefined,
+        ) => {
+          if (!prev || prev.messages.some((m) => m.id === created.id)) {
+            return prev;
+          }
+          return { ...prev, messages: [...prev.messages, created] };
+        },
+      );
+      void queryClient.invalidateQueries({ queryKey: ['student-messages'] });
     } catch (err) {
       if (err instanceof ApiClientError && err.code === 'QUOTA_EXCEEDED') {
         openSubscriptionModal();
@@ -238,6 +380,27 @@ export default function StudentMessagesPage() {
       );
     } finally {
       setSending(false);
+      setUploadProgress(null);
+    }
+  };
+
+  const handleDeleteMessage = async (
+    message: ChatMessageItem,
+    scope: 'me' | 'everyone',
+  ) => {
+    try {
+      await studentService.deleteMyMessage(message.id, scope);
+      handleRealtimeMessageDeleted({
+        id: message.id,
+        scope,
+        studentUserId: user?.id ?? '',
+      });
+    } catch (err) {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Failed to delete message.',
+      );
     }
   };
 
@@ -259,9 +422,6 @@ export default function StudentMessagesPage() {
     );
   }
 
-  const isCounselorOnline = counselor
-    ? (onlinePeers[counselor.counselorUserId] ?? counselor.isOnline ?? false)
-    : false;
   const avatarUrl = resolveAvatar(counselor?.profileImageUrl);
   const canCall = Boolean(counselor) && callPhase === 'IDLE';
 
@@ -415,6 +575,17 @@ export default function StudentMessagesPage() {
                     <strong className="font-semibold text-[var(--color-text)] tabular-nums">
                       {formatQuotaTimer(displayedRemaining)}
                     </strong>
+                    <span
+                      className={`ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        isCountdownActive
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {isCountdownActive
+                        ? 'Active'
+                        : 'Paused (waiting for counselor in messages)'}
+                    </span>
                   </span>
                 )}
               </div>
@@ -453,45 +624,109 @@ export default function StudentMessagesPage() {
 
                 const msg = entry.item;
                 return (
-                  <div
+                  <ChatMessageBubble
                     key={msg.id}
-                    className={`flex ${msg.isMine ? 'justify-end' : 'justify-start'}`}
-                  >
-                    <div
-                      className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm shadow-2xs ${
-                        msg.isMine
-                          ? 'bg-[var(--color-primary)] text-white rounded-br-sm'
-                          : 'bg-white border border-[var(--color-border)] text-[var(--color-text)] rounded-bl-sm'
-                      }`}
-                    >
-                      <p className="whitespace-pre-wrap break-words">
-                        {msg.body}
-                      </p>
-                      <p
-                        className={`mt-1 text-[10px] ${
-                          msg.isMine
-                            ? 'text-white/75 text-right'
-                            : 'text-[var(--color-text-muted)]'
-                        }`}
-                      >
-                        {new Date(msg.createdAt).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </p>
-                    </div>
-                  </div>
+                    message={msg}
+                    peerName={counselor.fullName}
+                    attachmentPath={`/students/me/messages/attachments/${msg.id}`}
+                    onReply={(target) => setReplyingTo(target)}
+                    onDelete={(target, scope) =>
+                      void handleDeleteMessage(target, scope)
+                    }
+                    formatTime={(iso) =>
+                      new Date(iso).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    }
+                  />
                 );
               })
             )}
             <div ref={bottomRef} />
           </div>
 
+          {/* Reply / Attachment Preview */}
+          {(replyingTo || selectedFile) && (
+            <div className="px-3 py-2 border-t border-[var(--color-border)] bg-slate-50 space-y-1.5 text-xs">
+              {replyingTo && (
+                <div className="flex items-center justify-between gap-2 rounded-md bg-white border border-[var(--color-border)] px-2.5 py-1.5">
+                  <div className="min-w-0">
+                    <span className="font-semibold text-[var(--color-primary)]">
+                      Replying to{' '}
+                      {replyingTo.isMine ? 'yourself' : counselor.fullName}
+                    </span>
+                    <p className="truncate text-[var(--color-text-secondary)]">
+                      {replyingTo.body ||
+                        (replyingTo.attachment
+                          ? `Attachment: ${replyingTo.attachment.name}`
+                          : 'Message')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReplyingTo(null)}
+                    className="p-1 rounded hover:bg-slate-100 text-[var(--color-text-muted)] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+              {selectedFile && (
+                <div className="flex items-center justify-between gap-2 rounded-md bg-white border border-[var(--color-border)] px-2.5 py-1.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Paperclip className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" />
+                    <span className="truncate font-medium text-[var(--color-text)]">
+                      {selectedFile.name}
+                    </span>
+                    <span className="text-[var(--color-text-muted)] shrink-0">
+                      ({formatFileSize(selectedFile.size)})
+                    </span>
+                    {uploadProgress !== null && (
+                      <span className="text-[var(--color-primary)] font-semibold shrink-0">
+                        {uploadProgress}%
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() => {
+                      setSelectedFile(null);
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}
+                    className="p-1 rounded hover:bg-slate-100 text-[var(--color-text-muted)] cursor-pointer disabled:opacity-50"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Input Bar */}
           <form
             onSubmit={(e) => void handleSend(e)}
             className="p-3 border-t border-[var(--color-border)] bg-white flex items-center gap-2"
           >
+            <input
+              ref={fileInputRef}
+              type="file"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                setSelectedFile(file);
+              }}
+            />
+            <button
+              type="button"
+              title="Upload any file"
+              disabled={isQuotaExhausted || sending}
+              onClick={() => fileInputRef.current?.click()}
+              className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)] disabled:opacity-60 cursor-pointer"
+            >
+              <Paperclip className="h-4 w-4" />
+            </button>
             <input
               type="text"
               value={text}
@@ -508,7 +743,7 @@ export default function StudentMessagesPage() {
               type="submit"
               size="sm"
               loading={sending}
-              disabled={isQuotaExhausted || !text.trim()}
+              disabled={isQuotaExhausted || (!text.trim() && !selectedFile)}
             >
               <Send className="h-3.5 w-3.5" />
               Send

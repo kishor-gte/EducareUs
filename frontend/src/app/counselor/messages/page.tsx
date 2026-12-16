@@ -8,42 +8,44 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, MessageSquare, Phone, Send, User, Video } from 'lucide-react';
+import {
+  ArrowLeft,
+  Clock,
+  MessageSquare,
+  Paperclip,
+  Phone,
+  Send,
+  Video,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
+import { AuthenticatedAvatar } from '@/components/messages/authenticated-avatar';
 import { CallHistoryEntry } from '@/components/messages/call-history-entry';
+import { ChatMessageBubble } from '@/components/messages/chat-message-bubble';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import {
   type IncomingRealtimeMessage,
+  type IncomingRealtimeMessageDeleted,
   useMessageSocket,
 } from '@/hooks/use-message-socket';
 import { ApiClientError } from '@/lib/api-client';
-import { getApiOrigin } from '@/lib/env';
+import { formatFileSize } from '@/lib/message-attachments';
 import { useAuth } from '@/providers/auth-provider';
 import { useCall } from '@/providers/call-provider';
 import type { CallSessionRecord } from '@/services/calls.service';
 import {
   type CounselorChatMessage,
+  type CounselorMessageThread,
   counselorService,
 } from '@/services/counselor.service';
 
 type TimelineEntry =
   | { kind: 'message'; at: number; item: CounselorChatMessage }
   | { kind: 'call'; at: number; item: CallSessionRecord };
-
-function resolveAvatar(url: string | null | undefined): string | null {
-  if (!url) return null;
-  if (url.includes('/students/me/profile-photo')) return null;
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  if (url.startsWith('/')) {
-    return `${getApiOrigin()}${url}`;
-  }
-  return url;
-}
 
 function CounselorMessagesInner() {
   const searchParams = useSearchParams();
@@ -54,17 +56,34 @@ function CounselorMessagesInner() {
     callPhase,
     isSocketConnected,
     onlinePeers,
+    peerMessagesPresence,
     quotasByStudent,
     seedPeerPresence,
     seedQuota,
+    enterMessagesPage,
+    leaveMessagesPage,
   } = useCall();
   const initialStudentId = searchParams.get('studentId');
 
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     initialStudentId,
   );
+  const [mobileView, setMobileView] = useState<'list' | 'chat'>(
+    initialStudentId ? 'chat' : 'list',
+  );
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [replyingTo, setReplyingTo] = useState<CounselorChatMessage | null>(
+    null,
+  );
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isPageVisible, setIsPageVisible] = useState(() =>
+    typeof document === 'undefined'
+      ? true
+      : document.visibilityState === 'visible',
+  );
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const threadsQuery = useQuery({
@@ -79,6 +98,33 @@ function CounselorMessagesInner() {
     initialStudentId ??
     threadsQuery.data?.[0]?.studentUserId ??
     null;
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsPageVisible(document.visibilityState === 'visible');
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeStudentId || !isSocketConnected || !isPageVisible) {
+      leaveMessagesPage();
+      return;
+    }
+    enterMessagesPage(activeStudentId);
+    return () => {
+      leaveMessagesPage();
+    };
+  }, [
+    activeStudentId,
+    isSocketConnected,
+    isPageVisible,
+    enterMessagesPage,
+    leaveMessagesPage,
+  ]);
 
   const chatQuery = useQuery({
     queryKey: ['counselor-student-messages', activeStudentId],
@@ -99,15 +145,38 @@ function CounselorMessagesInner() {
         chatQuery.data.student.studentUserId,
         chatQuery.data.student.isOnline,
       );
+      const loadedId = chatQuery.data.student.studentUserId;
+      queryClient.setQueryData(
+        ['counselor-message-threads'],
+        (prev: CounselorMessageThread[] | undefined) =>
+          prev?.map((t) =>
+            t.studentUserId === loadedId ? { ...t, unreadCount: 0 } : t,
+          ),
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-unread-messages-count'],
+      });
     }
     if (chatQuery.data?.quota) {
       seedQuota(chatQuery.data.quota);
     }
-  }, [chatQuery.data?.student, chatQuery.data?.quota, seedPeerPresence, seedQuota]);
+  }, [
+    chatQuery.data?.student,
+    chatQuery.data?.quota,
+    seedPeerPresence,
+    seedQuota,
+    queryClient,
+  ]);
 
   const handleRealtimeMessage = useCallback(
     (incoming: IncomingRealtimeMessage) => {
       const targetStudentId = incoming.studentUserId ?? activeStudentId;
+      const isViewingTarget =
+        Boolean(targetStudentId) &&
+        targetStudentId === activeStudentId &&
+        document.visibilityState === 'visible';
+      const isIncomingFromStudent = incoming.senderUserId !== user?.id;
+
       if (targetStudentId) {
         queryClient.setQueryData(
           ['counselor-student-messages', targetStudentId],
@@ -128,11 +197,63 @@ function CounselorMessagesInner() {
                   isMine: incoming.senderUserId === user?.id,
                   body: incoming.body,
                   createdAt: incoming.createdAt,
+                  isDeletedForEveryone: incoming.isDeletedForEveryone,
+                  replyTo: incoming.replyTo ?? null,
+                  attachment: incoming.attachment ?? null,
                 },
               ],
             };
           },
         );
+
+        // WhatsApp-style: bump recently messaged thread to the top and update unread count
+        queryClient.setQueryData(
+          ['counselor-message-threads'],
+          (prev: CounselorMessageThread[] | undefined) => {
+            if (!prev) return prev;
+            const preview = incoming.isDeletedForEveryone
+              ? 'This message was deleted'
+              : incoming.body ||
+                (incoming.attachment
+                  ? `Attachment: ${incoming.attachment.name}`
+                  : null);
+            const updated = prev.map((t) => {
+              if (t.studentUserId !== targetStudentId) return t;
+              return {
+                ...t,
+                lastMessage: preview ?? t.lastMessage,
+                lastMessageAt: incoming.createdAt,
+                unreadCount:
+                  isIncomingFromStudent && !isViewingTarget
+                    ? (t.unreadCount ?? 0) + 1
+                    : isViewingTarget
+                      ? 0
+                      : t.unreadCount,
+              };
+            });
+            return [...updated].sort((a, b) => {
+              const aTime = new Date(a.lastMessageAt ?? a.assignedAt).getTime();
+              const bTime = new Date(b.lastMessageAt ?? b.assignedAt).getTime();
+              return bTime - aTime;
+            });
+          },
+        );
+
+        if (isViewingTarget && isIncomingFromStudent) {
+          void counselorService
+            .markStudentMessagesRead(targetStudentId)
+            .then(() => {
+              void queryClient.invalidateQueries({
+                queryKey: ['counselor-unread-messages-count'],
+              });
+            })
+            .catch(() => {});
+        } else if (isIncomingFromStudent) {
+          void queryClient.invalidateQueries({
+            queryKey: ['counselor-unread-messages-count'],
+          });
+        }
+
         void queryClient.invalidateQueries({
           queryKey: ['counselor-student-messages', targetStudentId],
         });
@@ -144,7 +265,48 @@ function CounselorMessagesInner() {
     [queryClient, activeStudentId, user?.id],
   );
 
-  useMessageSocket(handleRealtimeMessage);
+  const handleRealtimeMessageDeleted = useCallback(
+    (deleted: IncomingRealtimeMessageDeleted) => {
+      const targetStudentId = deleted.studentUserId ?? activeStudentId;
+      if (targetStudentId) {
+        queryClient.setQueryData(
+          ['counselor-student-messages', targetStudentId],
+          (
+            prev:
+              | Awaited<ReturnType<typeof counselorService.getStudentMessages>>
+              | undefined,
+          ) => {
+            if (!prev) return prev;
+            if (deleted.scope === 'me') {
+              return {
+                ...prev,
+                messages: prev.messages.filter((m) => m.id !== deleted.id),
+              };
+            }
+            return {
+              ...prev,
+              messages: prev.messages.map((m) =>
+                m.id === deleted.id
+                  ? {
+                      ...m,
+                      body: '',
+                      attachment: null,
+                      isDeletedForEveryone: true,
+                    }
+                  : m,
+              ),
+            };
+          },
+        );
+        void queryClient.invalidateQueries({
+          queryKey: ['counselor-student-messages', targetStudentId],
+        });
+      }
+    },
+    [queryClient, activeStudentId],
+  );
+
+  useMessageSocket(handleRealtimeMessage, handleRealtimeMessageDeleted);
 
   const timeline = useMemo<TimelineEntry[]>(() => {
     const msgs = (chatQuery.data?.messages ?? [])
@@ -170,12 +332,45 @@ function CounselorMessagesInner() {
     e.preventDefault();
     if (!activeStudentId) return;
     const body = text.trim();
-    if (!body) return;
+    if (!body && !selectedFile) return;
 
     setSending(true);
+    setUploadProgress(selectedFile ? 0 : null);
     try {
-      await counselorService.sendStudentMessage(activeStudentId, body);
+      const created = selectedFile
+        ? await counselorService.uploadStudentMessageAttachment(
+            activeStudentId,
+            selectedFile,
+            {
+              body,
+              replyToMessageId: replyingTo?.id,
+              onProgress: (pct) => setUploadProgress(pct),
+            },
+          )
+        : await counselorService.sendStudentMessage(
+            activeStudentId,
+            body,
+            replyingTo?.id,
+          );
+
       setText('');
+      setSelectedFile(null);
+      setReplyingTo(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+
+      queryClient.setQueryData(
+        ['counselor-student-messages', activeStudentId],
+        (
+          prev:
+            | Awaited<ReturnType<typeof counselorService.getStudentMessages>>
+            | undefined,
+        ) => {
+          if (!prev || prev.messages.some((m) => m.id === created.id)) {
+            return prev;
+          }
+          return { ...prev, messages: [...prev.messages, created] };
+        },
+      );
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: ['counselor-student-messages', activeStudentId],
@@ -192,6 +387,32 @@ function CounselorMessagesInner() {
       );
     } finally {
       setSending(false);
+      setUploadProgress(null);
+    }
+  };
+
+  const handleDeleteMessage = async (
+    message: CounselorChatMessage,
+    scope: 'me' | 'everyone',
+  ) => {
+    if (!activeStudentId) return;
+    try {
+      await counselorService.deleteStudentMessage(
+        activeStudentId,
+        message.id,
+        scope,
+      );
+      handleRealtimeMessageDeleted({
+        id: message.id,
+        scope,
+        studentUserId: activeStudentId,
+      });
+    } catch (err) {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Failed to delete message.',
+      );
     }
   };
 
@@ -200,6 +421,14 @@ function CounselorMessagesInner() {
   const isStudentOnline = activeStudent
     ? (onlinePeers[activeStudent.studentUserId] ?? activeStudent.isOnline)
     : false;
+  const studentMsgPresence = activeStudent
+    ? peerMessagesPresence[activeStudent.studentUserId]
+    : undefined;
+  const isStudentInMessages = Boolean(
+    studentMsgPresence?.inMessagesPage &&
+    (studentMsgPresence.peerUserIds.length === 0 ||
+      (user?.id ? studentMsgPresence.peerUserIds.includes(user.id) : true)),
+  );
   const activeStudentQuota = activeStudent
     ? (quotasByStudent[activeStudent.studentUserId] ??
       chatQuery.data?.quota ??
@@ -208,9 +437,18 @@ function CounselorMessagesInner() {
   const isStudentQuotaExhausted = activeStudentQuota
     ? activeStudentQuota.isExhausted
     : false;
+  const isCountdownActive = Boolean(
+    activeStudent &&
+    activeStudentQuota &&
+    !isStudentQuotaExhausted &&
+    callPhase === 'IDLE' &&
+    isSocketConnected &&
+    isPageVisible &&
+    isStudentOnline &&
+    isStudentInMessages,
+  );
   const canCall =
     Boolean(activeStudent) && callPhase === 'IDLE' && !isStudentQuotaExhausted;
-  const studentAvatarUrl = resolveAvatar(activeStudent?.profileImageUrl);
 
   const triggerCall = (callType: 'VOICE' | 'VIDEO') => {
     if (!activeStudent) return;
@@ -247,9 +485,13 @@ function CounselorMessagesInner() {
           />
         </Card>
       ) : (
-        <Card className="overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100vh-220px)] min-h-[480px]">
+        <Card className="overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100dvh-165px)] md:h-[calc(100vh-220px)] min-h-[460px]">
           {/* Left: Matched Students List */}
-          <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-[var(--color-border)] overflow-y-auto bg-white">
+          <div
+            className={`${
+              mobileView === 'chat' ? 'hidden md:block' : 'block'
+            } md:col-span-4 border-b md:border-b-0 md:border-r border-[var(--color-border)] overflow-y-auto bg-white`}
+          >
             <div className="px-4 py-3 border-b border-[var(--color-border)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">
               Assigned Students ({threads.length})
             </div>
@@ -262,31 +504,62 @@ function CounselorMessagesInner() {
                   <button
                     key={thread.studentUserId}
                     type="button"
-                    onClick={() => setSelectedStudentId(thread.studentUserId)}
+                    onClick={() => {
+                      setSelectedStudentId(thread.studentUserId);
+                      setMobileView('chat');
+                    }}
                     className={`w-full text-left px-4 py-3 transition-colors cursor-pointer flex items-center gap-3 ${
                       active
                         ? 'bg-[var(--color-primary-soft)]'
                         : 'hover:bg-[var(--color-surface-secondary)]'
                     }`}
                   >
-                    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
-                      {thread.fullName.charAt(0).toUpperCase()}
+                    <span className="relative shrink-0">
+                      <AuthenticatedAvatar
+                        src={thread.profileImageUrl}
+                        alt={thread.fullName}
+                        sizeClass="h-9 w-9"
+                        iconClass="h-4 w-4 text-[var(--color-primary)]"
+                      />
                       <span
-                        className={`absolute bottom-0 right-0 h-2 w-2 rounded-full ring-2 ring-white ${
+                        className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
                           online ? 'bg-emerald-500' : 'bg-slate-400'
                         }`}
                       />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[var(--color-text)] truncate">
-                        {thread.fullName}
-                      </p>
-                      <p className="text-xs text-[var(--color-text-secondary)] truncate">
-                        {thread.lastMessage ||
-                          thread.email ||
-                          thread.mobileNumber ||
-                          'No messages yet'}
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-[var(--color-text)] truncate">
+                          {thread.fullName}
+                        </p>
+                        {thread.lastMessageAt && (
+                          <span className="text-[10px] text-[var(--color-text-muted)] shrink-0">
+                            {new Date(thread.lastMessageAt).toLocaleTimeString(
+                              [],
+                              { hour: '2-digit', minute: '2-digit' },
+                            )}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 mt-0.5">
+                        <p
+                          className={`text-xs truncate ${
+                            thread.unreadCount > 0
+                              ? 'font-semibold text-[var(--color-text)]'
+                              : 'text-[var(--color-text-secondary)]'
+                          }`}
+                        >
+                          {thread.lastMessage ||
+                            thread.email ||
+                            thread.mobileNumber ||
+                            'No messages yet'}
+                        </p>
+                        {thread.unreadCount > 0 && (
+                          <span className="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-emerald-600 text-white text-[11px] font-semibold tabular-nums shrink-0">
+                            {thread.unreadCount > 99 ? '99+' : thread.unreadCount}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </button>
                 );
@@ -295,7 +568,11 @@ function CounselorMessagesInner() {
           </div>
 
           {/* Right: Active Chat */}
-          <div className="md:col-span-8 flex flex-col min-h-0">
+          <div
+            className={`${
+              mobileView === 'list' ? 'hidden md:flex' : 'flex'
+            } md:col-span-8 flex-col min-h-0`}
+          >
             {!activeStudentId || chatQuery.isLoading ? (
               <div className="flex-1 p-5 space-y-3">
                 <Skeleton className="h-12 w-full" />
@@ -311,21 +588,23 @@ function CounselorMessagesInner() {
             ) : (
               <>
                 {/* Conversation Header */}
-                <div className="px-4 py-3 border-b border-[var(--color-border)] bg-white flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] overflow-hidden">
-                      {studentAvatarUrl ? (
-                        <Image
-                          src={studentAvatarUrl}
-                          alt={activeStudent.fullName}
-                          width={40}
-                          height={40}
-                          unoptimized
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <User className="h-4 w-4" />
-                      )}
+                <div className="px-3 sm:px-4 py-3 border-b border-[var(--color-border)] bg-white flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={() => setMobileView('list')}
+                      aria-label="Back to students list"
+                      className="md:hidden p-1.5 -ml-1 rounded-md border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)] cursor-pointer shrink-0"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </button>
+                    <div className="relative shrink-0">
+                      <AuthenticatedAvatar
+                        src={activeStudent.profileImageUrl}
+                        alt={activeStudent.fullName}
+                        sizeClass="h-10 w-10"
+                        iconClass="h-4 w-4 text-[var(--color-primary)]"
+                      />
                       <span
                         aria-label={isStudentOnline ? 'Online' : 'Offline'}
                         className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
@@ -428,6 +707,17 @@ function CounselorMessagesInner() {
                               activeStudentQuota.remainingSeconds % 60,
                             ).padStart(2, '0')}
                           </strong>
+                          <span
+                            className={`ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                              isCountdownActive
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {isCountdownActive
+                              ? 'Active'
+                              : 'Paused (waiting for student in messages)'}
+                          </span>
                         </span>
                       )}
                     </div>
@@ -474,45 +764,112 @@ function CounselorMessagesInner() {
 
                       const msg = entry.item;
                       return (
-                        <div
+                        <ChatMessageBubble
                           key={msg.id}
-                          className={`flex ${msg.isMine ? 'justify-end' : 'justify-start'}`}
-                        >
-                          <div
-                            className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm shadow-2xs ${
-                              msg.isMine
-                                ? 'bg-[var(--color-primary)] text-white rounded-br-sm'
-                                : 'bg-white border border-[var(--color-border)] text-[var(--color-text)] rounded-bl-sm'
-                            }`}
-                          >
-                            <p className="whitespace-pre-wrap break-words">
-                              {msg.body}
-                            </p>
-                            <p
-                              className={`mt-1 text-[10px] ${
-                                msg.isMine
-                                  ? 'text-white/75 text-right'
-                                  : 'text-[var(--color-text-muted)]'
-                              }`}
-                            >
-                              {new Date(msg.createdAt).toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </p>
-                          </div>
-                        </div>
+                          message={msg}
+                          peerName={activeStudent.fullName}
+                          attachmentPath={`/counselor/messages/${activeStudent.studentUserId}/attachments/${msg.id}`}
+                          onReply={(target) => setReplyingTo(target)}
+                          onDelete={(target, scope) =>
+                            void handleDeleteMessage(target, scope)
+                          }
+                          formatTime={(iso) =>
+                            new Date(iso).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })
+                          }
+                        />
                       );
                     })
                   )}
                   <div ref={bottomRef} />
                 </div>
 
+                {/* Reply / Attachment Preview */}
+                {(replyingTo || selectedFile) && (
+                  <div className="px-3 py-2 border-t border-[var(--color-border)] bg-slate-50 space-y-1.5 text-xs">
+                    {replyingTo && (
+                      <div className="flex items-center justify-between gap-2 rounded-md bg-white border border-[var(--color-border)] px-2.5 py-1.5">
+                        <div className="min-w-0">
+                          <span className="font-semibold text-[var(--color-primary)]">
+                            Replying to{' '}
+                            {replyingTo.isMine
+                              ? 'yourself'
+                              : activeStudent.fullName}
+                          </span>
+                          <p className="truncate text-[var(--color-text-secondary)]">
+                            {replyingTo.body ||
+                              (replyingTo.attachment
+                                ? `Attachment: ${replyingTo.attachment.name}`
+                                : 'Message')}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setReplyingTo(null)}
+                          className="p-1 rounded hover:bg-slate-100 text-[var(--color-text-muted)] cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+                    {selectedFile && (
+                      <div className="flex items-center justify-between gap-2 rounded-md bg-white border border-[var(--color-border)] px-2.5 py-1.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Paperclip className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" />
+                          <span className="truncate font-medium text-[var(--color-text)]">
+                            {selectedFile.name}
+                          </span>
+                          <span className="text-[var(--color-text-muted)] shrink-0">
+                            ({formatFileSize(selectedFile.size)})
+                          </span>
+                          {uploadProgress !== null && (
+                            <span className="text-[var(--color-primary)] font-semibold shrink-0">
+                              {uploadProgress}%
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          disabled={sending}
+                          onClick={() => {
+                            setSelectedFile(null);
+                            if (fileInputRef.current)
+                              fileInputRef.current.value = '';
+                          }}
+                          className="p-1 rounded hover:bg-slate-100 text-[var(--color-text-muted)] cursor-pointer disabled:opacity-50"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Input */}
                 <form
                   onSubmit={(e) => void handleSend(e)}
                   className="p-3 border-t border-[var(--color-border)] bg-white flex items-center gap-2"
                 >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      setSelectedFile(file);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    title="Upload any file"
+                    disabled={isStudentQuotaExhausted || sending}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)] disabled:opacity-60 cursor-pointer"
+                  >
+                    <Paperclip className="h-4 w-4" />
+                  </button>
                   <input
                     type="text"
                     value={text}
@@ -529,7 +886,9 @@ function CounselorMessagesInner() {
                     type="submit"
                     size="sm"
                     loading={sending}
-                    disabled={isStudentQuotaExhausted || !text.trim()}
+                    disabled={
+                      isStudentQuotaExhausted || (!text.trim() && !selectedFile)
+                    }
                   >
                     <Send className="h-3.5 w-3.5" />
                     Send

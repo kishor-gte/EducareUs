@@ -11,6 +11,10 @@ import {
 } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { CommunicationQuotaService } from '../../infrastructure/realtime/communication-quota.service';
+import {
+  CounselorMessagingService,
+  MESSAGE_RECORD_SELECT,
+} from '../../infrastructure/realtime/counselor-messaging.service';
 import { MessagesGateway } from '../../infrastructure/realtime/messages.gateway';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
@@ -47,6 +51,7 @@ export class StudentsService {
     private readonly redis: RedisService,
     private readonly messagesGateway: MessagesGateway,
     private readonly quotaService: CommunicationQuotaService,
+    private readonly counselorMessaging: CounselorMessagingService,
   ) {}
 
   private draftKey(userId: string): string {
@@ -2339,13 +2344,9 @@ export class StudentsService {
         select: {
           id: true,
           messages: {
+            where: { deletedForStudent: false },
             orderBy: { createdAt: 'asc' },
-            select: {
-              id: true,
-              senderUserId: true,
-              body: true,
-              createdAt: true,
-            },
+            select: MESSAGE_RECORD_SELECT,
           },
           callSessions: {
             orderBy: { initiatedAt: 'asc' },
@@ -2369,19 +2370,26 @@ export class StudentsService {
       this.quotaService.getQuotaForStudent(studentUserId),
     ]);
 
+    if (assignment?.id) {
+      await this.prisma.counselorMessage.updateMany({
+        where: {
+          assignmentId: assignment.id,
+          senderUserId: { not: studentUserId },
+          readAt: null,
+        },
+        data: { readAt: new Date() },
+      });
+    }
+
     return {
       counselor: {
         ...counselor,
         isOnline,
       },
       quota,
-      messages: (assignment?.messages ?? []).map((m) => ({
-        id: m.id,
-        senderUserId: m.senderUserId,
-        isMine: m.senderUserId === studentUserId,
-        body: m.body,
-        createdAt: m.createdAt,
-      })),
+      messages: (assignment?.messages ?? []).map((m) =>
+        this.counselorMessaging.toMessageDto(m, studentUserId),
+      ),
       callSessions: (assignment?.callSessions ?? []).map((c) => ({
         id: c.id,
         callerUserId: c.callerUserId,
@@ -2398,10 +2406,18 @@ export class StudentsService {
     };
   }
 
-  async sendMyMessage(studentUserId: string, bodyText: string) {
+  async sendMyMessage(
+    studentUserId: string,
+    bodyText: string,
+    options?: {
+      replyToMessageId?: string;
+      file?: Express.Multer.File;
+    },
+  ) {
     const body = bodyText.trim();
-    if (!body) {
-      throw new AppException('Message cannot be empty', {
+    const file = options?.file;
+    if (!body && !file) {
+      throw new AppException('Message or attachment cannot be empty', {
         statusCode: HttpStatus.BAD_REQUEST,
         code: ErrorCode.VALIDATION_ERROR,
       });
@@ -2438,34 +2454,120 @@ export class StudentsService {
       );
     }
 
+    const replyToMessageId = await this.counselorMessaging.validateReplyTarget(
+      assignment.id,
+      options?.replyToMessageId,
+    );
+
     const created = await this.prisma.counselorMessage.create({
       data: {
         assignmentId: assignment.id,
         senderUserId: studentUserId,
         body,
+        replyToMessageId,
+        ...(file
+          ? {
+              attachmentName: file.originalname || 'attachment',
+              attachmentMimeType: file.mimetype || 'application/octet-stream',
+              attachmentSizeBytes: BigInt(file.size ?? 0),
+              attachmentStorageKey: file.filename,
+            }
+          : {}),
       },
-      select: {
-        id: true,
-        senderUserId: true,
-        body: true,
-        createdAt: true,
-      },
+      select: MESSAGE_RECORD_SELECT,
     });
+
+    const dto = this.counselorMessaging.toMessageDto(created, studentUserId);
 
     this.messagesGateway.emitNewMessage(counselor.counselorUserId, {
-      id: created.id,
-      senderUserId: created.senderUserId,
-      body: created.body,
-      createdAt: created.createdAt,
+      id: dto.id,
+      senderUserId: dto.senderUserId,
+      body: dto.body,
+      createdAt: dto.createdAt,
       studentUserId,
+      replyTo: dto.replyTo,
+      attachment: dto.attachment,
+      isDeletedForEveryone: dto.isDeletedForEveryone,
     });
 
-    return {
-      id: created.id,
-      senderUserId: created.senderUserId,
-      isMine: true,
-      body: created.body,
-      createdAt: created.createdAt,
-    };
+    return dto;
+  }
+
+  async deleteMyMessage(
+    studentUserId: string,
+    messageId: string,
+    scope: 'me' | 'everyone',
+  ) {
+    const assignment = await this.prisma.counselorAssignment.findUnique({
+      where: { studentUserId },
+      select: { id: true, counselorUserId: true },
+    });
+    if (!assignment) {
+      throw new AppException('Counselor assignment not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    return this.counselorMessaging.deleteMessage({
+      assignmentId: assignment.id,
+      messageId,
+      requesterUserId: studentUserId,
+      requesterRole: 'STUDENT',
+      scope,
+      studentUserId,
+      counselorUserId: assignment.counselorUserId,
+    });
+  }
+
+  async getMyMessageAttachment(studentUserId: string, messageId: string) {
+    const assignment = await this.prisma.counselorAssignment.findUnique({
+      where: { studentUserId },
+      select: { id: true },
+    });
+    if (!assignment) {
+      throw new AppException('Counselor assignment not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    return this.counselorMessaging.getAttachmentFile({
+      assignmentId: assignment.id,
+      messageId,
+      requesterRole: 'STUDENT',
+    });
+  }
+
+  async markMyMessagesRead(studentUserId: string) {
+    const assignment = await this.prisma.counselorAssignment.findUnique({
+      where: { studentUserId },
+      select: { id: true },
+    });
+    if (!assignment) {
+      return { marked: 0 };
+    }
+    const res = await this.prisma.counselorMessage.updateMany({
+      where: {
+        assignmentId: assignment.id,
+        senderUserId: { not: studentUserId },
+        readAt: null,
+      },
+      data: { readAt: new Date() },
+    });
+    return { marked: res.count };
+  }
+
+  async getMyUnreadMessagesCount(studentUserId: string) {
+    const unreadCount = await this.prisma.counselorMessage.count({
+      where: {
+        assignment: { studentUserId },
+        senderUserId: { not: studentUserId },
+        readAt: null,
+        deletedForStudent: false,
+        deletedForEveryoneAt: null,
+      },
+    });
+    return { unreadCount };
   }
 }

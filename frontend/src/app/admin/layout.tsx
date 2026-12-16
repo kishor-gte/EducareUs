@@ -1,7 +1,8 @@
 'use client';
 
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useMemo } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import {
   Activity,
   Award,
@@ -13,6 +14,7 @@ import {
   FileText,
   KeyRound,
   LayoutDashboard,
+  MessageSquare,
   User,
   UserCheck,
   Users,
@@ -23,6 +25,7 @@ import {
 } from '@/components/layout/dashboard-shell';
 import { Skeleton } from '@/components/ui/states';
 import { useAuth } from '@/providers/auth-provider';
+import { adminCounselorMessagesService } from '@/services/staff-messages.service';
 
 const ADMIN_NAV: SidebarNavGroup[] = [
   {
@@ -36,6 +39,11 @@ const ADMIN_NAV: SidebarNavGroup[] = [
     items: [
       { label: 'Students', href: '/admin/students', icon: Users },
       { label: 'Counselor', href: '/admin/counselors', icon: UserCheck },
+      {
+        label: 'Counselor Messages',
+        href: '/admin/messages',
+        icon: MessageSquare,
+      },
       { label: 'Subscription', href: '/admin/subscriptions', icon: CreditCard },
       { label: 'Roles & Permissions', href: '/admin/roles', icon: KeyRound },
     ],
@@ -91,6 +99,23 @@ function AdminLayoutInner({
 
   const isLoginRoute = pathname === '/admin/login';
 
+  const unreadQuery = useQuery({
+    queryKey: ['admin-unread-messages-count'],
+    queryFn: () => adminCounselorMessagesService.getUnreadCount(),
+    enabled: Boolean(!isLoginRoute && user && user.role === 'ADMIN'),
+    refetchInterval: 30000,
+  });
+
+  const navGroups = useMemo(() => {
+    const unread = unreadQuery.data?.unreadCount ?? 0;
+    return ADMIN_NAV.map((group) => ({
+      ...group,
+      items: group.items.map((item) =>
+        item.href === '/admin/messages' ? { ...item, badge: unread } : item,
+      ),
+    }));
+  }, [unreadQuery.data?.unreadCount]);
+
   useEffect(() => {
     if (isLoginRoute || isLoading) return;
     if (!user) {
@@ -118,7 +143,7 @@ function AdminLayoutInner({
   return (
     <DashboardShell
       title="Administrator Console"
-      groups={ADMIN_NAV}
+      groups={navGroups}
       roleLabel="ADMIN"
     >
       {children}
