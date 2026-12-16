@@ -4,8 +4,8 @@ export const aiConfig = registerAs('ai', () => ({
   geminiApiKey: process.env.GEMINI_API_KEY ?? '',
   geminiEnabled:
     (process.env.GEMINI_ENABLED ?? 'false').toLowerCase() === 'true',
-  discoveryModel: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
-  extractionModel: process.env.GEMINI_EXTRACTION_MODEL ?? 'gemini-3.8-flash',
+  discoveryModel: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
+  extractionModel: process.env.GEMINI_EXTRACTION_MODEL ?? 'gemini-3.5-flash-lite',
   aiImportEnabled:
     (process.env.AI_IMPORT_ENABLED ?? 'true').toLowerCase() === 'true',
   requireAdminApproval:

@@ -66,7 +66,7 @@ export class GeminiProvider {
   private getCandidateModels(primary: string): string[] {
     return Array.from(
       new Set(
-        [primary, 'gemini-3.8-flash', 'gemini-2.5-flash'].filter(Boolean),
+        [primary, 'gemini-3.5-flash-lite', 'gemini-3.5-flash'].filter(Boolean),
       ),
     );
   }
@@ -279,6 +279,7 @@ export class GeminiProvider {
     schema: Schema;
     inlineData?: { data: string; mimeType: string };
     useUrlContext?: boolean;
+    temperature?: number;
   }): Promise<GeminiStructuredResult<T>> {
     const client = this.getClient();
     const candidates = this.getCandidateModels(this.cfg.extractionModel);
@@ -304,7 +305,7 @@ export class GeminiProvider {
             model,
             contents,
             config: {
-              temperature: 0,
+              temperature: params.temperature ?? 0,
               responseMimeType: 'application/json',
               responseSchema: params.schema,
               ...(params.useUrlContext ? { tools: [{ urlContext: {} }] } : {}),

@@ -69,7 +69,6 @@ const STUDENT_NAV: StudentNavGroup[] = [
         label: 'Career Pathways',
         href: '/careers',
         icon: Compass,
-        upcoming: true,
       },
       {
         label: 'Scholarships',

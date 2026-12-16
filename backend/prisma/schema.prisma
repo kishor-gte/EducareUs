@@ -2306,9 +2306,12 @@ model CareerRole {
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  category          CareerCategory           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  pathways          CareerPathway[]
-  programmeMappings ProgrammeCareerMapping[]
+  category           CareerCategory           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  pathways           CareerPathway[]
+  programmeMappings  ProgrammeCareerMapping[]
+  savedByStudents    StudentSavedCareer[]
+  studentRoadmaps    StudentCareerRoadmap[]
+  studentActionPlans StudentCareerActionPlan[]
 
   @@index([categoryId])
   @@map("career_roles")
@@ -3079,8 +3082,14 @@ model StudentProfile {
   educationPreference   StudentEducationPreference?
   examinationRecords    StudentExaminationRecord[]
   shortlistCollections  StudentShortlistCollection[]
-  shortlistItems        StudentShortlistItem[]
-  comparisonSets        StudentComparisonSet[]
+  shortlistItems          StudentShortlistItem[]
+  comparisonSets          StudentComparisonSet[]
+  careerConversations     StudentCareerConversation[]
+  careerAssessments       StudentCareerAssessment[]
+  careerRecommendations   StudentCareerRecommendation[]
+  savedCareers            StudentSavedCareer[]
+  careerRoadmaps          StudentCareerRoadmap[]
+  careerActionPlans       StudentCareerActionPlan[]
   subDistrict           SubDistrict?                @relation(fields: [subDistrictId], references: [id])
   subDistrictId         String?                     @db.Uuid
   town                  Town?                       @relation(fields: [townId], references: [id])
@@ -4036,4 +4045,158 @@ model StudentComparisonItem {
   @@unique([comparisonSetId, offeringId])
   @@index([comparisonSetId, displayOrder])
   @@map("student_comparison_items")
+}
+
+// ============================================================================
+// PHASE 7: AI-POWERED CAREER PATHWAYS & OPPORTUNITIES
+// ============================================================================
+
+enum CareerActionTaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+model StudentCareerConversation {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  title            String   @db.VarChar(180)
+  careerSlug       String?  @map("career_slug") @db.VarChar(160)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile         @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  messages       StudentCareerMessage[]
+
+  @@index([studentProfileId, updatedAt])
+  @@map("student_career_conversations")
+}
+
+model StudentCareerMessage {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  role           String   @db.VarChar(24) // 'user' | 'assistant'
+  content        String   @db.Text
+  structuredJson Json?    @map("structured_json")
+  model          String?  @db.VarChar(64)
+  isAiGenerated  Boolean  @default(false) @map("is_ai_generated")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation StudentCareerConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("student_career_messages")
+}
+
+model StudentCareerAssessment {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  answersJson      Json     @map("answers_json")
+  resultJson       Json     @map("result_json")
+  model            String?  @db.VarChar(64)
+  profileVersionAt DateTime? @map("profile_version_at") @db.Timestamptz(6)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, createdAt])
+  @@map("student_career_assessments")
+}
+
+model StudentCareerRecommendation {
+  id                 String    @id @default(uuid()) @db.Uuid
+  studentProfileId   String    @map("student_profile_id") @db.Uuid
+  profileVersionAt   DateTime? @map("profile_version_at") @db.Timestamptz(6)
+  recommendationJson Json      @map("recommendation_json")
+  model              String?   @db.VarChar(64)
+  isStale            Boolean   @default(false) @map("is_stale")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, createdAt])
+  @@map("student_career_recommendations")
+}
+
+model StudentSavedCareer {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  careerRoleId     String?  @map("career_role_id") @db.Uuid
+  careerSlug       String   @map("career_slug") @db.VarChar(160)
+  careerTitle      String   @map("career_title") @db.VarChar(180)
+  categoryName     String?  @map("category_name") @db.VarChar(128)
+  isVerifiedRecord Boolean  @default(false) @map("is_verified_record")
+  snapshotJson     Json?    @map("snapshot_json")
+  notes            String?  @db.VarChar(1000)
+  savedAt          DateTime @default(now()) @map("saved_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  careerRole     CareerRole?    @relation(fields: [careerRoleId], references: [id], onDelete: SetNull)
+
+  @@unique([studentProfileId, careerSlug])
+  @@index([studentProfileId, savedAt])
+  @@map("student_saved_careers")
+}
+
+model StudentCareerRoadmap {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  careerRoleId     String?  @map("career_role_id") @db.Uuid
+  careerSlug       String   @map("career_slug") @db.VarChar(160)
+  careerTitle      String   @map("career_title") @db.VarChar(180)
+  currentStage     String   @map("current_stage") @db.VarChar(120)
+  roadmapJson      Json     @map("roadmap_json")
+  model            String?  @db.VarChar(64)
+  isSaved          Boolean  @default(true) @map("is_saved")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile            @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  careerRole     CareerRole?               @relation(fields: [careerRoleId], references: [id], onDelete: SetNull)
+  actionPlans    StudentCareerActionPlan[]
+
+  @@index([studentProfileId, updatedAt])
+  @@index([studentProfileId, careerSlug])
+  @@map("student_career_roadmaps")
+}
+
+model StudentCareerActionPlan {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  roadmapId        String?  @map("roadmap_id") @db.Uuid
+  careerRoleId     String?  @map("career_role_id") @db.Uuid
+  careerSlug       String   @map("career_slug") @db.VarChar(160)
+  title            String   @db.VarChar(180)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile            @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  roadmap        StudentCareerRoadmap?     @relation(fields: [roadmapId], references: [id], onDelete: SetNull)
+  careerRole     CareerRole?               @relation(fields: [careerRoleId], references: [id], onDelete: SetNull)
+  tasks          StudentCareerActionTask[]
+
+  @@index([studentProfileId, updatedAt])
+  @@map("student_career_action_plans")
+}
+
+model StudentCareerActionTask {
+  id          String                 @id @default(uuid()) @db.Uuid
+  actionPlanId String                @map("action_plan_id") @db.Uuid
+  title       String                 @db.VarChar(220)
+  category    String                 @db.VarChar(64)
+  description String?                @db.Text
+  status      CareerActionTaskStatus @default(PENDING)
+  targetDate  DateTime?              @map("target_date") @db.Date
+  sortOrder   Int                    @default(0) @map("sort_order")
+  completedAt DateTime?              @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  actionPlan StudentCareerActionPlan @relation(fields: [actionPlanId], references: [id], onDelete: Cascade)
+
+  @@index([actionPlanId, sortOrder])
+  @@map("student_career_action_tasks")
 }
