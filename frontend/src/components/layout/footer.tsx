@@ -102,14 +102,6 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/scholarships"
-                  className="hover:text-[var(--color-primary)]"
-                >
-                  Scholarships
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/compare"
                   className="hover:text-[var(--color-primary)]"
                 >

@@ -216,7 +216,6 @@ export interface StudentPreferencesData {
   desiredEducationLevel?: { id: string; code: string; name: string } | null;
   minAnnualBudget?: string | number | null;
   maxAnnualBudget?: string | number | null;
-  scholarshipInterest?: boolean;
   hostelRequired?: boolean;
   notes?: string | null;
   preferredStreams?: Array<{ id: string; code: string; name: string }>;

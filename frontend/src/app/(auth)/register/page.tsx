@@ -289,7 +289,7 @@ export default function StudentRegisterPage() {
               {...register('marketingOptIn')}
             />
             <span>
-              Send optional admission &amp; scholarship updates (optional).
+              Send optional admission &amp; exam updates (optional).
             </span>
           </label>
         </div>

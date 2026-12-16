@@ -320,8 +320,7 @@ export class StudentsService {
 
     const pref = profile.educationPreference;
     const preferredCourseDraft = draft?.data?.preferredCourse as
-      | string
-      | undefined;
+      string | undefined;
     const hasPreferences =
       Boolean(pref?.desiredEducationLevelId) ||
       Boolean(preferredCourseDraft?.trim()) ||
@@ -992,7 +991,6 @@ export class StudentsService {
         desiredEducationLevel: null,
         minAnnualBudget: null,
         maxAnnualBudget: null,
-        scholarshipInterest: false,
         hostelRequired: false,
         notes: null,
         preferredStreams: [],
@@ -1018,7 +1016,6 @@ export class StudentsService {
       desiredEducationLevel: pref.desiredEducationLevel,
       minAnnualBudget: pref.minAnnualBudget,
       maxAnnualBudget: pref.maxAnnualBudget,
-      scholarshipInterest: pref.scholarshipInterest,
       hostelRequired: pref.hostelRequired,
       notes: pref.notes,
       preferredStreams: pref.preferredStreams.map((x) => x.stream),
@@ -1187,7 +1184,6 @@ export class StudentsService {
             dto.maxAnnualBudget !== undefined
               ? new Prisma.Decimal(dto.maxAnnualBudget)
               : null,
-          scholarshipInterest: Boolean(dto.scholarshipInterest),
           hostelRequired: Boolean(dto.hostelRequired),
           notes: dto.notes ?? null,
         },
@@ -1202,7 +1198,6 @@ export class StudentsService {
             dto.maxAnnualBudget !== undefined
               ? new Prisma.Decimal(dto.maxAnnualBudget)
               : null,
-          scholarshipInterest: Boolean(dto.scholarshipInterest),
           hostelRequired: Boolean(dto.hostelRequired),
           notes: dto.notes ?? null,
         },

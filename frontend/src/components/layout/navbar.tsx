@@ -51,7 +51,6 @@ const EXPLORE_GROUPS = [
   {
     title: 'Tools & Resources',
     items: [
-      { label: 'Scholarships', href: '/scholarships' },
       { label: 'College Comparison', href: '/compare' },
       { label: 'Admission Predictors', href: '/predictors' },
       { label: 'Education Updates', href: '/updates' },
@@ -372,13 +371,6 @@ export function Navbar() {
               className="px-2.5 py-2 text-sm font-medium rounded-md text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
             >
               Pathways
-            </Link>
-            <Link
-              href="/scholarships"
-              onClick={() => setMobileOpen(false)}
-              className="px-2.5 py-2 text-sm font-medium rounded-md text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
-            >
-              Scholarships
             </Link>
           </div>
 

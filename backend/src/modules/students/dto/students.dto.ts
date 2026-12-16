@@ -485,11 +485,6 @@ export class UpsertStudentPreferencesDto {
   @ApiPropertyOptional({ default: false })
   @IsOptional()
   @IsBoolean()
-  scholarshipInterest?: boolean;
-
-  @ApiPropertyOptional({ default: false })
-  @IsOptional()
-  @IsBoolean()
   hostelRequired?: boolean;
 
   @ApiPropertyOptional()

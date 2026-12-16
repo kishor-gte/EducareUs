@@ -66,7 +66,6 @@ export function StudentPreferencesTab({
   const [desiredEducationLevelId, setDesiredEducationLevelId] = useState('');
   const [minAnnualBudget, setMinAnnualBudget] = useState('');
   const [maxAnnualBudget, setMaxAnnualBudget] = useState('');
-  const [scholarshipInterest, setScholarshipInterest] = useState(false);
   const [hostelRequired, setHostelRequired] = useState(false);
   const [notes, setNotes] = useState('');
   const [preferredStreamIds, setPreferredStreamIds] = useState<string[]>([]);
@@ -91,7 +90,6 @@ export function StudentPreferencesTab({
     setMaxAnnualBudget(
       prefs?.maxAnnualBudget != null ? String(prefs.maxAnnualBudget) : '',
     );
-    setScholarshipInterest(Boolean(prefs?.scholarshipInterest));
     setHostelRequired(Boolean(prefs?.hostelRequired));
     setNotes(prefs?.notes ?? '');
     setPreferredStreamIds((prefs?.preferredStreams ?? []).map((x) => x.id));
@@ -121,7 +119,6 @@ export function StudentPreferencesTab({
           minAnnualBudget !== '' ? Number(minAnnualBudget) : undefined,
         maxAnnualBudget:
           maxAnnualBudget !== '' ? Number(maxAnnualBudget) : undefined,
-        scholarshipInterest,
         hostelRequired,
         notes: notes.trim() || undefined,
         preferredStreamIds,
@@ -221,18 +218,6 @@ export function StudentPreferencesTab({
             </div>
             <div>
               <dt className="text-[var(--color-text-secondary)]">
-                Scholarship Interest
-              </dt>
-              <dd className="mt-0.5">
-                <Badge
-                  variant={prefs?.scholarshipInterest ? 'success' : 'neutral'}
-                >
-                  {prefs?.scholarshipInterest ? 'Yes' : 'No'}
-                </Badge>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[var(--color-text-secondary)]">
                 Hostel Required
               </dt>
               <dd className="mt-0.5">
@@ -316,14 +301,6 @@ export function StudentPreferencesTab({
           </div>
 
           <div className="flex flex-wrap gap-6 text-xs">
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={scholarshipInterest}
-                onChange={(e) => setScholarshipInterest(e.target.checked)}
-              />
-              Interested in Scholarships
-            </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"

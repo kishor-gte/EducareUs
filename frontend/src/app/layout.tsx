@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: '%s | EducareUs',
   },
   description:
-    'Explore colleges, universities, courses, entrance examinations, career pathways, and scholarships across India from Class 10 onwards.',
+    'Explore colleges, universities, courses, entrance examinations, and career pathways across India from Class 10 onwards.',
 };
 
 export default function RootLayout({

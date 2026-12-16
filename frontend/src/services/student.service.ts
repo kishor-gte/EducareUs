@@ -46,7 +46,6 @@ export interface StudentPreferences {
   desiredEducationLevelId?: string | null;
   minAnnualBudget?: number | string | null;
   maxAnnualBudget?: number | string | null;
-  scholarshipInterest: boolean;
   hostelRequired: boolean;
   notes?: string | null;
   preferredStreamIds?: string[];

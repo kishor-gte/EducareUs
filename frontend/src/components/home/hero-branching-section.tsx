@@ -121,21 +121,19 @@ export function HeroBranchingSection() {
 
       introTl
         .from('.hero-copy-line', {
-          y: 22,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.09,
-          clearProps: 'opacity,transform',
+          y: 14,
+          duration: 0.38,
+          stagger: 0.06,
+          clearProps: 'transform',
         })
         .from(
           '.hero-search-card',
           {
-            y: 16,
-            opacity: 0,
-            duration: 0.5,
-            clearProps: 'opacity,transform',
+            y: 12,
+            duration: 0.38,
+            clearProps: 'transform',
           },
-          '-=0.35',
+          0.08,
         )
         .to(
           trunk,

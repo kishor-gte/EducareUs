@@ -491,10 +491,7 @@ export class AdminInstitutionsController {
     return {
       success: true,
       message: 'Facility removed successfully',
-      data: await this.adminInstitutionsService.deleteFacility(
-        id,
-        facilityId,
-      ),
+      data: await this.adminInstitutionsService.deleteFacility(id, facilityId),
     };
   }
 
@@ -530,7 +527,9 @@ export class AdminInstitutionsController {
 
   @Post('universities/:id/constituents')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Link constituent/parent-owned institution to university' })
+  @ApiOperation({
+    summary: 'Link constituent/parent-owned institution to university',
+  })
   async linkUniversityConstituent(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: LinkUniversityConstituentDto,

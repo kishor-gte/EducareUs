@@ -700,7 +700,6 @@ describe('EducareUs Phase 3 Authentication, RBAC, Students & Admin (e2e)', () =>
           preferredStudyModeIds: refStudyModeId ? [refStudyModeId] : [],
           minAnnualBudget: 50000,
           maxAnnualBudget: 300000,
-          scholarshipInterest: true,
           hostelRequired: false,
         })
         .expect(200);

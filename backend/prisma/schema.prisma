@@ -99,7 +99,6 @@ model AcademicSession {
   historicalCutoffs               HistoricalCutoff[]
   feeStructures                   FeeStructure[]
   hostelFees                      HostelFee[]
-  scholarshipApplicationSchedules ScholarshipApplicationSchedule[]
   placementStatistics             PlacementStatistics[]
   sourceDatasets                  SourceDataset[]
   importBatches                   ImportBatch[]
@@ -204,7 +203,6 @@ model Country {
   examinations         Examination[]
   examAuthorities      ExaminationAuthority[]
   admissionAuthorities AdmissionAuthority[]
-  scholarshipProviders ScholarshipProvider[]
   studentProfiles      StudentProfile[]
 
   @@index([name])
@@ -240,8 +238,6 @@ model StateUnionTerritory {
   admissionQuotas          AdmissionQuota[]
   reservationCategories    ReservationCategory[]
   domicileRules            DomicileRule[]
-  scholarshipProviders     ScholarshipProvider[]
-  scholarshipEligibilities ScholarshipEligibility[]
   dataSources              DataSource[]
   sourceDatasets           SourceDataset[]
   studentProfiles          StudentProfile[]         @relation("StudentResidentialState")
@@ -449,8 +445,6 @@ model EducationLevel {
   programmes                Programme[]
   sourcePathways            HigherEducationPathway[]      @relation("PathwaySourceLevel")
   targetPathways            HigherEducationPathway[]      @relation("PathwayTargetLevel")
-  scholarshipEligibilities  ScholarshipEligibility[]
-  scholarshipMappings       ScholarshipProgrammeMapping[]
   sourceDatasets            SourceDataset[]
   studentProfiles           StudentProfile[]
   studentEducationHistories StudentEducationHistory[]
@@ -497,7 +491,6 @@ model Stream {
   programmes                Programme[]
   programmeEligibilities    ProgrammeEligibility[]
   examEligibilities         ExaminationEligibility[]
-  scholarshipEligibilities  ScholarshipEligibility[]
   studentCurrentProfiles    StudentProfile[]          @relation("StudentCurrentStream")
   studentEducationHistories StudentEducationHistory[]
   studentPreferredStreams   StudentPreferredStream[]
@@ -524,7 +517,6 @@ model Discipline {
   subjects                    Subject[]
   departments                 InstitutionDepartment[]
   programmes                  Programme[]
-  scholarshipMappings         ScholarshipProgrammeMapping[]
   certifications              ProfessionalCertification[]
   studentEducationHistories   StudentEducationHistory[]
   studentPreferredDisciplines StudentPreferredDiscipline[]
@@ -778,7 +770,6 @@ model Programme {
   offerings                  ProgrammeOffering[]
   examMappings               ExaminationProgrammeMapping[]
   eligibilityRules           EligibilityRule[]
-  scholarshipMappings        ScholarshipProgrammeMapping[]
   careerMappings             ProgrammeCareerMapping[]
   skillMappings              ProgrammeSkillMapping[]
   internships                InternshipOpportunity[]
@@ -1897,7 +1888,6 @@ model ReservationCategory {
   seatAvailabilities       SeatAvailability[]
   historicalCutoffs        HistoricalCutoff[]
   feeStructures            FeeStructure[]
-  scholarshipEligibilities ScholarshipEligibility[]
 
   @@index([stateId, isCentralCategory])
   @@map("reservation_categories")
@@ -2052,7 +2042,7 @@ model AdmissionDocumentRequirement {
 }
 
 // ============================================================================
-// 7. FEES & SCHOLARSHIPS (FIXED DECIMAL PRECISION)
+// 7. FEES & FINANCIAL ASSISTANCE (FIXED DECIMAL PRECISION)
 // ============================================================================
 
 model FeeCategory {
@@ -2136,123 +2126,9 @@ model HostelFee {
   @@map("hostel_fees")
 }
 
-model ScholarshipProvider {
-  id           String   @id @default(uuid()) @db.Uuid
-  code         String   @unique @db.VarChar(64)
-  name         String   @db.VarChar(255)
-  shortName    String?  @map("short_name") @db.VarChar(64)
-  providerType String   @map("provider_type") @db.VarChar(64)
-  countryId    String   @map("country_id") @db.Uuid
-  stateId      String?  @map("state_id") @db.Uuid
-  websiteUrl   String?  @map("website_url") @db.VarChar(512)
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  country           Country                     @relation(fields: [countryId], references: [id], onDelete: Restrict)
-  state             StateUnionTerritory?        @relation(fields: [stateId], references: [id], onDelete: Restrict)
-  scholarships      Scholarship[]
-  assistanceSchemes FinancialAssistanceScheme[]
-
-  @@index([providerType, stateId])
-  @@map("scholarship_providers")
-}
-
-model Scholarship {
-  id                 String             @id @default(uuid()) @db.Uuid
-  providerId         String             @map("provider_id") @db.Uuid
-  code               String             @unique @db.VarChar(64)
-  name               String             @db.VarChar(255)
-  slug               String             @unique @db.VarChar(255)
-  portalName         String?            @map("portal_name") @db.VarChar(128)
-  officialUrl        String?            @map("official_url") @db.VarChar(512)
-  benefitType        String             @map("benefit_type") @db.VarChar(64)
-  maxAnnualAmount    Decimal?           @map("max_annual_amount") @db.Decimal(14, 2)
-  currencyCode       String             @default("INR") @map("currency_code") @db.VarChar(8)
-  description        String?            @db.Text
-  verificationStatus VerificationStatus @default(UNVERIFIED) @map("verification_status")
-  publicationStatus  PublicationStatus  @default(DRAFT) @map("publication_status")
-  lastVerifiedAt     DateTime?          @map("last_verified_at") @db.Timestamptz(6)
-  isActive           Boolean            @default(true) @map("is_active")
-  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  provider             ScholarshipProvider              @relation(fields: [providerId], references: [id], onDelete: Restrict)
-  eligibilities        ScholarshipEligibility[]
-  applicationSchedules ScholarshipApplicationSchedule[]
-  programmeMappings    ScholarshipProgrammeMapping[]
-
-  @@index([providerId, isActive])
-  @@index([publicationStatus, isActive])
-  @@map("scholarships")
-}
-
-model ScholarshipEligibility {
-  id                    String   @id @default(uuid()) @db.Uuid
-  scholarshipId         String   @map("scholarship_id") @db.Uuid
-  educationLevelId      String?  @map("education_level_id") @db.Uuid
-  streamId              String?  @map("stream_id") @db.Uuid
-  reservationCategoryId String?  @map("reservation_category_id") @db.Uuid
-  stateId               String?  @map("state_id") @db.Uuid
-  maxFamilyIncome       Decimal? @map("max_family_income") @db.Decimal(14, 2)
-  minPercentage         Decimal? @map("min_percentage") @db.Decimal(5, 2)
-  genderScope           String?  @map("gender_scope") @db.VarChar(32)
-  eligibilitySummary    String   @map("eligibility_summary") @db.Text
-  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  scholarship         Scholarship          @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
-  educationLevel      EducationLevel?      @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
-  stream              Stream?              @relation(fields: [streamId], references: [id], onDelete: Restrict)
-  reservationCategory ReservationCategory? @relation(fields: [reservationCategoryId], references: [id], onDelete: Restrict)
-  state               StateUnionTerritory? @relation(fields: [stateId], references: [id], onDelete: Restrict)
-
-  @@index([scholarshipId])
-  @@index([stateId, educationLevelId])
-  @@map("scholarship_eligibilities")
-}
-
-model ScholarshipApplicationSchedule {
-  id                String    @id @default(uuid()) @db.Uuid
-  scholarshipId     String    @map("scholarship_id") @db.Uuid
-  academicSessionId String    @map("academic_session_id") @db.Uuid
-  openDate          DateTime? @map("open_date") @db.Timestamptz(6)
-  closeDate         DateTime? @map("close_date") @db.Timestamptz(6)
-  renewalDeadline   DateTime? @map("renewal_deadline") @db.Timestamptz(6)
-  applicationUrl    String?   @map("application_url") @db.VarChar(512)
-  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  scholarship     Scholarship     @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
-  academicSession AcademicSession @relation(fields: [academicSessionId], references: [id], onDelete: Restrict)
-
-  @@unique([scholarshipId, academicSessionId])
-  @@map("scholarship_application_schedules")
-}
-
-model ScholarshipProgrammeMapping {
-  id               String   @id @default(uuid()) @db.Uuid
-  scholarshipId    String   @map("scholarship_id") @db.Uuid
-  programmeId      String?  @map("programme_id") @db.Uuid
-  educationLevelId String?  @map("education_level_id") @db.Uuid
-  disciplineId     String?  @map("discipline_id") @db.Uuid
-  notes            String?  @db.Text
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  scholarship    Scholarship     @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
-  programme      Programme?      @relation(fields: [programmeId], references: [id], onDelete: Restrict)
-  educationLevel EducationLevel? @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
-  discipline     Discipline?     @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
-
-  @@index([scholarshipId, programmeId])
-  @@index([educationLevelId, disciplineId])
-  @@map("scholarship_programme_mappings")
-}
-
 model FinancialAssistanceScheme {
   id                   String   @id @default(uuid()) @db.Uuid
   institutionId        String?  @map("institution_id") @db.Uuid
-  providerId           String?  @map("provider_id") @db.Uuid
   code                 String   @unique @db.VarChar(64)
   name                 String   @db.VarChar(255)
   assistanceType       String   @map("assistance_type") @db.VarChar(64)
@@ -2265,10 +2141,8 @@ model FinancialAssistanceScheme {
   updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   institution EducationalInstitution? @relation(fields: [institutionId], references: [id], onDelete: Restrict)
-  provider    ScholarshipProvider?    @relation(fields: [providerId], references: [id], onDelete: Restrict)
 
   @@index([institutionId])
-  @@index([providerId])
   @@map("financial_assistance_schemes")
 }
 
@@ -2306,9 +2180,12 @@ model CareerRole {
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  category          CareerCategory           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  pathways          CareerPathway[]
-  programmeMappings ProgrammeCareerMapping[]
+  category           CareerCategory           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  pathways           CareerPathway[]
+  programmeMappings  ProgrammeCareerMapping[]
+  savedByStudents    StudentSavedCareer[]
+  studentRoadmaps    StudentCareerRoadmap[]
+  studentActionPlans StudentCareerActionPlan[]
 
   @@index([categoryId])
   @@map("career_roles")
@@ -3079,8 +2956,14 @@ model StudentProfile {
   educationPreference   StudentEducationPreference?
   examinationRecords    StudentExaminationRecord[]
   shortlistCollections  StudentShortlistCollection[]
-  shortlistItems        StudentShortlistItem[]
-  comparisonSets        StudentComparisonSet[]
+  shortlistItems          StudentShortlistItem[]
+  comparisonSets          StudentComparisonSet[]
+  careerConversations     StudentCareerConversation[]
+  careerAssessments       StudentCareerAssessment[]
+  careerRecommendations   StudentCareerRecommendation[]
+  savedCareers            StudentSavedCareer[]
+  careerRoadmaps          StudentCareerRoadmap[]
+  careerActionPlans       StudentCareerActionPlan[]
   subDistrict           SubDistrict?                @relation(fields: [subDistrictId], references: [id])
   subDistrictId         String?                     @db.Uuid
   town                  Town?                       @relation(fields: [townId], references: [id])
@@ -3168,7 +3051,6 @@ model StudentEducationPreference {
   desiredEducationLevelId String?  @map("desired_education_level_id") @db.Uuid
   minAnnualBudget         Decimal? @map("min_annual_budget") @db.Decimal(14, 2)
   maxAnnualBudget         Decimal? @map("max_annual_budget") @db.Decimal(14, 2)
-  scholarshipInterest     Boolean  @default(false) @map("scholarship_interest")
   hostelRequired          Boolean  @default(false) @map("hostel_required")
   notes                   String?  @db.VarChar(512)
   createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -4036,4 +3918,158 @@ model StudentComparisonItem {
   @@unique([comparisonSetId, offeringId])
   @@index([comparisonSetId, displayOrder])
   @@map("student_comparison_items")
+}
+
+// ============================================================================
+// PHASE 7: AI-POWERED CAREER PATHWAYS & OPPORTUNITIES
+// ============================================================================
+
+enum CareerActionTaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+model StudentCareerConversation {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  title            String   @db.VarChar(180)
+  careerSlug       String?  @map("career_slug") @db.VarChar(160)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile         @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  messages       StudentCareerMessage[]
+
+  @@index([studentProfileId, updatedAt])
+  @@map("student_career_conversations")
+}
+
+model StudentCareerMessage {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  role           String   @db.VarChar(24) // 'user' | 'assistant'
+  content        String   @db.Text
+  structuredJson Json?    @map("structured_json")
+  model          String?  @db.VarChar(64)
+  isAiGenerated  Boolean  @default(false) @map("is_ai_generated")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation StudentCareerConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("student_career_messages")
+}
+
+model StudentCareerAssessment {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  answersJson      Json     @map("answers_json")
+  resultJson       Json     @map("result_json")
+  model            String?  @db.VarChar(64)
+  profileVersionAt DateTime? @map("profile_version_at") @db.Timestamptz(6)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, createdAt])
+  @@map("student_career_assessments")
+}
+
+model StudentCareerRecommendation {
+  id                 String    @id @default(uuid()) @db.Uuid
+  studentProfileId   String    @map("student_profile_id") @db.Uuid
+  profileVersionAt   DateTime? @map("profile_version_at") @db.Timestamptz(6)
+  recommendationJson Json      @map("recommendation_json")
+  model              String?   @db.VarChar(64)
+  isStale            Boolean   @default(false) @map("is_stale")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, createdAt])
+  @@map("student_career_recommendations")
+}
+
+model StudentSavedCareer {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  careerRoleId     String?  @map("career_role_id") @db.Uuid
+  careerSlug       String   @map("career_slug") @db.VarChar(160)
+  careerTitle      String   @map("career_title") @db.VarChar(180)
+  categoryName     String?  @map("category_name") @db.VarChar(128)
+  isVerifiedRecord Boolean  @default(false) @map("is_verified_record")
+  snapshotJson     Json?    @map("snapshot_json")
+  notes            String?  @db.VarChar(1000)
+  savedAt          DateTime @default(now()) @map("saved_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  careerRole     CareerRole?    @relation(fields: [careerRoleId], references: [id], onDelete: SetNull)
+
+  @@unique([studentProfileId, careerSlug])
+  @@index([studentProfileId, savedAt])
+  @@map("student_saved_careers")
+}
+
+model StudentCareerRoadmap {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  careerRoleId     String?  @map("career_role_id") @db.Uuid
+  careerSlug       String   @map("career_slug") @db.VarChar(160)
+  careerTitle      String   @map("career_title") @db.VarChar(180)
+  currentStage     String   @map("current_stage") @db.VarChar(120)
+  roadmapJson      Json     @map("roadmap_json")
+  model            String?  @db.VarChar(64)
+  isSaved          Boolean  @default(true) @map("is_saved")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile            @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  careerRole     CareerRole?               @relation(fields: [careerRoleId], references: [id], onDelete: SetNull)
+  actionPlans    StudentCareerActionPlan[]
+
+  @@index([studentProfileId, updatedAt])
+  @@index([studentProfileId, careerSlug])
+  @@map("student_career_roadmaps")
+}
+
+model StudentCareerActionPlan {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  roadmapId        String?  @map("roadmap_id") @db.Uuid
+  careerRoleId     String?  @map("career_role_id") @db.Uuid
+  careerSlug       String   @map("career_slug") @db.VarChar(160)
+  title            String   @db.VarChar(180)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile            @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  roadmap        StudentCareerRoadmap?     @relation(fields: [roadmapId], references: [id], onDelete: SetNull)
+  careerRole     CareerRole?               @relation(fields: [careerRoleId], references: [id], onDelete: SetNull)
+  tasks          StudentCareerActionTask[]
+
+  @@index([studentProfileId, updatedAt])
+  @@map("student_career_action_plans")
+}
+
+model StudentCareerActionTask {
+  id          String                 @id @default(uuid()) @db.Uuid
+  actionPlanId String                @map("action_plan_id") @db.Uuid
+  title       String                 @db.VarChar(220)
+  category    String                 @db.VarChar(64)
+  description String?                @db.Text
+  status      CareerActionTaskStatus @default(PENDING)
+  targetDate  DateTime?              @map("target_date") @db.Date
+  sortOrder   Int                    @default(0) @map("sort_order")
+  completedAt DateTime?              @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  actionPlan StudentCareerActionPlan @relation(fields: [actionPlanId], references: [id], onDelete: Cascade)
+
+  @@index([actionPlanId, sortOrder])
+  @@map("student_career_action_tasks")
 }

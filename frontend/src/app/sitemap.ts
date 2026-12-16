@@ -14,7 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/pathways/after-graduation',
     '/exams',
     '/careers',
-    '/scholarships',
     '/about',
     '/contact',
     '/faq',

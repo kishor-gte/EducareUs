@@ -694,7 +694,7 @@ export default function StudentDashboardPage() {
               </Link>
 
               <Link
-                href="/pathways"
+                href="/careers"
                 className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600 group-hover:bg-violet-600 group-hover:text-white transition-colors">
@@ -702,10 +702,10 @@ export default function StudentDashboardPage() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-900">
-                    Explore Education
+                    Career Pathways
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Post-10th &amp; 12th pathways
+                    AI guidance, roadmaps &amp; roles
                   </p>
                 </div>
               </Link>
@@ -740,12 +740,6 @@ export default function StudentDashboardPage() {
                 <span className="text-slate-400">Admission Year:</span>
                 <span className="font-medium text-slate-900">
                   {String(draftData.intendedAdmissionYear ?? 'Not set')}
-                </span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
-                <span className="text-slate-400">Scholarship:</span>
-                <span className="font-medium text-slate-900">
-                  {prefs?.scholarshipInterest ? 'Interested' : 'Not set'}
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
@@ -985,6 +979,14 @@ export default function StudentDashboardPage() {
               label: 'Closing ranks & trends',
               icon: TrendingUp,
               accent: 'bg-rose-50 text-rose-600 border-rose-100',
+            },
+            {
+              title: 'Career Pathways',
+              href: '/careers',
+              count: 21,
+              label: 'AI guidance & Indian streams',
+              icon: Compass,
+              accent: 'bg-teal-50 text-teal-600 border-teal-100',
             },
           ].map((item) => {
             const Icon = item.icon;

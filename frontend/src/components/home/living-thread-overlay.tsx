@@ -140,6 +140,7 @@ export function LivingThreadOverlay({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const heroProgressRef = useRef<Record<string, number>>({});
   const [layout, setLayout] = useState<ThreadLayoutMetrics | null>(null);
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -160,11 +161,15 @@ export function LivingThreadOverlay({
       if (!rootRef.current) return;
       const el = rootRef.current;
       const rect = el.getBoundingClientRect();
+      const closingR = measureBox(el, rect, 'anchor', 'closing');
       const width = Math.round(rect.width);
-      const height = Math.round(el.scrollHeight || rect.height);
+      // Measure true rendered section content bottom so removed sections or dynamic refilters shrink cleanly
+      const height = Math.round(
+        closingR && closingR.bottom > 0 ? closingR.bottom : rect.height,
+      );
       if (width <= 0 || height <= 0) return;
 
-      if (Math.abs(width - lastW) < 2 && Math.abs(height - lastH) < 16) {
+      if (Math.abs(width - lastW) < 2 && Math.abs(height - lastH) < 12) {
         return;
       }
       lastW = width;
@@ -174,17 +179,13 @@ export function LivingThreadOverlay({
       const heroR = measureBox(el, rect, 'anchor', 'hero');
       const ecoR = measureBox(el, rect, 'anchor', 'ecosystem');
       const compassR = measureBox(el, rect, 'anchor', 'compass');
-      const stagesR = measureBox(el, rect, 'anchor', 'stages');
       const journeyR = measureBox(el, rect, 'anchor', 'journey');
       const coursesR = measureBox(el, rect, 'anchor', 'courses');
       const instR = measureBox(el, rect, 'anchor', 'institutions');
       const indiaR = measureBox(el, rect, 'anchor', 'india');
-      const examsR = measureBox(el, rect, 'anchor', 'exams');
-      const admR = measureBox(el, rect, 'anchor', 'admissions');
       const darkR = measureBox(el, rect, 'anchor', 'dark-compare');
       const workspaceR = measureBox(el, rect, 'anchor', 'workspace');
       const faqR = measureBox(el, rect, 'anchor', 'faq');
-      const closingR = measureBox(el, rect, 'anchor', 'closing');
 
       const wordR = measureBox(el, rect, 'thread-anchor', 'hero-headline-end');
       const exploreBtnR = measureBox(el, rect, 'thread-anchor', 'hero-explore-btn');
@@ -207,9 +208,9 @@ export function LivingThreadOverlay({
           const gapMidX = sx + Math.max(60, (heroStageR.left - sx) * 0.65);
           const loopCenterY = sy - 14;
           const dipX = heroStageR.cx + 42;
-          const dipY = heroStageR.bottom - 38;
-          const outX = Math.min(width - 26, heroStageR.right + 28);
-          const outY = heroStageR.cy + 14;
+          const dipY = heroStageR.top + heroStageR.height * 0.64;
+          const outX = Math.min(width - 28, heroStageR.right + 24);
+          const outY = heroStageR.cy + 10;
 
           // Primary calligraphic Hero thread: starts at "possibilities.", draws rightward,
           // forms a delicate loop in the gap, flows in front of lower hero medallions, exits right -> ●
@@ -230,8 +231,8 @@ export function LivingThreadOverlay({
             endpointType: 'dot',
             endpointFill: '#FFFFFF',
             playMode: 'hero-entrance',
-            entranceDelay: 0.45,
-            entranceDuration: 2.1,
+            entranceDelay: 0.25,
+            entranceDuration: 1.55,
           });
 
           // Upper arching organic branch looping above top-center headline gap -> hollow ○
@@ -252,16 +253,16 @@ export function LivingThreadOverlay({
             endpointType: 'ring',
             endpointFill: '#FFFFFF',
             playMode: 'hero-entrance',
-            entranceDelay: 0.9,
-            entranceDuration: 1.25,
+            entranceDelay: 0.55,
+            entranceDuration: 0.95,
           });
 
-          // Lower hero downward fork dipping across hero bottom boundary into ecosystem -> hollow ○
+          // Lower hero downward fork dipping cleanly from dipY across hero bottom into ecosystem -> hollow ○
           const dForkStartX = heroStageR.left + heroStageR.width * 0.24;
-          const dForkStartY = heroStageR.bottom - 62;
+          const dForkStartY = heroStageR.bottom - 18;
           const heroDropD = [
-            `M ${f(dForkStartX)} ${f(dForkStartY)}`,
-            `C ${f(dForkStartX - 24)} ${f(dForkStartY + 34)}, ${f(dForkStartX - 10)} ${f(heroR.bottom - 10)}, ${f(dForkStartX + 16)} ${f(heroR.bottom + 18)}`,
+            `M ${f(dForkStartX)} ${f(dForkStartY - 24)}`,
+            `C ${f(dForkStartX - 20)} ${f(dForkStartY + 12)}, ${f(dForkStartX - 8)} ${f(heroR.bottom - 4)}, ${f(dForkStartX + 16)} ${f(heroR.bottom + 18)}`,
           ].join(' ');
 
           threads.push({
@@ -273,27 +274,28 @@ export function LivingThreadOverlay({
             endpointType: 'ring',
             endpointFill: '#FFFFFF',
             playMode: 'hero-entrance',
-            entranceDelay: 1.35,
-            entranceDuration: 1.05,
+            entranceDelay: 0.9,
+            entranceDuration: 0.85,
           });
         }
 
         // =========================================================
-        // SEQUENCE B (Scroll 2s - 4s): Explore Your Future -> U-sweep & Arrowhead into Compass
+        // SEQUENCE B (Scroll 2s - 4s): Explore Your Future -> Clears Action Links -> U-sweep & Arrowhead
         // =========================================================
-        if (exploreBtnR && compassR) {
+        if (exploreBtnR && heroR && compassR) {
           const bx = exploreBtnR.cx;
           const by = exploreBtnR.bottom + 3;
-          const splitY = by + 44;
-          const ecoY = ecoR ? ecoR.cy : by + 110;
+          // Clear Discover Colleges / Explore Education row cleanly before sweeping right
+          const clearLinksY = Math.max(by + 58, heroR.bottom - 18);
+          const ecoY = ecoR ? ecoR.cy : clearLinksY + 75;
           const dialLeft = compassDialR ? compassDialR.left : width * 0.16;
 
-          // Sub-thread B1: Drops from Explore button and whips right with directional arrowhead ➤
-          const b1EndX = Math.min(width * 0.48, (compassDialR?.cx ?? width * 0.34));
+          // Sub-thread B1: Drops below button links & sweeps right cleanly with directional arrowhead ➤
+          const b1EndX = Math.min(width * 0.48, compassDialR?.cx ?? width * 0.34);
           const exploreArrowD = [
             `M ${f(bx)} ${f(by)}`,
-            `C ${f(bx + 10)} ${f(splitY)}, ${f(bx + 70)} ${f(splitY + 46)}, ${f(bx + 150)} ${f(splitY + 18)}`,
-            `C ${f(bx + 215)} ${f(splitY - 8)}, ${f(b1EndX - 45)} ${f(splitY + 24)}, ${f(b1EndX)} ${f(splitY + 26)}`,
+            `C ${f(bx + 8)} ${f(clearLinksY - 6)}, ${f(bx + 18)} ${f(clearLinksY + 12)}, ${f(bx + 92)} ${f(clearLinksY + 14)}`,
+            `C ${f(bx + 165)} ${f(clearLinksY + 16)}, ${f(b1EndX - 45)} ${f(clearLinksY + 8)}, ${f(b1EndX)} ${f(clearLinksY + 14)}`,
           ].join(' ');
 
           threads.push({
@@ -311,12 +313,14 @@ export function LivingThreadOverlay({
           });
 
           // Sub-thread B2: Wide sweeping U-ribbon diving beneath Explore -> Ecosystem -> Compass ●
-          const uBottomY = ecoR ? ecoR.bottom + 42 : splitY + 125;
-          const compRightX = compassDialR ? Math.min(width - 42, compassDialR.right + 48) : width * 0.46;
+          const uBottomY = ecoR ? ecoR.bottom + 42 : clearLinksY + 95;
+          const compRightX = compassDialR
+            ? Math.min(width - 42, compassDialR.right + 48)
+            : width * 0.46;
           const compTopY = compassR.top + 68;
           const uSweepD = [
-            `M ${f(bx + 36)} ${f(splitY + 14)}`,
-            `C ${f(bx + 118)} ${f(splitY + 95)}, ${f(width * 0.42)} ${f(uBottomY + 54)}, ${f(compRightX)} ${f(ecoY + 10)}`,
+            `M ${f(bx + 28)} ${f(clearLinksY)}`,
+            `C ${f(bx + 98)} ${f(clearLinksY + 72)}, ${f(width * 0.42)} ${f(uBottomY + 54)}, ${f(compRightX)} ${f(ecoY + 10)}`,
             `C ${f(compRightX + 18)} ${f(compTopY + 35)}, ${f(compRightX - 18)} ${f(compTopY - 12)}, ${f(compRightX - 2)} ${f(compTopY)}`,
           ].join(' ');
 
@@ -334,7 +338,7 @@ export function LivingThreadOverlay({
             scrollScrub: 0.5,
           });
 
-          // Compass left downward connector transitioning into Stages -> hollow ○
+          // Compass left downward connector transitioning cleanly into Journey -> hollow ○
           const compExitX = Math.max(22, dialLeft - 38);
           const compassExitD = [
             `M ${f(compExitX)} ${f(compassR.cy + 40)}`,
@@ -358,12 +362,12 @@ export function LivingThreadOverlay({
         }
 
         // =========================================================
-        // SEQUENCE C (Scroll 4s - 6s): Separate Outer Left Sweeping Thread around Admission Journey
+        // SEQUENCE C (Scroll): Separate Outer Left Sweeping Thread around Admission Journey
         // =========================================================
-        if (stagesR && journeyR) {
+        if (journeyR) {
           const leftMargin = Math.max(18, Math.min(40, width * 0.028));
-          const cStartX = leftMargin + 48;
-          const cStartY = stagesR.bottom - 52;
+          const cStartX = leftMargin + 56;
+          const cStartY = Math.max(journeyR.top + 8, compassR ? compassR.bottom - 24 : journeyR.top);
           const cMidX = leftMargin;
           const cBotY = journeyR.bottom - 22;
           const cCrossX = Math.min(width * 0.34, 420);
@@ -468,52 +472,30 @@ export function LivingThreadOverlay({
         }
 
         // =========================================================
-        // SEQUENCE D2: Explore India -> Examinations -> Admissions Organic Loops
+        // SEQUENCE D2: Explore India -> Dark Comparison Showcase Transition Loop
         // =========================================================
-        if (indiaR && examsR) {
-          const exLeftX = Math.max(20, width * 0.025);
-          const exLoopY = examsR.top + 165;
-          const examsSweepD = [
-            `M ${f(exLeftX + 72)} ${f(indiaR.bottom - 20)}`,
-            `C ${f(exLeftX - 8)} ${f(examsR.top + 60)}, ${f(exLeftX - 10)} ${f(exLoopY + 35)}, ${f(exLeftX + 26)} ${f(exLoopY - 12)}`,
-            `C ${f(exLeftX + 48)} ${f(exLoopY - 40)}, ${f(exLeftX + 18)} ${f(exLoopY - 56)}, ${f(exLeftX + 14)} ${f(exLoopY - 10)}`,
-            `C ${f(exLeftX + 12)} ${f(examsR.bottom - 48)}, ${f(exLeftX + 140)} ${f(examsR.bottom + 14)}, ${f(exLeftX + 230)} ${f(examsR.bottom - 12)}`,
+        if (indiaR && darkR) {
+          const exLeftX = Math.max(22, width * 0.028);
+          const exLoopY = indiaR.bottom - 38;
+          const darkEntryX = Math.min(width * 0.42, 460);
+          const indiaToDarkD = [
+            `M ${f(exLeftX + 68)} ${f(indiaR.top + 52)}`,
+            `C ${f(exLeftX - 10)} ${f(indiaR.cy - 10)}, ${f(exLeftX - 8)} ${f(exLoopY + 26)}, ${f(exLeftX + 26)} ${f(exLoopY - 14)}`,
+            `C ${f(exLeftX + 44)} ${f(exLoopY - 36)}, ${f(exLeftX + 18)} ${f(exLoopY - 48)}, ${f(exLeftX + 14)} ${f(exLoopY - 12)}`,
+            `C ${f(exLeftX + 12)} ${f(indiaR.bottom + 24)}, ${f(darkEntryX - 110)} ${f(darkR.top + 38)}, ${f(darkEntryX)} ${f(darkR.top + 18)}`,
           ].join(' ');
 
           threads.push({
-            id: 'seq-d2-exams-loop',
-            d: examsSweepD,
+            id: 'seq-d2-india-to-dark',
+            d: indiaToDarkD,
             stroke: '#4F46E5',
             strokeWidth: 1.65,
-            opacity: 0.64,
-            endpointType: 'dot',
-            playMode: 'scroll',
-            scrollTriggerKey: 'exams',
-            scrollStart: 'top 80%',
-            scrollEnd: 'bottom 45%',
-            scrollScrub: 0.45,
-          });
-        }
-
-        if (admR) {
-          const admRightX = Math.min(width - 24, width * 0.96);
-          const admY = admR.cy;
-          const admCurveD = [
-            `M ${f(admRightX - 88)} ${f(admR.top + 52)}`,
-            `C ${f(admRightX + 16)} ${f(admY - 40)}, ${f(admRightX + 18)} ${f(admY + 80)}, ${f(admRightX - 96)} ${f(admR.bottom + 18)}`,
-          ].join(' ');
-
-          threads.push({
-            id: 'seq-d2-adm-arc',
-            d: admCurveD,
-            stroke: '#6366F1',
-            strokeWidth: 1.55,
-            opacity: 0.56,
+            opacity: 0.65,
             endpointType: 'ring',
             endpointFill: '#FFFFFF',
             playMode: 'scroll',
-            scrollTriggerKey: 'admissions',
-            scrollStart: 'top 80%',
+            scrollTriggerKey: 'india',
+            scrollStart: 'top 76%',
             scrollEnd: 'bottom 35%',
             scrollScrub: 0.45,
           });
@@ -701,10 +683,10 @@ export function LivingThreadOverlay({
         }
 
         const mobSections = [
-          { key: 'stages', r: stagesR, dir: 'left', dark: false, ep: 'ring' as EndpointType },
           { key: 'journey', r: journeyR, dir: 'left', dark: false, ep: 'arrow' as EndpointType },
-          { key: 'institutions', r: instR, dir: 'right', dark: false, ep: 'dot' as EndpointType },
-          { key: 'exams', r: examsR, dir: 'left', dark: false, ep: 'ring' as EndpointType },
+          { key: 'courses', r: coursesR, dir: 'right', dark: false, ep: 'ring' as EndpointType },
+          { key: 'institutions', r: instR, dir: 'left', dark: false, ep: 'dot' as EndpointType },
+          { key: 'india', r: indiaR, dir: 'right', dark: false, ep: 'ring' as EndpointType },
           { key: 'dark-compare', r: darkR, dir: 'right', dark: true, ep: 'dot' as EndpointType },
           { key: 'workspace', r: workspaceR, dir: 'left', dark: false, ep: 'arrow' as EndpointType },
           { key: 'closing', r: closingR, dir: 'left', dark: true, ep: 'arrow' as EndpointType },
@@ -809,25 +791,33 @@ export function LivingThreadOverlay({
         }
 
         if (spec.playMode === 'hero-entrance') {
-          const proxy = { progress: 0 };
-          syncPathAndEndpoint(pathEl, endpointEl, len, 0, isDir);
-          heroTl.to(
-            proxy,
-            {
-              progress: 1,
-              duration: spec.entranceDuration ?? 1.5,
-              ease: 'power2.inOut',
-              onUpdate: () =>
-                syncPathAndEndpoint(
-                  pathEl,
-                  endpointEl,
-                  len,
-                  proxy.progress,
-                  isDir,
-                ),
-            },
-            spec.entranceDelay ?? 0.45,
-          );
+          const prevProg = heroProgressRef.current[spec.id] ?? 0;
+          const proxy = { progress: prevProg };
+          syncPathAndEndpoint(pathEl, endpointEl, len, prevProg, isDir);
+          if (prevProg < 0.995) {
+            const fullDur = spec.entranceDuration ?? 1.4;
+            const remainingDur = Math.max(0.2, fullDur * (1 - prevProg));
+            const delayPos = prevProg > 0 ? 0 : (spec.entranceDelay ?? 0.25);
+            heroTl.to(
+              proxy,
+              {
+                progress: 1,
+                duration: remainingDur,
+                ease: 'power2.inOut',
+                onUpdate: () => {
+                  heroProgressRef.current[spec.id] = proxy.progress;
+                  syncPathAndEndpoint(
+                    pathEl,
+                    endpointEl,
+                    len,
+                    proxy.progress,
+                    isDir,
+                  );
+                },
+              },
+              delayPos,
+            );
+          }
         } else {
           const triggerEl = spec.scrollTriggerKey
             ? root.querySelector<HTMLElement>(
@@ -870,52 +860,56 @@ export function LivingThreadOverlay({
       {children}
 
       {layout && layout.threads.length > 0 && (
-        <svg
-          ref={svgRef}
-          viewBox={`0 0 ${layout.width} ${layout.height}`}
-          width={layout.width}
-          height={layout.height}
-          fill="none"
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 z-[15] overflow-visible"
+          className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
         >
-          {layout.threads.map((t) => (
-            <g key={t.id}>
-              <path
-                data-thread-id={t.id}
-                d={t.d}
-                stroke={t.stroke}
-                strokeWidth={t.strokeWidth}
-                strokeOpacity={reducedMotion ? t.opacity * 0.45 : t.opacity}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-              <g
-                data-endpoint-id={t.id}
-                style={{ opacity: reducedMotion ? t.opacity * 0.7 : 0 }}
-              >
-                {t.endpointType === 'dot' && (
-                  <circle r="3.8" fill={t.stroke} />
-                )}
-                {t.endpointType === 'ring' && (
-                  <circle
-                    r="4.2"
-                    fill={t.endpointFill ?? '#FFFFFF'}
-                    stroke={t.stroke}
-                    strokeWidth="1.75"
-                  />
-                )}
-                {t.endpointType === 'arrow' && (
-                  <polygon
-                    points="-5,-3.6 6,0 -5,3.6 -2.4,0"
-                    fill={t.stroke}
-                  />
-                )}
+          <svg
+            ref={svgRef}
+            viewBox={`0 0 ${layout.width} ${layout.height}`}
+            width={layout.width}
+            height={layout.height}
+            fill="none"
+            className="block"
+          >
+            {layout.threads.map((t) => (
+              <g key={t.id}>
+                <path
+                  data-thread-id={t.id}
+                  d={t.d}
+                  stroke={t.stroke}
+                  strokeWidth={t.strokeWidth}
+                  strokeOpacity={reducedMotion ? t.opacity * 0.45 : t.opacity}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+                <g
+                  data-endpoint-id={t.id}
+                  style={{ opacity: reducedMotion ? t.opacity * 0.7 : 0 }}
+                >
+                  {t.endpointType === 'dot' && (
+                    <circle r="3.8" fill={t.stroke} />
+                  )}
+                  {t.endpointType === 'ring' && (
+                    <circle
+                      r="4.2"
+                      fill={t.endpointFill ?? '#FFFFFF'}
+                      stroke={t.stroke}
+                      strokeWidth="1.75"
+                    />
+                  )}
+                  {t.endpointType === 'arrow' && (
+                    <polygon
+                      points="-5,-3.6 6,0 -5,3.6 -2.4,0"
+                      fill={t.stroke}
+                    />
+                  )}
+                </g>
               </g>
-            </g>
-          ))}
-        </svg>
+            ))}
+          </svg>
+        </div>
       )}
     </div>
   );

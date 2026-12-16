@@ -407,7 +407,6 @@ export function StudentProfileWizard() {
   const [minAnnualBudget, setMinAnnualBudget] = useState('');
   const [maxAnnualBudget, setMaxAnnualBudget] = useState('');
   const [hostelRequired, setHostelRequired] = useState(false);
-  const [scholarshipInterest, setScholarshipInterest] = useState(true);
   const [intendedAdmissionYear, setIntendedAdmissionYear] = useState('2027');
   const [counsellingInterest, setCounsellingInterest] = useState(true);
   const [careerInterests, setCareerInterests] = useState('');
@@ -556,7 +555,6 @@ export function StudentProfileWizard() {
           prefs.maxAnnualBudget != null ? String(prefs.maxAnnualBudget) : '',
         );
         setHostelRequired(Boolean(prefs.hostelRequired));
-        setScholarshipInterest(Boolean(prefs.scholarshipInterest));
       }
       if (draftData.preferredCourse) {
         setPreferredCourse(String(draftData.preferredCourse));
@@ -878,7 +876,6 @@ export function StudentProfileWizard() {
           maxAnnualBudget:
             maxAnnualBudget !== '' ? Number(maxAnnualBudget) : undefined,
           hostelRequired,
-          scholarshipInterest,
           notes: preferredCourse.trim() || undefined,
         });
       }
@@ -4060,16 +4057,6 @@ export function StudentProfileWizard() {
                             setHasUnsavedChanges(true);
                           },
                           icon: Building2,
-                        },
-                        {
-                          label: 'Scholarship Interest',
-                          desc: 'Highlight financial aid schemes',
-                          checked: scholarshipInterest,
-                          toggle: () => {
-                            setScholarshipInterest((v) => !v);
-                            setHasUnsavedChanges(true);
-                          },
-                          icon: Wallet,
                         },
                         {
                           label: 'Counselling Interest',

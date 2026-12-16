@@ -30,7 +30,34 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 let restorePromise: Promise<AuthUserSummary | null> | null = null;
 
+const SESSION_HINT_KEY = 'educareus_has_session';
+
+function setSessionHint(active: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (active) {
+      window.localStorage.setItem(SESSION_HINT_KEY, '1');
+    } else {
+      window.localStorage.removeItem(SESSION_HINT_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function hasSessionHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function restoreSessionOnce(): Promise<AuthUserSummary | null> {
+  if (!hasSessionHint()) {
+    return Promise.resolve(null);
+  }
   if (!restorePromise) {
     restorePromise = (async () => {
       try {
@@ -38,8 +65,10 @@ function restoreSessionOnce(): Promise<AuthUserSummary | null> {
         if (refreshed?.accessToken) {
           return await authService.getMe();
         }
+        setSessionHint(false);
         return null;
       } catch {
+        setSessionHint(false);
         return null;
       }
     })();
@@ -72,6 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setUnauthorizedHandler(() => {
       restorePromise = null;
+      setSessionHint(false);
       setAccessToken(null);
       setUser(null);
       clearPrivateQueries();
@@ -93,6 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setAuthenticatedSession = useCallback(
     (session: AuthSessionResponse) => {
       clearPrivateQueries();
+      setSessionHint(true);
       restorePromise = Promise.resolve(session.user);
       setAccessToken(session.accessToken);
       setUser(session.user);
@@ -102,6 +133,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     markLoggedOut(true);
+    setSessionHint(false);
     await queryClient.cancelQueries();
     try {
       await authService.logout();
