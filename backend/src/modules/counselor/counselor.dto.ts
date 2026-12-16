@@ -1,6 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { AccountStatus } from '../../generated/prisma/client';
 
@@ -34,8 +40,15 @@ export class CounselorListUsersQueryDto extends PaginationQueryDto {
 }
 
 export class SendCounselorMessageDto {
+  @IsOptional()
   @IsString()
   @MaxLength(2000)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : ''))
-  body!: string;
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : '',
+  )
+  body?: string;
+
+  @IsOptional()
+  @IsUUID()
+  replyToMessageId?: string;
 }

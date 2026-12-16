@@ -1,5 +1,10 @@
 import { apiData, apiPaginated } from '@/lib/api-client';
+import { uploadMessageAttachment } from '@/lib/message-attachments';
 import type { CallSessionRecord } from '@/services/calls.service';
+import type {
+  ChatMessageAttachment,
+  ChatMessageReply,
+} from '@/services/student.service';
 import type { CommunicationQuota } from '@/services/subscriptions.service';
 
 export interface CounselorUserListItem {
@@ -74,6 +79,7 @@ export interface CounselorMessageThread {
   assignedAt: string;
   lastMessage: string | null;
   lastMessageAt: string | null;
+  unreadCount: number;
 }
 
 export interface CounselorChatMessage {
@@ -82,6 +88,9 @@ export interface CounselorChatMessage {
   isMine: boolean;
   body: string;
   createdAt: string;
+  isDeletedForEveryone?: boolean;
+  replyTo?: ChatMessageReply | null;
+  attachment?: ChatMessageAttachment | null;
 }
 
 export const counselorService = {
@@ -122,13 +131,58 @@ export const counselorService = {
     }>(`/counselor/messages/${studentUserId}`);
   },
 
-  sendStudentMessage(studentUserId: string, body: string) {
+  sendStudentMessage(
+    studentUserId: string,
+    body: string,
+    replyToMessageId?: string,
+  ) {
     return apiData<CounselorChatMessage>(
       `/counselor/messages/${studentUserId}`,
       {
         method: 'POST',
-        body: JSON.stringify({ body }),
+        body: JSON.stringify({
+          body,
+          ...(replyToMessageId ? { replyToMessageId } : {}),
+        }),
       },
+    );
+  },
+
+  uploadStudentMessageAttachment(
+    studentUserId: string,
+    file: File,
+    options?: {
+      body?: string;
+      replyToMessageId?: string;
+      onProgress?: (percent: number) => void;
+    },
+  ) {
+    return uploadMessageAttachment<CounselorChatMessage>(
+      `/counselor/messages/${studentUserId}/upload`,
+      file,
+      options,
+    );
+  },
+
+  deleteStudentMessage(
+    studentUserId: string,
+    messageId: string,
+    scope: 'me' | 'everyone',
+  ) {
+    return apiData<{ id: string; scope: 'me' | 'everyone' }>(
+      `/counselor/messages/${studentUserId}/${messageId}?scope=${scope}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  getUnreadMessagesCount() {
+    return apiData<{ unreadCount: number }>('/counselor/messages/unread-count');
+  },
+
+  markStudentMessagesRead(studentUserId: string) {
+    return apiData<{ marked: number }>(
+      `/counselor/messages/${studentUserId}/read`,
+      { method: 'POST' },
     );
   },
 };

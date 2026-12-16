@@ -21,7 +21,9 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { createReadStream } from 'node:fs';
 import type { Request, Response } from 'express';
+import { createMessageAttachmentMulterOptions } from '../../infrastructure/realtime/counselor-messaging.service';
 import {
   type AuthenticatedUser,
   CorrelationId,
@@ -108,6 +110,24 @@ export class StudentsController {
     return this.studentsService.getMyMessages(user.userId);
   }
 
+  @Get('messages/unread-count')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({
+    summary: 'Get unread messages count from assigned counselor',
+  })
+  async getMyUnreadMessagesCount(@CurrentUser() user: AuthenticatedUser) {
+    return this.studentsService.getMyUnreadMessagesCount(user.userId);
+  }
+
+  @Post('messages/read')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({
+    summary: 'Mark counselor messages as read',
+  })
+  async markMyMessagesRead(@CurrentUser() user: AuthenticatedUser) {
+    return this.studentsService.markMyMessagesRead(user.userId);
+  }
+
   @Post('messages')
   @RequirePermissions('students.read_own')
   @ApiOperation({
@@ -115,9 +135,78 @@ export class StudentsController {
   })
   async sendMyMessage(
     @CurrentUser() user: AuthenticatedUser,
-    @Body() payload: { body: string },
+    @Body() payload: { body?: string; replyToMessageId?: string },
   ) {
-    return this.studentsService.sendMyMessage(user.userId, payload?.body ?? '');
+    return this.studentsService.sendMyMessage(
+      user.userId,
+      payload?.body ?? '',
+      { replyToMessageId: payload?.replyToMessageId },
+    );
+  }
+
+  @Post('messages/upload')
+  @RequirePermissions('students.read_own')
+  @UseInterceptors(
+    FileInterceptor('file', createMessageAttachmentMulterOptions()),
+  )
+  @ApiOperation({
+    summary: 'Upload any file attachment in student-counselor chat',
+  })
+  async uploadMyMessageAttachment(
+    @CurrentUser() user: AuthenticatedUser,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() payload: { body?: string; replyToMessageId?: string },
+  ) {
+    return this.studentsService.sendMyMessage(
+      user.userId,
+      payload?.body ?? '',
+      {
+        replyToMessageId: payload?.replyToMessageId,
+        file,
+      },
+    );
+  }
+
+  @Delete('messages/:messageId')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({
+    summary: 'Delete a chat message for me or for everyone',
+  })
+  async deleteMyMessage(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Query('scope') scope?: string,
+  ) {
+    return this.studentsService.deleteMyMessage(
+      user.userId,
+      messageId,
+      scope === 'everyone' ? 'everyone' : 'me',
+    );
+  }
+
+  @Get('messages/attachments/:messageId')
+  @RequirePermissions('students.read_own')
+  @ApiOperation({
+    summary: 'Download or preview a chat attachment',
+  })
+  async getMyMessageAttachment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Query('download') download: string | undefined,
+    @Res() res: Response,
+  ) {
+    const info = await this.studentsService.getMyMessageAttachment(
+      user.userId,
+      messageId,
+    );
+    const disposition = download === '1' ? 'attachment' : 'inline';
+    const safeFileName = encodeURIComponent(info.fileName);
+    res.setHeader('Content-Type', info.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `${disposition}; filename*=UTF-8''${safeFileName}`,
+    );
+    createReadStream(info.filePath).pipe(res);
   }
 
   @Get('education')

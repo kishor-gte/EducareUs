@@ -1,14 +1,18 @@
 'use client';
 
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { LayoutDashboard, MessageSquare } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { LayoutDashboard, MessageSquare, ShieldCheck } from 'lucide-react';
 import {
   DashboardShell,
   type SidebarNavGroup,
 } from '@/components/layout/dashboard-shell';
 import { Skeleton } from '@/components/ui/states';
+import { useMessageSocket } from '@/hooks/use-message-socket';
 import { useAuth } from '@/providers/auth-provider';
+import { counselorService } from '@/services/counselor.service';
+import { counselorAdminMessagesService } from '@/services/staff-messages.service';
 
 const COUNSELOR_NAV: SidebarNavGroup[] = [
   {
@@ -24,6 +28,11 @@ const COUNSELOR_NAV: SidebarNavGroup[] = [
         href: '/counselor/messages',
         icon: MessageSquare,
       },
+      {
+        label: 'Admin Messages',
+        href: '/counselor/admin-messages',
+        icon: ShieldCheck,
+      },
     ],
   },
 ];
@@ -34,7 +43,52 @@ function CounselorLayoutInner({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { user, isLoading } = useAuth();
+
+  const unreadQuery = useQuery({
+    queryKey: ['counselor-unread-messages-count'],
+    queryFn: () => counselorService.getUnreadMessagesCount(),
+    enabled: Boolean(user && user.role === 'COUNSELOR'),
+    refetchInterval: 30000,
+  });
+
+  const adminUnreadQuery = useQuery({
+    queryKey: ['counselor-admin-unread-messages-count'],
+    queryFn: () => counselorAdminMessagesService.getUnreadCount(),
+    enabled: Boolean(user && user.role === 'COUNSELOR'),
+    refetchInterval: 30000,
+  });
+
+  useMessageSocket(
+    () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-unread-messages-count'],
+      });
+    },
+    () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-unread-messages-count'],
+      });
+    },
+  );
+
+  const navGroups = useMemo(() => {
+    const unread = unreadQuery.data?.unreadCount ?? 0;
+    const adminUnread = adminUnreadQuery.data?.unreadCount ?? 0;
+    return COUNSELOR_NAV.map((group) => ({
+      ...group,
+      items: group.items.map((item) => {
+        if (item.href === '/counselor/messages') {
+          return { ...item, badge: unread };
+        }
+        if (item.href === '/counselor/admin-messages') {
+          return { ...item, badge: adminUnread };
+        }
+        return item;
+      }),
+    }));
+  }, [unreadQuery.data?.unreadCount, adminUnreadQuery.data?.unreadCount]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -59,7 +113,7 @@ function CounselorLayoutInner({
   return (
     <DashboardShell
       title="Counselor Workspace"
-      groups={COUNSELOR_NAV}
+      groups={navGroups}
       roleLabel="COUNSELOR"
     >
       {children}

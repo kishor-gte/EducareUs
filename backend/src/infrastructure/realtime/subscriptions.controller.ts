@@ -19,6 +19,7 @@ import {
 } from '../../common';
 import { CommunicationQuotaService } from './communication-quota.service';
 import { MessagesGateway } from './messages.gateway';
+import { PresenceService } from './presence.service';
 
 class ChatTickDto {
   @IsOptional()
@@ -54,6 +55,7 @@ export class SubscriptionsController {
   constructor(
     private readonly quotaService: CommunicationQuotaService,
     private readonly messagesGateway: MessagesGateway,
+    private readonly presenceService: PresenceService,
   ) {}
 
   @Get('packages')
@@ -104,7 +106,14 @@ export class SubscriptionsController {
   ) {
     const existing = await this.quotaService.getQuotaForStudent(user.userId);
     if (!existing) {
-      return { quota: null };
+      return { quota: null, active: false };
+    }
+    const bothInMessages = await this.presenceService.areBothInMessagesPage(
+      existing.studentUserId,
+      existing.counselorUserId,
+    );
+    if (!bothInMessages) {
+      return { quota: existing, active: false };
     }
     const updated = await this.quotaService.consumeSeconds(
       existing.assignmentId,
@@ -114,7 +123,7 @@ export class SubscriptionsController {
     if (updated) {
       this.messagesGateway.emitQuotaUpdated(updated);
     }
-    return { quota: updated };
+    return { quota: updated, active: true };
   }
 
   @Post('razorpay/order')

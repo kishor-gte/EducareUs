@@ -1,5 +1,6 @@
 import { apiData, getAccessToken } from '@/lib/api-client';
 import { getApiBaseUrl, getApiOrigin } from '@/lib/env';
+import { uploadMessageAttachment } from '@/lib/message-attachments';
 import type { CallSessionRecord } from '@/services/calls.service';
 import type { CommunicationQuota } from '@/services/subscriptions.service';
 import type {
@@ -63,12 +64,29 @@ export interface AssignedCounselor {
   assignedAt: string;
 }
 
+export interface ChatMessageReply {
+  id: string;
+  senderUserId: string;
+  body: string;
+  attachmentName: string | null;
+  isDeletedForEveryone: boolean;
+}
+
+export interface ChatMessageAttachment {
+  name: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
 export interface ChatMessageItem {
   id: string;
   senderUserId: string;
   isMine: boolean;
   body: string;
   createdAt: string;
+  isDeletedForEveryone?: boolean;
+  replyTo?: ChatMessageReply | null;
+  attachment?: ChatMessageAttachment | null;
 }
 
 export const studentService = {
@@ -384,10 +402,45 @@ export const studentService = {
     }>('/students/me/messages');
   },
 
-  sendMyMessage(body: string) {
+  sendMyMessage(body: string, replyToMessageId?: string) {
     return apiData<ChatMessageItem>('/students/me/messages', {
       method: 'POST',
-      body: JSON.stringify({ body }),
+      body: JSON.stringify({
+        body,
+        ...(replyToMessageId ? { replyToMessageId } : {}),
+      }),
+    });
+  },
+
+  uploadMyMessageAttachment(
+    file: File,
+    options?: {
+      body?: string;
+      replyToMessageId?: string;
+      onProgress?: (percent: number) => void;
+    },
+  ) {
+    return uploadMessageAttachment<ChatMessageItem>(
+      '/students/me/messages/upload',
+      file,
+      options,
+    );
+  },
+
+  deleteMyMessage(messageId: string, scope: 'me' | 'everyone') {
+    return apiData<{ id: string; scope: 'me' | 'everyone' }>(
+      `/students/me/messages/${messageId}?scope=${scope}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  getMyUnreadMessagesCount() {
+    return apiData<{ unreadCount: number }>('/students/me/messages/unread-count');
+  },
+
+  markMyMessagesRead() {
+    return apiData<{ marked: number }>('/students/me/messages/read', {
+      method: 'POST',
     });
   },
 };

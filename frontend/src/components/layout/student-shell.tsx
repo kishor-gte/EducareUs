@@ -26,6 +26,7 @@ export interface StudentNavItem {
   href: string;
   icon: LucideIcon;
   upcoming?: boolean;
+  badge?: number;
 }
 
 export interface StudentNavGroup {
@@ -155,6 +156,13 @@ export function StudentShell({
                         <span className="truncate">{item.label}</span>
                       )}
                     </span>
+                    {(!collapsed || isMobile) &&
+                      typeof item.badge === 'number' &&
+                      item.badge > 0 && (
+                        <span className="min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-emerald-600 text-white text-[11px] font-semibold tabular-nums">
+                          {item.badge > 99 ? '99+' : item.badge}
+                        </span>
+                      )}
                     {(!collapsed || isMobile) && item.upcoming && (
                       <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200/80">
                         Soon

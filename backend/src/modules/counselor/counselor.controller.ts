@@ -1,13 +1,22 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
   Post,
   Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { createReadStream } from 'node:fs';
+import { AdminCounselorMessagingService } from '../../infrastructure/realtime/admin-counselor-messaging.service';
+import { createMessageAttachmentMulterOptions } from '../../infrastructure/realtime/counselor-messaging.service';
 import {
   type AuthenticatedUser,
   CurrentUser,
@@ -24,7 +33,10 @@ import { CounselorService } from './counselor.service';
 @RequireRoles('COUNSELOR')
 @Controller({ path: 'counselor', version: '1' })
 export class CounselorController {
-  constructor(private readonly counselorService: CounselorService) {}
+  constructor(
+    private readonly counselorService: CounselorService,
+    private readonly adminCounselorMessaging: AdminCounselorMessagingService,
+  ) {}
 
   @Get('users')
   @ApiOperation({
@@ -54,6 +66,24 @@ export class CounselorController {
     };
   }
 
+  @Get('users/:id/photo')
+  @ApiOperation({
+    summary: 'Stream profile photo of an assigned student for counselor view',
+  })
+  async getUserPhoto(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() res: Response,
+  ) {
+    const photo = await this.counselorService.getStudentPhotoFile(
+      user.userId,
+      id,
+    );
+    res.setHeader('Content-Type', photo.mimeType);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    createReadStream(photo.filePath).pipe(res);
+  }
+
   @Get('messages')
   @ApiOperation({
     summary: 'List message threads with assigned students',
@@ -63,6 +93,18 @@ export class CounselorController {
       success: true,
       message: 'Message threads retrieved successfully',
       data: await this.counselorService.listMessageThreads(user.userId),
+    };
+  }
+
+  @Get('messages/unread-count')
+  @ApiOperation({
+    summary: 'Get total unread messages count for counselor',
+  })
+  async getUnreadMessagesCount(@CurrentUser() user: AuthenticatedUser) {
+    return {
+      success: true,
+      message: 'Unread count retrieved successfully',
+      data: await this.counselorService.getUnreadMessagesCount(user.userId),
     };
   }
 
@@ -99,8 +141,260 @@ export class CounselorController {
       data: await this.counselorService.sendStudentMessage(
         user.userId,
         studentUserId,
-        dto.body,
+        dto.body ?? '',
+        { replyToMessageId: dto.replyToMessageId },
       ),
     };
+  }
+
+  @Post('messages/:studentUserId/upload')
+  @UseInterceptors(
+    FileInterceptor('file', createMessageAttachmentMulterOptions()),
+  )
+  @ApiOperation({
+    summary: 'Upload any file attachment to an assigned student chat',
+  })
+  async uploadStudentMessageAttachment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('studentUserId', ParseUUIDPipe) studentUserId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() payload: { body?: string; replyToMessageId?: string },
+  ) {
+    return {
+      success: true,
+      message: 'Attachment sent successfully',
+      data: await this.counselorService.sendStudentMessage(
+        user.userId,
+        studentUserId,
+        payload?.body ?? '',
+        {
+          replyToMessageId: payload?.replyToMessageId,
+          file,
+        },
+      ),
+    };
+  }
+
+  @Post('messages/:studentUserId/read')
+  @ApiOperation({
+    summary: 'Mark student messages as read',
+  })
+  async markStudentMessagesRead(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('studentUserId', ParseUUIDPipe) studentUserId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Messages marked as read',
+      data: await this.counselorService.markStudentMessagesRead(
+        user.userId,
+        studentUserId,
+      ),
+    };
+  }
+
+  @Delete('messages/:studentUserId/:messageId')
+  @ApiOperation({
+    summary: 'Delete a message for me or for everyone',
+  })
+  async deleteStudentMessage(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('studentUserId', ParseUUIDPipe) studentUserId: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Query('scope') scope?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Message deleted successfully',
+      data: await this.counselorService.deleteStudentMessage(
+        user.userId,
+        studentUserId,
+        messageId,
+        scope === 'everyone' ? 'everyone' : 'me',
+      ),
+    };
+  }
+
+  @Get('messages/:studentUserId/attachments/:messageId')
+  @ApiOperation({
+    summary: 'Download or preview a chat attachment',
+  })
+  async getStudentMessageAttachment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('studentUserId', ParseUUIDPipe) studentUserId: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Query('download') download: string | undefined,
+    @Res() res: Response,
+  ) {
+    const info = await this.counselorService.getStudentMessageAttachment(
+      user.userId,
+      studentUserId,
+      messageId,
+    );
+    const disposition = download === '1' ? 'attachment' : 'inline';
+    const safeFileName = encodeURIComponent(info.fileName);
+    res.setHeader('Content-Type', info.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `${disposition}; filename*=UTF-8''${safeFileName}`,
+    );
+    createReadStream(info.filePath).pipe(res);
+  }
+
+  // =========================================================================
+  // Counselor <-> Admin Direct Messaging
+  // =========================================================================
+
+  @Get('admin-messages')
+  @ApiOperation({ summary: 'List Admin threads for the counselor' })
+  async listAdminThreads(@CurrentUser() user: AuthenticatedUser) {
+    return {
+      success: true,
+      message: 'Admin message threads retrieved successfully',
+      data: await this.adminCounselorMessaging.listThreads(
+        user.userId,
+        'COUNSELOR',
+      ),
+    };
+  }
+
+  @Get('admin-messages/unread-count')
+  @ApiOperation({ summary: 'Get unread Admin messages count for counselor' })
+  async getAdminUnreadCount(@CurrentUser() user: AuthenticatedUser) {
+    return {
+      success: true,
+      message: 'Unread count retrieved successfully',
+      data: await this.adminCounselorMessaging.getUnreadCount(
+        user.userId,
+        'COUNSELOR',
+      ),
+    };
+  }
+
+  @Get('admin-messages/:adminUserId')
+  @ApiOperation({ summary: 'Get messages with an Admin' })
+  async getAdminMessages(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('adminUserId', ParseUUIDPipe) adminUserId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admin messages retrieved successfully',
+      data: await this.adminCounselorMessaging.getMessages({
+        adminUserId,
+        counselorUserId: user.userId,
+        viewerUserId: user.userId,
+        viewerRole: 'COUNSELOR',
+      }),
+    };
+  }
+
+  @Post('admin-messages/:adminUserId')
+  @ApiOperation({ summary: 'Send a message to an Admin' })
+  async sendAdminMessage(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('adminUserId', ParseUUIDPipe) adminUserId: string,
+    @Body() dto: SendCounselorMessageDto,
+  ) {
+    return {
+      success: true,
+      message: 'Message sent successfully',
+      data: await this.adminCounselorMessaging.sendMessage({
+        adminUserId,
+        counselorUserId: user.userId,
+        senderUserId: user.userId,
+        bodyText: dto.body ?? '',
+        replyToMessageId: dto.replyToMessageId,
+      }),
+    };
+  }
+
+  @Post('admin-messages/:adminUserId/upload')
+  @UseInterceptors(
+    FileInterceptor('file', createMessageAttachmentMulterOptions()),
+  )
+  @ApiOperation({ summary: 'Upload any file attachment to an Admin chat' })
+  async uploadAdminMessageAttachment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('adminUserId', ParseUUIDPipe) adminUserId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() payload: { body?: string; replyToMessageId?: string },
+  ) {
+    return {
+      success: true,
+      message: 'Attachment sent successfully',
+      data: await this.adminCounselorMessaging.sendMessage({
+        adminUserId,
+        counselorUserId: user.userId,
+        senderUserId: user.userId,
+        bodyText: payload?.body ?? '',
+        replyToMessageId: payload?.replyToMessageId,
+        file,
+      }),
+    };
+  }
+
+  @Post('admin-messages/:adminUserId/read')
+  @ApiOperation({ summary: 'Mark Admin messages as read' })
+  async markAdminMessagesRead(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('adminUserId', ParseUUIDPipe) adminUserId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Messages marked as read',
+      data: await this.adminCounselorMessaging.markRead({
+        adminUserId,
+        counselorUserId: user.userId,
+        readerUserId: user.userId,
+      }),
+    };
+  }
+
+  @Delete('admin-messages/:adminUserId/:messageId')
+  @ApiOperation({ summary: 'Delete an Admin message for me or for everyone' })
+  async deleteAdminMessage(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('adminUserId', ParseUUIDPipe) adminUserId: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Query('scope') scope?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Message deleted successfully',
+      data: await this.adminCounselorMessaging.deleteMessage({
+        adminUserId,
+        counselorUserId: user.userId,
+        messageId,
+        requesterUserId: user.userId,
+        requesterRole: 'COUNSELOR',
+        scope: scope === 'everyone' ? 'everyone' : 'me',
+      }),
+    };
+  }
+
+  @Get('admin-messages/:adminUserId/attachments/:messageId')
+  @ApiOperation({ summary: 'Download or preview an Admin chat attachment' })
+  async getAdminMessageAttachment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('adminUserId', ParseUUIDPipe) adminUserId: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Query('download') download: string | undefined,
+    @Res() res: Response,
+  ) {
+    const info = await this.adminCounselorMessaging.getAttachmentFile({
+      adminUserId,
+      counselorUserId: user.userId,
+      messageId,
+      requesterRole: 'COUNSELOR',
+    });
+    const disposition = download === '1' ? 'attachment' : 'inline';
+    const safeFileName = encodeURIComponent(info.fileName);
+    res.setHeader('Content-Type', info.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `${disposition}; filename*=UTF-8''${safeFileName}`,
+    );
+    createReadStream(info.filePath).pipe(res);
   }
 }

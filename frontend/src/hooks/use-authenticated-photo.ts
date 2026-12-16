@@ -1,11 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getAccessToken } from '@/lib/api-client';
+import { getAccessToken, subscribeAccessToken } from '@/lib/api-client';
 import { getApiOrigin } from '@/lib/env';
 
 export function useAuthenticatedPhoto(rawUrl?: string | null): string | null {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(() => getAccessToken());
+
+  useEffect(() => {
+    return subscribeAccessToken((nextToken) => {
+      setToken(nextToken);
+    });
+  }, []);
 
   useEffect(() => {
     if (!rawUrl) {
@@ -15,18 +22,24 @@ export function useAuthenticatedPhoto(rawUrl?: string | null): string | null {
 
     const apiOrigin = getApiOrigin();
     const fullUrl = rawUrl.startsWith('/api/') ? `${apiOrigin}${rawUrl}` : rawUrl;
-    if (!fullUrl.includes('/students/me/profile-photo')) {
+    const requiresAuth =
+      fullUrl.includes('/students/me/profile-photo') ||
+      /\/counselor\/users\/[^/]+\/photo/.test(fullUrl);
+    if (!requiresAuth) {
       queueMicrotask(() => setBlobUrl(fullUrl));
+      return;
+    }
+
+    if (!token) {
       return;
     }
 
     let cancelled = false;
     let createdUrl: string | null = null;
-    const token = getAccessToken();
 
     void fetch(fullUrl, {
       credentials: 'include',
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      headers: { Authorization: `Bearer ${token}` },
     })
       .then(async (res) => {
         if (!res.ok) return null;
@@ -45,7 +58,7 @@ export function useAuthenticatedPhoto(rawUrl?: string | null): string | null {
       cancelled = true;
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
-  }, [rawUrl]);
+  }, [rawUrl, token]);
 
   return blobUrl;
 }

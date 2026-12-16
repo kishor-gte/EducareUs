@@ -52,12 +52,35 @@ import {
 } from './communication-quota.service';
 import { PresenceService } from './presence.service';
 
+export interface RealtimeMessageReplySummary {
+  id: string;
+  senderUserId: string;
+  body: string;
+  attachmentName: string | null;
+  isDeletedForEveryone: boolean;
+}
+
+export interface RealtimeMessageAttachment {
+  name: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
 export interface RealtimeMessagePayload {
   id: string;
   senderUserId: string;
   body: string;
   createdAt: Date | string;
   studentUserId?: string;
+  replyTo?: RealtimeMessageReplySummary | null;
+  attachment?: RealtimeMessageAttachment | null;
+  isDeletedForEveryone?: boolean;
+}
+
+export interface RealtimeMessageDeletedPayload {
+  id: string;
+  scope: 'me' | 'everyone';
+  studentUserId: string;
 }
 
 export interface CallAckResponse {
@@ -200,7 +223,8 @@ export class MessagesGateway
       session.user.accountStatus !== 'ACTIVE' ||
       !session.user.role.isActive ||
       (session.user.role.code !== 'STUDENT' &&
-        session.user.role.code !== 'COUNSELOR')
+        session.user.role.code !== 'COUNSELOR' &&
+        session.user.role.code !== 'ADMIN')
     ) {
       throw new Error('UNAUTHORIZED');
     }
@@ -269,6 +293,7 @@ export class MessagesGateway
     if (becameOffline) {
       await this.broadcastPresenceToPeers(userId, false);
     }
+    await this.broadcastMessagesPresenceToPeers(userId);
 
     const activeCallId =
       await this.callStateService.getActiveCallIdForUser(userId);
@@ -336,10 +361,18 @@ export class MessagesGateway
       const peers = await this.callStateService.getAuthorizedPeers(userId);
       await Promise.all(
         peers.map(async (peerId) => {
-          const online = await this.presenceService.isUserOnline(peerId);
+          const [online, msgState] = await Promise.all([
+            this.presenceService.isUserOnline(peerId),
+            this.presenceService.getMessagesPresenceState(peerId),
+          ]);
           client.emit(online ? 'presence:online' : 'presence:offline', {
             userId: peerId,
             online,
+          });
+          client.emit('messages:peer-status', {
+            userId: peerId,
+            inMessagesPage: online && msgState.inMessagesPage,
+            peerUserIds: online ? msgState.peerUserIds : [],
           });
         }),
       );
@@ -364,6 +397,29 @@ export class MessagesGateway
     }
   }
 
+  private async broadcastMessagesPresenceToPeers(
+    userId: string,
+  ): Promise<void> {
+    if (!this.server) return;
+    try {
+      const [peers, state, online] = await Promise.all([
+        this.callStateService.getAuthorizedPeers(userId),
+        this.presenceService.getMessagesPresenceState(userId),
+        this.presenceService.isUserOnline(userId),
+      ]);
+      const payload = {
+        userId,
+        inMessagesPage: online && state.inMessagesPage,
+        peerUserIds: online ? state.peerUserIds : [],
+      };
+      for (const peerId of peers) {
+        this.server.to(`user:${peerId}`).emit('messages:peer-status', payload);
+      }
+    } catch {
+      // ignore non-critical broadcast error
+    }
+  }
+
   async handleSessionRevoked(userId: string, sessionId: string): Promise<void> {
     const { removedSocketIds, remainingCount } =
       await this.presenceService.removeSessionSockets(userId, sessionId);
@@ -376,6 +432,7 @@ export class MessagesGateway
 
     if (remainingCount === 0) {
       await this.broadcastPresenceToPeers(userId, false);
+      await this.broadcastMessagesPresenceToPeers(userId);
       const activeCallId =
         await this.callStateService.getActiveCallIdForUser(userId);
       if (activeCallId) {
@@ -401,6 +458,7 @@ export class MessagesGateway
     }
 
     await this.broadcastPresenceToPeers(userId, false);
+    await this.broadcastMessagesPresenceToPeers(userId);
     const activeCallId =
       await this.callStateService.getActiveCallIdForUser(userId);
     if (activeCallId) {
@@ -424,6 +482,44 @@ export class MessagesGateway
   ): void {
     if (!this.server) return;
     this.server.to(`user:${recipientUserId}`).emit('message:new', payload);
+  }
+
+  emitMessageDeleted(
+    recipientUserIds: string[],
+    payload: RealtimeMessageDeletedPayload,
+  ): void {
+    if (!this.server) return;
+    for (const uid of new Set(recipientUserIds)) {
+      this.server.to(`user:${uid}`).emit('message:deleted', payload);
+    }
+  }
+
+  emitAdminCounselorMessage(
+    recipientUserId: string,
+    payload: RealtimeMessagePayload & {
+      adminUserId: string;
+      counselorUserId: string;
+    },
+  ): void {
+    if (!this.server) return;
+    this.server
+      .to(`user:${recipientUserId}`)
+      .emit('admin-message:new', payload);
+  }
+
+  emitAdminCounselorMessageDeleted(
+    recipientUserIds: string[],
+    payload: {
+      id: string;
+      scope: 'me' | 'everyone';
+      adminUserId: string;
+      counselorUserId: string;
+    },
+  ): void {
+    if (!this.server) return;
+    for (const uid of new Set(recipientUserIds)) {
+      this.server.to(`user:${uid}`).emit('admin-message:deleted', payload);
+    }
   }
 
   emitQuotaUpdated(quota: CommunicationQuotaSnapshot): void {
@@ -682,6 +778,36 @@ export class MessagesGateway
     const { userId } = this.getSocketAuth(client);
     if (!userId) return { ok: false };
     await this.presenceService.heartbeat(userId, client.id);
+    return { ok: true };
+  }
+
+  @Throttle({ default: { limit: 60, ttl: 60000 } })
+  @SubscribeMessage('messages:enter')
+  async handleMessagesEnter(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body?: { peerUserId?: string | null },
+  ): Promise<{ ok: boolean }> {
+    const { userId } = this.getSocketAuth(client);
+    if (!userId) return { ok: false };
+    await this.presenceService.setMessagesPresence(
+      userId,
+      client.id,
+      true,
+      body?.peerUserId ?? null,
+    );
+    await this.broadcastMessagesPresenceToPeers(userId);
+    return { ok: true };
+  }
+
+  @Throttle({ default: { limit: 60, ttl: 60000 } })
+  @SubscribeMessage('messages:leave')
+  async handleMessagesLeave(
+    @ConnectedSocket() client: Socket,
+  ): Promise<{ ok: boolean }> {
+    const { userId } = this.getSocketAuth(client);
+    if (!userId) return { ok: false };
+    await this.presenceService.setMessagesPresence(userId, client.id, false);
+    await this.broadcastMessagesPresenceToPeers(userId);
     return { ok: true };
   }
 

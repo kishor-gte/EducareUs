@@ -2329,6 +2329,132 @@
         ]
       }
     },
+    "/api/v1/students/me/messages/unread-count": {
+      "get": {
+        "operationId": "StudentsController_getMyUnreadMessagesCount_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get unread messages count from assigned counselor",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/messages/read": {
+      "post": {
+        "operationId": "StudentsController_markMyMessagesRead_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Mark counselor messages as read",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/messages/upload": {
+      "post": {
+        "operationId": "StudentsController_uploadMyMessageAttachment_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Upload any file attachment in student-counselor chat",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/messages/{messageId}": {
+      "delete": {
+        "operationId": "StudentsController_deleteMyMessage_v1",
+        "parameters": [
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a chat message for me or for everyone",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/me/messages/attachments/{messageId}": {
+      "get": {
+        "operationId": "StudentsController_getMyMessageAttachment_v1",
+        "parameters": [
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Download or preview a chat attachment",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
     "/api/v1/students/me/education": {
       "get": {
         "operationId": "StudentsController_listEducation_v1",
@@ -8024,6 +8150,252 @@
         ]
       }
     },
+    "/api/v1/admin/counselor-messages": {
+      "get": {
+        "operationId": "AdminMessagesController_listThreads_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List Counselor threads for the admin",
+        "tags": [
+          "Administrator - Counselor Messages"
+        ]
+      }
+    },
+    "/api/v1/admin/counselor-messages/unread-count": {
+      "get": {
+        "operationId": "AdminMessagesController_getUnreadCount_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get unread Counselor messages count for admin",
+        "tags": [
+          "Administrator - Counselor Messages"
+        ]
+      }
+    },
+    "/api/v1/admin/counselor-messages/{counselorUserId}": {
+      "get": {
+        "operationId": "AdminMessagesController_getMessages_v1",
+        "parameters": [
+          {
+            "name": "counselorUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get messages with a Counselor",
+        "tags": [
+          "Administrator - Counselor Messages"
+        ]
+      },
+      "post": {
+        "operationId": "AdminMessagesController_sendMessage_v1",
+        "parameters": [
+          {
+            "name": "counselorUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCounselorMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Send a message to a Counselor",
+        "tags": [
+          "Administrator - Counselor Messages"
+        ]
+      }
+    },
+    "/api/v1/admin/counselor-messages/{counselorUserId}/upload": {
+      "post": {
+        "operationId": "AdminMessagesController_uploadAttachment_v1",
+        "parameters": [
+          {
+            "name": "counselorUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Upload any file attachment to a Counselor chat",
+        "tags": [
+          "Administrator - Counselor Messages"
+        ]
+      }
+    },
+    "/api/v1/admin/counselor-messages/{counselorUserId}/read": {
+      "post": {
+        "operationId": "AdminMessagesController_markRead_v1",
+        "parameters": [
+          {
+            "name": "counselorUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Mark Counselor messages as read",
+        "tags": [
+          "Administrator - Counselor Messages"
+        ]
+      }
+    },
+    "/api/v1/admin/counselor-messages/{counselorUserId}/{messageId}": {
+      "delete": {
+        "operationId": "AdminMessagesController_deleteMessage_v1",
+        "parameters": [
+          {
+            "name": "counselorUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a Counselor message for me or for everyone",
+        "tags": [
+          "Administrator - Counselor Messages"
+        ]
+      }
+    },
+    "/api/v1/admin/counselor-messages/{counselorUserId}/attachments/{messageId}": {
+      "get": {
+        "operationId": "AdminMessagesController_getAttachment_v1",
+        "parameters": [
+          {
+            "name": "counselorUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Download or preview a Counselor chat attachment",
+        "tags": [
+          "Administrator - Counselor Messages"
+        ]
+      }
+    },
     "/api/v1/counselor/users": {
       "get": {
         "operationId": "CounselorController_listUsers_v1",
@@ -8154,6 +8526,35 @@
         ]
       }
     },
+    "/api/v1/counselor/users/{id}/photo": {
+      "get": {
+        "operationId": "CounselorController_getUserPhoto_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Stream profile photo of an assigned student for counselor view",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
     "/api/v1/counselor/messages": {
       "get": {
         "operationId": "CounselorController_listMessageThreads_v1",
@@ -8169,6 +8570,26 @@
           }
         ],
         "summary": "List message threads with assigned students",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/messages/unread-count": {
+      "get": {
+        "operationId": "CounselorController_getUnreadMessagesCount_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get total unread messages count for counselor",
         "tags": [
           "Counselor (Read-Only)"
         ]
@@ -8235,6 +8656,392 @@
           }
         ],
         "summary": "Send a message to an assigned student",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/messages/{studentUserId}/upload": {
+      "post": {
+        "operationId": "CounselorController_uploadStudentMessageAttachment_v1",
+        "parameters": [
+          {
+            "name": "studentUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Upload any file attachment to an assigned student chat",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/messages/{studentUserId}/read": {
+      "post": {
+        "operationId": "CounselorController_markStudentMessagesRead_v1",
+        "parameters": [
+          {
+            "name": "studentUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Mark student messages as read",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/messages/{studentUserId}/{messageId}": {
+      "delete": {
+        "operationId": "CounselorController_deleteStudentMessage_v1",
+        "parameters": [
+          {
+            "name": "studentUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a message for me or for everyone",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/messages/{studentUserId}/attachments/{messageId}": {
+      "get": {
+        "operationId": "CounselorController_getStudentMessageAttachment_v1",
+        "parameters": [
+          {
+            "name": "studentUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Download or preview a chat attachment",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/admin-messages": {
+      "get": {
+        "operationId": "CounselorController_listAdminThreads_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List Admin threads for the counselor",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/admin-messages/unread-count": {
+      "get": {
+        "operationId": "CounselorController_getAdminUnreadCount_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get unread Admin messages count for counselor",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/admin-messages/{adminUserId}": {
+      "get": {
+        "operationId": "CounselorController_getAdminMessages_v1",
+        "parameters": [
+          {
+            "name": "adminUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get messages with an Admin",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      },
+      "post": {
+        "operationId": "CounselorController_sendAdminMessage_v1",
+        "parameters": [
+          {
+            "name": "adminUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCounselorMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Send a message to an Admin",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/admin-messages/{adminUserId}/upload": {
+      "post": {
+        "operationId": "CounselorController_uploadAdminMessageAttachment_v1",
+        "parameters": [
+          {
+            "name": "adminUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Upload any file attachment to an Admin chat",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/admin-messages/{adminUserId}/read": {
+      "post": {
+        "operationId": "CounselorController_markAdminMessagesRead_v1",
+        "parameters": [
+          {
+            "name": "adminUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Mark Admin messages as read",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/admin-messages/{adminUserId}/{messageId}": {
+      "delete": {
+        "operationId": "CounselorController_deleteAdminMessage_v1",
+        "parameters": [
+          {
+            "name": "adminUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an Admin message for me or for everyone",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/admin-messages/{adminUserId}/attachments/{messageId}": {
+      "get": {
+        "operationId": "CounselorController_getAdminMessageAttachment_v1",
+        "parameters": [
+          {
+            "name": "adminUserId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Download or preview an Admin chat attachment",
         "tags": [
           "Counselor (Read-Only)"
         ]

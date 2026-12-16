@@ -116,7 +116,11 @@ export class CallStateService {
   }
 
   async getAuthorizedPeers(userId: string): Promise<string[]> {
-    const [asStudent, asCounselor] = await Promise.all([
+    const [user, asStudent, asCounselor] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { role: { select: { code: true } } },
+      }),
       this.prisma.counselorAssignment.findUnique({
         where: { studentUserId: userId },
         select: { counselorUserId: true },
@@ -132,6 +136,23 @@ export class CallStateService {
     for (const row of asCounselor) {
       peers.add(row.studentUserId);
     }
+
+    const roleCode = user?.role?.code;
+    if (roleCode === 'ADMIN' || roleCode === 'COUNSELOR') {
+      const targetRole = roleCode === 'ADMIN' ? 'COUNSELOR' : 'ADMIN';
+      const staffPeers = await this.prisma.user.findMany({
+        where: {
+          deletedAt: null,
+          accountStatus: 'ACTIVE',
+          role: { code: targetRole },
+        },
+        select: { id: true },
+      });
+      for (const s of staffPeers) {
+        peers.add(s.id);
+      }
+    }
+
     return Array.from(peers);
   }
 

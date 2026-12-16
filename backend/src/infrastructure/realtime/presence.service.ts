@@ -7,6 +7,11 @@ export interface SocketPresenceMeta {
   lastHeartbeatAt: number;
 }
 
+export interface MessagesPagePresenceMeta {
+  peerUserId: string | null;
+  updatedAt: number;
+}
+
 const USER_SOCKETS_TTL_SECONDS = 120;
 const SOCKET_STALE_MS = 90_000;
 
@@ -22,6 +27,44 @@ export class PresenceService {
 
   private socketMetaKey(socketId: string): string {
     return this.redisService.buildKey('presence:socket', socketId);
+  }
+
+  private userMessagesPageKey(userId: string): string {
+    return this.redisService.buildKey('presence:messages', `${userId}:sockets`);
+  }
+
+  private async pruneAndListMessagesSockets(
+    userId: string,
+  ): Promise<Record<string, MessagesPagePresenceMeta>> {
+    const client = this.redisService.getClient();
+    const key = this.userMessagesPageKey(userId);
+    const rawMap = await client.hgetall(key);
+    const now = Date.now();
+    const active: Record<string, MessagesPagePresenceMeta> = {};
+    const staleSocketIds: string[] = [];
+
+    for (const [socketId, raw] of Object.entries(rawMap)) {
+      try {
+        const parsed = JSON.parse(raw) as MessagesPagePresenceMeta;
+        if (
+          parsed &&
+          typeof parsed.updatedAt === 'number' &&
+          now - parsed.updatedAt <= SOCKET_STALE_MS
+        ) {
+          active[socketId] = parsed;
+        } else {
+          staleSocketIds.push(socketId);
+        }
+      } catch {
+        staleSocketIds.push(socketId);
+      }
+    }
+
+    if (staleSocketIds.length > 0) {
+      await client.hdel(key, ...staleSocketIds);
+    }
+
+    return active;
   }
 
   private async pruneAndListSockets(
@@ -128,8 +171,115 @@ export class PresenceService {
         .expire(userKey, USER_SOCKETS_TTL_SECONDS)
         .expire(sockKey, USER_SOCKETS_TTL_SECONDS)
         .exec();
+
+      await this.refreshMessagesHeartbeat(userId, socketId);
     } catch {
       // ignore transient heartbeat failure
+    }
+  }
+
+  async refreshMessagesHeartbeat(
+    userId: string,
+    socketId: string,
+  ): Promise<void> {
+    try {
+      const client = this.redisService.getClient();
+      const msgKey = this.userMessagesPageKey(userId);
+      const raw = await client.hget(msgKey, socketId);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as MessagesPagePresenceMeta;
+      const updated: MessagesPagePresenceMeta = {
+        peerUserId: parsed?.peerUserId ?? null,
+        updatedAt: Date.now(),
+      };
+      await client
+        .multi()
+        .hset(msgKey, socketId, JSON.stringify(updated))
+        .expire(msgKey, USER_SOCKETS_TTL_SECONDS)
+        .exec();
+    } catch {
+      // ignore
+    }
+  }
+
+  async setMessagesPresence(
+    userId: string,
+    socketId: string,
+    active: boolean,
+    peerUserId?: string | null,
+  ): Promise<{ inMessagesPageNow: boolean; peerUserIds: string[] }> {
+    try {
+      const client = this.redisService.getClient();
+      const msgKey = this.userMessagesPageKey(userId);
+      if (active) {
+        const meta: MessagesPagePresenceMeta = {
+          peerUserId: peerUserId ?? null,
+          updatedAt: Date.now(),
+        };
+        await client
+          .multi()
+          .hset(msgKey, socketId, JSON.stringify(meta))
+          .expire(msgKey, USER_SOCKETS_TTL_SECONDS)
+          .exec();
+      } else {
+        await client.hdel(msgKey, socketId);
+      }
+      const remaining = await this.pruneAndListMessagesSockets(userId);
+      const entries = Object.values(remaining);
+      return {
+        inMessagesPageNow: entries.length > 0,
+        peerUserIds: entries
+          .map((e) => e.peerUserId)
+          .filter((id): id is string => Boolean(id)),
+      };
+    } catch {
+      return { inMessagesPageNow: false, peerUserIds: [] };
+    }
+  }
+
+  async getMessagesPresenceState(userId: string): Promise<{
+    inMessagesPage: boolean;
+    peerUserIds: string[];
+  }> {
+    try {
+      const active = await this.pruneAndListMessagesSockets(userId);
+      const entries = Object.values(active);
+      return {
+        inMessagesPage: entries.length > 0,
+        peerUserIds: entries
+          .map((e) => e.peerUserId)
+          .filter((id): id is string => Boolean(id)),
+      };
+    } catch {
+      return { inMessagesPage: false, peerUserIds: [] };
+    }
+  }
+
+  async areBothInMessagesPage(
+    studentUserId: string,
+    counselorUserId: string,
+  ): Promise<boolean> {
+    try {
+      const [studentOnline, counselorOnline, studentSockets, counselorSockets] =
+        await Promise.all([
+          this.isUserOnline(studentUserId),
+          this.isUserOnline(counselorUserId),
+          this.pruneAndListMessagesSockets(studentUserId),
+          this.pruneAndListMessagesSockets(counselorUserId),
+        ]);
+
+      if (!studentOnline || !counselorOnline) return false;
+
+      const studentMatch = Object.values(studentSockets).some(
+        (m) => !m.peerUserId || m.peerUserId === counselorUserId,
+      );
+      const counselorMatch = Object.values(counselorSockets).some(
+        (m) => !m.peerUserId || m.peerUserId === studentUserId,
+      );
+
+      return studentMatch && counselorMatch;
+    } catch {
+      return false;
     }
   }
 
@@ -140,9 +290,11 @@ export class PresenceService {
     try {
       const client = this.redisService.getClient();
       const userKey = this.userSocketsKey(userId);
+      const msgKey = this.userMessagesPageKey(userId);
       await client
         .multi()
         .hdel(userKey, socketId)
+        .hdel(msgKey, socketId)
         .del(this.socketMetaKey(socketId))
         .exec();
 
@@ -176,7 +328,9 @@ export class PresenceService {
 
       if (toRemove.length > 0) {
         const userKey = this.userSocketsKey(userId);
+        const msgKey = this.userMessagesPageKey(userId);
         await client.hdel(userKey, ...toRemove);
+        await client.hdel(msgKey, ...toRemove);
         await Promise.all(
           toRemove.map((sid) => client.del(this.socketMetaKey(sid))),
         );
@@ -198,6 +352,7 @@ export class PresenceService {
       const active = await this.pruneAndListSockets(userId);
       const socketIds = Object.keys(active);
       await client.del(this.userSocketsKey(userId));
+      await client.del(this.userMessagesPageKey(userId));
       if (socketIds.length > 0) {
         await Promise.all(
           socketIds.map((sid) => client.del(this.socketMetaKey(sid))),
