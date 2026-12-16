@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Bookmark,
   CheckCircle2,
   Clock,
+  GitCompare,
   ShieldAlert,
   UserCheck,
   Users,
@@ -161,6 +163,176 @@ export default function AdminDashboardPage() {
           </div>
         </Card>
       </div>
+
+      {s.shortlistAnalytics && (
+        <Card className="p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[var(--color-text)] flex items-center gap-2">
+                <Bookmark className="h-4 w-4 text-[var(--color-primary)]" />
+                Student Shortlist Engagement (Aggregate)
+              </h2>
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Privacy-preserving platform counts only (entities below threshold{' '}
+                {s.shortlistAnalytics.minThresholdApplied} saves and private student
+                notes are excluded).
+              </p>
+            </div>
+            <div className="flex items-center gap-4 text-xs">
+              <span>
+                Active Saved Items:{' '}
+                <strong className="text-[var(--color-text)]">
+                  {s.shortlistAnalytics.totalSavedItems}
+                </strong>
+              </span>
+              <span>
+                Students Using Shortlist:{' '}
+                <strong className="text-[var(--color-text)]">
+                  {s.shortlistAnalytics.totalStudentsUsingShortlist}
+                </strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
+            {[
+              { label: 'Colleges', key: 'INSTITUTION' },
+              { label: 'Universities', key: 'UNIVERSITY' },
+              { label: 'Courses', key: 'PROGRAMME' },
+              { label: 'Offerings', key: 'PROGRAMME_OFFERING' },
+              { label: 'Exams', key: 'EXAMINATION' },
+              { label: 'Admissions', key: 'ADMISSION_CYCLE' },
+              { label: 'Cutoffs', key: 'HISTORICAL_CUTOFF' },
+            ].map((item) => (
+              <div
+                key={item.key}
+                className="p-2.5 rounded-md bg-[var(--color-bg)] border border-[var(--color-border)]"
+              >
+                <p className="text-base font-bold text-[var(--color-text)]">
+                  {s.shortlistAnalytics?.countsByEntityType[item.key] ?? 0}
+                </p>
+                <p className="text-[11px] text-[var(--color-text-secondary)]">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {(s.shortlistAnalytics.topInstitutions.length > 0 ||
+            s.shortlistAnalytics.topProgrammes.length > 0 ||
+            s.shortlistAnalytics.topExaminations.length > 0) && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-xs">
+              <div>
+                <p className="font-semibold text-[var(--color-text)] mb-1">
+                  Top Saved Colleges
+                </p>
+                {s.shortlistAnalytics.topInstitutions.length === 0 ? (
+                  <p className="text-[var(--color-text-secondary)]">
+                    Below privacy threshold
+                  </p>
+                ) : (
+                  <ul className="space-y-1">
+                    {s.shortlistAnalytics.topInstitutions.map((t) => (
+                      <li key={t.name} className="flex justify-between gap-2">
+                        <span className="truncate">{t.name}</span>
+                        <span className="font-semibold">{t.saveCount}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div>
+                <p className="font-semibold text-[var(--color-text)] mb-1">
+                  Top Saved Courses
+                </p>
+                {s.shortlistAnalytics.topProgrammes.length === 0 ? (
+                  <p className="text-[var(--color-text-secondary)]">
+                    Below privacy threshold
+                  </p>
+                ) : (
+                  <ul className="space-y-1">
+                    {s.shortlistAnalytics.topProgrammes.map((t) => (
+                      <li key={t.name} className="flex justify-between gap-2">
+                        <span className="truncate">{t.name}</span>
+                        <span className="font-semibold">{t.saveCount}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div>
+                <p className="font-semibold text-[var(--color-text)] mb-1">
+                  Top Saved Examinations
+                </p>
+                {s.shortlistAnalytics.topExaminations.length === 0 ? (
+                  <p className="text-[var(--color-text-secondary)]">
+                    Below privacy threshold
+                  </p>
+                ) : (
+                  <ul className="space-y-1">
+                    {s.shortlistAnalytics.topExaminations.map((t) => (
+                      <li key={t.name} className="flex justify-between gap-2">
+                        <span className="truncate">{t.name}</span>
+                        <span className="font-semibold">{t.saveCount}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
+      {s.comparisonAnalytics && (
+        <Card className="p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[var(--color-text)] flex items-center gap-2">
+                <GitCompare className="h-4 w-4 text-[var(--color-primary)]" />
+                Student Comparison Engagement (Aggregate)
+              </h2>
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Aggregate platform comparison usage across saved sets and
+                comparison modes (student identities and notes are never exposed).
+              </p>
+            </div>
+            <div className="flex items-center gap-4 text-xs">
+              <span>
+                Saved Comparisons:{' '}
+                <strong className="text-[var(--color-text)]">
+                  {s.comparisonAnalytics.totalSavedComparisons}
+                </strong>
+              </span>
+              <span>
+                Students Using Comparisons:{' '}
+                <strong className="text-[var(--color-text)]">
+                  {s.comparisonAnalytics.totalStudentsUsingComparisons}
+                </strong>
+              </span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            {[
+              { key: 'INSTITUTION', label: 'Colleges' },
+              { key: 'UNIVERSITY', label: 'Universities' },
+              { key: 'PROGRAMME', label: 'Courses' },
+              { key: 'PROGRAMME_OFFERING', label: 'Offerings' },
+            ].map((modeEntry) => (
+              <div
+                key={modeEntry.key}
+                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 flex items-center justify-between"
+              >
+                <span className="text-[var(--color-text-secondary)]">
+                  {modeEntry.label}
+                </span>
+                <span className="font-semibold text-[var(--color-text)]">
+                  {s.comparisonAnalytics?.countsByMode?.[modeEntry.key] ?? 0}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

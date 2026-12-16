@@ -996,6 +996,30 @@
         ]
       }
     },
+    "/api/v1/public/universities/{slug}": {
+      "get": {
+        "operationId": "PublicDiscoveryController_getUniversityBySlug_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get verified and published university details by slug",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
     "/api/v1/public/education-boards": {
       "get": {
         "operationId": "PublicDiscoveryController_listEducationBoards_v1",
@@ -1047,6 +1071,30 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "disciplineId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "qualificationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studyModeId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1055,6 +1103,30 @@
           }
         },
         "summary": "List active programmes with taxonomy filters",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/programmes/{slug}": {
+      "get": {
+        "operationId": "PublicDiscoveryController_getProgrammeBySlug_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get active programme details by slug or code",
         "tags": [
           "Public Discovery"
         ]
@@ -1079,6 +1151,54 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "authorityId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scopeLevel",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1086,9 +1206,1000 @@
             "description": ""
           }
         },
-        "summary": "List active examinations with filters",
+        "summary": "List verified and published examinations with filters",
         "tags": [
           "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/examinations/{slug}": {
+      "get": {
+        "operationId": "PublicDiscoveryController_getExaminationBySlug_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get verified and published examination details by slug or code",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/exam-calendar": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listExamCalendar_v1",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "examinationIds",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List published examination schedule events for calendar",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/admissions": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listAdmissions_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicSessionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "authorityId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active admission cycles and associated offerings",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/cutoffs": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listCutoffs_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicSessionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "institutionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "programmeId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quotaId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservationCategoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cutoffType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List historical cutoffs for published institutions & offerings",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/cutoffs/trends": {
+      "get": {
+        "operationId": "PublicDiscoveryController_getCutoffTrends_v1",
+        "parameters": [
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "programmeId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quotaId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservationCategoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "institutionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get comparable year-wise historical cutoff trends",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/students/me/shortlist/summary": {
+      "get": {
+        "operationId": "ShortlistController_getSummary_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Shortlist summary retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get authenticated student shortlist summary",
+        "tags": [
+          "Student Shortlist"
+        ]
+      }
+    },
+    "/api/v1/students/me/shortlist": {
+      "get": {
+        "operationId": "ShortlistController_listItems_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INSTITUTION",
+                "UNIVERSITY",
+                "PROGRAMME",
+                "PROGRAMME_OFFERING",
+                "EXAMINATION",
+                "ADMISSION_CYCLE",
+                "HISTORICAL_CUTOFF"
+              ]
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HIGH",
+                "INTERESTED",
+                "EXPLORING",
+                "UNSET"
+              ]
+            }
+          },
+          {
+            "name": "collectionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "availability",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "recent",
+                "oldest",
+                "name_asc",
+                "name_desc",
+                "priority"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved shortlist items retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List saved opportunities with filters, search, sorting and pagination",
+        "tags": [
+          "Student Shortlist"
+        ]
+      },
+      "post": {
+        "operationId": "ShortlistController_saveItem_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShortlistItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved item created or returned idempotently"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Save an educational opportunity to shortlist",
+        "tags": [
+          "Student Shortlist"
+        ]
+      }
+    },
+    "/api/v1/students/me/shortlist/{id}": {
+      "patch": {
+        "operationId": "ShortlistController_updateItem_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShortlistItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shortlist item updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update priority, notes, or collection of a saved item",
+        "tags": [
+          "Student Shortlist"
+        ]
+      },
+      "delete": {
+        "operationId": "ShortlistController_removeItem_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shortlist item removed"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove an owned saved item by ID",
+        "tags": [
+          "Student Shortlist"
+        ]
+      }
+    },
+    "/api/v1/students/me/shortlist/by-entity/{entityType}/{entityId}": {
+      "delete": {
+        "operationId": "ShortlistController_removeByEntity_v1",
+        "parameters": [
+          {
+            "name": "entityType",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shortlist item removed by entity"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove a saved item by entityType and entityId",
+        "tags": [
+          "Student Shortlist"
+        ]
+      }
+    },
+    "/api/v1/students/me/shortlist/collections": {
+      "get": {
+        "operationId": "ShortlistController_listCollections_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Collections retrieved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List authenticated student shortlist collections",
+        "tags": [
+          "Student Shortlist"
+        ]
+      },
+      "post": {
+        "operationId": "ShortlistController_createCollection_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShortlistCollectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Collection created"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a personal shortlist collection",
+        "tags": [
+          "Student Shortlist"
+        ]
+      }
+    },
+    "/api/v1/students/me/shortlist/collections/{collectionId}": {
+      "patch": {
+        "operationId": "ShortlistController_updateCollection_v1",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShortlistCollectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Collection updated"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Rename or update an owned shortlist collection",
+        "tags": [
+          "Student Shortlist"
+        ]
+      },
+      "delete": {
+        "operationId": "ShortlistController_deleteCollection_v1",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Collection deleted"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an owned shortlist collection without deleting items",
+        "tags": [
+          "Student Shortlist"
+        ]
+      }
+    },
+    "/api/v1/public/compare": {
+      "post": {
+        "operationId": "ComparisonPublicController_compare_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareEntitiesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured comparison matrix"
+          }
+        },
+        "summary": "Compare 2 to 4 eligible institutions, universities, programmes, or offerings",
+        "tags": [
+          "Public Comparison"
+        ]
+      }
+    },
+    "/api/v1/public/compare/offerings": {
+      "get": {
+        "operationId": "ComparisonPublicController_searchOfferings_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "institutionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "programmeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "educationLevelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "streamId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "studyModeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated offering choices"
+          }
+        },
+        "summary": "Search eligible published programme offerings for comparison selector",
+        "tags": [
+          "Public Comparison"
+        ]
+      }
+    },
+    "/api/v1/students/me/comparisons/count": {
+      "get": {
+        "operationId": "ComparisonStudentController_getSavedCount_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get authenticated student saved comparison count",
+        "tags": [
+          "Student Comparisons"
+        ]
+      }
+    },
+    "/api/v1/students/me/comparisons": {
+      "get": {
+        "operationId": "ComparisonStudentController_listSaved_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List authenticated student saved comparisons",
+        "tags": [
+          "Student Comparisons"
+        ]
+      },
+      "post": {
+        "operationId": "ComparisonStudentController_createSaved_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSavedComparisonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Comparison saved"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Save a named comparison set",
+        "tags": [
+          "Student Comparisons"
+        ]
+      }
+    },
+    "/api/v1/students/me/comparisons/{id}": {
+      "get": {
+        "operationId": "ComparisonStudentController_getOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get owned saved comparison with live hydrated data",
+        "tags": [
+          "Student Comparisons"
+        ]
+      },
+      "patch": {
+        "operationId": "ComparisonStudentController_updateSaved_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSavedComparisonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Rename or update an owned saved comparison",
+        "tags": [
+          "Student Comparisons"
+        ]
+      },
+      "delete": {
+        "operationId": "ComparisonStudentController_deleteSaved_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an owned saved comparison",
+        "tags": [
+          "Student Comparisons"
         ]
       }
     },
@@ -5813,6 +6924,263 @@
         ]
       }
     },
+    "/api/v1/admin/admissions/cutoffs/{id}": {
+      "patch": {
+        "operationId": "AdminAdmissionsController_updateCutoff_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCutoffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update historical cutoff record",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/seat-matrices/{id}": {
+      "patch": {
+        "operationId": "AdminAdmissionsController_updateSeatMatrix_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSeatMatrixDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update seat matrix record",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/fee-structures": {
+      "get": {
+        "operationId": "AdminAdmissionsController_listFeeStructures_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of records per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional field name to sort by",
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicSessionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "examinationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "quotaId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservationCategoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List fee structures",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAdmissionsController_createFeeStructure_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeeStructureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create fee structure",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/fee-structures/{id}": {
+      "patch": {
+        "operationId": "AdminAdmissionsController_updateFeeStructure_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFeeStructureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update fee structure",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
     "/api/v1/admin/imports/lookups": {
       "get": {
         "operationId": "AdminImportsController_getLookups_v1",
@@ -9905,6 +11273,213 @@
           "confirmPassword"
         ]
       },
+      "CreateShortlistItemDto": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "INSTITUTION",
+              "UNIVERSITY",
+              "PROGRAMME",
+              "PROGRAMME_OFFERING",
+              "EXAMINATION",
+              "ADMISSION_CYCLE",
+              "HISTORICAL_CUTOFF"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "HIGH",
+              "INTERESTED",
+              "EXPLORING"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "collectionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "entityType",
+          "entityId"
+        ]
+      },
+      "UpdateShortlistItemDto": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "type": "string",
+            "enum": [
+              "HIGH",
+              "INTERESTED",
+              "EXPLORING"
+            ],
+            "nullable": true
+          },
+          "notes": {
+            "type": "object",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "collectionId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "CreateShortlistCollectionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateShortlistCollectionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": {
+            "type": "object",
+            "maxLength": 255,
+            "nullable": true
+          }
+        }
+      },
+      "CompareEntitiesDto": {
+        "type": "object",
+        "properties": {
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "programmeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examinationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quotaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reservationCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "counsellingRoundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feePeriod": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "ANNUAL",
+              "TOTAL"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "INSTITUTION",
+              "UNIVERSITY",
+              "PROGRAMME",
+              "PROGRAMME_OFFERING"
+            ]
+          },
+          "entityIds": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "entityIds"
+        ]
+      },
+      "CreateSavedComparisonDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "INSTITUTION",
+              "UNIVERSITY",
+              "PROGRAMME",
+              "PROGRAMME_OFFERING"
+            ]
+          },
+          "entityIds": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "context": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "mode",
+          "entityIds"
+        ]
+      },
+      "UpdateSavedComparisonDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "entityIds": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      },
       "UpdateStudentProfileDto": {
         "type": "object",
         "properties": {
@@ -11598,6 +13173,85 @@
           "academicSessionId",
           "totalApprovedSeats"
         ]
+      },
+      "UpdateCutoffDto": {
+        "type": "object",
+        "properties": {
+          "openingRank": {
+            "type": "number"
+          },
+          "closingRank": {
+            "type": "number"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateSeatMatrixDto": {
+        "type": "object",
+        "properties": {
+          "totalApprovedSeats": {
+            "type": "number",
+            "example": 150
+          },
+          "intakeNotes": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateFeeStructureDto": {
+        "type": "object",
+        "properties": {
+          "offeringId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quotaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reservationCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "totalAnnualAmount": {
+            "type": "number",
+            "example": 200000
+          },
+          "totalProgrammeAmount": {
+            "type": "number",
+            "example": 800000
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offeringId",
+          "academicSessionId",
+          "totalAnnualAmount"
+        ]
+      },
+      "UpdateFeeStructureDto": {
+        "type": "object",
+        "properties": {
+          "totalAnnualAmount": {
+            "type": "number",
+            "example": 225000
+          },
+          "totalProgrammeAmount": {
+            "type": "number",
+            "example": 900000
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
       },
       "CreateDataSourceDto": {
         "type": "object",

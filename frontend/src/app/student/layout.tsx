@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Award,
+  Bookmark,
   BookOpen,
   Building2,
   Calculator,
@@ -38,6 +39,7 @@ const STUDENT_NAV: StudentNavGroup[] = [
     items: [
       { label: 'My Profile', href: '/student/profile', icon: User },
       { label: 'Messages', href: '/student/messages', icon: MessageSquare },
+      { label: 'My Shortlist', href: '/student/shortlist', icon: Bookmark },
     ],
   },
   {
@@ -76,10 +78,9 @@ const STUDENT_NAV: StudentNavGroup[] = [
     title: 'Admission Tools',
     items: [
       {
-        label: 'Compare Colleges',
+        label: 'Compare Tools',
         href: '/compare',
         icon: GitCompare,
-        upcoming: true,
       },
       {
         label: 'College Predictor',

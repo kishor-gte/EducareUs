@@ -224,3 +224,106 @@ export class CreateSeatMatrixDto {
   @IsString()
   intakeNotes?: string;
 }
+
+export class UpdateCutoffDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1)
+  openingRank?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1)
+  closingRank?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  sourceUrl?: string;
+}
+
+export class UpdateSeatMatrixDto {
+  @ApiPropertyOptional({ example: 150 })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsInt()
+  @Min(1)
+  totalApprovedSeats?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  intakeNotes?: string;
+}
+
+export class CreateFeeStructureDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  offeringId!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  academicSessionId!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  quotaId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  reservationCategoryId?: string;
+
+  @ApiProperty({ example: 200000 })
+  @Transform(({ value }) => Number(value))
+  @Min(0)
+  totalAnnualAmount!: number;
+
+  @ApiPropertyOptional({ example: 800000 })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @Min(0)
+  totalProgrammeAmount?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
+export class UpdateFeeStructureDto {
+  @ApiPropertyOptional({ example: 225000 })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @Min(0)
+  totalAnnualAmount?: number;
+
+  @ApiPropertyOptional({ example: 900000 })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @Min(0)
+  totalProgrammeAmount?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}

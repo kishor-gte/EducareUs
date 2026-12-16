@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { Type, type Schema } from '@google/genai';
+import { Type } from '@google/genai';
 import { AuditOutcome } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service';
@@ -103,7 +103,7 @@ export class AcademicIntelligenceService {
         Record<string, unknown>
       >({
         prompt: `${ACADEMIC_DISCOVERY_PROMPT}\nProgramme: ${dto.programmeName}\nCountry: ${dto.country}\nOfficial URL: ${dto.officialUrl ?? 'Not provided'}`,
-        schema: { type: Type.OBJECT } as Schema,
+        schema: { type: Type.OBJECT },
       });
       aiProposal = response.data;
     } catch (err) {
@@ -144,8 +144,7 @@ export class AcademicIntelligenceService {
     correlationId: string,
   ) {
     const batchCode =
-      dto.batchCode?.trim() ||
-      `ACAD-${Date.now().toString(36).toUpperCase()}`;
+      dto.batchCode?.trim() || `ACAD-${Date.now().toString(36).toUpperCase()}`;
 
     await this.auditLogsService.recordAudit({
       actorId: adminUserId,
@@ -198,7 +197,7 @@ export class AcademicIntelligenceService {
           Record<string, unknown>
         >({
           prompt: `${ACADEMIC_CLASSIFICATION_PROMPT}\nProgramme: ${dto.programmeName}`,
-          schema: { type: Type.OBJECT } as Schema,
+          schema: { type: Type.OBJECT },
         });
         aiSuggestion = res.data;
       } catch {
@@ -374,12 +373,10 @@ export class AcademicIntelligenceService {
     let providerMessage: string | null = null;
 
     try {
-      const res = await this.gemini.extractStructured<Record<string, unknown>>(
-        {
-          prompt: `${ACADEMIC_DISCOVERY_PROMPT}\nTask: ${actionType}\nProgramme: ${programme.name} (${programme.code})`,
-          schema: { type: Type.OBJECT } as Schema,
-        },
-      );
+      const res = await this.gemini.extractStructured<Record<string, unknown>>({
+        prompt: `${ACADEMIC_DISCOVERY_PROMPT}\nTask: ${actionType}\nProgramme: ${programme.name} (${programme.code})`,
+        schema: { type: Type.OBJECT },
+      });
       result = res.data;
     } catch (err) {
       providerStatus = 'PROVIDER_UNAVAILABLE';
@@ -571,7 +568,9 @@ export class AcademicIntelligenceService {
     await this.auditLogsService.recordAudit({
       actorId: adminUserId,
       actorRole: 'ADMIN',
-      action: publish ? 'ACADEMIC_PROGRAMME_PUBLISHED' : 'ACADEMIC_PROGRAMME_UNPUBLISHED',
+      action: publish
+        ? 'ACADEMIC_PROGRAMME_PUBLISHED'
+        : 'ACADEMIC_PROGRAMME_UNPUBLISHED',
       targetEntity: 'Programme',
       targetRecordId: programmeId,
       outcome: AuditOutcome.SUCCESS,

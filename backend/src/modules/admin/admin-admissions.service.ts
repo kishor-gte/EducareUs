@@ -8,9 +8,13 @@ import {
   type CreateAdmissionAuthorityDto,
   type CreateAdmissionCycleDto,
   type CreateCutoffDto,
+  type CreateFeeStructureDto,
   type CreateSeatMatrixDto,
   type UpdateAdmissionAuthorityDto,
   type UpdateAdmissionCycleDto,
+  type UpdateCutoffDto,
+  type UpdateFeeStructureDto,
+  type UpdateSeatMatrixDto,
 } from './dto/admin-admissions.dto';
 
 @Injectable()
@@ -502,5 +506,182 @@ export class AdminAdmissionsService {
     });
 
     return created;
+  }
+
+  async updateCutoff(
+    id: string,
+    dto: UpdateCutoffDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const updated = await this.prisma.historicalCutoff.update({
+      where: { id },
+      data: {
+        ...(dto.openingRank !== undefined
+          ? { openingRank: dto.openingRank }
+          : {}),
+        ...(dto.closingRank !== undefined
+          ? { closingRank: dto.closingRank }
+          : {}),
+        ...(dto.sourceUrl !== undefined
+          ? { sourceUrl: dto.sourceUrl?.trim() || null }
+          : {}),
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.cutoff.updated',
+      targetEntity: 'HistoricalCutoff',
+      targetRecordId: id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: {
+        openingRank: updated.openingRank,
+        closingRank: updated.closingRank,
+      },
+    });
+
+    return updated;
+  }
+
+  async updateSeatMatrix(
+    id: string,
+    dto: UpdateSeatMatrixDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const updated = await this.prisma.seatMatrix.update({
+      where: { id },
+      data: {
+        ...(dto.totalApprovedSeats !== undefined
+          ? { totalApprovedSeats: dto.totalApprovedSeats }
+          : {}),
+        ...(dto.intakeNotes !== undefined
+          ? { intakeNotes: dto.intakeNotes?.trim() || null }
+          : {}),
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.seat_matrix.updated',
+      targetEntity: 'SeatMatrix',
+      targetRecordId: id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: { totalApprovedSeats: updated.totalApprovedSeats },
+    });
+
+    return updated;
+  }
+
+  async listFeeStructures(query: AdminListAdmissionsQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const skip = (page - 1) * limit;
+    const where: Prisma.FeeStructureWhereInput = {
+      ...(query.academicSessionId
+        ? { academicSessionId: query.academicSessionId }
+        : {}),
+      ...(query.quotaId ? { quotaId: query.quotaId } : {}),
+    };
+
+    const [total, items] = await Promise.all([
+      this.prisma.feeStructure.count({ where }),
+      this.prisma.feeStructure.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { updatedAt: 'desc' },
+        include: {
+          academicSession: { select: { id: true, code: true, name: true } },
+          quota: { select: { id: true, code: true, name: true } },
+          reservationCategory: { select: { id: true, code: true, name: true } },
+          offering: {
+            select: {
+              id: true,
+              institution: {
+                select: { id: true, canonicalName: true, shortName: true },
+              },
+              programme: {
+                select: { id: true, code: true, name: true, shortName: true },
+              },
+            },
+          },
+        },
+      }),
+    ]);
+
+    return createPaginatedResult(items, total, page, limit);
+  }
+
+  async createFeeStructure(
+    dto: CreateFeeStructureDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const created = await this.prisma.feeStructure.create({
+      data: {
+        offeringId: dto.offeringId,
+        academicSessionId: dto.academicSessionId,
+        quotaId: dto.quotaId ?? null,
+        reservationCategoryId: dto.reservationCategoryId ?? null,
+        totalAnnualAmount: dto.totalAnnualAmount,
+        totalProgrammeAmount: dto.totalProgrammeAmount ?? null,
+        notes: dto.notes?.trim() || null,
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.fee_structure.created',
+      targetEntity: 'FeeStructure',
+      targetRecordId: created.id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: {
+        offeringId: created.offeringId,
+        totalAnnualAmount: Number(created.totalAnnualAmount),
+      },
+    });
+
+    return created;
+  }
+
+  async updateFeeStructure(
+    id: string,
+    dto: UpdateFeeStructureDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const updated = await this.prisma.feeStructure.update({
+      where: { id },
+      data: {
+        ...(dto.totalAnnualAmount !== undefined
+          ? { totalAnnualAmount: dto.totalAnnualAmount }
+          : {}),
+        ...(dto.totalProgrammeAmount !== undefined
+          ? { totalProgrammeAmount: dto.totalProgrammeAmount }
+          : {}),
+        ...(dto.notes !== undefined
+          ? { notes: dto.notes?.trim() || null }
+          : {}),
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.fee_structure.updated',
+      targetEntity: 'FeeStructure',
+      targetRecordId: id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: {
+        totalAnnualAmount: Number(updated.totalAnnualAmount),
+      },
+    });
+
+    return updated;
   }
 }

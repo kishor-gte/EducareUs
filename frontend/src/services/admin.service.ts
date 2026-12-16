@@ -21,6 +21,20 @@ export interface AdminDashboardStatistics {
     complete: number;
   };
   pendingAccountDeletionRequests: number;
+  shortlistAnalytics?: {
+    totalSavedItems: number;
+    totalStudentsUsingShortlist: number;
+    minThresholdApplied: number;
+    countsByEntityType: Record<string, number>;
+    topInstitutions: Array<{ name: string; saveCount: number }>;
+    topProgrammes: Array<{ name: string; saveCount: number }>;
+    topExaminations: Array<{ name: string; saveCount: number }>;
+  };
+  comparisonAnalytics?: {
+    totalSavedComparisons: number;
+    totalStudentsUsingComparisons: number;
+    countsByMode: Record<string, number>;
+  };
 }
 
 export interface AdminCounselorItem {
@@ -795,7 +809,7 @@ export const adminService = {
   },
 
   listAdmissionItems(
-    resource: 'cutoffs' | 'seat-matrices' | 'cycles' | 'authorities',
+    resource: 'cutoffs' | 'seat-matrices' | 'fee-structures' | 'cycles' | 'authorities',
     params: Record<string, string | number | undefined>,
   ) {
     const qs = new URLSearchParams();
@@ -809,7 +823,7 @@ export const adminService = {
   },
 
   createAdmissionItem(
-    resource: 'cutoffs' | 'seat-matrices' | 'cycles' | 'authorities',
+    resource: 'cutoffs' | 'seat-matrices' | 'fee-structures' | 'cycles' | 'authorities',
     payload: Record<string, unknown>,
   ) {
     return apiData<Record<string, unknown>>(`/admin/admissions/${resource}`, {
@@ -819,7 +833,7 @@ export const adminService = {
   },
 
   updateAdmissionItem(
-    resource: 'cycles' | 'authorities',
+    resource: 'cutoffs' | 'seat-matrices' | 'fee-structures' | 'cycles' | 'authorities',
     id: string,
     payload: Record<string, unknown>,
   ) {

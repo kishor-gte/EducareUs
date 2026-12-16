@@ -52,6 +52,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUserSummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  const clearPrivateQueries = useCallback(() => {
+    queryClient.removeQueries({
+      predicate: (q) => !String(q.queryKey[0] ?? '').startsWith('public'),
+    });
+  }, [queryClient]);
+
   const refreshUser = useCallback(async (): Promise<AuthUserSummary | null> => {
     try {
       const me = await authService.getMe();
@@ -68,6 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       restorePromise = null;
       setAccessToken(null);
       setUser(null);
+      clearPrivateQueries();
     });
 
     let active = true;
@@ -81,15 +88,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       active = false;
       setUnauthorizedHandler(null);
     };
-  }, []);
+  }, [clearPrivateQueries]);
 
   const setAuthenticatedSession = useCallback(
     (session: AuthSessionResponse) => {
+      clearPrivateQueries();
       restorePromise = Promise.resolve(session.user);
       setAccessToken(session.accessToken);
       setUser(session.user);
     },
-    [],
+    [clearPrivateQueries],
   );
 
   const logout = useCallback(async () => {
@@ -101,9 +109,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       restorePromise = null;
       setAccessToken(null);
       setUser(null);
-      queryClient.clear();
+      clearPrivateQueries();
     }
-  }, [queryClient]);
+  }, [clearPrivateQueries]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

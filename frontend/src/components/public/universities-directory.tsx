@@ -1,8 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Landmark, MapPin, Search } from 'lucide-react';
+import { CompareToggleButton } from '@/components/compare/compare-toggle-button';
+import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
+import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import {
@@ -89,28 +93,57 @@ export function UniversitiesDirectory() {
             <Card key={u.id} className="p-5 flex flex-col justify-between gap-3">
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-base font-semibold text-[var(--color-text)]">
+                  <Link
+                    href={`/universities/${encodeURIComponent(u.slug)}`}
+                    className="text-base font-semibold text-[var(--color-text)] hover:text-indigo-700 hover:underline"
+                  >
                     {u.name}
-                  </h3>
+                  </Link>
                   <Badge variant="success">Verified</Badge>
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--color-text-secondary)] flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5" />
                   {u.state?.name ?? 'India'}
-                  {u.universityType ? ` • ${u.universityType}` : ''}
+                  {u.universityCategory || u.universityType
+                    ? ` • ${u.universityCategory ?? u.universityType}`
+                    : ''}
                 </p>
               </div>
-              {u.websiteUrl && (
-                <a
-                  href={u.websiteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline"
-                >
-                  Official Website
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <div className="flex items-center gap-1.5">
+                  <Link href={`/universities/${encodeURIComponent(u.slug)}`}>
+                    <Button variant="outline" size="sm">
+                      View Details
+                    </Button>
+                  </Link>
+                  <SaveBookmarkButton
+                    entityType="UNIVERSITY"
+                    entityId={u.id}
+                    label={u.shortName || u.name}
+                    variant="icon"
+                  />
+                  <CompareToggleButton
+                    mode="UNIVERSITY"
+                    item={{
+                      id: u.id,
+                      label: u.shortName || u.name,
+                      sublabel: u.universityCategory ?? u.universityType ?? null,
+                    }}
+                    variant="icon"
+                  />
+                </div>
+                {u.websiteUrl && (
+                  <a
+                    href={u.websiteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline"
+                  >
+                    Official Website
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
             </Card>
           ))}
         </div>

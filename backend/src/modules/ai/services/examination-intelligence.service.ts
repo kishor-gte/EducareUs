@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { Type, type Schema } from '@google/genai';
+import { Type } from '@google/genai';
 import { AuditOutcome } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service.js';
@@ -83,7 +83,7 @@ export class ExaminationIntelligenceService {
         Record<string, unknown>
       >({
         prompt: `${EXAMINATION_DISCOVERY_PROMPT}\nExamination: ${dto.examinationName}\nCountry: ${dto.country}\nState: ${dto.state ?? 'N/A'}\nAcademic Year: ${dto.academicYear ?? 'N/A'}\nOfficial URL: ${dto.officialUrl ?? 'Not provided'}`,
-        schema: { type: Type.OBJECT } as Schema,
+        schema: { type: Type.OBJECT },
       });
       aiProposal = response.data;
     } catch (err) {
@@ -130,7 +130,7 @@ export class ExaminationIntelligenceService {
         Record<string, unknown>
       >({
         prompt: `${EXAMINATION_BULK_DISCOVERY_PROMPT}\nCountry: ${dto.country}\nState: ${dto.state ?? 'All'}\nCategory: ${dto.categoryName ?? 'All'}\nAcademic Year: ${dto.academicYear ?? 'Current'}\nMax: ${dto.maxCount ?? 10}`,
-        schema: { type: Type.OBJECT } as Schema,
+        schema: { type: Type.OBJECT },
       });
       items = response.data;
     } catch (err) {
@@ -158,7 +158,8 @@ export class ExaminationIntelligenceService {
     };
   }
 
-  async getCalendarEvents(_examinationId?: string) {
+  async getCalendarEvents(examinationId?: string) {
+    void examinationId;
     return this.prisma.examinationSchedule.findMany({
       orderBy: { createdAt: 'asc' },
       take: 100,
@@ -214,7 +215,10 @@ export class ExaminationIntelligenceService {
     >();
 
     for (const e of exams) {
-      const normalized = e.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const normalized = e.name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
       const list = groupsMap.get(normalized) ?? [];
       list.push({ id: e.id, code: e.code, name: e.name });
       groupsMap.set(normalized, list);
@@ -271,12 +275,10 @@ export class ExaminationIntelligenceService {
     let providerMessage: string | null = null;
 
     try {
-      const res = await this.gemini.extractStructured<Record<string, unknown>>(
-        {
-          prompt: `${EXAMINATION_DISCOVERY_PROMPT}\nTask: ${actionType}\nExamination: ${exam.name} (${exam.code})`,
-          schema: { type: Type.OBJECT } as Schema,
-        },
-      );
+      const res = await this.gemini.extractStructured<Record<string, unknown>>({
+        prompt: `${EXAMINATION_DISCOVERY_PROMPT}\nTask: ${actionType}\nExamination: ${exam.name} (${exam.code})`,
+        schema: { type: Type.OBJECT },
+      });
       result = res.data;
     } catch (err) {
       providerStatus = 'PROVIDER_UNAVAILABLE';
@@ -327,9 +329,7 @@ export class ExaminationIntelligenceService {
     await this.auditLogsService.recordAudit({
       actorId: adminUserId,
       actorRole: 'ADMIN',
-      action: publish
-        ? 'EXAMINATION_PUBLISHED'
-        : 'EXAMINATION_UNPUBLISHED',
+      action: publish ? 'EXAMINATION_PUBLISHED' : 'EXAMINATION_UNPUBLISHED',
       targetEntity: 'Examination',
       targetRecordId: id,
       outcome: AuditOutcome.SUCCESS,
