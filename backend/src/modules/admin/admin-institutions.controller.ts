@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -29,10 +30,23 @@ import {
   AdminListInstitutionsQueryDto,
   AdminListUniversitiesQueryDto,
   CreateBoardDto,
+  CreateInstitutionAccreditationDto,
+  CreateInstitutionAffiliationDto,
   CreateInstitutionDto,
+  CreateInstitutionFacilityDto,
+  CreateInstitutionFeeDto,
+  CreateInstitutionPlacementDto,
+  CreateInstitutionProgrammeOfferingDto,
+  CreateInstitutionRankingDto,
+  CreateInstitutionRecognitionDto,
+  CreateInstitutionWebsiteDto,
   CreateUniversityDto,
+  LinkUniversityAffiliationDto,
+  LinkUniversityConstituentDto,
+  ManualVerifyInstitutionDto,
   UpdateBoardDto,
   UpdateInstitutionDto,
+  UpdateInstitutionProgrammeOfferingDto,
   UpdateUniversityDto,
 } from './dto/admin-institutions.dto';
 
@@ -109,6 +123,16 @@ export class AdminInstitutionsController {
   @ApiOperation({ summary: 'List universities' })
   async listUniversities(@Query() query: AdminListUniversitiesQueryDto) {
     return this.adminInstitutionsService.listUniversities(query);
+  }
+
+  @Get('universities/:id')
+  @ApiOperation({ summary: 'Get university details' })
+  async getUniversityDetail(@Param('id', new ParseUUIDPipe()) id: string) {
+    return {
+      success: true,
+      message: 'University details retrieved successfully',
+      data: await this.adminInstitutionsService.getUniversityDetail(id),
+    };
   }
 
   @Post('universities')
@@ -191,6 +215,381 @@ export class AdminInstitutionsController {
         dto,
         user.userId,
         correlationId,
+      ),
+    };
+  }
+
+  @Post('institutions/:id/programmes')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Manually add programme offering to institution' })
+  async addProgrammeOffering(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionProgrammeOfferingDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Programme offering added successfully',
+      data: await this.adminInstitutionsService.addProgrammeOffering(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Patch('institutions/:id/programmes/:offeringId')
+  @ApiOperation({ summary: 'Update institution programme offering' })
+  async updateProgrammeOffering(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('offeringId', new ParseUUIDPipe()) offeringId: string,
+    @Body() dto: UpdateInstitutionProgrammeOfferingDto,
+  ) {
+    return {
+      success: true,
+      message: 'Programme offering updated successfully',
+      data: await this.adminInstitutionsService.updateProgrammeOffering(
+        id,
+        offeringId,
+        dto,
+      ),
+    };
+  }
+
+  @Delete('institutions/:id/programmes/:offeringId')
+  @ApiOperation({ summary: 'Delete institution programme offering' })
+  async deleteProgrammeOffering(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('offeringId', new ParseUUIDPipe()) offeringId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Programme offering removed successfully',
+      data: await this.adminInstitutionsService.deleteProgrammeOffering(
+        id,
+        offeringId,
+      ),
+    };
+  }
+
+  @Post('institutions/:id/affiliations')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Add university affiliation' })
+  async addAffiliation(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionAffiliationDto,
+  ) {
+    return {
+      success: true,
+      message: 'Affiliation added successfully',
+      data: await this.adminInstitutionsService.addAffiliation(id, dto),
+    };
+  }
+
+  @Delete('institutions/:id/affiliations/:affiliationId')
+  @ApiOperation({ summary: 'Remove university affiliation' })
+  async deleteAffiliation(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('affiliationId', new ParseUUIDPipe()) affiliationId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Affiliation removed successfully',
+      data: await this.adminInstitutionsService.deleteAffiliation(
+        id,
+        affiliationId,
+      ),
+    };
+  }
+
+  @Post('institutions/:id/accreditations')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Add accreditation' })
+  async addAccreditation(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionAccreditationDto,
+  ) {
+    return {
+      success: true,
+      message: 'Accreditation added successfully',
+      data: await this.adminInstitutionsService.addAccreditation(id, dto),
+    };
+  }
+
+  @Delete('institutions/:id/accreditations/:accreditationId')
+  @ApiOperation({ summary: 'Remove accreditation' })
+  async deleteAccreditation(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('accreditationId', new ParseUUIDPipe()) accreditationId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Accreditation removed successfully',
+      data: await this.adminInstitutionsService.deleteAccreditation(
+        id,
+        accreditationId,
+      ),
+    };
+  }
+
+  @Post('institutions/:id/recognitions')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Add regulatory recognition' })
+  async addRecognition(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionRecognitionDto,
+  ) {
+    return {
+      success: true,
+      message: 'Regulatory recognition added successfully',
+      data: await this.adminInstitutionsService.addRecognition(id, dto),
+    };
+  }
+
+  @Delete('institutions/:id/recognitions/:recognitionId')
+  @ApiOperation({ summary: 'Remove regulatory recognition' })
+  async deleteRecognition(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('recognitionId', new ParseUUIDPipe()) recognitionId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Regulatory recognition removed successfully',
+      data: await this.adminInstitutionsService.deleteRecognition(
+        id,
+        recognitionId,
+      ),
+    };
+  }
+
+  @Post('institutions/:id/fees')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Add programme fee structure' })
+  async addFeeStructure(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionFeeDto,
+  ) {
+    return {
+      success: true,
+      message: 'Fee structure added successfully',
+      data: await this.adminInstitutionsService.addFeeStructure(id, dto),
+    };
+  }
+
+  @Delete('institutions/:id/fees/:feeId')
+  @ApiOperation({ summary: 'Remove programme fee structure' })
+  async deleteFeeStructure(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('feeId', new ParseUUIDPipe()) feeId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Fee structure removed successfully',
+      data: await this.adminInstitutionsService.deleteFeeStructure(id, feeId),
+    };
+  }
+
+  @Post('institutions/:id/websites')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Add official website/source URL' })
+  async addWebsite(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionWebsiteDto,
+  ) {
+    return {
+      success: true,
+      message: 'Official source added successfully',
+      data: await this.adminInstitutionsService.addWebsite(id, dto),
+    };
+  }
+
+  @Delete('institutions/:id/websites/:websiteId')
+  @ApiOperation({ summary: 'Remove official website/source URL' })
+  async deleteWebsite(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('websiteId', new ParseUUIDPipe()) websiteId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Official source removed successfully',
+      data: await this.adminInstitutionsService.deleteWebsite(id, websiteId),
+    };
+  }
+
+  @Post('institutions/:id/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Manually verify institution and record verification history',
+  })
+  async manualVerifyInstitution(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ManualVerifyInstitutionDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Institution verification recorded',
+      data: await this.adminInstitutionsService.manualVerifyInstitution(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('institutions/:id/rankings')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Add institution ranking' })
+  async addRanking(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionRankingDto,
+  ) {
+    return {
+      success: true,
+      message: 'Ranking added successfully',
+      data: await this.adminInstitutionsService.addRanking(id, dto),
+    };
+  }
+
+  @Delete('institutions/:id/rankings/:rankingId')
+  @ApiOperation({ summary: 'Remove institution ranking' })
+  async deleteRanking(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('rankingId', new ParseUUIDPipe()) rankingId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Ranking removed successfully',
+      data: await this.adminInstitutionsService.deleteRanking(id, rankingId),
+    };
+  }
+
+  @Post('institutions/:id/facilities')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Add campus facility' })
+  async addFacility(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionFacilityDto,
+  ) {
+    return {
+      success: true,
+      message: 'Facility added successfully',
+      data: await this.adminInstitutionsService.addFacility(id, dto),
+    };
+  }
+
+  @Delete('institutions/:id/facilities/:facilityId')
+  @ApiOperation({ summary: 'Remove campus facility' })
+  async deleteFacility(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('facilityId', new ParseUUIDPipe()) facilityId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Facility removed successfully',
+      data: await this.adminInstitutionsService.deleteFacility(
+        id,
+        facilityId,
+      ),
+    };
+  }
+
+  @Post('institutions/:id/placements')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Add placement statistics record' })
+  async addPlacement(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateInstitutionPlacementDto,
+  ) {
+    return {
+      success: true,
+      message: 'Placement statistics added successfully',
+      data: await this.adminInstitutionsService.addPlacement(id, dto),
+    };
+  }
+
+  @Delete('institutions/:id/placements/:placementId')
+  @ApiOperation({ summary: 'Remove placement statistics record' })
+  async deletePlacement(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('placementId', new ParseUUIDPipe()) placementId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Placement statistics removed successfully',
+      data: await this.adminInstitutionsService.deletePlacement(
+        id,
+        placementId,
+      ),
+    };
+  }
+
+  @Post('universities/:id/constituents')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Link constituent/parent-owned institution to university' })
+  async linkUniversityConstituent(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: LinkUniversityConstituentDto,
+  ) {
+    return {
+      success: true,
+      message: 'Constituent institution linked successfully',
+      data: await this.adminInstitutionsService.linkUniversityConstituent(
+        id,
+        dto,
+      ),
+    };
+  }
+
+  @Delete('universities/:id/constituents/:institutionId')
+  @ApiOperation({ summary: 'Unlink constituent institution from university' })
+  async unlinkUniversityConstituent(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('institutionId', new ParseUUIDPipe()) institutionId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Constituent institution unlinked successfully',
+      data: await this.adminInstitutionsService.unlinkUniversityConstituent(
+        id,
+        institutionId,
+      ),
+    };
+  }
+
+  @Post('universities/:id/affiliations')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Link affiliated institution to university' })
+  async linkUniversityAffiliation(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: LinkUniversityAffiliationDto,
+  ) {
+    return {
+      success: true,
+      message: 'Affiliated institution linked successfully',
+      data: await this.adminInstitutionsService.linkUniversityAffiliation(
+        id,
+        dto,
+      ),
+    };
+  }
+
+  @Delete('universities/:id/affiliations/:affiliationId')
+  @ApiOperation({ summary: 'Unlink affiliated institution from university' })
+  async unlinkUniversityAffiliation(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('affiliationId', new ParseUUIDPipe()) affiliationId: string,
+  ) {
+    return {
+      success: true,
+      message: 'Affiliated institution unlinked successfully',
+      data: await this.adminInstitutionsService.unlinkUniversityAffiliation(
+        id,
+        affiliationId,
       ),
     };
   }

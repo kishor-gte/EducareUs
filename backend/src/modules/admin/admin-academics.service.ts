@@ -62,7 +62,14 @@ export class AdminAcademicsService {
       this.prisma.qualification.findMany({
         where: { isActive: true },
         orderBy: { name: 'asc' },
-        select: { id: true, code: true, name: true, educationLevelId: true },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          shortName: true,
+          educationLevelId: true,
+          qualificationCategoryId: true,
+        },
       }),
       this.prisma.qualificationCategory.findMany({
         where: { isActive: true },

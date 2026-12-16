@@ -17,6 +17,7 @@ import {
 export function UniversitiesDirectory() {
   const [search, setSearch] = useState('');
   const [stateId, setStateId] = useState('');
+  const [universityCategory, setUniversityCategory] = useState('');
 
   const filtersQuery = useQuery({
     queryKey: ['public-filters'],
@@ -24,11 +25,12 @@ export function UniversitiesDirectory() {
   });
 
   const universitiesQuery = useQuery({
-    queryKey: ['public-universities', search, stateId],
+    queryKey: ['public-universities', search, stateId, universityCategory],
     queryFn: () =>
       discoveryService.listUniversities(
         search.trim() || undefined,
         stateId || undefined,
+        universityCategory || undefined,
       ),
   });
 
@@ -67,6 +69,34 @@ export function UniversitiesDirectory() {
             </option>
           ))}
         </select>
+        <select
+          value={universityCategory}
+          onChange={(e) => setUniversityCategory(e.target.value)}
+          className="h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+        >
+          <option value="">All Categories</option>
+          <option value="CENTRAL_UNIVERSITY">Central University</option>
+          <option value="STATE_PUBLIC">State Public University</option>
+          <option value="STATE_UNIVERSITY">State University</option>
+          <option value="DEEMED_UNIVERSITY">Deemed University</option>
+          <option value="PRIVATE_UNIVERSITY">Private University</option>
+          <option value="INSTITUTE_OF_NATIONAL_IMPORTANCE">
+            Institute of National Importance
+          </option>
+        </select>
+        {(search || stateId || universityCategory) && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setSearch('');
+              setStateId('');
+              setUniversityCategory('');
+            }}
+          >
+            Clear Filters
+          </Button>
+        )}
       </div>
 
       {universitiesQuery.isLoading ? (

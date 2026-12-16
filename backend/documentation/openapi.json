@@ -983,6 +983,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "universityCategory",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -8336,6 +8344,33 @@
       }
     },
     "/api/v1/admin/universities/{id}": {
+      "get": {
+        "operationId": "AdminInstitutionsController_getUniversityDetail_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get university details",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      },
       "patch": {
         "operationId": "AdminInstitutionsController_updateUniversity_v1",
         "parameters": [
@@ -8529,6 +8564,926 @@
           }
         ],
         "summary": "Update education board",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/programmes": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addProgrammeOffering_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionProgrammeOfferingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Manually add programme offering to institution",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/programmes/{offeringId}": {
+      "patch": {
+        "operationId": "AdminInstitutionsController_updateProgrammeOffering_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offeringId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInstitutionProgrammeOfferingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update institution programme offering",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteProgrammeOffering_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offeringId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete institution programme offering",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/affiliations": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addAffiliation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionAffiliationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add university affiliation",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/affiliations/{affiliationId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteAffiliation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "affiliationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove university affiliation",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/accreditations": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addAccreditation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionAccreditationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add accreditation",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/accreditations/{accreditationId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteAccreditation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accreditationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove accreditation",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/recognitions": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addRecognition_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionRecognitionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add regulatory recognition",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/recognitions/{recognitionId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteRecognition_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recognitionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove regulatory recognition",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/fees": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addFeeStructure_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionFeeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add programme fee structure",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/fees/{feeId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteFeeStructure_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "feeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove programme fee structure",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/websites": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addWebsite_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionWebsiteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add official website/source URL",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/websites/{websiteId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteWebsite_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "websiteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove official website/source URL",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/verify": {
+      "post": {
+        "operationId": "AdminInstitutionsController_manualVerifyInstitution_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualVerifyInstitutionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Manually verify institution and record verification history",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/rankings": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addRanking_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionRankingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add institution ranking",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/rankings/{rankingId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteRanking_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rankingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove institution ranking",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/facilities": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addFacility_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionFacilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add campus facility",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/facilities/{facilityId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteFacility_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove campus facility",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/placements": {
+      "post": {
+        "operationId": "AdminInstitutionsController_addPlacement_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionPlacementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add placement statistics record",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institutions/{id}/placements/{placementId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_deletePlacement_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "placementId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Remove placement statistics record",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/{id}/constituents": {
+      "post": {
+        "operationId": "AdminInstitutionsController_linkUniversityConstituent_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkUniversityConstituentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Link constituent/parent-owned institution to university",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/{id}/constituents/{institutionId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_unlinkUniversityConstituent_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "institutionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Unlink constituent institution from university",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/{id}/affiliations": {
+      "post": {
+        "operationId": "AdminInstitutionsController_linkUniversityAffiliation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkUniversityAffiliationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Link affiliated institution to university",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/{id}/affiliations/{affiliationId}": {
+      "delete": {
+        "operationId": "AdminInstitutionsController_unlinkUniversityAffiliation_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "affiliationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Unlink affiliated institution from university",
         "tags": [
           "Administrator — Institutions & Boards"
         ]
@@ -15131,6 +16086,57 @@
           },
           "description": {
             "type": "string"
+          },
+          "countryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "districtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentUniversityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "universityStatus": {
+            "type": "string"
+          },
+          "autonomyStatus": {
+            "type": "string"
+          },
+          "isInstituteOfNationalImportance": {
+            "type": "boolean"
+          },
+          "aisheCode": {
+            "type": "string"
+          },
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": "string"
+          },
+          "landmark": {
+            "type": "string"
+          },
+          "pincode": {
+            "type": "string"
+          },
+          "officialEmail": {
+            "type": "string"
+          },
+          "officialPhone": {
+            "type": "string"
+          },
+          "contactPerson": {
+            "type": "string"
+          },
+          "websiteUrl": {
+            "type": "string"
+          },
+          "verificationNotes": {
+            "type": "string"
           }
         }
       },
@@ -15212,6 +16218,27 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "countryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "districtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "aisheCode": {
+            "type": "string"
+          },
+          "ugcId": {
+            "type": "string"
+          },
+          "establishedYear": {
+            "type": "number"
           }
         }
       },
@@ -15270,8 +16297,414 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "countryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "districtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "aisheCode": {
+            "type": "string"
+          },
+          "ugcId": {
+            "type": "string"
+          },
+          "establishedYear": {
+            "type": "number"
           }
         }
+      },
+      "CreateInstitutionProgrammeOfferingDto": {
+        "type": "object",
+        "properties": {
+          "programmeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studyModeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "learningModeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "durationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "totalIntake": {
+            "type": "number"
+          },
+          "offeringCode": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "countryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "districtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "aisheCode": {
+            "type": "string"
+          },
+          "ugcId": {
+            "type": "string"
+          },
+          "establishedYear": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "programmeId",
+          "academicSessionId",
+          "studyModeId",
+          "learningModeId"
+        ]
+      },
+      "UpdateInstitutionProgrammeOfferingDto": {
+        "type": "object",
+        "properties": {
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studyModeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "learningModeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "durationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "totalIntake": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "publicationStatus": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "REVIEW",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          }
+        }
+      },
+      "CreateInstitutionAffiliationDto": {
+        "type": "object",
+        "properties": {
+          "universityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "affiliationType": {
+            "type": "string",
+            "example": "AFFILIATED"
+          },
+          "referenceNumber": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string"
+          },
+          "effectiveTo": {
+            "type": "string"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "universityId",
+          "affiliationType"
+        ]
+      },
+      "CreateInstitutionAccreditationDto": {
+        "type": "object",
+        "properties": {
+          "accreditingBody": {
+            "type": "string",
+            "example": "NAAC"
+          },
+          "gradeOrStatus": {
+            "type": "string",
+            "example": "A++"
+          },
+          "score": {
+            "type": "number"
+          },
+          "cycleNumber": {
+            "type": "number"
+          },
+          "validFrom": {
+            "type": "string"
+          },
+          "validTo": {
+            "type": "string"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accreditingBody",
+          "gradeOrStatus"
+        ]
+      },
+      "CreateInstitutionRecognitionDto": {
+        "type": "object",
+        "properties": {
+          "authorityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recognitionType": {
+            "type": "string",
+            "example": "STATUTORY_APPROVAL"
+          },
+          "referenceNumber": {
+            "type": "string"
+          },
+          "validFrom": {
+            "type": "string"
+          },
+          "validTo": {
+            "type": "string"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "authorityId",
+          "recognitionType"
+        ]
+      },
+      "CreateInstitutionFeeDto": {
+        "type": "object",
+        "properties": {
+          "offeringId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "totalAnnualAmount": {
+            "type": "number"
+          },
+          "totalProgrammeAmount": {
+            "type": "number"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offeringId",
+          "academicSessionId",
+          "totalAnnualAmount"
+        ]
+      },
+      "CreateInstitutionWebsiteDto": {
+        "type": "object",
+        "properties": {
+          "websiteType": {
+            "type": "string",
+            "example": "OFFICIAL"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://www.iitm.ac.in"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "isVerified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "websiteType",
+          "url"
+        ]
+      },
+      "ManualVerifyInstitutionDto": {
+        "type": "object",
+        "properties": {
+          "sourceAuthority": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNVERIFIED",
+              "PENDING_VERIFICATION",
+              "VERIFIED",
+              "DISPUTED",
+              "REJECTED"
+            ]
+          }
+        }
+      },
+      "CreateInstitutionRankingDto": {
+        "type": "object",
+        "properties": {
+          "rankingAgency": {
+            "type": "string",
+            "example": "NIRF"
+          },
+          "rankingCategory": {
+            "type": "string",
+            "example": "Engineering"
+          },
+          "rankPosition": {
+            "type": "number",
+            "example": 1
+          },
+          "rankBand": {
+            "type": "string",
+            "example": "101-150"
+          },
+          "academicYear": {
+            "type": "number",
+            "example": 2025
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rankingAgency",
+          "rankingCategory",
+          "academicYear"
+        ]
+      },
+      "CreateInstitutionFacilityDto": {
+        "type": "object",
+        "properties": {
+          "facilityCode": {
+            "type": "string",
+            "example": "LIBRARY"
+          },
+          "facilityName": {
+            "type": "string",
+            "example": "Central Library"
+          },
+          "details": {
+            "type": "string"
+          },
+          "isAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "facilityCode",
+          "facilityName"
+        ]
+      },
+      "CreateInstitutionPlacementDto": {
+        "type": "object",
+        "properties": {
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eligibleStudents": {
+            "type": "number"
+          },
+          "placedStudents": {
+            "type": "number"
+          },
+          "medianCtc": {
+            "type": "number"
+          },
+          "highestCtc": {
+            "type": "number"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "academicSessionId"
+        ]
+      },
+      "LinkUniversityConstituentDto": {
+        "type": "object",
+        "properties": {
+          "institutionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "institutionId"
+        ]
+      },
+      "LinkUniversityAffiliationDto": {
+        "type": "object",
+        "properties": {
+          "institutionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "affiliationType": {
+            "type": "string",
+            "example": "AFFILIATED"
+          },
+          "referenceNumber": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "institutionId",
+          "affiliationType"
+        ]
       },
       "CreateEducationLevelDto": {
         "type": "object",
