@@ -37,9 +37,14 @@ describe('College Predictor Engine — Comprehensive Unit & Backtest Suite', () 
           admissionYear: 2027,
           examinationCode: spec.defaultExamination,
           examinationYear: 2026,
-          allIndiaRank: spec.defaultExamination === 'CLASS_12_MERIT' ? undefined : 12000,
+          allIndiaRank:
+            spec.defaultExamination === 'CLASS_12_MERIT' ? undefined : 12000,
           score: spec.defaultExamination === 'CAT' ? 95 : undefined,
-          percentile: spec.defaultExamination === 'CAT' || spec.defaultExamination === 'CUET_UG' ? 94.5 : undefined,
+          percentile:
+            spec.defaultExamination === 'CAT' ||
+            spec.defaultExamination === 'CUET_UG'
+              ? 94.5
+              : undefined,
           academicDetails:
             spec.defaultExamination === 'CLASS_12_MERIT'
               ? { class12Percentage: 91 }
@@ -266,7 +271,9 @@ describe('College Predictor Engine — Comprehensive Unit & Backtest Suite', () 
 
       expect(res.predictions[0].admissionChance).toBe(AdmissionChance.HIGH);
       expect(res.predictions[0].hasSourceConflict).toBe(true);
-      expect(res.predictions[0].dataConfidence).toBe(DataConfidenceLevel.MEDIUM);
+      expect(res.predictions[0].dataConfidence).toBe(
+        DataConfidenceLevel.MEDIUM,
+      );
     });
   });
 
@@ -278,7 +285,9 @@ describe('College Predictor Engine — Comprehensive Unit & Backtest Suite', () 
         },
       };
       const mockUrlSecurity = {
-        assertSafePublicUrl: jest.fn(async (raw: string) => new URL(raw)),
+        assertSafePublicUrl: jest.fn((raw: string) =>
+          Promise.resolve(new URL(raw)),
+        ),
       };
 
       const verifier = new AdmissionSourceVerificationService(
@@ -336,95 +345,102 @@ describe('College Predictor Engine — Comprehensive Unit & Backtest Suite', () 
         .spyOn(globalThis, 'fetch')
         .mockResolvedValue({ ok: false, status: 503 } as Response);
       try {
-      const mockPrisma = {
-        historicalCutoff: {
-          findMany: jest.fn().mockResolvedValue([
-            {
-              openingRank: 1000,
-              closingRank: 5000,
-              openingScore: null,
-              closingScore: null,
-              cutoffPercentage: null,
-              sourceUrl: 'https://josaa.nic.in/cutoff-2026',
-              academicSession: { startYear: 2026 },
-              examination: { code: 'JEE_MAIN', rankType: { code: 'ALL_INDIA_RANK' } },
-              counsellingRound: {
-                roundName: 'Round 5',
-                counsellingScheme: {
-                  admissionCycle: { authority: { code: 'JOSAA', name: 'JoSAA' } },
+        const mockPrisma = {
+          historicalCutoff: {
+            findMany: jest.fn().mockResolvedValue([
+              {
+                openingRank: 1000,
+                closingRank: 5000,
+                openingScore: null,
+                closingScore: null,
+                cutoffPercentage: null,
+                sourceUrl: 'https://josaa.nic.in/cutoff-2026',
+                academicSession: { startYear: 2026 },
+                examination: {
+                  code: 'JEE_MAIN',
+                  rankType: { code: 'ALL_INDIA_RANK' },
+                },
+                counsellingRound: {
+                  roundName: 'Round 5',
+                  counsellingScheme: {
+                    admissionCycle: {
+                      authority: { code: 'JOSAA', name: 'JoSAA' },
+                    },
+                  },
+                },
+                quota: { code: 'AI', name: 'All India' },
+                reservationCategory: { code: 'GEN', name: 'General' },
+                offering: {
+                  totalIntake: 120,
+                  programme: {
+                    code: 'BE_BTECH',
+                    name: 'BE / B.Tech',
+                    specialisation: { name: 'Computer Science' },
+                  },
+                  institution: {
+                    id: 'inst-1',
+                    canonicalName: 'NIT Surathkal',
+                    state: { name: 'Karnataka' },
+                    district: { name: 'Dakshina Kannada' },
+                    institutionType: { name: 'Institute' },
+                    ownership: { name: 'Government' },
+                  },
+                  feeStructures: [{ totalAnnualAmount: 150000 }],
+                  seatMatrices: [{ totalApprovedSeats: 120 }],
                 },
               },
-              quota: { code: 'AI', name: 'All India' },
-              reservationCategory: { code: 'GEN', name: 'General' },
-              offering: {
-                totalIntake: 120,
-                programme: {
-                  code: 'BE_BTECH',
-                  name: 'BE / B.Tech',
-                  specialisation: { name: 'Computer Science' },
-                },
-                institution: {
-                  id: 'inst-1',
-                  canonicalName: 'NIT Surathkal',
-                  state: { name: 'Karnataka' },
-                  district: { name: 'Dakshina Kannada' },
-                  institutionType: { name: 'Institute' },
-                  ownership: { name: 'Government' },
-                },
-                feeStructures: [{ totalAnnualAmount: 150000 }],
-                seatMatrices: [{ totalApprovedSeats: 120 }],
-              },
-            },
-          ]),
-        },
-      };
+            ]),
+          },
+        };
 
-      const mockRedis = {
-        get: jest.fn().mockResolvedValue(null),
-        set: jest.fn().mockResolvedValue(undefined),
-      };
+        const mockRedis = {
+          get: jest.fn().mockResolvedValue(null),
+          set: jest.fn().mockResolvedValue(undefined),
+        };
 
-      const mockGemini = {
-        isConfigured: jest.fn().mockReturnValue(true),
-        discoverSourcesWithGrounding: jest
-          .fn()
-          .mockRejectedValue(new Error('429 RESOURCE_EXHAUSTED')),
-        extractStructured: jest
-          .fn()
-          .mockRejectedValue(new Error('429 RESOURCE_EXHAUSTED')),
-      };
+        const mockGemini = {
+          isConfigured: jest.fn().mockReturnValue(true),
+          discoverSourcesWithGrounding: jest
+            .fn()
+            .mockRejectedValue(new Error('429 RESOURCE_EXHAUSTED')),
+          extractStructured: jest
+            .fn()
+            .mockRejectedValue(new Error('429 RESOURCE_EXHAUSTED')),
+        };
 
-      const mockVerifier = {
-        verifyAndFilterAiRecords: jest.fn(),
-      };
+        const mockVerifier = {
+          verifyAndFilterAiRecords: jest.fn(),
+        };
 
-      const mockUrlSecurity = {
-        assertSafePublicUrl: jest.fn(async (raw: string) => new URL(raw)),
-      };
+        const mockUrlSecurity = {
+          assertSafePublicUrl: jest.fn((raw: string) =>
+            Promise.resolve(new URL(raw)),
+          ),
+        };
 
-      const research = new AdmissionDataResearchService(
-        mockPrisma as never,
-        mockRedis as never,
-        mockGemini as never,
-        mockVerifier as never,
-        mockUrlSecurity as never,
-      );
+        const research = new AdmissionDataResearchService(
+          mockPrisma as never,
+          mockRedis as never,
+          mockGemini as never,
+          mockVerifier as never,
+          mockUrlSecurity as never,
+        );
 
-      const dto = {
-        programmeCode: 'BE_BTECH' as const,
-        admissionYear: 2027,
-        examinationCode: 'JEE_MAIN',
-        examinationYear: 2026,
-        allIndiaRank: 3200,
-        category: 'GEN',
-      };
-      const elig = eligibilityService.evaluateEligibility(dto);
+        const dto = {
+          programmeCode: 'BE_BTECH' as const,
+          admissionYear: 2027,
+          examinationCode: 'JEE_MAIN',
+          examinationYear: 2026,
+          allIndiaRank: 3200,
+          category: 'GEN',
+        };
+        const elig = eligibilityService.evaluateEligibility(dto);
 
-      const dataset = await research.gatherAdmissionData(dto, elig);
-      expect(dataset.fallbackUsed).toBe(true);
-      expect(dataset.dbRecordCount).toBe(1);
-      expect(dataset.records[0].institutionName).toBe('NIT Surathkal');
-      expect(dataset.researchNote).toMatch(/429 RESOURCE_EXHAUSTED/i);
+        const dataset = await research.gatherAdmissionData(dto, elig);
+        expect(dataset.fallbackUsed).toBe(true);
+        expect(dataset.dbRecordCount).toBe(1);
+        expect(dataset.records[0].institutionName).toBe('NIT Surathkal');
+        expect(dataset.researchNote).toMatch(/429 RESOURCE_EXHAUSTED/i);
       } finally {
         fetchSpy.mockRestore();
       }

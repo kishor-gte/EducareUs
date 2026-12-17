@@ -588,8 +588,7 @@ export class ImportOrchestrationService {
 
       const noRecordsAndFailed =
         validationSummary.total === 0 && errorCount > 0;
-      const noRecordsFound =
-        validationSummary.total === 0 && errorCount === 0;
+      const noRecordsFound = validationSummary.total === 0 && errorCount === 0;
 
       await this.prisma.importBatch.update({
         where: { id: batch.id },
@@ -700,8 +699,8 @@ export class ImportOrchestrationService {
     ]);
 
     const valCount = (status: string) =>
-      validationGroups.find((g) => g.validationStatus === status)?._count._all ??
-      0;
+      validationGroups.find((g) => g.validationStatus === status)?._count
+        ._all ?? 0;
     const revCount = (status: string) =>
       reviewGroups.find((g) => g.reviewStatus === status)?._count._all ?? 0;
 

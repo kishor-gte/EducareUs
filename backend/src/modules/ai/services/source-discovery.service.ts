@@ -163,7 +163,9 @@ export class SourceDiscoveryService {
         operation: 'SOURCE_DISCOVERY',
         model: this.cfg.discoveryModel,
         status: 'FAILED',
-        errorCode: isQuotaError ? 'GROUNDING_QUOTA_FALLBACK' : 'DISCOVERY_FAILED',
+        errorCode: isQuotaError
+          ? 'GROUNDING_QUOTA_FALLBACK'
+          : 'DISCOVERY_FAILED',
         errorMessage: errMsg,
         createdBy: params.actorId,
       });
@@ -328,7 +330,8 @@ export class SourceDiscoveryService {
 
     const scoredSources = params.activeSources
       .map((src) => {
-        const hay = `${src.name} ${src.organisationName ?? ''} ${src.officialDomain ?? ''}`.toLowerCase();
+        const hay =
+          `${src.name} ${src.organisationName ?? ''} ${src.officialDomain ?? ''}`.toLowerCase();
         const score = keywords.reduce(
           (acc, kw) => (hay.includes(kw) ? acc + 1 : acc),
           0,
@@ -349,7 +352,11 @@ export class SourceDiscoveryService {
           ? []
           : params.activeSources.slice(0, 3);
 
-    const portalUrlsToScan: Array<{ url: string; title: string; authority: string }> = [];
+    const portalUrlsToScan: Array<{
+      url: string;
+      title: string;
+      authority: string;
+    }> = [];
     if (params.exam?.officialUrl) {
       portalUrlsToScan.push({
         url: params.exam.officialUrl,
@@ -382,7 +389,10 @@ export class SourceDiscoveryService {
           signal: AbortSignal.timeout(5000),
           headers: { 'User-Agent': 'EducareUs-Importer/1.0' },
         });
-        if (res.ok && (res.headers.get('content-type') ?? '').includes('html')) {
+        if (
+          res.ok &&
+          (res.headers.get('content-type') ?? '').includes('html')
+        ) {
           const html = await res.text();
           const anchorMatches = html.matchAll(
             /<a\s+[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
@@ -390,21 +400,35 @@ export class SourceDiscoveryService {
           for (const m of anchorMatches) {
             if (foundSubLinks >= 4) break;
             const rawHref = m[1].trim();
-            const linkText = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-            if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) {
+            const linkText = m[2]
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (
+              !rawHref ||
+              rawHref.startsWith('#') ||
+              rawHref.startsWith('javascript:')
+            ) {
               continue;
             }
-            if (excludeLinkRegex.test(rawHref) || excludeLinkRegex.test(linkText)) {
+            if (
+              excludeLinkRegex.test(rawHref) ||
+              excludeLinkRegex.test(linkText)
+            ) {
               continue;
             }
-            if (!linkKeywordRegex.test(rawHref) && !linkKeywordRegex.test(linkText)) {
+            if (
+              !linkKeywordRegex.test(rawHref) &&
+              !linkKeywordRegex.test(linkText)
+            ) {
               continue;
             }
             try {
               const resolved = new URL(rawHref, portal.url).toString();
               await this.urlSecurity.assertSafePublicUrl(resolved);
               if (chunks.some((c) => c.uri === resolved)) continue;
-              const docTitle = linkText.length >= 4 ? linkText.slice(0, 200) : portal.title;
+              const docTitle =
+                linkText.length >= 4 ? linkText.slice(0, 200) : portal.title;
               chunks.push({ title: docTitle, uri: resolved });
               items.push({
                 title: docTitle,

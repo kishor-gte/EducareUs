@@ -234,7 +234,10 @@ export class PredictionCalculationService {
     let dataConfidence: DataConfidenceLevel = DataConfidenceLevel.INSUFFICIENT;
     if (distinctYears >= 2 && officialYears >= 2 && !hasSourceConflict) {
       dataConfidence = DataConfidenceLevel.HIGH;
-    } else if (distinctYears >= 1 && (officialYears >= 1 || !hasSourceConflict)) {
+    } else if (
+      distinctYears >= 1 &&
+      (officialYears >= 1 || !hasSourceConflict)
+    ) {
       dataConfidence = DataConfidenceLevel.MEDIUM;
     } else if (distinctYears >= 1) {
       dataConfidence = DataConfidenceLevel.LOW;
@@ -274,7 +277,8 @@ export class PredictionCalculationService {
     let admissionChance: AdmissionChance = AdmissionChance.INSUFFICIENT_DATA;
     let rankScore = 0;
     let forecastRange: ForecastRange | null = null;
-    let trendSummary = 'Insufficient historical cutoff cycles for trend calculation.';
+    let trendSummary =
+      'Insufficient historical cutoff cycles for trend calculation.';
 
     if (!params.eligibility.eligible) {
       admissionChance = AdmissionChance.NOT_ELIGIBLE;
@@ -513,7 +517,8 @@ export class PredictionCalculationService {
 
     return {
       testedInstitutions: tested,
-      exactMatchRate: tested > 0 ? Number((exactMatches / tested).toFixed(3)) : 0,
+      exactMatchRate:
+        tested > 0 ? Number((exactMatches / tested).toFixed(3)) : 0,
       accuracyWithinOneTier:
         tested > 0 ? Number((withinOneTier / tested).toFixed(3)) : 0,
     };

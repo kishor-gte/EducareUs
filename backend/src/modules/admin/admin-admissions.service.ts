@@ -771,14 +771,19 @@ export class AdminAdmissionsService {
   }
 
   async getPredictorMonitoring() {
-    const [totalRequests, completedRequests, failedRequests, geminiRequests, fallbackRequests] =
-      await Promise.all([
-        this.prisma.predictorRequest.count(),
-        this.prisma.predictorRequest.count({ where: { jobStatus: 'COMPLETED' } }),
-        this.prisma.predictorRequest.count({ where: { jobStatus: 'FAILED' } }),
-        this.prisma.predictorRequest.count({ where: { geminiUsed: true } }),
-        this.prisma.predictorRequest.count({ where: { fallbackUsed: true } }),
-      ]);
+    const [
+      totalRequests,
+      completedRequests,
+      failedRequests,
+      geminiRequests,
+      fallbackRequests,
+    ] = await Promise.all([
+      this.prisma.predictorRequest.count(),
+      this.prisma.predictorRequest.count({ where: { jobStatus: 'COMPLETED' } }),
+      this.prisma.predictorRequest.count({ where: { jobStatus: 'FAILED' } }),
+      this.prisma.predictorRequest.count({ where: { geminiUsed: true } }),
+      this.prisma.predictorRequest.count({ where: { fallbackUsed: true } }),
+    ]);
 
     const recentFailures = await this.prisma.predictorRequest.findMany({
       where: { jobStatus: 'FAILED' },

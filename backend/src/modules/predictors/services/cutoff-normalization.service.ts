@@ -22,7 +22,9 @@ export class CutoffNormalizationService {
    * Extract strictly comparable student metrics without inventing conversions
    * between marks, ranks, or different examination scales.
    */
-  extractComparableMetrics(dto: CreatePredictionDto): NormalizedStudentMetric[] {
+  extractComparableMetrics(
+    dto: CreatePredictionDto,
+  ): NormalizedStudentMetric[] {
     const metrics: NormalizedStudentMetric[] = [];
 
     if (dto.allIndiaRank !== undefined && dto.allIndiaRank > 0) {
@@ -114,7 +116,11 @@ export class CutoffNormalizationService {
 
     const rankTypeUpper = (cutoff.rankType ?? 'ALL_INDIA_RANK').toUpperCase();
 
-    if (cutoff.closingRank !== null && cutoff.closingRank !== undefined && cutoff.closingRank > 0) {
+    if (
+      cutoff.closingRank !== null &&
+      cutoff.closingRank !== undefined &&
+      cutoff.closingRank > 0
+    ) {
       let targetMetricType: ComparableMetricType = 'ALL_INDIA_RANK';
       if (rankTypeUpper.includes('STATE')) {
         targetMetricType = 'STATE_RANK';
@@ -122,7 +128,9 @@ export class CutoffNormalizationService {
         targetMetricType = 'CATEGORY_RANK';
       }
 
-      const matched = studentMetrics.find((m) => m.metricType === targetMetricType);
+      const matched = studentMetrics.find(
+        (m) => m.metricType === targetMetricType,
+      );
       if (matched) {
         return {
           metric: matched,

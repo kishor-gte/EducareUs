@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { AppException, ErrorCode } from '../../../common';
 import {
   PredictorJobStatus,
+  type Prisma,
   ShortlistEntityType,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
@@ -96,70 +97,78 @@ export class CollegePredictorService {
       query.counsellingAuthority &&
       authorities.some((a) => a.code === query.counsellingAuthority)
         ? query.counsellingAuthority
-        : authorities[0]?.code ?? 'INSTITUTION_DIRECT';
+        : (authorities[0]?.code ?? 'INSTITUTION_DIRECT');
 
     const authoritySpec =
       COUNSELLING_AUTHORITIES[selectedAuthorityCode] ??
       COUNSELLING_AUTHORITIES.INSTITUTION_DIRECT;
 
-    const [states, institutionTypes, ownerships, dbSpecialisations, dbBranches, allCustomFields] =
-      await Promise.all([
-        this.prisma.stateUnionTerritory.findMany({
-          where: { isActive: true },
-          orderBy: { name: 'asc' },
-          select: { id: true, code: true, name: true },
-        }),
-        this.prisma.institutionType.findMany({
-          where: { isActive: true },
-          orderBy: { name: 'asc' },
-          select: { id: true, code: true, name: true },
-        }),
-        this.prisma.institutionOwnership.findMany({
-          where: { isActive: true },
-          orderBy: { name: 'asc' },
-          select: { id: true, code: true, name: true },
-        }),
-        programme.supportsSpecialization
-          ? this.prisma.programmeOffering.findMany({
-              where: {
-                isActive: true,
-                publicationStatus: 'PUBLISHED',
-                programme: {
-                  OR: [
-                    { code: { equals: query.programmeCode, mode: 'insensitive' } },
-                    {
-                      shortName: {
-                        equals: programme.shortName,
-                        mode: 'insensitive',
-                      },
-                    },
-                  ],
-                },
-              },
-              select: {
-                programme: {
-                  select: {
-                    specialisation: { select: { name: true } },
-                    branch: { select: { name: true } },
+    const [
+      states,
+      institutionTypes,
+      ownerships,
+      dbSpecialisations,
+      dbBranches,
+      allCustomFields,
+    ] = await Promise.all([
+      this.prisma.stateUnionTerritory.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.institutionType.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.institutionOwnership.findMany({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      programme.supportsSpecialization
+        ? this.prisma.programmeOffering.findMany({
+            where: {
+              isActive: true,
+              publicationStatus: 'PUBLISHED',
+              programme: {
+                OR: [
+                  {
+                    code: { equals: query.programmeCode, mode: 'insensitive' },
                   },
+                  {
+                    shortName: {
+                      equals: programme.shortName,
+                      mode: 'insensitive',
+                    },
+                  },
+                ],
+              },
+            },
+            select: {
+              programme: {
+                select: {
+                  specialisation: { select: { name: true } },
+                  branch: { select: { name: true } },
                 },
               },
-              take: 100,
-            })
-          : Promise.resolve([]),
-        programme.supportsSpecialization
-          ? this.prisma.specialisation.findMany({
-              where: { isActive: true },
-              orderBy: { name: 'asc' },
-              select: { name: true },
-              take: 100,
-            })
-          : Promise.resolve([]),
-        this.prisma.predictorFieldDefinition.findMany({
-          where: { isActive: true },
-          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-        }),
-      ]);
+            },
+            take: 100,
+          })
+        : Promise.resolve([]),
+      programme.supportsSpecialization
+        ? this.prisma.specialisation.findMany({
+            where: { isActive: true },
+            orderBy: { name: 'asc' },
+            select: { name: true },
+            take: 100,
+          })
+        : Promise.resolve([]),
+      this.prisma.predictorFieldDefinition.findMany({
+        where: { isActive: true },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      }),
+    ]);
 
     const dynamicFields = allCustomFields
       .filter((f) => {
@@ -193,7 +202,9 @@ export class CollegePredictorService {
         ...dbSpecialisations
           .map(
             (o) =>
-              o.programme.specialisation?.name ?? o.programme.branch?.name ?? null,
+              o.programme.specialisation?.name ??
+              o.programme.branch?.name ??
+              null,
           )
           .filter((v): v is string => Boolean(v)),
         ...dbBranches.map((s) => s.name),
@@ -237,7 +248,9 @@ export class CollegePredictorService {
         examinationRecords: {
           orderBy: { academicYear: 'desc' },
           include: {
-            examination: { select: { code: true, shortName: true, name: true } },
+            examination: {
+              select: { code: true, shortName: true, name: true },
+            },
           },
         },
         educationPreference: {
@@ -252,7 +265,9 @@ export class CollegePredictorService {
               include: { ownership: { select: { name: true } } },
             },
             preferredProgrammes: {
-              include: { programme: { select: { code: true, shortName: true } } },
+              include: {
+                programme: { select: { code: true, shortName: true } },
+              },
             },
           },
         },
@@ -311,7 +326,9 @@ export class CollegePredictorService {
           ? Number(class12.percentage)
           : undefined,
         class12Board:
-          class12?.educationBoard?.name ?? class12?.customBoardName ?? undefined,
+          class12?.educationBoard?.name ??
+          class12?.customBoardName ??
+          undefined,
         class12Stream: class12?.stream?.name ?? undefined,
         graduationPercentage: graduation?.percentage
           ? Number(graduation.percentage)
@@ -413,7 +430,8 @@ export class CollegePredictorService {
           { code: { equals: dto.programmeCode, mode: 'insensitive' } },
           {
             shortName: {
-              equals: SUPPORTED_PROGRAMMES_REGISTRY[dto.programmeCode].shortName,
+              equals:
+                SUPPORTED_PROGRAMMES_REGISTRY[dto.programmeCode].shortName,
               mode: 'insensitive',
             },
           },
@@ -431,25 +449,23 @@ export class CollegePredictorService {
         examinationCode: dto.examinationCode,
         examinationYear: dto.examinationYear,
         requestHash,
-        normalizedInputs: JSON.parse(
-          JSON.stringify({
-            score: dto.score ?? null,
-            maxScore: dto.maxScore ?? null,
-            allIndiaRank: dto.allIndiaRank ?? null,
-            stateRank: dto.stateRank ?? null,
-            categoryRank: dto.categoryRank ?? null,
-            percentile: dto.percentile ?? null,
-            category: dto.category,
-            subcategory: dto.subcategory ?? null,
-            pwdReservation: dto.pwdReservation ?? false,
-            counsellingAuthority: dto.counsellingAuthority ?? null,
-            quota: dto.quota ?? null,
-            counsellingRound: dto.counsellingRound ?? null,
-            academicDetails: dto.academicDetails ?? {},
-            customFields: dto.customFields ?? {},
-          }),
-        ),
-        preferences: JSON.parse(JSON.stringify(dto.preferences ?? {})),
+        normalizedInputs: this.toJsonValue({
+          score: dto.score ?? null,
+          maxScore: dto.maxScore ?? null,
+          allIndiaRank: dto.allIndiaRank ?? null,
+          stateRank: dto.stateRank ?? null,
+          categoryRank: dto.categoryRank ?? null,
+          percentile: dto.percentile ?? null,
+          category: dto.category,
+          subcategory: dto.subcategory ?? null,
+          pwdReservation: dto.pwdReservation ?? false,
+          counsellingAuthority: dto.counsellingAuthority ?? null,
+          quota: dto.quota ?? null,
+          counsellingRound: dto.counsellingRound ?? null,
+          academicDetails: dto.academicDetails ?? {},
+          customFields: dto.customFields ?? {},
+        }),
+        preferences: this.toJsonValue(dto.preferences ?? {}),
         jobStatus: PredictorJobStatus.QUEUED,
         progressPercent: 5,
         progressStage: 'Queued for analysis',
@@ -556,14 +572,12 @@ export class CollegePredictorService {
             sourceCount: research.sources.length,
             dbRecordCount: research.dbRecordCount,
             aiRecordCount: research.aiRecordCount,
-            snapshotData: JSON.parse(
-              JSON.stringify({
-                methodologyVersion: PREDICTOR_METHODOLOGY_VERSION,
-                eligibility,
-                recordCount: research.records.length,
-                recordsSample: research.records.slice(0, 100),
-              }),
-            ),
+            snapshotData: this.toJsonValue({
+              methodologyVersion: PREDICTOR_METHODOLOGY_VERSION,
+              eligibility,
+              recordCount: research.records.length,
+              recordsSample: research.records.slice(0, 100),
+            }),
           },
         });
 
@@ -597,7 +611,8 @@ export class CollegePredictorService {
               programmeName: p.programmeName.slice(0, 250),
               specialization: p.specialization?.slice(0, 250) ?? null,
               examinationCode: p.examinationCode,
-              counsellingAuthority: p.counsellingAuthority?.slice(0, 180) ?? null,
+              counsellingAuthority:
+                p.counsellingAuthority?.slice(0, 180) ?? null,
               quota: p.quota?.slice(0, 120) ?? null,
               category: p.category?.slice(0, 120) ?? null,
               admissionChance: p.admissionChance,
@@ -606,14 +621,15 @@ export class CollegePredictorService {
               latestCutoffScore: p.latestCutoffScore,
               latestCutoffPercentile: p.latestCutoffPercentile,
               latestCutoffYear: p.latestCutoffYear,
-              historicalCutoffs: JSON.parse(JSON.stringify(p.historicalCutoffs)),
+              historicalCutoffs: this.toJsonValue(p.historicalCutoffs),
               forecastRange: p.forecastRange
-                ? JSON.parse(JSON.stringify(p.forecastRange))
+                ? this.toJsonValue(p.forecastRange)
                 : undefined,
               annualTuitionFee: p.annualTuitionFee,
               seatIntake: p.seatIntake,
               aiExplanation:
-                explanations.get(p.institutionName.toLowerCase().trim()) ?? null,
+                explanations.get(p.institutionName.toLowerCase().trim()) ??
+                null,
               sourceUrl: p.sourceUrl?.slice(0, 1000) ?? null,
               lastVerifiedAt: research.dataFreshnessAt,
               needsAdminVerification: p.needsAdminVerification,
@@ -632,7 +648,7 @@ export class CollegePredictorService {
             fallbackUsed: research.fallbackUsed,
             dataFreshnessAt: research.dataFreshnessAt,
             completedAt: new Date(),
-            summary: JSON.parse(JSON.stringify(summaryPayload)),
+            summary: this.toJsonValue(summaryPayload),
           },
         });
       });
@@ -936,6 +952,10 @@ export class CollegePredictorService {
       where: { id: requestId },
       data: { jobStatus, progressPercent, progressStage },
     });
+  }
+
+  private toJsonValue(value: unknown): Prisma.InputJsonValue {
+    return JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
   }
 
   private buildRequestHash(dto: CreatePredictionDto, userId?: string): string {

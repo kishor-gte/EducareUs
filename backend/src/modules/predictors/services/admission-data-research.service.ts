@@ -3,7 +3,10 @@ import { Type, type Schema } from '@google/genai';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { RedisService } from '../../../infrastructure/redis/redis.service';
-import { GeminiProvider, type GroundedSourceChunk } from '../../ai/providers/gemini.provider';
+import {
+  GeminiProvider,
+  type GroundedSourceChunk,
+} from '../../ai/providers/gemini.provider';
 import { UrlSecurityService } from '../../ai/services/url-security.service';
 import { type CreatePredictionDto } from '../dto/predictors.dto';
 import {
@@ -116,11 +119,13 @@ export class AdmissionDataResearchService {
       return existingFlight;
     }
 
-    const promise = this.executeResearchPipeline(dto, eligibility, cacheKey).finally(
-      () => {
-        this.inFlightResearch.delete(cacheKey);
-      },
-    );
+    const promise = this.executeResearchPipeline(
+      dto,
+      eligibility,
+      cacheKey,
+    ).finally(() => {
+      this.inFlightResearch.delete(cacheKey);
+    });
     this.inFlightResearch.set(cacheKey, promise);
     return promise;
   }
@@ -153,7 +158,8 @@ export class AdmissionDataResearchService {
         }
       } catch (err) {
         fallbackUsed = true;
-        const msg = err instanceof Error ? err.message : 'Gemini research error';
+        const msg =
+          err instanceof Error ? err.message : 'Gemini research error';
         this.logger.warn(`Gemini grounded research fallback triggered: ${msg}`);
         researchNote =
           dbRecords.length > 0
@@ -230,7 +236,9 @@ export class AdmissionDataResearchService {
           programme: {
             OR: [
               { code: { equals: dto.programmeCode, mode: 'insensitive' } },
-              { shortName: { equals: programme.shortName, mode: 'insensitive' } },
+              {
+                shortName: { equals: programme.shortName, mode: 'insensitive' },
+              },
             ],
           },
         },
@@ -335,11 +343,16 @@ export class AdmissionDataResearchService {
         closingRank: c.closingRank,
         openingScore: c.openingScore ? Number(c.openingScore) : null,
         closingScore: c.closingScore ? Number(c.closingScore) : null,
-        cutoffPercentile: c.cutoffPercentage ? Number(c.cutoffPercentage) : null,
+        cutoffPercentile: c.cutoffPercentage
+          ? Number(c.cutoffPercentage)
+          : null,
         annualTuitionFee: c.offering.feeStructures[0]?.totalAnnualAmount
           ? Number(c.offering.feeStructures[0].totalAnnualAmount)
           : null,
-        seatIntake: c.offering.seatMatrices[0]?.totalApprovedSeats ?? c.offering.totalIntake ?? null,
+        seatIntake:
+          c.offering.seatMatrices[0]?.totalApprovedSeats ??
+          c.offering.totalIntake ??
+          null,
         sourceUrl: c.sourceUrl ?? null,
         isOfficialSource: true,
         isDbVerified: true,
@@ -401,13 +414,12 @@ export class AdmissionDataResearchService {
       .filter(Boolean)
       .join('\n');
 
-    let discoveryText = '';
-    let groundingChunks: GroundedSourceChunk[] = [];
+    let discoveryText: string;
+    let groundingChunks: GroundedSourceChunk[];
 
     try {
-      const discovery = await this.gemini.discoverSourcesWithGrounding(
-        discoveryPrompt,
-      );
+      const discovery =
+        await this.gemini.discoverSourcesWithGrounding(discoveryPrompt);
       discoveryText = discovery.text;
       groundingChunks = discovery.groundingChunks;
     } catch (err) {
@@ -484,18 +496,18 @@ export class AdmissionDataResearchService {
       temperature: 0,
     });
 
-    const candidates: CandidateCutoffRecord[] = (extracted.data.records ?? []).map(
-      (r) => ({
-        ...r,
-        programmeCode: dto.programmeCode,
-        programmeName: programme.name,
-        examinationCode: dto.examinationCode,
-        category: r.category ?? eligibility.resolvedCategory,
-        quota: r.quota ?? eligibility.resolvedQuota,
-        counsellingAuthority:
-          r.counsellingAuthority ?? eligibility.resolvedAuthority,
-      }),
-    );
+    const candidates: CandidateCutoffRecord[] = (
+      extracted.data.records ?? []
+    ).map((r) => ({
+      ...r,
+      programmeCode: dto.programmeCode,
+      programmeName: programme.name,
+      examinationCode: dto.examinationCode,
+      category: r.category ?? eligibility.resolvedCategory,
+      quota: r.quota ?? eligibility.resolvedQuota,
+      counsellingAuthority:
+        r.counsellingAuthority ?? eligibility.resolvedAuthority,
+    }));
 
     return this.sourceVerification.verifyAndFilterAiRecords({
       records: candidates,

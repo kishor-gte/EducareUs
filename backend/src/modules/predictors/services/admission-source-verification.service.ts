@@ -90,22 +90,23 @@ export class AdmissionSourceVerificationService {
     let rejectedCount = 0;
 
     // Pre-fetch verified institutions for fuzzy/canonical matching
-    const verifiedInstitutions = await this.prisma.educationalInstitution.findMany({
-      where: {
-        isActive: true,
-        publicationStatus: 'PUBLISHED',
-      },
-      select: {
-        id: true,
-        canonicalName: true,
-        shortName: true,
-        slug: true,
-        state: { select: { name: true, code: true } },
-        district: { select: { name: true } },
-        institutionType: { select: { name: true } },
-        ownership: { select: { name: true } },
-      },
-    });
+    const verifiedInstitutions =
+      await this.prisma.educationalInstitution.findMany({
+        where: {
+          isActive: true,
+          publicationStatus: 'PUBLISHED',
+        },
+        select: {
+          id: true,
+          canonicalName: true,
+          shortName: true,
+          slug: true,
+          state: { select: { name: true, code: true } },
+          district: { select: { name: true } },
+          institutionType: { select: { name: true } },
+          ownership: { select: { name: true } },
+        },
+      });
 
     for (const chunk of params.groundingChunks) {
       await this.tryRegisterSource(
@@ -134,13 +135,21 @@ export class AdmissionSourceVerificationService {
 
       // Numeric sanity checks to block fabricated / hallucinated values
       if (rec.closingRank !== null && rec.closingRank !== undefined) {
-        if (!Number.isFinite(rec.closingRank) || rec.closingRank <= 0 || rec.closingRank > 5000000) {
+        if (
+          !Number.isFinite(rec.closingRank) ||
+          rec.closingRank <= 0 ||
+          rec.closingRank > 5000000
+        ) {
           rejectedCount++;
           continue;
         }
       }
       if (rec.openingRank !== null && rec.openingRank !== undefined) {
-        if (!Number.isFinite(rec.openingRank) || rec.openingRank <= 0 || rec.openingRank > 5000000) {
+        if (
+          !Number.isFinite(rec.openingRank) ||
+          rec.openingRank <= 0 ||
+          rec.openingRank > 5000000
+        ) {
           rejectedCount++;
           continue;
         }
@@ -154,7 +163,11 @@ export class AdmissionSourceVerificationService {
         continue;
       }
 
-      if (rec.closingScore !== null && rec.closingScore !== undefined && examSpec) {
+      if (
+        rec.closingScore !== null &&
+        rec.closingScore !== undefined &&
+        examSpec
+      ) {
         if (
           rec.closingScore < examSpec.minScore ||
           (examSpec.maxScore !== null && rec.closingScore > examSpec.maxScore)

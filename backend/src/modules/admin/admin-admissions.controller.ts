@@ -288,14 +288,17 @@ export class AdminAdmissionsController {
 
   @Get('predictor-reviews')
   @ApiOperation({
-    summary: 'List AI-discovered predictor sources and unverified institutions for admin review',
+    summary:
+      'List AI-discovered predictor sources and unverified institutions for admin review',
   })
   async getPredictorReviews() {
     return this.adminAdmissionsService.getPredictorReviews();
   }
 
   @Patch('predictor-sources/:id/review')
-  @ApiOperation({ summary: 'Approve or reject an AI-discovered predictor source' })
+  @ApiOperation({
+    summary: 'Approve or reject an AI-discovered predictor source',
+  })
   async reviewPredictorSource(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: { status: 'VERIFIED_BY_ADMIN' | 'REJECTED'; notes?: string },
@@ -315,7 +318,9 @@ export class AdminAdmissionsController {
   }
 
   @Get('predictor-monitoring')
-  @ApiOperation({ summary: 'Monitor predictor coverage and Gemini research failures' })
+  @ApiOperation({
+    summary: 'Monitor predictor coverage and Gemini research failures',
+  })
   async getPredictorMonitoring() {
     return this.adminAdmissionsService.getPredictorMonitoring();
   }

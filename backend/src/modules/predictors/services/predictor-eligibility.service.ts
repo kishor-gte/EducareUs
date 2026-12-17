@@ -6,7 +6,6 @@ import {
   EXAMINATIONS_REGISTRY,
   getCounsellingAuthoritiesForProgrammeAndExam,
   SUPPORTED_PROGRAMMES_REGISTRY,
-  type SupportedProgrammeCode,
 } from '../predictors.constants';
 
 export interface EligibilityCheckResult {
@@ -38,10 +37,10 @@ export class PredictorEligibilityService {
 
     const exam = EXAMINATIONS_REGISTRY[dto.examinationCode];
     if (!exam) {
-      throw new AppException(
-        `Unknown examination "${dto.examinationCode}".`,
-        { statusCode: HttpStatus.BAD_REQUEST, code: ErrorCode.BAD_REQUEST },
-      );
+      throw new AppException(`Unknown examination "${dto.examinationCode}".`, {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.BAD_REQUEST,
+      });
     }
 
     if (
@@ -81,7 +80,10 @@ export class PredictorEligibilityService {
       }
     }
 
-    if (dto.percentile !== undefined && (dto.percentile < 0 || dto.percentile > 100)) {
+    if (
+      dto.percentile !== undefined &&
+      (dto.percentile < 0 || dto.percentile > 100)
+    ) {
       throw new AppException('Percentile must be between 0 and 100.', {
         statusCode: HttpStatus.BAD_REQUEST,
         code: ErrorCode.BAD_REQUEST,
@@ -125,7 +127,9 @@ export class PredictorEligibilityService {
     }
 
     if (authority && dto.category) {
-      const validCat = authority.categories.some((c) => c.code === dto.category);
+      const validCat = authority.categories.some(
+        (c) => c.code === dto.category,
+      );
       if (!validCat) {
         throw new AppException(
           `Category "${dto.category}" is not valid under ${authority.name}. Valid categories: ${authority.categories.map((c) => c.code).join(', ')}.`,
@@ -146,8 +150,7 @@ export class PredictorEligibilityService {
     const resolvedAuthority =
       dto.counsellingAuthority || authorities[0]?.code || 'INSTITUTION_DIRECT';
     const authoritySpec = COUNSELLING_AUTHORITIES[resolvedAuthority];
-    const resolvedQuota =
-      dto.quota || authoritySpec?.quotas[0]?.code || null;
+    const resolvedQuota = dto.quota || authoritySpec?.quotas[0]?.code || null;
     const resolvedCategory =
       dto.category || authoritySpec?.categories[0]?.code || 'GEN';
 
