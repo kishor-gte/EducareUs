@@ -41,7 +41,11 @@ export default function AdminImportBatchReviewPage() {
   const [mappingTargetId, setMappingTargetId] = useState('');
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
 
-  const { data: batchDetail, isLoading: batchLoading } = useQuery({
+  const {
+    data: batchDetail,
+    isLoading: batchLoading,
+    error: batchError,
+  } = useQuery({
     queryKey: ['admin-ai-batch-detail', batchId],
     queryFn: () => adminService.getAiBatchDetail(batchId),
     refetchInterval: (query) => {
@@ -68,6 +72,8 @@ export default function AdminImportBatchReviewPage() {
   const { data: lookups } = useQuery({
     queryKey: ['admin-ai-import-lookups'],
     queryFn: () => adminService.getAiImportLookups(),
+    enabled: mappingModalOpen,
+    staleTime: 5 * 60 * 1000,
   });
 
   const invalidateBatch = () => {
@@ -80,7 +86,13 @@ export default function AdminImportBatchReviewPage() {
     mutationFn: (payload: { recordIds?: string[]; approveAllValid?: boolean }) =>
       adminService.approveAiRecords(batchId, payload),
     onSuccess: (res) => {
-      toast.success(`Approved ${res.approvedCount} record(s)`);
+      if (res.approvedCount === 0) {
+        toast.info(
+          '0 records approved. Ensure records are VALID and MAPPED (use Resolve Mappings first if any are UNMAPPED).',
+        );
+      } else {
+        toast.success(`Approved ${res.approvedCount} record(s) for publishing`);
+      }
       setSelectedIds([]);
       invalidateBatch();
     },
@@ -156,7 +168,10 @@ export default function AdminImportBatchReviewPage() {
     : [];
 
   const exportCsv = () => {
-    if (records.length === 0) return;
+    if (records.length === 0) {
+      toast.info('No records available to export on the current view.');
+      return;
+    }
     const headers = ['rowIndex', 'validationStatus', 'reviewStatus', 'mappingStatus', 'normalizedPayload'];
     const lines = [
       headers.join(','),
@@ -175,12 +190,37 @@ export default function AdminImportBatchReviewPage() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `${String(batchDetail?.batchCode ?? 'batch')}-records.csv`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    toast.success(`Exported ${records.length} record(s) to CSV`);
   };
 
   if (batchLoading) {
     return <div className="h-48 rounded-xl bg-[var(--color-surface-secondary)] animate-pulse" />;
+  }
+
+  if (batchError || !batchDetail) {
+    return (
+      <Card className="p-8 text-center space-y-3">
+        <XCircle className="w-8 h-8 text-[var(--color-error)] mx-auto" />
+        <h1 className="text-lg font-bold text-[var(--color-text)]">
+          Import Batch Not Found
+        </h1>
+        <p className="text-xs text-[var(--color-text-secondary)]">
+          This import batch does not exist or has been removed.
+        </p>
+        <div>
+          <Link href="/admin/imports">
+            <Button variant="outline" size="sm">
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
+              Back to Official Data Imports
+            </Button>
+          </Link>
+        </div>
+      </Card>
+    );
   }
 
   return (

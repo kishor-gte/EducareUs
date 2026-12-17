@@ -1,12 +1,12 @@
-import { PublicDirectoryTemplate } from '@/components/public/directory-template';
+import type { Metadata } from 'next';
+import { CollegePredictorClient } from '@/components/predictors/college-predictor-client';
+
+export const metadata: Metadata = {
+  title: 'AI College Predictor | EducareUs',
+  description:
+    'Discover colleges that match your scores, eligibility and admission preferences using the latest available admission data.',
+};
 
 export default function PredictorsPage() {
-  return (
-    <PublicDirectoryTemplate
-      title="Admission & Rank Predictors"
-      description="College Predictor, Rank Predictor, and Eligibility Checker tools will activate once historical cutoff and seat-matrix APIs are enabled. No fabricated admission probabilities are generated."
-      breadcrumb="Predictors"
-      moduleLabel="Upcoming Intelligence Module"
-    />
-  );
+  return <CollegePredictorClient />;
 }

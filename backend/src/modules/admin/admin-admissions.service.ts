@@ -4,6 +4,10 @@ import { AuditOutcome, type Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
+  type CreatePredictorFieldDto,
+  type UpdatePredictorFieldDto,
+} from '../predictors/dto/predictors.dto';
+import {
   type AdminListAdmissionsQueryDto,
   type CreateAdmissionAuthorityDto,
   type CreateAdmissionCycleDto,
@@ -683,5 +687,320 @@ export class AdminAdmissionsService {
     });
 
     return updated;
+  }
+
+  async getPredictorReviews() {
+    const [pendingSources, unverifiedInstitutions] = await Promise.all([
+      this.prisma.predictorSource.findMany({
+        where: { verificationStatus: 'PENDING_ADMIN_REVIEW' },
+        orderBy: { retrievedAt: 'desc' },
+        take: 50,
+        include: {
+          request: {
+            select: {
+              programmeCode: true,
+              examinationCode: true,
+              admissionYear: true,
+            },
+          },
+        },
+      }),
+      this.prisma.predictorResult.findMany({
+        where: { needsAdminVerification: true },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        select: {
+          id: true,
+          institutionName: true,
+          city: true,
+          state: true,
+          programmeCode: true,
+          examinationCode: true,
+          latestCutoffRank: true,
+          latestCutoffYear: true,
+          sourceUrl: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return {
+      pendingSources,
+      unverifiedInstitutions,
+    };
+  }
+
+  async reviewPredictorSource(
+    sourceId: string,
+    status: 'VERIFIED_BY_ADMIN' | 'REJECTED',
+    actorId: string,
+    notes?: string,
+    correlationId?: string,
+  ) {
+    const existing = await this.prisma.predictorSource.findUnique({
+      where: { id: sourceId },
+    });
+    if (!existing) {
+      throw new AppException('Predictor source not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    const updated = await this.prisma.predictorSource.update({
+      where: { id: sourceId },
+      data: {
+        verificationStatus: status,
+        reviewedByUserId: actorId,
+        reviewedAt: new Date(),
+        reviewNotes: notes?.trim() || null,
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.predictor_source.reviewed',
+      targetEntity: 'PredictorSource',
+      targetRecordId: sourceId,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: { status },
+    });
+
+    return updated;
+  }
+
+  async getPredictorMonitoring() {
+    const [totalRequests, completedRequests, failedRequests, geminiRequests, fallbackRequests] =
+      await Promise.all([
+        this.prisma.predictorRequest.count(),
+        this.prisma.predictorRequest.count({ where: { jobStatus: 'COMPLETED' } }),
+        this.prisma.predictorRequest.count({ where: { jobStatus: 'FAILED' } }),
+        this.prisma.predictorRequest.count({ where: { geminiUsed: true } }),
+        this.prisma.predictorRequest.count({ where: { fallbackUsed: true } }),
+      ]);
+
+    const recentFailures = await this.prisma.predictorRequest.findMany({
+      where: { jobStatus: 'FAILED' },
+      orderBy: { updatedAt: 'desc' },
+      take: 10,
+      select: {
+        id: true,
+        programmeCode: true,
+        examinationCode: true,
+        errorMessage: true,
+        updatedAt: true,
+      },
+    });
+
+    return {
+      totalRequests,
+      completedRequests,
+      failedRequests,
+      geminiRequests,
+      fallbackRequests,
+      recentFailures,
+    };
+  }
+
+  async listPredictorFields() {
+    const fields = await this.prisma.predictorFieldDefinition.findMany({
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
+    return fields.map((f) => ({
+      ...f,
+      minValue: f.minValue ? Number(f.minValue) : null,
+      maxValue: f.maxValue ? Number(f.maxValue) : null,
+    }));
+  }
+
+  async createPredictorField(
+    dto: CreatePredictorFieldDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    if (
+      dto.minValue !== undefined &&
+      dto.maxValue !== undefined &&
+      dto.minValue > dto.maxValue
+    ) {
+      throw new AppException('minValue cannot be greater than maxValue.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.BAD_REQUEST,
+      });
+    }
+
+    if (
+      dto.fieldType === 'SELECT' &&
+      (!dto.options || dto.options.length === 0)
+    ) {
+      throw new AppException(
+        'SELECT fields require at least one dropdown option.',
+        { statusCode: HttpStatus.BAD_REQUEST, code: ErrorCode.BAD_REQUEST },
+      );
+    }
+
+    const existing = await this.prisma.predictorFieldDefinition.findUnique({
+      where: { fieldKey: dto.fieldKey },
+    });
+    if (existing) {
+      throw new AppException(
+        `A predictor field with key "${dto.fieldKey}" already exists.`,
+        { statusCode: HttpStatus.CONFLICT, code: ErrorCode.CONFLICT },
+      );
+    }
+
+    const created = await this.prisma.predictorFieldDefinition.create({
+      data: {
+        fieldKey: dto.fieldKey,
+        label: dto.label.trim(),
+        fieldType: dto.fieldType,
+        section: dto.section,
+        programmeCodes: dto.programmeCodes ?? [],
+        examinationCodes: dto.examinationCodes ?? [],
+        placeholder: dto.placeholder?.trim() || null,
+        helpText: dto.helpText?.trim() || null,
+        options: dto.options
+          ? (JSON.parse(JSON.stringify(dto.options)) as Prisma.InputJsonValue)
+          : undefined,
+        minValue: dto.minValue ?? null,
+        maxValue: dto.maxValue ?? null,
+        isRequired: dto.isRequired ?? false,
+        isActive: dto.isActive ?? true,
+        sortOrder: dto.sortOrder ?? 100,
+        createdByUserId: actorId,
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.predictor_field.created',
+      targetEntity: 'PredictorFieldDefinition',
+      targetRecordId: created.id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: { fieldKey: created.fieldKey },
+    });
+
+    return {
+      ...created,
+      minValue: created.minValue ? Number(created.minValue) : null,
+      maxValue: created.maxValue ? Number(created.maxValue) : null,
+    };
+  }
+
+  async updatePredictorField(
+    id: string,
+    dto: UpdatePredictorFieldDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const existing = await this.prisma.predictorFieldDefinition.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw new AppException('Predictor field not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    const nextMin =
+      dto.minValue !== undefined
+        ? dto.minValue
+        : existing.minValue !== null
+          ? Number(existing.minValue)
+          : null;
+    const nextMax =
+      dto.maxValue !== undefined
+        ? dto.maxValue
+        : existing.maxValue !== null
+          ? Number(existing.maxValue)
+          : null;
+    if (nextMin !== null && nextMax !== null && nextMin > nextMax) {
+      throw new AppException('minValue cannot be greater than maxValue.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.BAD_REQUEST,
+      });
+    }
+
+    const updated = await this.prisma.predictorFieldDefinition.update({
+      where: { id },
+      data: {
+        ...(dto.label !== undefined ? { label: dto.label.trim() } : {}),
+        ...(dto.fieldType !== undefined ? { fieldType: dto.fieldType } : {}),
+        ...(dto.section !== undefined ? { section: dto.section } : {}),
+        ...(dto.programmeCodes !== undefined
+          ? { programmeCodes: dto.programmeCodes }
+          : {}),
+        ...(dto.examinationCodes !== undefined
+          ? { examinationCodes: dto.examinationCodes }
+          : {}),
+        ...(dto.placeholder !== undefined
+          ? { placeholder: dto.placeholder?.trim() || null }
+          : {}),
+        ...(dto.helpText !== undefined
+          ? { helpText: dto.helpText?.trim() || null }
+          : {}),
+        ...(dto.options !== undefined
+          ? {
+              options: JSON.parse(
+                JSON.stringify(dto.options),
+              ) as Prisma.InputJsonValue,
+            }
+          : {}),
+        ...(dto.minValue !== undefined ? { minValue: dto.minValue } : {}),
+        ...(dto.maxValue !== undefined ? { maxValue: dto.maxValue } : {}),
+        ...(dto.isRequired !== undefined ? { isRequired: dto.isRequired } : {}),
+        ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+        ...(dto.sortOrder !== undefined ? { sortOrder: dto.sortOrder } : {}),
+      },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.predictor_field.updated',
+      targetEntity: 'PredictorFieldDefinition',
+      targetRecordId: id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: { fieldKey: updated.fieldKey, isActive: updated.isActive },
+    });
+
+    return {
+      ...updated,
+      minValue: updated.minValue ? Number(updated.minValue) : null,
+      maxValue: updated.maxValue ? Number(updated.maxValue) : null,
+    };
+  }
+
+  async deletePredictorField(
+    id: string,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const existing = await this.prisma.predictorFieldDefinition.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw new AppException('Predictor field not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    await this.prisma.predictorFieldDefinition.delete({ where: { id } });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      action: 'admin.predictor_field.deleted',
+      targetEntity: 'PredictorFieldDefinition',
+      targetRecordId: id,
+      outcome: AuditOutcome.SUCCESS,
+      correlationId,
+      metadata: { fieldKey: existing.fieldKey },
+    });
+
+    return { deleted: true, id };
   }
 }

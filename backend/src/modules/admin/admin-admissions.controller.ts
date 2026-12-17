@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -19,6 +20,10 @@ import {
   RequireRoles,
 } from '../../common';
 import { AdminAdmissionsService } from './admin-admissions.service';
+import {
+  CreatePredictorFieldDto,
+  UpdatePredictorFieldDto,
+} from '../predictors/dto/predictors.dto';
 import {
   AdminListAdmissionsQueryDto,
   CreateAdmissionAuthorityDto,
@@ -275,6 +280,103 @@ export class AdminAdmissionsController {
       data: await this.adminAdmissionsService.updateFeeStructure(
         id,
         dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Get('predictor-reviews')
+  @ApiOperation({
+    summary: 'List AI-discovered predictor sources and unverified institutions for admin review',
+  })
+  async getPredictorReviews() {
+    return this.adminAdmissionsService.getPredictorReviews();
+  }
+
+  @Patch('predictor-sources/:id/review')
+  @ApiOperation({ summary: 'Approve or reject an AI-discovered predictor source' })
+  async reviewPredictorSource(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: { status: 'VERIFIED_BY_ADMIN' | 'REJECTED'; notes?: string },
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      data: await this.adminAdmissionsService.reviewPredictorSource(
+        id,
+        body.status,
+        user.userId,
+        body.notes,
+        correlationId,
+      ),
+    };
+  }
+
+  @Get('predictor-monitoring')
+  @ApiOperation({ summary: 'Monitor predictor coverage and Gemini research failures' })
+  async getPredictorMonitoring() {
+    return this.adminAdmissionsService.getPredictorMonitoring();
+  }
+
+  @Get('predictor-fields')
+  @ApiOperation({ summary: 'List dynamic predictor form fields' })
+  async listPredictorFields() {
+    return this.adminAdmissionsService.listPredictorFields();
+  }
+
+  @Post('predictor-fields')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create a dynamic predictor form field' })
+  async createPredictorField(
+    @Body() dto: CreatePredictorFieldDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Predictor field created successfully',
+      data: await this.adminAdmissionsService.createPredictorField(
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Patch('predictor-fields/:id')
+  @ApiOperation({ summary: 'Update a dynamic predictor form field' })
+  async updatePredictorField(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdatePredictorFieldDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Predictor field updated successfully',
+      data: await this.adminAdmissionsService.updatePredictorField(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('predictor-fields/:id')
+  @ApiOperation({ summary: 'Delete a dynamic predictor form field' })
+  async deletePredictorField(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Predictor field deleted successfully',
+      data: await this.adminAdmissionsService.deletePredictorField(
+        id,
         user.userId,
         correlationId,
       ),

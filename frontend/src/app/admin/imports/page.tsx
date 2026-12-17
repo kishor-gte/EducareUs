@@ -9,6 +9,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Database,
+  Download,
   ExternalLink,
   FileSpreadsheet,
   Globe,
@@ -712,22 +713,53 @@ export default function AdminImportsPage() {
               )}
 
               {sourceMethod === 'FILE_UPLOAD' && (
-                <div className="border-2 border-dashed border-[var(--color-border)] rounded-lg p-6 text-center">
-                  <FileSpreadsheet className="w-8 h-8 mx-auto text-[var(--color-primary)] mb-2" />
+                <div className="border-2 border-dashed border-[var(--color-border)] rounded-lg p-6 text-center space-y-3">
+                  <FileSpreadsheet className="w-8 h-8 mx-auto text-[var(--color-primary)]" />
                   <p className="text-sm font-medium text-[var(--color-text)]">
                     Upload PDF, XLSX, CSV, PNG, or JPG official documents
                   </p>
-                  <p className="text-xs text-[var(--color-text-muted)] mt-1 mb-3">
+                  <p className="text-xs text-[var(--color-text-muted)]">
                     CSV and XLSX files are parsed deterministically; PDFs and images use Gemini multimodal extraction.
                   </p>
-                  <input
-                    type="file"
-                    multiple
-                    accept=".pdf,.xlsx,.csv,.png,.jpg,.jpeg"
-                    disabled={uploadingFiles}
-                    onChange={(e) => handleFileUpload(e.target.files)}
-                    className="text-sm"
-                  />
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <input
+                      type="file"
+                      multiple
+                      accept=".pdf,.xlsx,.csv,.png,.jpg,.jpeg"
+                      disabled={uploadingFiles}
+                      onChange={(e) => handleFileUpload(e.target.files)}
+                      className="text-sm"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const templates: Record<string, string> = {
+                          HISTORICAL_CUTOFFS:
+                            'institutionName,programmeName,examinationCode,quotaCode,categoryCode,academicYear,roundName,openingRank,closingRank,sourceUrl\n"Sample Medical College","MBBS","NEET_UG","AIQ","GEN",2026,"Round 1",120,450,"https://mcc.nic.in"',
+                          SEAT_MATRICES:
+                            'institutionName,programmeName,quotaCode,categoryCode,academicYear,totalSeats,availableSeats\n"Sample Institute","BE / B.Tech","AI","GEN",2026,120,120',
+                          EXAMINATION_SCHEDULES:
+                            'examinationCode,academicYear,eventName,eventDate,officialUrl\n"NEET_UG",2026,"Application Start","2026-02-01","https://exams.nta.ac.in"',
+                        };
+                        const csv = templates[importType] ?? templates.HISTORICAL_CUTOFFS;
+                        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${importType.toLowerCase()}-template.csv`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        toast.success(`Downloaded ${importType} CSV template`);
+                      }}
+                    >
+                      <Download className="w-3.5 h-3.5 mr-1.5" />
+                      Download Sample CSV
+                    </Button>
+                  </div>
                 </div>
               )}
 
@@ -840,7 +872,7 @@ export default function AdminImportsPage() {
       {(tab === 'batches' || tab === 'review-queue') && (
         <div className="space-y-4">
           <Card className="p-3.5">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
               <div className="relative md:col-span-2">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
                 <Input
@@ -859,6 +891,46 @@ export default function AdminImportsPage() {
                   <option value="FAILED">FAILED</option>
                 </Select>
               )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (batchItems.length === 0) {
+                    toast.info('No import batches to export.');
+                    return;
+                  }
+                  const headers = ['batchCode', 'importType', 'status', 'currentStage', 'totalRows', 'succeededRows', 'failedRows', 'createdAt'];
+                  const lines = [
+                    headers.join(','),
+                    ...batchItems.map((b) =>
+                      [
+                        `"${String(b.batchCode ?? '').replace(/"/g, '""')}"`,
+                        String(b.importType ?? 'MANUAL'),
+                        String(b.status ?? ''),
+                        String(b.currentStage ?? ''),
+                        Number(b.totalRows ?? 0),
+                        Number(b.succeededRows ?? 0),
+                        Number(b.failedRows ?? 0),
+                        String(b.createdAt ?? ''),
+                      ].join(','),
+                    ),
+                  ];
+                  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `educareus-import-batches-${new Date().toISOString().slice(0, 10)}.csv`;
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                  toast.success(`Exported ${batchItems.length} import batch(es) to CSV`);
+                }}
+              >
+                <Download className="w-3.5 h-3.5 mr-1.5" />
+                Export Batches CSV
+              </Button>
             </div>
           </Card>
 

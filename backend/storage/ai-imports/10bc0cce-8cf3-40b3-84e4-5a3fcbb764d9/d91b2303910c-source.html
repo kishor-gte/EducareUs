@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>National Medical Commission</title>
+    <meta name="description" content="National Medical Commission — A statutory body under the Ministry of Health &amp; Family Welfare">
+    <link rel="shortcut icon" href="https://nmc.org.in/img/favicon.png">
+    <link rel="icon" type="image/png" href="https://nmc.org.in/img/favicon.png">
+    <link rel="stylesheet" href="/css/frontend.css">
+    <style>
+        .govbar-tooltip{position:relative}
+        .govbar-tooltip::after{content:attr(data-tooltip);position:absolute;top:calc(100% + 8px);right:0;width:190px;background:#fffbe6;color:#1a2332;font-size:12px;line-height:1.4;font-weight:600;padding:8px 10px;border:1px solid #f0d97a;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:1000;text-align:center}
+        .govbar-tooltip::before{content:'';position:absolute;top:100%;right:16px;border:6px solid transparent;border-bottom-color:#fffbe6;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:1001}
+        .govbar-tooltip:hover::after,.govbar-tooltip:hover::before{opacity:1;visibility:visible}
+        .page-utility-bar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:6px 24px;font-size:13px;background:#fff;border-bottom:1px solid #e5eaf1}
+        .page-utility-bar a{color:#0b5595;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+        .page-utility-bar a:hover{text-decoration:underline}
+        .page-utility-sep{color:#c3cede}
+        /* Bhashini language widget in the gov bar: make only the trigger button visible on the dark navy background */
+        .govbar-right .bhashini-plugin-container{display:flex;align-items:center;min-width:28px;height:100%}
+        .govbar-right .bhashini-dropdown-btn,
+        .govbar-right .bhashini-dropdown-btn *{color:#fff !important;fill:#fff}
+        .govbar-right .bhashini-dropdown-btn img,
+        .govbar-right .bhashini-dropdown-btn svg{filter:brightness(0) invert(1);max-height:22px;width:auto}
+        .govbar-right .bhashini-dropdown-content,
+        .govbar-right .bhashini-dropdown-content *{color:#102a4c !important}
+    </style>
+</head>
+<body>
+
+<div class="site-wrap">
+
+
+<div class="govbar">
+    <div class="govbar-left">
+        <div class="india-flag">
+            <div class="if-saffron"></div>
+            <div class="if-white"><div class="if-chakra"></div></div>
+            <div class="if-green"></div>
+        </div>
+        <a href="https://www.india.gov.in/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">भारत सरकार | Government of India</a>
+    </div>
+    <div class="govbar-right">
+        <a href="https://nmc.org.in" style="font-size:13px;opacity:.7;color:inherit;text-decoration:none" aria-label="Home">&#8962;</a>
+        <div class="govbar-sep"></div>
+        <a class="govbar-link" href="https://application.nmc.org.in/nmc-helpdesk/raise-ticket" target="_blank" rel="noopener">IT Help Desk</a>
+        <div class="govbar-sep"></div>
+        <div class="bhashini-plugin-container"></div>
+        <div class="govbar-sep"></div>
+		        <a class="govbar-link govbar-tooltip" href="https://application.nmc.org.in/login" target="_blank" rel="noopener" data-tooltip="Please ensure that you are logged in credential">Employee Corner</a>
+        <div class="govbar-sep"></div>
+        <button class="acc-btn acc-sm" onclick="nmcFontSize('sm',this)" title="Decrease font size">A-</button>
+        <button class="acc-btn acc-md acc-active" onclick="nmcFontSize('md',this)" title="Normal font size">A</button>
+        <button class="acc-btn acc-lg" onclick="nmcFontSize('lg',this)" title="Increase font size">A+</button>
+    </div>
+</div>
+
+
+<header class="site-header">
+
+    
+    <div class="sh-left">
+        <div class="sh-left-top">
+        
+        <div class="sh-govt-emblem">
+            <img src="https://nmc.org.in/images/emblem-black.svg" alt="Government of India Emblem" style="height:80px;width:auto;display:block">
+        </div>
+        <div class="sh-vbar"></div>
+        
+        <a href="https://nmc.org.in" style="display:block;line-height:0">
+            <img class="sh-nmc-seal" src="https://nmc.org.in/images/new_logo_2.png" alt="National Medical Commission">
+            <strong>राष्ट्रीय आयुर्विज्ञान आयोग<br>
+                        <span>NATIONAL MEDICAL COMMISSION</span>
+                        <small style="text-transform: uppercase;"> A statutory body under the Ministry of Health &amp; Family Welfare</small>
+                      </strong>
+        </a>
+        </div>
+        <!-- <div class="sh-tagline">A statutory body under the Ministry of Health &amp; Family Welfare, Government of India</div> -->
+    </div>
+
+    
+    <div class="sh-partners">
+        
+        <div class="sh-partner-chip">
+            <a href="#" target="_blank" rel="noopener" aria-label="International Day of Yoga">
+                <img src="https://nmc.org.in/images/yoga-day.png" alt="International Day of Yoga" class="sh-yoga-logo">
+            </a>
+        </div>
+        <div class="sh-partner-sep"></div>
+        <div class="sh-partner-chip">
+            <a href="https://nmc.org.in/storage/new/WFMECertificateofRecognitionStatus.pdf" target="_blank" rel="noopener" aria-label="WFME">
+                <img src="https://nmc.org.in/images/wfme.png" alt="WFME" class="sh-wfme-logo">
+            </a>
+        </div>
+        <div class="sh-partner-sep"></div>
+        <div class="sh-partner-chip">
+            <a href="https://search.wdoms.org/?_gl=1*1nx11tv*_ga*MTMwMjI3NTE2My4xNzY4OTA4MjE0*_ga_R5BJZG5EYE*czE3Njg5MDgyMTQkbzEkZzAkdDE3Njg5MDgyMTQkajYwJGwwJGgw" target="_blank" rel="noopener" aria-label="WDMS">
+                <div class="sh-chip-logo sh-chip-wdms">WDMS</div>
+                <div class="sh-chip-text">World Directory<br>Medical Schools</div>
+            </a>
+        </div>
+    </div>
+
+</header>
+
+
+<div class="page-utility-bar">
+    <a href="https://nmc.org.in"><span aria-hidden="true">&#8962;</span> Home</a>
+    <span class="page-utility-sep">|</span>
+    <a href="https://nmc.org.in/meetings">Meetings</a>
+    <span class="page-utility-sep">|</span>
+    <a href="https://nmc.org.in/feedback">Feedback/Suggestion</a>
+</div>
+
+
+<nav class="site-nav">
+    <div class="nav-container">
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+        </button>
+        <ul id="mainNav">
+            <li class="menu-item-has-children">
+                <a href="/page/about-nmc" target="_self" >
+            About NMC
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/about-nmc-introduction" target="_self" >
+            Introduction
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/about-nmc-functions-of-nmc" target="_self" >
+            Functions of NMC
+        </a>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Composition of NMC
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/about-nmc-composition-of-nmc-composition" target="_self" >
+            Composition
+        </a>
+            </li>
+    <li class="">
+                <a href="/about-nmc/incumbency-commission" target="_self" >
+            Incumbency of the Commission
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="/page/about-nmc-autonomous-boards" target="_self" >
+            Autonomous Boards
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/about-nmc-autonomous-boards-under-graduate-medical-education-board" target="_self" >
+            Under-Graduate Medical Education Board
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/about-nmc-autonomous-boards-post-graduate-medical-education-board" target="_self" >
+            Post-Graduate Medical Education Board
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/about-nmc-autonomous-boards-medical-assessment-rating-board" target="_self" >
+            Medical Assessment &amp; Rating Board
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/about-nmc-autonomous-boards-ethics-medical-registration-board" target="_self" >
+            Ethics &amp; Medical Registration Board
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Medical Advisory Council
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/about-nmc-medical-advisory-council-composition-of-mac" target="_self" >
+            Composition Of MAC
+        </a>
+            </li>
+    <li class="">
+                <a href="/about-nmc/medical-advisory-council" target="_self" >
+            Members of Medical Advisory Council
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="">
+                <a href="/about-nmc/details-of-officers" target="_self" >
+            Details of Officers
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/about-nmc-contact-us" target="_self" >
+            Contact Us
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            NMC Act
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2F210357_NMC_Act-1-1.pdf&amp;title=NMC%20Act%2C%202019%20English" target="_self" >
+            NMC Act, 2019 English
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FH201930NMCAct2019hindi-2-1.pdf&amp;title=NMC%20Act%2C%202019%20Hindi" target="_self" >
+            NMC Act, 2019 Hindi
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FFAQ_NMCACT_pdf-1-1.pdf&amp;title=FAQ%20on%20NMC%20Act%2C%202019" target="_self" >
+            FAQ on NMC Act, 2019
+        </a>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Erstwhile MCI Acts &amp; Amendments
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/nmc-act-erstwhile-mci-acts-amendments-the-indian-medical-degree-act-1916" target="_self" >
+            The Indian Medical Degree Act, 1916
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/nmc-act-erstwhile-mci-acts-amendments-the-indian-medical-council-act-1956" target="_self" >
+            The Indian Medical Council Act, 1956
+        </a>
+            </li>
+    <li class="">
+                <a href="/first-schedule-of-imc-act" target="_self" >
+            The First Schedule of IMC Act
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/nmc-act-erstwhile-mci-acts-amendments-the-second-schedule-of-imc-act" target="_self" >
+            The Second Schedule of IMC Act
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/nmc-act-erstwhile-mci-acts-amendments-the-third-schedule-of-imc-act" target="_self" >
+            The Third Schedule of IMC Act
+        </a>
+            </li>
+            </ul>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-indian-medical-council-rules-1957" target="_self" >
+            Rules and Regulation
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/rules-regulations-rules-regulations-nmc" target="_self" >
+            Rules &amp; Regulations, NMC
+        </a>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Rules &amp; Regulations of Erstwhile MCI
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-indian-medical-council-rules-1957" target="_self" >
+            Indian Medical Council Rules, 1957
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-post-graduate-committee-rules-1961" target="_self" >
+            Post Graduate Committee Rules, 1961
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-students-admitted-in-excess-regulations-1997" target="_self" >
+            Students Admitted in Excess Regulations, 1997
+        </a>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-graduate-medical-education-regulations-1997" target="_self" >
+            Graduate Medical Education Regulations, 1997
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2F19GraduateMedicalEducationRegulations1997Amendment04112019-2.pdf&amp;title=Graduate%20Medical%20Education%20Regulations%201997%20%28Amendment%20Dated%2004.11.2019%20%28UGMEB%29" target="_self" >
+            Graduate Medical Education Regulations 1997 (Amendment Dated 04.11.2019 (UGMEB)
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-the-mci-conduct-of-election-regulations-1998" target="_self" >
+            The MCI (Conduct of Election) Regulations, 1998
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-teachers-eligibility-qualifications-1998" target="_self" >
+            Teachers Eligibility Qualifications, 1998
+        </a>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-establishment-of-medical-college-regulations-1999" target="_self" >
+            Establishment of Medical College Regulations, 1999
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2F2EstablishmentofMedicalCollegeRegulationsAmendment2022NMC-2.pdf&amp;title=Establishment%20of%20Medical%20College%20Regulation%2C%28Amendment%29%2C%202020%20Dated%2028.10.2020%20%28MARB%29" target="_self" >
+            Establishment of Medical College Regulation,(Amendment), 2020 Dated 28.10.2020 (MARB)
+        </a>
+            </li>
+    <li class="">
+                <a href="http://Establishment%20of%20Medical%20College%20Regulation,(Amendment),%202020%20Dated%2028.10.2020%20(MARB)" target="_self" >
+            Establishment Of Medical College Regulations (Amendment), 2022 Dated 13.12.2022 (MARB)
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Minimum Standard Requirement Regulations, 1999
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FMinimum-Standard-Requirements-for-50-Admissions-3.pdf&amp;title=Minimum%20requirement%20for%2050%20admissions" target="_self" >
+            Minimum requirement for 50 admissions
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FMinimum-Standard-Requirements-for-100-Admissions-2.pdf&amp;title=Minimum%20requirement%20for%20100%20admissions" target="_self" >
+            Minimum requirement for 100 admissions
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FMinimum-Standard-Requirements-for-150-Admissions-1.pdf&amp;title=Minimum%20requirement%20for%20150%20admissions" target="_self" >
+            Minimum requirement for 150 admissions
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FSTANDARD-FOR-200-1.pdf&amp;title=Minimum%20requirement%20for%20200%20admissions" target="_self" >
+            Minimum requirement for 200 admissions
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FSTANDARD-FOR-250-1.pdf&amp;title=Minimum%20requirement%20for%20250%20admissions" target="_self" >
+            Minimum requirement for 250 admissions
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FLOILOPRenewal-1.pdf&amp;title=Phasewise%20requirements%20for%20LOI%2C%20LOP%2C%20renewals" target="_self" >
+            Phasewise requirements for LOI, LOP, renewals
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-mci-regulations-2000" target="_self" >
+            MCI Regulations, 2000
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-opening-of-a-new-or-higher-course-of-study-2000" target="_self" >
+            Opening of a New or Higher Course of Study, 2000
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-pg-medical-education-regulations-2000" target="_self" >
+            P.G. Medical Education Regulations, 2000
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-screening-test-regulations-2002" target="_self" >
+            Screening Test Regulations, 2002
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-eligibility-certificate-regulations-2002" target="_self" >
+            Eligibility Certificate Regulations, 2002
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-code-of-medical-ethics-regulations-2002" target="_self" >
+            Code of Medical Ethics Regulations, 2002
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-election-of-students-union-regulations-2009" target="_self" >
+            Election of Students Union Regulations, 2009
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rules-regulations-rules-regulations-of-erstwhile-mci-prevention-of-ragging-regulation-2009" target="_self" >
+            Prevention of Ragging Regulation, 2009
+        </a>
+            </li>
+            </ul>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Information Desk
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/information-desk-college-and-course-search" target="_self" >
+            College and Course Search
+        </a>
+            </li>
+    <li class="">
+                <a href="/information-desk/indian-medical-register" target="_self" >
+            Indian Medical Register
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-state-medical-councils" target="_self" >
+            State Medical Councils
+        </a>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            For Students to Study in India
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/information-desk-for-students-to-study-in-india-list-of-college-teaching-mbbs" target="_self" >
+            List of College Teaching MBBS
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-for-students-to-study-in-india-list-of-college-teaching-pg-courses" target="_self" >
+            List of College Teaching PG Courses
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="/page/information-desk-for-students-to-study-abroad" target="_self" >
+            For Students to Study Abroad
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="general-information" target="_self" >
+            General Information
+        </a>
+            </li>
+    <li class="">
+                <a href="equivalence-of-foreign-medical-qualification" target="_self" >
+            Equivalence of Foreign Medical Qualification
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            For Colleges
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/information-desk-for-colleges-ug-curriculum" target="_self" >
+            UG Curriculum
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-for-colleges-pg-curriculum" target="_self" >
+            PG Curriculum
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-for-colleges-procedure-to-start-new-college" target="_self" >
+            Procedure to Start New College
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-for-colleges-national-faculty-development-programme" target="_self" >
+            National Faculty Development Programme
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-for-colleges-to-start-a-new-courseincrease-of-seats" target="_self" >
+            To Start a New Course/Increase of Seats
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-for-colleges-fees-for-various-inspection" target="_self" >
+            Fees for Various Inspection
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="">
+                <a href="/download-application-forms-nmc" target="_self" >
+            Download application form, NMC
+        </a>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Circulars/Public Notices
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/circulars-notices-nmc" target="_self" >
+            Circulars/Public Notices, NMC
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-circularspublic-notices-circularspublic-notices-erstwhile-mci" target="_self" >
+            Circulars/Public Notices, Erstwhile MCI
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="">
+                <a href="#" target="_self" >
+            Declaration of Assets and Liabilities under NMC Act, 2019 and regulations thereunder
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/information-desk-nap-amr-national-action-plan-on-antimicrobial-resistance" target="_self" >
+            NAP-AMR (National Action Plan on Antimicrobial Resistance)
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="https://nmcsite.php-staging.com/#" target="_self" >
+            Media Room
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/media-room-news-and-event-nmc" target="_self" >
+            News and Event, NMC
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/media-room-news-and-event-erstwhile-mci" target="_self" >
+            News and Event, Erstwhile MCI
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            E-GAZETTE
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/e-gazette-nmc" target="_self" >
+            E-Gazette NMC
+        </a>
+            </li>
+    <li class="">
+                <a href="/egazette-mci" target="_self" >
+            E-Gazette MCI
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="/page/photo-gallery" target="_self" >
+            Photo Gallery
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/photo-gallery/08th-meeting-of-medical-advisory-council-21042026" target="_self" >
+            08th Meeting of Medical Advisory Council (21/04/2026)
+        </a>
+            </li>
+    <li class="">
+                <a href="/photo-gallery/cyber-safety-awareness-session-17012025" target="_self" >
+            Cyber Safety Awareness Session, 17.01.2025
+        </a>
+            </li>
+    <li class="">
+                <a href="/photo-gallery/vigilance-awareness-campaign-week-2024" target="_self" >
+            Vigilance Awareness Campaign &amp; Week, 2024
+        </a>
+            </li>
+    <li class="">
+                <a href="/photo-gallery/integrity-pledge-06112023" target="_self" >
+            Integrity Pledge, 06.11.2023
+        </a>
+            </li>
+    <li class="">
+                <a href="/photo-gallery/vasant-utsav-at-nmc" target="_self" >
+            Vasant Utsav at NMC
+        </a>
+            </li>
+    <li class="">
+                <a href="/photo-gallery/integrity-pledge" target="_self" >
+            Integrity Pledge
+        </a>
+            </li>
+    <li class="">
+                <a href="/photo-gallery/activities-in-ugmeb" target="_self" >
+            Activities In UGMEB
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            RTI
+        </a>
+                    <ul class="sub-menu">
+                <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            National Medical Commision(HQ)
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FOrder-reg-CPIOs-and-FAAs-in-NMC_0001-2.pdf&amp;title=CPIO%20Order" target="_self" >
+            CPIO Order
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FOffice-order-CPIO-transfer-2.pdf&amp;title=Details%20of%20CPIOs%20and%20First%20Appellate%20Authorities%20in%20NMC%2FBoards" target="_self" >
+            Details of CPIOs and First Appellate Authorities in NMC/Boards
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/rti-right-to-information" target="_self" >
+            Right to Information
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Employees Corner
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/employees-corner/posh-act-2013-composition-icc" target="_self" >
+            Posh Act 2013, and Composition of ICC Under Posh Act, 2013
+        </a>
+            </li>
+    <li class="">
+                <a href="https://shebox.wcd.gov.in/" target="_self" >
+            SHEBOX
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="/page/publications" target="_self" >
+            Publications
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FAnnual-Report-of-National-Medical-Commision-2024-25-English-version_compressed_compressed_11zon-2.pdf&amp;title=NMC%20ANNUAL%202024_25_ENGLISH" target="_self" >
+            NMC ANNUAL 2024_25_ENGLISH
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FAnnual-Report-of-National-Medical-Commission-2024-25-Hindi-version-1.pdf&amp;title=NMC%20ANNUAL%202024_25_HINDI" target="_self" >
+            NMC ANNUAL 2024_25_HINDI
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FNMC_ANNUAL_2023_24_ENGLISH-2.pdf&amp;title=NMC%20ANNUAL%202023_24_ENGLISH" target="_self" >
+            NMC ANNUAL 2023_24_ENGLISH
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FNMC_ANNUAL_2023_24_HINDI-1.pdf&amp;title=NMC%20ANNUAL%202023_24_HINDI" target="_self" >
+            NMC ANNUAL 2023_24_HINDI
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FNMC-ANNUAL-2022-23_ENGLISH_compressed.pdf&amp;title=NMC%20ANNUAL%202022-23_ENGLISH" target="_self" >
+            NMC ANNUAL 2022-23_ENGLISH
+        </a>
+            </li>
+    <li class="">
+                <a href="https://nmc.org.in/document-viewer?file=https%3A%2F%2Fnmc.org.in%2FNMC-ANNUAL-2022-23_HINDI.pdf&amp;title=NMC%20ANNUAL%202022-23_HINDI" target="_self" >
+            NMC ANNUAL 2022-23_HINDI
+        </a>
+            </li>
+    <li class="">
+                <a href="/publications/e-compendium-2020-2023" target="_self" >
+            E-Compendium of NMC 2020-2023
+        </a>
+            </li>
+    <li class="">
+                <a href="/publications/e-compendium-2024" target="_self" >
+            E-Compendium of NMC 2024
+        </a>
+            </li>
+            </ul>
+            </li>
+    <li class="menu-item-has-children">
+                <a href="#" target="_self" >
+            Annual Declaration Form
+        </a>
+                    <ul class="sub-menu">
+                <li class="">
+                <a href="/page/ug-msmer-2025-26" target="_self" >
+            UG - MSMER (2025-26)
+        </a>
+            </li>
+    <li class="">
+                <a href="/page/ug-msmer-2024-25" target="_self" >
+            UG - MSMER (2024-25)
+        </a>
+            </li>
+            </ul>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+
+<main>
+
+    
+    <section class="hero-grid">
+
+        
+                <div class="mission-panel">
+            <div class="mp-head">
+                <h2 class="mp-title">Mission and Vision</h2>
+                                    <p class="mp-subtitle">The Aim of the National Medical Commission is to provide for a Medical Education System-</p>
+                            </div>
+            <div class="mp-body">
+                <div class="mp-content">
+                    <ul>
+<li>(i) that improves access to quality and affordable medical education</li>
+<li>(ii) that ensures availability of adequate and high quality medical professionals in all parts of the country; that promotes equitable and universal healthcare that encourages community health perspective</li>
+</ul>
+                </div>
+                <div class="mp-readmore-row">
+                    <a class="mp-readmore" href="https://nmc.org.in/page/about-nmc-introduction">Read More &raquo;</a>
+                </div>
+            </div>
+
+            
+            <div class="chair-card">
+                <div class="chair-photo-wrap">
+                                            <img src="/storage/cms/BVnmGiB44pgo0pXdtiKj59GV5dEPAqBpsMHgVau6.jpg"
+                             alt="Dr. Abhijat Chandrakant Sheth"
+                             class="chair-img">
+                                    </div>
+                <div class="chair-info">
+                    <div class="chair-content">
+                                                    <div class="qt_main"><p>"The National Medical Commission (NMC), established under the NMC Act, 2019, is firmly committedto establishing a transparent, Progressive, and efficient regulatory framework for medical education and medical practice in the country". <a href="https://nmc.org.in/storage/editor-uploads/2026/05/RV7DQJ4otsqyJ44ZWJDaL00rVWqyuMwvCXoaKHar.pdf" target="_blank" rel="noopener">Read More...</a></p></div>
+                                                <p class="name">Dr. Abhijat Chandrakant Sheth</p>
+                        <p class="title">NMC Chairman</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="slider-panel">
+                            <a class="slide s-active"
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/NDxSXDYhcVBtmPbemBn2B6qWLW4gXQyn0jAmLCVE.jpg')"
+                   aria-label="NMC Banner 7">
+                </a>
+                            <a class="slide "
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/yRQVUWWzkUXwILrcHTF9YXYtEL2G2ZyleImG2DGD.jpg')"
+                   aria-label="Banner 2">
+                </a>
+                            <a class="slide "
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/y3TnsDJSR3khR67sFjAGrl7PKAUBlZoA8GQzSeaw.jpg')"
+                   aria-label="NMC Banner 1">
+                </a>
+                            <a class="slide "
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/nmc-banner-3.jpg')"
+                   aria-label="NMC Banner 3">
+                </a>
+                            <a class="slide "
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/RFshg3zg5qaRzzI6aEChJtwGUvcVVEjV4meTb4Th.jpg')"
+                   aria-label="NMC Banner 5">
+                </a>
+                            <a class="slide "
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/aT6Mgb4l5ECKjqCrkhTXluC40ltg6hi2r963mw5s.jpg')"
+                   aria-label="NMC Banner 6">
+                </a>
+                            <a class="slide "
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/qTV6mKjrLIaU5Zjxe0dHWJlD5rm5KmbVCJU4Hni5.jpg')"
+                   aria-label="NMC pledge ceremony">
+                </a>
+                            <a class="slide "
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/nmc-banner-8.jpg')"
+                   aria-label="NMC Banner 8">
+                </a>
+                            <a class="slide "
+                   href="#"
+                   style="background-image:url('https://nmc.org.in/storage/cms/nmc-banner-4.jpg')"
+                   aria-label="NMC Banner 4">
+                </a>
+                                    <button class="slider-btn slider-btn-prev" onclick="sliderMove(-1)" aria-label="Previous">&#8249;</button>
+            <button class="slider-btn slider-btn-next" onclick="sliderMove(1)" aria-label="Next">&#8250;</button>
+            <div class="slider-dots">
+                                    <button class="slider-dot d-active" onclick="sliderGo(0)" aria-label="Slide 1"></button>
+                                    <button class="slider-dot " onclick="sliderGo(1)" aria-label="Slide 2"></button>
+                                    <button class="slider-dot " onclick="sliderGo(2)" aria-label="Slide 3"></button>
+                                    <button class="slider-dot " onclick="sliderGo(3)" aria-label="Slide 4"></button>
+                                    <button class="slider-dot " onclick="sliderGo(4)" aria-label="Slide 5"></button>
+                                    <button class="slider-dot " onclick="sliderGo(5)" aria-label="Slide 6"></button>
+                                    <button class="slider-dot " onclick="sliderGo(6)" aria-label="Slide 7"></button>
+                                    <button class="slider-dot " onclick="sliderGo(7)" aria-label="Slide 8"></button>
+                                    <button class="slider-dot " onclick="sliderGo(8)" aria-label="Slide 9"></button>
+                            </div>
+            
+        </div>
+
+        
+        <div class="whats-panel">
+            <div class="wp-head">
+                <div class="wp-head-inner">
+                    <div class="panel-heading">
+                        <!-- <div class="wp-bell">&#128276;</div> -->
+                        What&#39;s New
+                    </div>
+                    <div class="wp-head-controls">
+                        <button id="wpPauseBtnFull" class="wp-pause-btn" title="Pause / Resume scroll">&#10074;&#10074;</button>
+                        <a class="wp-viewall" href="https://nmc.org.in/whats-new">View All</a>
+                    </div>
+                </div>
+            </div>
+            <div class="notice-list">
+                <div class="notice-scroll-full">
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1897" target="_blank" rel="noopener">16/12/2026 - Inviting Applications from Authorized Foreign Competent Authorities for Recognition of Undergraduate Foreign Medical Qualifications and Empanelment of Foreign Medical Universities/Institutions compliant with FMGL Regulations 2021 (as amended from time to time)- Reg.<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1896" target="_blank" rel="noopener">11/12/2026 - Revised guidelines for conducting Advance Course in Medical Education (ACME) in NMC approved training centers- reg.<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1895" target="_blank" rel="noopener">07/12/2026 - Invitation of Online Application for (i) &quot;Establishment of New Post Graduate (Standalone PG) Medical Institution&quot; (ii) Starting new PG Course(s) in an established/ existing Medical College/Institution, and (iii) Increase in intake of existing PG seats in an established/existing Medical College/Institution, for the Academic Year 2027-28<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1894" target="_blank" rel="noopener">07/12/2026 - Dissemination of the regulatory framework and public awareness on the current status of stem cell therapy for Autism Spectrum Disorder (ASD) – reg<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1893" target="_blank" rel="noopener">5/12/2026 - Online Application for the Eligibility Certificate-regarding<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1892" target="_blank" rel="noopener">01/12/2026-Allocation of Compulsory Rotatory Medical Internship (CRMI) Slots for Foreign Medical Graduates (FMGs) – reg<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1891" target="_blank" rel="noopener">25-11-2026 Celebration of Constitution Day-Preamble reading activity<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1890" target="_blank" rel="noopener">22/11/2026 - Draft of National Medical Commission (Foreign Medical Graduate Licentiate) (Amendment) Regulations 2026 Gazette Notification dated 17.11.2026<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1889" target="_blank" rel="noopener">20/11/2026 -  Revision Of appeal fee in respect of appeals preferred by Medical Colleges/lnstitutions before the National Medical Commission (NMC) — reg.<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                    <div class="notice-item">
+                        <div class="ni-num"></div>
+                        <div class="ni-text">
+                            <a href="https://nmc.org.in/whats-new/download/1888" target="_blank" rel="noopener">17/11/2026 - Gazette Notification dated 12.11.2026  of draft &quot;Administrative Regulations, 2026 of the National Medical Commission<span class="notice-new">New!</span></a>
+                        </div>
+                        <span class="ni-arrow">&#8250;</span>
+                    </div>
+                                </div>
+            </div>
+            <div class="wp-footer" style="display:flex;align-items:stretch;">
+                <a class="wp-footer-link" style="flex:1;justify-content:flex-start;padding-left:16px" href="https://nmc.org.in/whats-new?type=archive">News (Archive)</a>
+                <a class="wp-footer-link" style="flex:1;justify-content:flex-end;padding-right:16px" href="https://nmc.org.in/whats-new">View All</a>
+            </div>
+        </div>
+
+    </section>
+
+    
+    <div class="announce-bar">
+        <span class="announce-icon" aria-hidden="true">&#128276;</span>
+        <div class="announce-scroll">
+            <marquee behavior="scroll" direction="left" scrolldelay="100" onmouseover="this.stop();" onmouseout="this.start();">
+                <a href="https://nmc.org.in/storage/announcements/Messageforthechairman.pdf" target="_blank" rel="noopener" class="announce-link">Message from the Chairman</a>
+                <a href="https://nmc.org.in/storage/announcements/Hindi-Divas-Message.pdf" target="_blank" rel="noopener" class="announce-link">Appeal by Chairman NMC on Hindi Divas</a>
+                <a href="https://cvc.gov.in/" target="_blank" rel="noopener" class="announce-link">"Culture of Integrity for Nation's Prosperity" "&#2360;&#2340;&#2381;&#2351;&#2344;&#2367;&#2359;&#2381;&#2336;&#2366; &#2325;&#2368; &#2360;&#2306;&#2360;&#2381;&#2325;&#2371;&#2340;&#2367; &#2360;&#2375; &#2352;&#2366;&#2359;&#2381;&#2335;&#2381;&#2352; &#2325;&#2368; &#2360;&#2350;&#2371;&#2342;&#2381;&#2343;&#2367;"</a>
+                <a href="https://nmc.org.in/page/media-room-news-and-event-nmc" target="_blank" rel="noopener" class="announce-link">E-Report &amp; Book on Family Adoption Programme (FAP) Published by UGMEB (Click Here) New!</a>
+            </marquee>
+        </div>
+    </div>
+
+    
+        <div class="cards-section">
+        <div class="cards-section-head">
+            <div class="cards-section-title">
+                <span class="cards-section-title-bar"></span>
+                Quick Access Portals
+            </div>
+            
+        </div>
+        <div class="cards-grid">
+                                            <a class="app-card" href="https://application.nmc.org.in/login"  target="_blank" rel="noopener noreferrer" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/doctor_login/doctor_login.png" alt="DOCTOR LOGIN icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>DOCTOR LOGIN</h3>
+                        </div>
+                    </div>
+                    <p>Doctor Registration for Additional Qualification Registration &amp; IMR certificates. Good Standing Certificates, Temporary registration.</p>                                            <div class="card-spacer"></div>
+                                    </a>
+                                            <a class="app-card" href="/student-login" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/student_login/student_login.png" alt="STUDENT LOGIN icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>STUDENT LOGIN</h3>
+                        </div>
+                    </div>
+                    <p>Apply for Eligibility Certificate. View &amp; Download Eligibility.</p>                                            <div class="card-spacer"></div>
+                                    </a>
+                                            <a class="app-card" href="https://application.nmc.org.in/login"  target="_blank" rel="noopener noreferrer" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/college_login/college_login.png" alt="COLLEGE LOGIN icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>COLLEGE LOGIN</h3>
+                        </div>
+                    </div>
+                    <p>Click here to apply for seat increase, starting new courses, UG/PG admission details.</p>                                            <div class="card-spacer"></div>
+                                    </a>
+                                            <a class="app-card" href="https://application.nmc.org.in/appeal"  target="_blank" rel="noopener noreferrer" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/login_for_appeal/login_for_appeal.png" alt="LOGIN FOR APPEAL icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>LOGIN FOR APPEAL</h3>
+                        </div>
+                    </div>
+                    <p>Related to MARB/UGMEB/PGMEB &amp; EMRB</p>                                            <span class="card-cta">New!</span>
+                                    </a>
+                                            <a class="app-card" href="/online-ug-application" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/apply_for_ug_seats/apply_for_ug_seats.png" alt="APPLY FOR UG SEATS icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>APPLY FOR UG SEATS</h3>
+                        </div>
+                    </div>
+                    <p>Submission of Online Application for Establishment of New Medical Colleges, Increase in MBBS Seats.</p>                                            <span class="card-cta">New!</span>
+                                    </a>
+                                            <a class="app-card" href="/online-pg-application" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/apply_for_pg_seats/apply_for_pg_seats.png" alt="Apply for PG/Super speciality Seats icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>Apply for PG/Super speciality Seats</h3>
+                        </div>
+                    </div>
+                    <p>Submission of Online Application for PG/Super Specialty Courses</p>                                            <span class="card-cta">New!</span>
+                                    </a>
+                                            <a class="app-card" href="https://nmr-nmc.abdm.gov.in/nmr/v3"  target="_blank" rel="noopener noreferrer" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/national_medical_register(nmr)/national_medical_register(nmr).png" alt="NATIONAL MEDICAL REGISTER (NMR) icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>NATIONAL MEDICAL REGISTER (NMR)</h3>
+                        </div>
+                    </div>
+                                                                <span class="card-cta">Click here for NMR Generation</span>
+                                    </a>
+                                            <a class="app-card" href="https://application.nmc.org.in/login"  target="_blank" rel="noopener noreferrer" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/lodge_a_complaint_grievance/lodge_a_complaint_grievance.png" alt="LODGE A COMPLAINT / GRIEVANCE icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>LODGE A COMPLAINT / GRIEVANCE</h3>
+                        </div>
+                    </div>
+                                                                <div class="card-spacer"></div>
+                                    </a>
+                                            <a class="app-card" href="/student-feedback" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/student_feedback_form/student_feedback_form.png" alt="STUDENT FEEDBACK FORM icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>STUDENT FEEDBACK FORM</h3>
+                        </div>
+                    </div>
+                                                                <div class="card-spacer"></div>
+                                    </a>
+                                            <a class="app-card" href="https://upir.nmc.org.in/fmqr/"  target="_blank" rel="noopener noreferrer" >
+                    <div class="card-top-row">
+                                                <div class="card-icon card-icon-image">
+                                                            <img src="https://nmc.org.in/storage/frontend/icons/application-cards/student_feedback_form/student_feedback_form.png" alt="Foreign Medical Qualification Recognition (Primary) icon">
+                                                    </div>
+                        <div class="card-title-col">
+                            <h3>Foreign Medical Qualification Recognition (Primary)</h3>
+                        </div>
+                    </div>
+                                                                <span class="card-cta">New!</span>
+                                    </a>
+                    </div>
+    </div>
+    
+    
+    <div class="info-section">
+
+        <div class="info-box">
+            <div class="info-box-head">
+                <div class="cards-section-title">
+                <span class="cards-section-title-bar"></span>
+                Information Box
+            </div>
+            </div>
+                            <div class="info-tabs">
+                                            <button data-tab="tab-4" class="active">
+                            For Students
+                        </button>
+                                            <button data-tab="tab-7" class="">
+                            For Faculty
+                        </button>
+                                    </div>
+                                    <div id="tab-4" class="tab-panel active">
+                                                <p class="tab-desc">Information specific to students who wish to pursue medical education in Indian medical institutions</p>
+                                                <div class="tab-body">
+                        <div class="tab-img-col">
+                                                            <img src="https://nmc.org.in/storage/tabs/eKErJHJfsiUNmiCeqPZ3ILAKO8WfOyvkIXou7so8.png" alt="For Students">
+                                                    </div>
+                        <div class="tab-links-col">
+                            <div class="info-links">
+                                                                                                                                        <a href="/page/information-desk-for-students-to-study-in-india-list-of-college-teaching-mbbs" >List of Colleges Teaching MBBS</a>
+                                                                                                        <a href="/page/information-desk-for-students-to-study-in-india-list-of-college-teaching-pg-courses" >List of Colleges Teaching PG Courses</a>
+                                                                                                        <a href="/storage/stipend-details/stipend-detail-list.pdf"  target="_blank" rel="noopener" >Details of Stipend paid by Medical Colleges for the Undergraduate MBBS course</a>
+                                                                                                        <a href="/student-feedback-form" >Student Feedback Form</a>
+                                                                                                        <a href="https://nmc.org.in/crmi-slots-for-fmgs" >CRMI Slots for FMG&#039;s <span class="notice-new">New!</span></a>
+                                                            </div>
+                        </div>
+                        </div>
+                    </div>
+                                    <div id="tab-7" class="tab-panel ">
+                                                <p class="tab-desc">Various tools required for medical professionals/doctors</p>
+                                                <div class="tab-body">
+                        <div class="tab-img-col">
+                                                            <img src="https://nmc.org.in/storage/tabs/BCZetZYLSA1yPe8chA2KwNBfQ5JPV7rPzq94jWgh.jpg" alt="For Faculty">
+                                                    </div>
+                        <div class="tab-links-col">
+                            <div class="info-links">
+                                                                                                                                        <a href="/basic-course-in-biomedical-research-bcbr" >Basic Course in Biomedical Research (BCBR)</a>
+                                                                                                        <a href="https://nmc.org.in/info-links/1/acme" >ACME</a>
+                                                                                                        <a href="https://nmc.org.in/info-links/2/bcme" >BCME</a>
+                                                                                                        <a href="https://nmc.org.in/info-links/3/cisp-iii" >CISP - III</a>
+                                                                                                        <a href="https://nmc.org.in/info-links/4/fdp" >FDP</a>
+                                                            </div>
+                        </div>
+                        </div>
+                    </div>
+                                
+                    </div>
+
+        <aside class="hours-aside">
+            <div class="hours-main">
+                <p class="hours-main-title">Visiting Hours and<br>Submission of Forms</p>
+                <p class="hours-main-time">10 AM - 12 PM on working days</p>
+            </div>
+            <div class="hours-links">
+                <a class="hours-row" href="/vigilance-corner-details">
+                    <span class="hours-row-title">Vigilance Corner</span>
+                    <span class="hours-row-sub">Click Here</span>
+                </a>
+                <a class="hours-row" target="_blank" href="https://pgportal.gov.in/">
+                    <span class="hours-row-title">CPGRAMS</span>
+                    <span class="hours-row-sub">Centralised Public Grievance Redress and Monitoring System</span>
+                </a>
+                <a class="hours-row" href="/employees-corner-posh-act-2013-and-composition-of-icc-under-post-act-2013">
+                    <span class="hours-row-sub">Posh Act 2013, and Composition of ICC Under Posh Act, 2013</span>
+                </a>
+                <a class="hours-row" target="_blank" href="https://shebox.nic.in/">
+                    <span class="hours-row-sub">SHEBOX</span>
+                </a>
+            </div>
+        </aside>
+
+    </div>
+
+</main>
+
+<style>
+.info-links a:nth-child(5){background:linear-gradient(90deg,#8a63d2,#a88ee6);color:#fff}
+.info-links a .notice-new{display:inline-block;background:#dc2626!important;color:#fff!important;opacity:1!important;animation:none!important;font-size:10px;font-weight:700;line-height:1.2;padding:2px 7px;margin-left:10px;border:0;border-radius:3px;box-shadow:none;text-shadow:none;text-transform:none;letter-spacing:.02em;flex:none}
+.announce-bar{height:40px;background:#fff;border-top:1px solid #e5eaf5;border-bottom:1px solid #e5eaf5;display:flex;align-items:center;overflow:hidden;width:100%}
+.announce-icon{flex-shrink:0;padding:0 14px;font-size:16px}
+.announce-scroll{flex:1;overflow:hidden;white-space:nowrap}
+.announce-scroll marquee{display:inline-block}
+.announce-link{color:#0d5091;font-weight:700;text-decoration:none;margin-right:48px}
+.announce-link:hover{text-decoration:underline}
+.notice-new{display:inline;background:none;color:#ff6b6b;font-size:13px;font-weight:700;text-transform:none;padding:0;margin-left:6px;border-radius:0;box-shadow:none}
+.notice-list{height:330px;overflow:hidden;position:relative}
+.notice-scroll-full{display:flex;flex-direction:column;gap:8px;padding:4px 8px;will-change:transform}
+.notice-list .ni-text a{display:block;-webkit-line-clamp:unset;overflow:visible}
+.notice-list .notice-item{height:auto;overflow:visible;align-items:flex-start;padding-top:6px;padding-bottom:6px}
+</style>
+
+<script>
+/* What's New — height-aware auto-scroll (handles full, untruncated,
+   variable-height items instead of the fixed-row-height carousel). */
+(function () {
+    var list  = document.querySelector('.notice-list');
+    var inner = document.querySelector('.notice-scroll-full');
+    var btn   = document.getElementById('wpPauseBtnFull');
+    if (!list || !inner) return;
+
+    var items = Array.prototype.slice.call(inner.querySelectorAll('.notice-item'));
+    if (items.length < 2) return;
+
+    items.forEach(function (it) { inner.appendChild(it.cloneNode(true)); });
+
+    var total   = items.length;
+    var idx     = 0;
+    var offset  = 0;
+    var manuallyPaused = false;
+    var timer   = null;
+    var DELAY   = 3500;
+    var ANIM    = 700;
+
+    function itemHeight(i) {
+        var el = inner.children[i];
+        return el ? el.getBoundingClientRect().height + 8 : 0; /* +gap */
+    }
+
+    function advance() {
+        offset += itemHeight(idx);
+        idx++;
+        inner.style.transition = 'transform ' + ANIM + 'ms ease';
+        inner.style.transform  = 'translateY(-' + offset + 'px)';
+
+        if (idx >= total) {
+            setTimeout(function () {
+                inner.style.transition = 'none';
+                inner.style.transform  = 'translateY(0)';
+                inner.offsetHeight; /* force reflow */
+                idx    = 0;
+                offset = 0;
+            }, ANIM + 60);
+        }
+    }
+
+    function start() { stop(); timer = setInterval(advance, DELAY); }
+    function stop()  { if (timer) { clearInterval(timer); timer = null; } }
+
+    start();
+
+    list.addEventListener('mouseenter', stop);
+    list.addEventListener('mouseleave', function () { if (!manuallyPaused) start(); });
+
+    if (btn) {
+        btn.addEventListener('click', function () {
+            manuallyPaused = !manuallyPaused;
+            btn.innerHTML = manuallyPaused ? '&#9654;' : '&#10074;&#10074;';
+            if (manuallyPaused) stop(); else start();
+        });
+    }
+})();
+</script>
+
+
+<section class="related-section">
+    <div class="related-heading">
+        <span class="rh-line"></span>
+        <span>&#128279;&nbsp; Related Links</span>
+        <span class="rh-line rh-line-r"></span>
+    </div>
+    <div class="related-carousel-outer">
+        <button class="rl-nav-btn" id="rlPrev" aria-label="Previous">&#8592;</button>
+        <div class="related-viewport" id="relatedViewport">
+            <div class="related-track" id="relatedTrack">
+                                    <a class="related-card" href="http://india.gov.in/" target="_blank" rel="noopener" title="India Portal">
+                                                    <img src="/storage/related-links/india-gov.png" alt="India Portal">
+                                            </a>
+                                    <a class="related-card" href="https://mygov.in/" target="_blank" rel="noopener" title="MyGov">
+                                                    <img src="/storage/related-links/mygov.png" alt="MyGov">
+                                            </a>
+                                    <a class="related-card" href="https://pmnrf.gov.in/" target="_blank" rel="noopener" title="PMNRF">
+                                                    <img src="/storage/related-links/pmnrf.png" alt="PMNRF">
+                                            </a>
+                                    <a class="related-card" href="http://www.digitalindia.gov.in/" target="_blank" rel="noopener" title="Digital India">
+                                                    <img src="/storage/related-links/digital-india.png" alt="Digital India">
+                                            </a>
+                                    <a class="related-card" href="http://www.makeinindia.com/home" target="_blank" rel="noopener" title="Make in India">
+                                                    <img src="/storage/related-links/make-in-india.png" alt="Make in India">
+                                            </a>
+                                    <a class="related-card" href="https://data.gov.in" target="_blank" rel="noopener" title="Data Gov">
+                                                    <img src="/storage/related-links/data-gov.png" alt="Data Gov">
+                                            </a>
+                            </div>
+        </div>
+        <button class="rl-nav-btn" id="rlNext" aria-label="Next">&#8594;</button>
+    </div>
+</section>
+
+</div>
+
+
+<footer>
+        <div class="footer-links-bar">
+                    <a href="https://nmc.org.in/page/related-links">Related Links</a>
+                    <a href="https://nmc.org.in/page/grievances">Grievances</a>
+                    <a href="https://nmc.org.in/page/faq">FAQ</a>
+                    <a href="https://nmc.org.in/page/contact-us">Contact Us</a>
+            </div>
+        <div class="footer-bottom">
+        <span class="footer-copyright">&#169; 2020&ndash;2026 <strong>National Medical Commission</strong>. All Rights Reserved.</span>
+        <a class="footer-twitter" href="https://twitter.com/NMC_bharat" target="_blank" rel="noopener">
+            <span class="ft-x-icon">&#x1D54F;</span> Follow @NMC_bharat
+        </a>
+        <div class="footer-legal">
+            <a href="https://nmc.org.in/page/disclaimer">Disclaimer</a>
+            <span class="footer-legal-sep">|</span>
+            <a href="https://nmc.org.in/page/terms-of-use">Terms of Use</a>
+        </div>
+    </div>
+</footer>
+
+<script src="/js/frontend.js"></script>
+<script async src="https://translation-plugin.bhashini.co.in/v3/website_translation_utility.js" defer
+    data-preferred-language="hi">
+    </script>
+</body>
+</html>

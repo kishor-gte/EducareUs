@@ -273,7 +273,19 @@ export class DocumentExtractionService {
     });
 
     const schema = getExtractionSchema(params.importType);
-    const base64Data = params.buffer.toString('base64');
+    let effectiveBuffer = params.buffer;
+    if (params.mimeType.includes('html')) {
+      const cleanedText = params.buffer
+        .toString('utf8')
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 60000);
+      effectiveBuffer = Buffer.from(cleanedText, 'utf8');
+    }
+    const base64Data = effectiveBuffer.toString('base64');
 
     try {
       const result = await this.geminiProvider.extractStructured<{
