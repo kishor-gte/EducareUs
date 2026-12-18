@@ -17,6 +17,7 @@ import { CompareToggleButton } from '@/components/compare/compare-toggle-button'
 import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
+import { paginateItems, PaginationBar } from '@/components/ui/pagination';
 import {
   PageTransitionShell,
   PremiumHeroBanner,
@@ -41,6 +42,7 @@ export function UniversitiesDirectory() {
   const [search, setSearch] = useState('');
   const [stateId, setStateId] = useState('');
   const [universityCategory, setUniversityCategory] = useState('');
+  const [page, setPage] = useState(1);
 
   const filtersQuery = useQuery({
     queryKey: ['public-filters'],
@@ -213,8 +215,9 @@ export function UniversitiesDirectory() {
             )}
           </Card>
         ) : (
+          <>
           <div className="edu-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {universitiesQuery.data?.map((u: PublicUniversityItem) => (
+            {paginateItems(universitiesQuery.data ?? [], page, 12).items.map((u: PublicUniversityItem) => (
               <Card
                 key={u.id}
                 interactive
@@ -289,6 +292,12 @@ export function UniversitiesDirectory() {
               </Card>
             ))}
           </div>
+          <PaginationBar
+            className="mt-6"
+            {...paginateItems(universitiesQuery.data ?? [], page, 12)}
+            onPageChange={setPage}
+          />
+          </>
         )}
       </div>
     </PageTransitionShell>

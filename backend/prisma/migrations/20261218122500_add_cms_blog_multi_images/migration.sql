@@ -1,0 +1,3 @@
+ALTER TABLE "cms_blog_posts"
+  ADD COLUMN IF NOT EXISTS "draft_images" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+  ADD COLUMN IF NOT EXISTS "published_images" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

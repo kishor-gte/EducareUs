@@ -18,6 +18,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { InformationDropdown } from '@/components/layout/information-dropdown';
 import { useAuthenticatedPhoto } from '@/hooks/use-authenticated-photo';
 import { useAuth } from '@/providers/auth-provider';
 
@@ -81,12 +82,6 @@ const ROUTE_META: Array<{
     group: 'Guidance',
     title: 'Guidance Packages',
     subtitle: 'View and activate student mentoring subscriptions',
-  },
-  {
-    match: '/student/shortlist',
-    group: 'My Education',
-    title: 'Saved Shortlist',
-    subtitle: 'Review your bookmarked colleges, universities, and courses',
   },
   {
     match: '/student/security',
@@ -373,6 +368,9 @@ export function StudentShell({
           </div>
 
           <div className="flex items-center gap-3 shrink-0" ref={menuRef}>
+            <div className="hidden md:block">
+              <InformationDropdown />
+            </div>
             <span
               className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
                 user?.mobileVerified

@@ -60,14 +60,6 @@ export function Footer() {
                   Exams
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/careers"
-                  className="hover:text-[var(--color-primary)]"
-                >
-                  Career Pathways
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -121,12 +113,12 @@ export function Footer() {
 
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text)] mb-3">
-              Company
+              Information
             </p>
             <ul className="space-y-2 text-xs text-[var(--color-text-secondary)]">
               <li>
                 <Link
-                  href="/about"
+                  href="/about-us"
                   className="hover:text-[var(--color-primary)]"
                 >
                   About Us
@@ -134,10 +126,34 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/contact"
+                  href="/blogs"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  Blogs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/faqs"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact-us"
                   className="hover:text-[var(--color-primary)]"
                 >
                   Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/terms-and-conditions"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  Terms &amp; Conditions
                 </Link>
               </li>
               <li>
@@ -150,15 +166,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/terms"
+                  href="/refund-cancellation-policy"
                   className="hover:text-[var(--color-primary)]"
                 >
-                  Terms and Conditions
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="hover:text-[var(--color-primary)]">
-                  FAQs
+                  Refund &amp; Cancellation Policy
                 </Link>
               </li>
             </ul>
@@ -174,8 +185,17 @@ export function Footer() {
             >
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-[var(--color-primary)]">
+            <Link
+              href="/terms-and-conditions"
+              className="hover:text-[var(--color-primary)]"
+            >
               Terms
+            </Link>
+            <Link
+              href="/refund-cancellation-policy"
+              className="hover:text-[var(--color-primary)]"
+            >
+              Refunds
             </Link>
             <Link
               href="/admin/login"

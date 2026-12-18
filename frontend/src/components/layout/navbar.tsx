@@ -15,6 +15,10 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  INFORMATION_LINKS,
+  InformationDropdown,
+} from '@/components/layout/information-dropdown';
 import { useAuth } from '@/providers/auth-provider';
 
 const NAV_LINKS = [
@@ -65,6 +69,7 @@ export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
 
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -213,6 +218,8 @@ export function Navbar() {
               </div>
             )}
           </div>
+
+          <InformationDropdown />
         </nav>
 
         {/* Right: Search & Auth */}
@@ -373,6 +380,39 @@ export function Navbar() {
             >
               Pathways
             </Link>
+          </div>
+
+          <div className="border-t border-[var(--color-border)] pt-2">
+            <button
+              type="button"
+              onClick={() => setMobileInfoOpen((o) => !o)}
+              aria-expanded={mobileInfoOpen}
+              className="w-full flex items-center justify-between px-2.5 py-2 text-sm font-semibold text-[var(--color-text)] rounded-md hover:bg-[var(--color-surface-secondary)] cursor-pointer"
+            >
+              <span>Information</span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${
+                  mobileInfoOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            {mobileInfoOpen && (
+              <div className="mt-1 grid grid-cols-1 gap-0.5 pl-3">
+                {INFORMATION_LINKS.map((infoItem) => (
+                  <Link
+                    key={infoItem.href}
+                    href={infoItem.href}
+                    onClick={() => {
+                      setMobileInfoOpen(false);
+                      setMobileOpen(false);
+                    }}
+                    className="px-2.5 py-1.5 text-sm text-[var(--color-text-secondary)] rounded-md hover:bg-[var(--color-surface-secondary)] hover:text-[var(--color-primary)]"
+                  >
+                    {infoItem.label}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="pt-3 border-t border-[var(--color-border)] flex flex-col gap-2">

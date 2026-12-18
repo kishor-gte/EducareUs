@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { paginateItems, PaginationBar } from '@/components/ui/pagination';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
 import { CompareToggleButton } from '@/components/compare/compare-toggle-button';
@@ -48,6 +49,7 @@ export function CoursesDirectory() {
     () => searchParams.get('studyModeId') ?? '',
   );
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -483,8 +485,9 @@ export function CoursesDirectory() {
             {!programmesQuery.isLoading &&
               !programmesQuery.isError &&
               programmes.length > 0 && (
+                <>
                 <div className="edu-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {programmes.map((p) => {
+                  {paginateItems(programmes, page, 12).items.map((p) => {
                     const slugOrCode = p.slug || p.code || p.id;
                     const offeringCount = p._count?.offerings ?? 0;
                     return (
@@ -571,6 +574,12 @@ export function CoursesDirectory() {
                     );
                   })}
                 </div>
+                <PaginationBar
+                  className="mt-6"
+                  {...paginateItems(programmes, page, 12)}
+                  onPageChange={setPage}
+                />
+                </>
               )}
           </div>
         </div>

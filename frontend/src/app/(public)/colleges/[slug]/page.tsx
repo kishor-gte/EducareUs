@@ -251,24 +251,44 @@ export default function InstitutionDetailsPage({
       authority?: NamedEntity | null;
       approvalStatus?: string | null;
     }>) ?? [];
+  const recognitions =
+    (inst.recognitions as Array<{
+      id: string;
+      recognitionType?: string | null;
+      authority?: NamedEntity | null;
+    }>) ?? [];
+  const boardAffiliations =
+    (inst.boardAffiliations as Array<{
+      id: string;
+      affiliationCode?: string | null;
+      board?: NamedEntity | null;
+    }>) ?? [];
   const accreditations =
     (inst.accreditations as Array<{
       id: string;
+      accreditingBody?: string | null;
       accreditationBody?: string | null;
+      gradeOrStatus?: string | null;
       grade?: string | null;
     }>) ?? [];
   const rankings =
     (inst.rankings as Array<{
       id: string;
+      rankingAgency?: string | null;
       rankingOrganisation?: string | null;
+      rankPosition?: number | null;
       rankValue?: number | null;
+      rankBand?: string | null;
+      academicYear?: number | null;
       year?: number | null;
     }>) ?? [];
   const facilities =
     (inst.facilities as Array<{
       id: string;
+      facilityCode?: string | null;
       facilityName?: string | null;
       facilityType?: string | null;
+      details?: string | null;
       description?: string | null;
     }>) ?? [];
   const seatMatrices = offerings.flatMap((o) =>
@@ -291,11 +311,17 @@ export default function InstitutionDetailsPage({
     })),
   );
   const placementStats =
-    (inst.placementStatistics as Array<{
+    ((inst.placementStats ?? inst.placementStatistics) as Array<{
       id: string;
+      eligibleStudents?: number | null;
+      placedStudents?: number | null;
+      medianCtc?: number | string | null;
+      highestCtc?: number | string | null;
+      averageCtc?: number | string | null;
       placementPercentage?: number | null;
       medianSalary?: number | string | null;
       programme?: NamedEntity | null;
+      offering?: { programme?: NamedEntity | null } | null;
       academicSession?: NamedEntity | null;
     }>) ?? [];
 
@@ -845,6 +871,8 @@ export default function InstitutionDetailsPage({
               Accreditation, Approvals &amp; Rankings
             </h2>
             {approvals.length === 0 &&
+            recognitions.length === 0 &&
+            boardAffiliations.length === 0 &&
             accreditations.length === 0 &&
             rankings.length === 0 ? (
               <p className="mt-3 text-sm text-slate-500">
@@ -857,19 +885,40 @@ export default function InstitutionDetailsPage({
                     Approved by {a.authority?.code || a.authority?.name}
                   </Badge>
                 ))}
-                {accreditations.map((acc) => (
-                  <Badge key={acc.id} variant="info">
-                    {acc.accreditationBody ?? 'Accredited'}
-                    {acc.grade ? ` (${acc.grade})` : ''}
+                {recognitions.map((rec) => (
+                  <Badge key={rec.id} variant="success">
+                    {rec.recognitionType || 'Recognised'} by{' '}
+                    {rec.authority?.code || rec.authority?.name}
                   </Badge>
                 ))}
-                {rankings.map((r) => (
-                  <Badge key={r.id} variant="info">
-                    {r.rankingOrganisation ?? 'Ranked'}
-                    {r.rankValue ? ` #${r.rankValue}` : ''}
-                    {r.year ? ` (${r.year})` : ''}
+                {boardAffiliations.map((ba) => (
+                  <Badge key={ba.id} variant="info">
+                    Affiliated to {ba.board?.shortName || ba.board?.name || 'Board'}
+                    {ba.affiliationCode ? ` (${ba.affiliationCode})` : ''}
                   </Badge>
                 ))}
+                {accreditations.map((acc) => {
+                  const body = acc.accreditingBody ?? acc.accreditationBody ?? 'Accredited';
+                  const grade = acc.gradeOrStatus ?? acc.grade;
+                  return (
+                    <Badge key={acc.id} variant="info">
+                      {body}
+                      {grade ? ` (${grade})` : ''}
+                    </Badge>
+                  );
+                })}
+                {rankings.map((r) => {
+                  const agency = r.rankingAgency ?? r.rankingOrganisation ?? 'Ranked';
+                  const pos = r.rankPosition ?? r.rankValue;
+                  const yr = r.academicYear ?? r.year;
+                  return (
+                    <Badge key={r.id} variant="info">
+                      {agency}
+                      {pos ? ` #${pos}` : r.rankBand ? ` (${r.rankBand})` : ''}
+                      {yr ? ` (${yr})` : ''}
+                    </Badge>
+                  );
+                })}
               </div>
             )}
           </Card></section>
@@ -887,21 +936,24 @@ export default function InstitutionDetailsPage({
               </p>
             ) : (
               <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {facilities.map((fac) => (
-                  <div
-                    key={fac.id}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-sm"
-                  >
-                    <p className="font-medium text-slate-900">
-                      {fac.facilityName || fac.facilityType || 'Facility'}
-                    </p>
-                    {fac.description && (
-                      <p className="mt-0.5 text-xs text-slate-600">
-                        {fac.description}
+                {facilities.map((fac) => {
+                  const detailText = fac.details ?? fac.description;
+                  return (
+                    <div
+                      key={fac.id}
+                      className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-sm"
+                    >
+                      <p className="font-medium text-slate-900">
+                        {fac.facilityName || fac.facilityType || fac.facilityCode || 'Facility'}
                       </p>
-                    )}
-                  </div>
-                ))}
+                      {detailText && (
+                        <p className="mt-0.5 text-xs text-slate-600">
+                          {detailText}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </Card></section>
@@ -919,28 +971,45 @@ export default function InstitutionDetailsPage({
               </p>
             ) : (
               <div className="mt-4 space-y-2.5">
-                {placementStats.map((ps) => (
-                  <div
-                    key={ps.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm"
-                  >
-                    <span className="font-medium text-slate-900">
-                      {ps.programme?.name ?? 'Overall'}{' '}
-                      {ps.academicSession?.name
-                        ? `(${ps.academicSession.name})`
-                        : ''}
-                    </span>
-                    <div className="flex items-center gap-4 text-xs text-slate-600">
-                      {ps.placementPercentage !== null &&
-                        ps.placementPercentage !== undefined && (
-                          <span>Placed: {ps.placementPercentage}%</span>
+                {placementStats.map((ps) => {
+                  const computedPct =
+                    ps.placementPercentage ??
+                    (ps.eligibleStudents &&
+                    ps.eligibleStudents > 0 &&
+                    ps.placedStudents !== null &&
+                    ps.placedStudents !== undefined
+                      ? Math.round((ps.placedStudents / ps.eligibleStudents) * 100)
+                      : null);
+                  const median = ps.medianCtc ?? ps.medianSalary;
+                  return (
+                    <div
+                      key={ps.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm"
+                    >
+                      <span className="font-medium text-slate-900">
+                        {ps.offering?.programme?.name ??
+                          ps.programme?.name ??
+                          'Overall'}{' '}
+                        {ps.academicSession?.name
+                          ? `(${ps.academicSession.name})`
+                          : ''}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                        {computedPct !== null && computedPct !== undefined && (
+                          <span>Placed: {computedPct}%</span>
                         )}
-                      {ps.medianSalary && (
-                        <span>Median: {formatINR(ps.medianSalary)}</span>
-                      )}
+                        {ps.placedStudents !== null &&
+                          ps.placedStudents !== undefined && (
+                            <span>Students Placed: {ps.placedStudents}</span>
+                          )}
+                        {median && <span>Median CTC: {formatINR(median)}</span>}
+                        {ps.highestCtc && (
+                          <span>Highest CTC: {formatINR(ps.highestCtc)}</span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </Card></section>

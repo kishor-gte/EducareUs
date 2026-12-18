@@ -6,13 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   ArrowUpRight,
-  Bookmark,
   BookOpen,
   Building2,
   CheckCircle2,
   Circle,
   ClipboardList,
-  Compass,
   FileCheck2,
   GitCompare,
   GraduationCap,
@@ -29,7 +27,6 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { ErrorState, Skeleton } from '@/components/ui/states';
-import { useShortlistSummary } from '@/hooks/use-shortlist';
 import { useAuth } from '@/providers/auth-provider';
 import { MODE_LABEL } from '@/providers/comparison-provider';
 import { comparisonService } from '@/services/comparison.service';
@@ -139,8 +136,6 @@ export default function StudentDashboardPage() {
     queryKey: ['dashboard-cutoffs-preview'],
     queryFn: () => discoveryService.listCutoffs({ limit: 1 }),
   });
-
-  const shortlistSummaryQuery = useShortlistSummary();
 
   const savedComparisonsCountQuery = useQuery({
     queryKey: ['student-comparisons-count'],
@@ -692,23 +687,6 @@ export default function StudentDashboardPage() {
                   </p>
                 </div>
               </Link>
-
-              <Link
-                href="/careers"
-                className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600 group-hover:bg-violet-600 group-hover:text-white transition-colors">
-                  <Compass className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-900">
-                    Career Pathways
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    AI guidance, roadmaps &amp; roles
-                  </p>
-                </div>
-              </Link>
             </div>
           </div>
 
@@ -758,84 +736,6 @@ export default function StudentDashboardPage() {
                 )}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 3b. My Shortlist Overview */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-              <Bookmark className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-slate-900">
-                My Shortlist
-              </h3>
-              <p className="text-xs text-slate-500">
-                Your saved institutions, courses, exams, admissions, and cutoffs.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/student/shortlist"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline shrink-0"
-          >
-            View All Saved Items
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {[
-            {
-              label: 'Total Saved',
-              value: shortlistSummaryQuery.data?.total ?? 0,
-              href: '/student/shortlist',
-            },
-            {
-              label: 'Colleges',
-              value: shortlistSummaryQuery.data?.byType.INSTITUTION ?? 0,
-              href: '/student/shortlist?entityType=INSTITUTION',
-            },
-            {
-              label: 'Universities',
-              value: shortlistSummaryQuery.data?.byType.UNIVERSITY ?? 0,
-              href: '/student/shortlist?entityType=UNIVERSITY',
-            },
-            {
-              label: 'Courses & Offerings',
-              value:
-                (shortlistSummaryQuery.data?.byType.PROGRAMME ?? 0) +
-                (shortlistSummaryQuery.data?.byType.PROGRAMME_OFFERING ?? 0),
-              href: '/student/shortlist?entityType=PROGRAMME',
-            },
-            {
-              label: 'Examinations',
-              value: shortlistSummaryQuery.data?.byType.EXAMINATION ?? 0,
-              href: '/student/shortlist?entityType=EXAMINATION',
-            },
-            {
-              label: 'Admissions & Cutoffs',
-              value:
-                (shortlistSummaryQuery.data?.byType.ADMISSION_CYCLE ?? 0) +
-                (shortlistSummaryQuery.data?.byType.HISTORICAL_CUTOFF ?? 0),
-              href: '/student/shortlist?entityType=ADMISSION_CYCLE',
-            },
-          ].map((stat) => (
-            <Link
-              key={stat.label}
-              href={stat.href}
-              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
-            >
-              <p className="text-lg font-bold text-slate-900 tabular-nums">
-                {stat.value}
-              </p>
-              <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-                {stat.label}
-              </p>
-            </Link>
-          ))}
         </div>
       </section>
 
@@ -979,14 +879,6 @@ export default function StudentDashboardPage() {
               label: 'Closing ranks & trends',
               icon: TrendingUp,
               accent: 'bg-rose-50 text-rose-600 border-rose-100',
-            },
-            {
-              title: 'Career Pathways',
-              href: '/careers',
-              count: 21,
-              label: 'AI guidance & Indian streams',
-              icon: Compass,
-              accent: 'bg-teal-50 text-teal-600 border-teal-100',
             },
           ].map((item) => {
             const Icon = item.icon;

@@ -337,10 +337,10 @@ export function HeroBranchingSection() {
               Explore Education
             </Link>
             <Link
-              href="/careers"
+              href="/pathways"
               className="inline-flex items-center gap-1.5 h-10 px-4 text-sm font-medium text-slate-600 hover:text-indigo-700 hover:underline"
             >
-              Find Your Career Path
+              Find Your Education Path
             </Link>
           </div>
         </div>

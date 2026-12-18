@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ConfirmDialog, Modal } from '@/components/ui/modal';
+import { paginateItems, PaginationBar } from '@/components/ui/pagination';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import { ApiClientError } from '@/lib/api-client';
 import {
@@ -42,6 +43,7 @@ export default function AdminSubscriptionsPage() {
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState('0');
   const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(1);
 
   const packagesQuery = useQuery({
     queryKey: ['admin-subscriptions'],
@@ -224,8 +226,9 @@ export default function AdminSubscriptionsPage() {
           />
         </Card>
       ) : (
+        <>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {packages.map((pkg) => (
+          {paginateItems(packages, page, 9).items.map((pkg) => (
             <Card
               key={pkg.id}
               className={`p-5 flex flex-col justify-between gap-4 ${
@@ -306,6 +309,11 @@ export default function AdminSubscriptionsPage() {
             </Card>
           ))}
         </div>
+        <PaginationBar
+          {...paginateItems(packages, page, 9)}
+          onPageChange={setPage}
+        />
+        </>
       )}
 
       {/* Add / Edit Package Modal */}

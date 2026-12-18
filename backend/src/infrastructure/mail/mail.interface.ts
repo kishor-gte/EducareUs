@@ -3,7 +3,9 @@ export type EmailTemplateKind =
   | 'PASSWORD_RESET'
   | 'SECURITY_ALERT'
   | 'REGISTRATION_OTP'
-  | 'REGISTRATION_WELCOME';
+  | 'REGISTRATION_WELCOME'
+  | 'CONTACT_ENQUIRY_USER'
+  | 'CONTACT_ENQUIRY_ADMIN';
 
 export interface EmailDispatchPayload {
   to: string;

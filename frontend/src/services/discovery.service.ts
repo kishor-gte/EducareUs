@@ -478,4 +478,78 @@ export const discoveryService = {
       `/public/cutoffs/trends${qs ? `?${qs}` : ''}`,
     );
   },
+
+  listStreams() {
+    return apiData<
+      Array<{
+        id: string;
+        code: string;
+        name: string;
+        slug: string;
+        description?: string | null;
+        _count?: { programmes: number; disciplines: number };
+      }>
+    >('/public/streams');
+  },
+
+  getStreamBySlug(slug: string) {
+    return apiData<{
+      id: string;
+      code: string;
+      name: string;
+      slug: string;
+      description?: string | null;
+      programmes: Array<{
+        id: string;
+        code: string;
+        slug: string;
+        name: string;
+        shortName?: string | null;
+        educationLevel?: { id: string; name: string } | null;
+        qualification?: { id: string; name: string } | null;
+        discipline?: { id: string; name: string } | null;
+      }>;
+      disciplines: Array<{
+        discipline: { id: string; code: string; name: string; slug: string };
+      }>;
+    }>(`/public/streams/${encodeURIComponent(slug)}`);
+  },
+
+  listUpdates() {
+    return apiData<{
+      examSchedules: Array<{
+        id: string;
+        eventType: string;
+        eventName: string;
+        startDate?: string | null;
+        endDate?: string | null;
+        isTentative: boolean;
+        notes?: string | null;
+        updatedAt: string;
+        examSession: {
+          sessionLabel: string;
+          examination: {
+            id: string;
+            name: string;
+            shortName?: string | null;
+            slug: string;
+            officialUrl?: string | null;
+          };
+        };
+      }>;
+      admissionCycles: Array<{
+        id: string;
+        cycleCode: string;
+        cycleName: string;
+        updatedAt: string;
+        academicSession?: { name: string } | null;
+        authority?: {
+          name: string;
+          shortName?: string | null;
+          websiteUrl?: string | null;
+        } | null;
+        state?: { name: string } | null;
+      }>;
+    }>('/public/updates');
+  },
 };
