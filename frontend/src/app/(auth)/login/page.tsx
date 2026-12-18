@@ -235,7 +235,7 @@ function StudentLoginContent() {
         </form>
       )}
 
-      <div className="mt-5 pt-4 border-t border-[var(--color-border)] flex items-center justify-between text-xs text-[var(--color-text-secondary)]">
+      <div className="mt-5 pt-4 border-t border-[var(--color-border)] flex items-center justify-center text-xs text-[var(--color-text-secondary)]">
         <span>
           New to EducareUs?{' '}
           <Link
@@ -245,12 +245,6 @@ function StudentLoginContent() {
             Create account
           </Link>
         </span>
-        <Link
-          href="/admin/login"
-          className="text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-        >
-          Admin Portal
-        </Link>
       </div>
     </Card>
   );
