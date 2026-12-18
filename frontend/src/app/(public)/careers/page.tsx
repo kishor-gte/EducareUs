@@ -179,9 +179,9 @@ export default function CareersPage() {
     ];
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 lg:px-8 py-6 space-y-6">
-      {/* Compact Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-teal-700 p-5 sm:p-7 text-white shadow-sm">
+    <div className="edu-enhanced edu-page-enter mx-auto max-w-[1440px] px-4 lg:px-8 py-6 space-y-6">
+      {/* Premium Careers Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-teal-700 p-6 sm:p-8 text-white shadow-xl">
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2.5 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 border border-white/20">
@@ -258,10 +258,10 @@ export default function CareersPage() {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors ${
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all cursor-pointer ${
                 active
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                  : 'bg-white text-slate-700 border-[var(--color-border)] hover:border-indigo-300'
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-white text-slate-700 border-[var(--color-border)] hover:border-indigo-300 hover:bg-indigo-50/40'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />

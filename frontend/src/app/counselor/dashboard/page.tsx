@@ -45,14 +45,14 @@ export default function CounselorDashboardPage() {
   return (
     <div className="space-y-5 max-w-7xl">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[var(--color-text)]">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
             Assigned Students (Read-Only)
           </h1>
-          <p className="text-sm text-[var(--color-text-secondary)]">
+          <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
             Signed in as{' '}
-            <span className="font-medium text-[var(--color-text)]">
+            <span className="font-semibold text-[var(--color-text)]">
               {user?.profile?.fullName || user?.email || 'Counselor'}
             </span>
             . Only students matched to you are shown here. Editing or deleting
@@ -79,7 +79,7 @@ export default function CounselorDashboardPage() {
                   setPage(1);
                 }}
                 placeholder="Name, email, or phone number..."
-                className="w-full h-9 pl-9 pr-3 text-sm bg-white border border-[var(--color-border-strong)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+                className="edu-input w-full h-10 pl-9 pr-3 text-sm bg-white border border-[var(--color-border-strong)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
               />
             </div>
           </div>

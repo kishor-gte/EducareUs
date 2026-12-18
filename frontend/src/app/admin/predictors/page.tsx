@@ -282,13 +282,13 @@ export default function AdminPredictorsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[var(--color-text)] flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-text)] flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-[var(--color-primary)]" />
             Prediction Field Builder & Monitoring
           </h1>
-          <p className="text-xs text-[var(--color-text-secondary)]">
+          <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mt-0.5">
             Add, edit, toggle, or delete dynamic input fields shown live on{' '}
             <code>/predictors</code>.
           </p>

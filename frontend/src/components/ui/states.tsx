@@ -5,7 +5,7 @@ import { Button } from './button';
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-md bg-[var(--color-surface-secondary)] ${className}`}
+      className={`edu-skeleton animate-pulse rounded-md bg-[var(--color-surface-secondary)] ${className}`}
     />
   );
 }
@@ -20,8 +20,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="bg-white border border-[var(--color-border)] rounded-lg p-6 text-center">
-      <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]">
+    <div className="edu-card bg-white border border-slate-200/90 rounded-2xl p-7 text-center">
+      <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[var(--color-primary)] border border-indigo-100">
         <Inbox className="h-5 w-5" />
       </div>
       <h3 className="text-[15px] font-semibold text-[var(--color-text)]">
@@ -83,8 +83,8 @@ export function UnavailableFeatureBanner({
   moduleLabel?: string;
 }) {
   return (
-    <div className="bg-white border border-[var(--color-border)] rounded-lg p-5 flex items-start gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+    <div className="edu-card bg-gradient-to-br from-white via-white to-indigo-50/40 border border-slate-200/90 rounded-2xl p-5 flex items-start gap-3.5">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 border border-indigo-100 text-[var(--color-primary)]">
         <Clock className="h-4 w-4" />
       </div>
       <div className="flex-1 min-w-0">

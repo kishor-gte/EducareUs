@@ -559,16 +559,16 @@ export function CompareWorkspace() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="edu-enhanced edu-page-enter mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/60 p-5 sm:p-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 mb-2">
             <GitCompare className="h-3.5 w-3.5" />
             Comparison Intelligence
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
-            Side-by-Side Comparison Workspace
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Side-by-Side <span className="text-[var(--color-primary)]">Comparison</span> Workspace
           </h1>
           <p className="mt-1 text-sm text-slate-600 max-w-3xl">
             {MODE_DESCRIPTIONS[effectiveMode]}

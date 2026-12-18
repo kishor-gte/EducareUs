@@ -1,0 +1,384 @@
+/*
+ * EducareUs Platform Design System (Strictly Scoped to `.edu-enhanced`)
+ * Protected Homepage (`/`) does NOT receive `.edu-enhanced` and remains untouched.
+ */
+
+/* Timing & Elevation Design Tokens inside .edu-enhanced */
+.edu-enhanced {
+  --edu-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --edu-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --edu-ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --edu-dur-micro: 150ms;
+  --edu-dur-hover: 240ms;
+  --edu-dur-overlay: 240ms;
+  --edu-dur-page: 360ms;
+  --edu-dur-reveal: 480ms;
+
+  /* 5-Level Elevation Shadow System */
+  --edu-shadow-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(79, 70, 229, 0.03);
+  --edu-shadow-2: 0 2px 6px -1px rgba(15, 23, 42, 0.05), 0 4px 12px -2px rgba(79, 70, 229, 0.05);
+  --edu-shadow-3: 0 10px 24px -6px rgba(15, 23, 42, 0.08), 0 6px 14px -4px rgba(79, 70, 229, 0.09);
+  --edu-shadow-4: 0 14px 32px -8px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(79, 70, 229, 0.08);
+  --edu-shadow-5: 0 24px 56px -12px rgba(15, 23, 42, 0.22), 0 10px 24px -6px rgba(79, 70, 229, 0.12);
+
+  --edu-surface-tint: linear-gradient(135deg, #f4f5ff 0%, #ffffff 55%, #eef2ff 100%);
+  --edu-surface-dark: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+}
+
+/* Keyframes (only invoked by .edu-enhanced descendants) */
+@keyframes edu-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes edu-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes edu-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes edu-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes edu-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes edu-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Page & Section Entrances (300-500ms smooth curves) */
+.edu-enhanced.edu-page-enter,
+.edu-enhanced .edu-page-enter {
+  animation: edu-fade-up var(--edu-dur-page) var(--edu-ease-out) both;
+}
+
+.edu-enhanced.edu-reveal,
+.edu-enhanced .edu-reveal {
+  animation: edu-fade-up var(--edu-dur-reveal) var(--edu-ease-out) both;
+}
+
+.edu-enhanced.edu-stagger > *,
+.edu-enhanced .edu-stagger > * {
+  animation: edu-fade-up var(--edu-dur-reveal) var(--edu-ease-out) both;
+}
+
+.edu-enhanced .edu-stagger > *:nth-child(1) { animation-delay: 25ms; }
+.edu-enhanced .edu-stagger > *:nth-child(2) { animation-delay: 65ms; }
+.edu-enhanced .edu-stagger > *:nth-child(3) { animation-delay: 105ms; }
+.edu-enhanced .edu-stagger > *:nth-child(4) { animation-delay: 145ms; }
+.edu-enhanced .edu-stagger > *:nth-child(5) { animation-delay: 185ms; }
+.edu-enhanced .edu-stagger > *:nth-child(6) { animation-delay: 225ms; }
+.edu-enhanced .edu-stagger > *:nth-child(7) { animation-delay: 265ms; }
+.edu-enhanced .edu-stagger > *:nth-child(8) { animation-delay: 305ms; }
+.edu-enhanced .edu-stagger > *:nth-child(n+9) { animation-delay: 330ms; }
+
+/* Card & Surface System (Levels 1-3) */
+.edu-enhanced .edu-card {
+  border-radius: 1rem;
+  border-color: rgba(226, 232, 240, 0.92);
+  box-shadow: var(--edu-shadow-2);
+  transition:
+    transform var(--edu-dur-hover) var(--edu-ease-out),
+    box-shadow var(--edu-dur-hover) var(--edu-ease-out),
+    border-color var(--edu-dur-hover) var(--edu-ease-std),
+    background-color var(--edu-dur-hover) var(--edu-ease-std);
+}
+
+.edu-enhanced .edu-card-flat {
+  box-shadow: var(--edu-shadow-1);
+}
+
+.edu-enhanced .edu-card-interactive {
+  position: relative;
+  border-radius: 1rem;
+  border-color: rgba(226, 232, 240, 0.92);
+  box-shadow: var(--edu-shadow-2);
+  transition:
+    transform var(--edu-dur-hover) var(--edu-ease-out),
+    box-shadow var(--edu-dur-hover) var(--edu-ease-out),
+    border-color var(--edu-dur-hover) var(--edu-ease-std);
+}
+
+@media (hover: hover) {
+  .edu-enhanced .edu-card-interactive:hover,
+  .edu-enhanced article.rounded-2xl:hover,
+  .edu-enhanced a.edu-card-hover:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--edu-shadow-3);
+    border-color: rgba(79, 70, 229, 0.32);
+  }
+}
+
+.edu-enhanced .edu-card-interactive:active {
+  transform: translate3d(0, 0, 0) scale(0.992);
+}
+
+/* Homepage-Aligned Gradient Banners */
+.edu-enhanced .edu-hero-band {
+  background: var(--edu-surface-tint);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  position: relative;
+}
+
+.edu-enhanced .edu-dark-banner {
+  background: var(--edu-surface-dark);
+  box-shadow: var(--edu-shadow-4);
+}
+
+/* Elevated Glass & Filter Strips */
+.edu-enhanced .edu-glass {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Buttons (120-200ms micro-interactions + level 2 hover) */
+.edu-enhanced .edu-btn {
+  border-radius: 0.625rem;
+  transition:
+    transform var(--edu-dur-micro) var(--edu-ease-out),
+    box-shadow var(--edu-dur-hover) var(--edu-ease-out),
+    background-color var(--edu-dur-micro) var(--edu-ease-std),
+    border-color var(--edu-dur-micro) var(--edu-ease-std),
+    color var(--edu-dur-micro) var(--edu-ease-std);
+}
+
+@media (hover: hover) {
+  .edu-enhanced .edu-btn:not(:disabled):hover {
+    box-shadow: var(--edu-shadow-2);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+.edu-enhanced .edu-btn:not(:disabled):active {
+  transform: translate3d(0, 0, 0) scale(0.98);
+  box-shadow: var(--edu-shadow-1);
+}
+
+/* Inputs, Selects & Focus Halo */
+.edu-enhanced .edu-input,
+.edu-enhanced .edu-select {
+  border-radius: 0.625rem;
+  border-color: rgba(203, 213, 225, 0.95);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+  transition:
+    border-color var(--edu-dur-micro) var(--edu-ease-std),
+    box-shadow var(--edu-dur-micro) var(--edu-ease-std),
+    background-color var(--edu-dur-micro) var(--edu-ease-std);
+}
+
+@media (hover: hover) {
+  .edu-enhanced .edu-input:not(:disabled):hover,
+  .edu-enhanced .edu-select:not(:disabled):hover {
+    border-color: rgba(99, 102, 241, 0.55);
+  }
+}
+
+.edu-enhanced .edu-input:focus,
+.edu-enhanced .edu-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14), var(--edu-shadow-1);
+}
+
+/* Modals & Dropdowns (Levels 4-5, 200-350ms) */
+.edu-enhanced .edu-modal-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: edu-fade-in 200ms var(--edu-ease-out) both;
+}
+
+.edu-enhanced .edu-modal-panel {
+  border-radius: 1.125rem;
+  box-shadow: var(--edu-shadow-5);
+  animation: edu-modal-in 240ms var(--edu-ease-out) both;
+}
+
+.edu-enhanced .edu-dropdown {
+  border-radius: 0.875rem;
+  box-shadow: var(--edu-shadow-4);
+  animation: edu-dropdown-in 210ms var(--edu-ease-out) both;
+}
+
+.edu-enhanced .edu-drawer {
+  box-shadow: var(--edu-shadow-5);
+  animation: edu-drawer-in 240ms var(--edu-ease-out) both;
+}
+
+/* Navbar & Link Enhancements (Strictly scoped off `/`) */
+.edu-enhanced header.sticky {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgba(226, 232, 240, 0.85), 0 4px 16px -6px rgba(15, 23, 42, 0.05);
+}
+
+.edu-enhanced .edu-nav-underline {
+  position: relative;
+}
+
+.edu-enhanced .edu-nav-underline::after {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.25rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--edu-dur-hover) var(--edu-ease-out);
+}
+
+.edu-enhanced .edu-nav-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* Polished Skeleton Shimmer */
+.edu-enhanced .edu-skeleton {
+  background: linear-gradient(
+    90deg,
+    #f1f5f9 0%,
+    #e2e8f0 38%,
+    #f8fafc 54%,
+    #f1f5f9 100%
+  );
+  background-size: 200% 100%;
+  animation: edu-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Enterprise Table & Row Polish */
+.edu-enhanced table tbody tr {
+  transition: background-color var(--edu-dur-micro) var(--edu-ease-std);
+}
+
+@media (hover: hover) {
+  .edu-enhanced table tbody tr:hover {
+    background-color: rgba(238, 242, 255, 0.42);
+  }
+}
+
+.edu-enhanced table thead th {
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* Tab & Filter Pill Polish */
+.edu-enhanced [role='tab'] {
+  transition:
+    background-color var(--edu-dur-micro) var(--edu-ease-std),
+    color var(--edu-dur-micro) var(--edu-ease-std),
+    box-shadow var(--edu-dur-hover) var(--edu-ease-out),
+    transform var(--edu-dur-micro) var(--edu-ease-out);
+}
+
+.edu-enhanced [role='tab']:active {
+  transform: scale(0.97);
+}
+
+/* Controlled Image Zoom inside Media Containers */
+.edu-enhanced .edu-img-zoom {
+  overflow: hidden;
+  border-radius: 0.875rem;
+}
+
+.edu-enhanced .edu-img-zoom img {
+  transition: transform 500ms var(--edu-ease-out);
+}
+
+@media (hover: hover) {
+  .edu-enhanced .edu-img-zoom:hover img {
+    transform: scale(1.045);
+  }
+}
+
+/* Tabular Numerals for Ranks, Fees, Scores & Metrics */
+.edu-enhanced .edu-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Custom Scrollbar for Portal Sidebars & Horizontal Containers */
+.edu-enhanced ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.edu-enhanced ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.edu-enhanced ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+
+.edu-enhanced ::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.65);
+}
+
+/* Accessibility: Strict Reduced Motion Reset */
+@media (prefers-reduced-motion: reduce) {
+  .edu-enhanced.edu-page-enter,
+  .edu-enhanced .edu-page-enter,
+  .edu-enhanced.edu-reveal,
+  .edu-enhanced .edu-reveal,
+  .edu-enhanced.edu-stagger > *,
+  .edu-enhanced .edu-stagger > *,
+  .edu-enhanced .edu-modal-backdrop,
+  .edu-enhanced .edu-modal-panel,
+  .edu-enhanced .edu-dropdown,
+  .edu-enhanced .edu-drawer,
+  .edu-enhanced .edu-skeleton {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .edu-enhanced .edu-card-interactive:hover,
+  .edu-enhanced article.rounded-2xl:hover,
+  .edu-enhanced .edu-btn:hover {
+    transform: none !important;
+  }
+}

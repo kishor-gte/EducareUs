@@ -101,9 +101,9 @@ export default function AdminAcademicsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">Academic Taxonomy</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">Academic Taxonomy</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
             Manage programmes, education levels, streams, and disciplines across all Indian pathways.
           </p>

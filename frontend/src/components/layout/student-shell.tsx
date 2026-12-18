@@ -53,6 +53,42 @@ const ROUTE_META: Array<{
     subtitle: 'Complete your 7-step academic and personal profile',
   },
   {
+    match: '/student/education',
+    group: 'My Education',
+    title: 'Academic History',
+    subtitle: 'Manage Class 10, Class 12, and graduation records',
+  },
+  {
+    match: '/student/examinations',
+    group: 'My Education',
+    title: 'Examinations & Ranks',
+    subtitle: 'Keep entrance exam scores and percentile history updated',
+  },
+  {
+    match: '/student/preferences',
+    group: 'My Education',
+    title: 'Admission Preferences',
+    subtitle: 'Set target streams, budgets, and preferred states',
+  },
+  {
+    match: '/student/messages',
+    group: 'Guidance',
+    title: 'Counselor Messages',
+    subtitle: 'Connect with verified admission counselors and call sessions',
+  },
+  {
+    match: '/student/packages',
+    group: 'Guidance',
+    title: 'Guidance Packages',
+    subtitle: 'View and activate student mentoring subscriptions',
+  },
+  {
+    match: '/student/shortlist',
+    group: 'My Education',
+    title: 'Saved Shortlist',
+    subtitle: 'Review your bookmarked colleges, universities, and courses',
+  },
+  {
     match: '/student/security',
     group: 'Account',
     title: 'Security & Privacy',
@@ -179,7 +215,7 @@ export function StudentShell({
   );
 
   return (
-    <div className="h-screen overflow-hidden flex bg-[#F8FAFC]">
+    <div className="edu-enhanced h-screen overflow-hidden flex bg-[#F8FAFC]">
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:flex h-full overflow-hidden flex-col bg-white border-r border-slate-200/90 shrink-0 transition-[width] duration-200 ${
@@ -263,11 +299,11 @@ export function StudentShell({
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-slate-900/50 backdrop-blur-xs"
+          className="edu-modal-backdrop fixed inset-0 z-50 lg:hidden flex bg-slate-900/50"
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            className="w-[280px] max-w-[85vw] bg-white h-full flex flex-col border-r border-slate-200 shadow-xl"
+            className="edu-drawer w-[280px] max-w-[85vw] bg-white h-full flex flex-col border-r border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="h-16 px-4 border-b border-slate-200 flex items-center justify-between">
@@ -383,7 +419,7 @@ export function StudentShell({
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-52 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-50"
+                  className="edu-dropdown absolute right-0 mt-2 w-52 bg-white border border-slate-200 py-1.5 z-50"
                 >
                   <div className="px-3 py-2 border-b border-slate-100">
                     <p className="text-xs font-semibold text-slate-900 truncate">
@@ -424,7 +460,7 @@ export function StudentShell({
         </header>
 
         <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 min-w-0">
-          {children}
+          <div className="edu-page-enter">{children}</div>
         </main>
       </div>
     </div>

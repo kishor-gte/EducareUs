@@ -1815,9 +1815,9 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
           role="dialog"
           aria-modal="true"
           aria-label={`${callState.callType === 'VIDEO' ? 'Video' : 'Voice'} call with ${callState.peerName}`}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 sm:p-4 backdrop-blur-xs"
+          className="edu-enhanced edu-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 sm:p-4"
         >
-          <div className="w-full max-w-xl rounded-2xl bg-slate-950 text-white border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+          <div className="edu-modal-panel w-full max-w-xl rounded-2xl bg-slate-950 text-white border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
             {/* Top Bar for Minimize / Fullscreen */}
             {isActiveMediaPhase && (
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/80 bg-slate-900/60">

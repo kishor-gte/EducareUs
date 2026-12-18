@@ -78,19 +78,21 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="space-y-5 max-w-7xl">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="space-y-6 max-w-7xl">
+      <div className="edu-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {widgets.map((w) => {
           const Icon = w.icon;
           return (
-            <Card key={w.label} className="p-4">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-[var(--color-text-secondary)]">
+            <Card key={w.label} interactive className="p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
                   {w.label}
                 </p>
-                <Icon className="h-4 w-4 text-[var(--color-primary)]" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-[var(--color-primary)] border border-indigo-100">
+                  <Icon className="h-4 w-4" />
+                </span>
               </div>
-              <p className="mt-2 text-2xl font-bold text-[var(--color-text)]">
+              <p className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--color-text)] edu-tabular">
                 {w.value}
               </p>
             </Card>
@@ -99,8 +101,8 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="p-5 space-y-3">
-          <h2 className="text-[15px] font-semibold text-[var(--color-text)]">
+        <Card className="p-5 space-y-4">
+          <h2 className="text-[15px] font-bold text-[var(--color-text)]">
             Profile Completion Breakdown
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
@@ -118,12 +120,12 @@ export default function AdminDashboardPage() {
             ].map((b) => (
               <div
                 key={b.label}
-                className="p-3 rounded-md bg-[var(--color-bg)] border border-[var(--color-border)]"
+                className="p-3.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-indigo-200 transition-colors"
               >
-                <p className="text-lg font-bold text-[var(--color-text)]">
+                <p className="text-xl font-extrabold text-[var(--color-text)] edu-tabular">
                   {b.val}
                 </p>
-                <p className="text-xs text-[var(--color-text-secondary)]">
+                <p className="mt-0.5 text-xs font-medium text-[var(--color-text-secondary)]">
                   {b.label}
                 </p>
               </div>
@@ -131,32 +133,32 @@ export default function AdminDashboardPage() {
           </div>
         </Card>
 
-        <Card className="p-5 space-y-3">
-          <h2 className="text-[15px] font-semibold text-[var(--color-text)]">
+        <Card className="p-5 space-y-4 bg-gradient-to-br from-white via-white to-indigo-50/40">
+          <h2 className="text-[15px] font-bold text-[var(--color-text)]">
             Administrative Quick Actions
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Pending Account Deletion Requests:{' '}
-            <span className="font-semibold text-[var(--color-text)]">
+            <span className="font-bold text-[var(--color-text)] edu-tabular">
               {s.pendingAccountDeletionRequests}
             </span>
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <Link
               href="/admin/students"
-              className="px-3 py-2 text-xs font-medium rounded-md bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
+              className="edu-btn px-3.5 py-2 text-xs font-semibold rounded-xl bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shadow-xs"
             >
               Manage Students
             </Link>
             <Link
               href="/admin/roles"
-              className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border-strong)] bg-white text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
+              className="edu-btn px-3.5 py-2 text-xs font-semibold rounded-xl border border-[var(--color-border-strong)] bg-white text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
             >
               View Roles &amp; Permissions
             </Link>
             <Link
               href="/admin/audit-logs"
-              className="px-3 py-2 text-xs font-medium rounded-md border border-[var(--color-border-strong)] bg-white text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
+              className="edu-btn px-3.5 py-2 text-xs font-semibold rounded-xl border border-[var(--color-border-strong)] bg-white text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
             >
               Inspect Audit Logs
             </Link>

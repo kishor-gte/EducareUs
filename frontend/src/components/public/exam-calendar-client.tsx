@@ -206,20 +206,20 @@ export function ExamCalendarClient() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50/60 pb-16">
-      {/* Header */}
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60 pb-16">
+      {/* Premium Header */}
+      <div className="edu-hero-band">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
                 <Sparkles className="h-3.5 w-3.5" />
                 IST (Asia/Kolkata) Verified Schedules
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Examination Calendar
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                Examination <span className="text-[var(--color-primary)]">Calendar</span>
               </h1>
-              <p className="max-w-2xl text-sm text-slate-600">
+              <p className="max-w-2xl text-sm text-slate-600 leading-relaxed">
                 Track verified registration windows, examination dates, admit
                 card releases, and result announcements across India.
               </p>
@@ -266,12 +266,12 @@ export function ExamCalendarClient() {
               </Button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto max-w-full">
               <select
                 value={eventType}
                 onChange={(e) => setEventType(e.target.value)}
                 aria-label="Filter by event type"
-                className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700"
+                className="edu-select h-9 w-full sm:w-auto max-w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700"
               >
                 <option value="">All Event Types</option>
                 <option value="REGISTRATION">Registration</option>
@@ -285,7 +285,7 @@ export function ExamCalendarClient() {
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 aria-label="Filter by exam category"
-                className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700"
+                className="edu-select h-9 w-full sm:w-auto max-w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700"
               >
                 <option value="">All Categories</option>
                 {filtersQuery.data?.examinationCategories?.map((c) => (
@@ -299,7 +299,7 @@ export function ExamCalendarClient() {
                 value={examinationId}
                 onChange={(e) => setExaminationId(e.target.value)}
                 aria-label="Filter by examination"
-                className="h-9 max-w-52 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700"
+                className="edu-select h-9 w-full sm:w-auto sm:max-w-52 max-w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700"
               >
                 <option value="">All Examinations</option>
                 {examsListQuery.data?.items.map((ex) => (
@@ -537,12 +537,12 @@ export function ExamCalendarClient() {
 
       {/* Event Detail Modal */}
       {selectedEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="edu-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/45"
             onClick={() => setSelectedEvent(null)}
           />
-          <Card className="relative z-10 w-full max-w-md space-y-4 p-6 shadow-xl">
+          <Card className="edu-modal-panel relative z-10 w-full max-w-md space-y-4 p-6">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <Badge variant="info">

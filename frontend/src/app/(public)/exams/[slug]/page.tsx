@@ -212,9 +212,9 @@ export default function ExamDetailsPage({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50/60 pb-16">
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+    <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60 pb-16">
+      <div className="edu-hero-band">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
             className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500"

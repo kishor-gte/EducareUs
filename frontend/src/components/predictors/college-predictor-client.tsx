@@ -785,10 +785,10 @@ export function CollegePredictorClient() {
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-      {/* Breadcrumb & Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="space-y-1">
+    <div className="edu-enhanced edu-page-enter mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      {/* Breadcrumb & Premium Header Card */}
+      <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/60 p-5 sm:p-7 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)]"
@@ -797,14 +797,14 @@ export function CollegePredictorClient() {
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
-            <span className="font-medium text-[var(--color-text)]">
+            <span className="font-semibold text-[var(--color-text)]">
               AI College Predictor
             </span>
           </nav>
-          <h1 className="text-2xl sm:text-[28px] font-bold text-[var(--color-text)] tracking-tight">
-            AI College Predictor
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text)] tracking-tight">
+            AI College <span className="text-[var(--color-primary)]">Predictor</span>
           </h1>
-          <p className="text-sm text-[var(--color-text-secondary)] max-w-2xl">
+          <p className="text-sm text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
             Discover colleges that match your scores, eligibility and admission
             preferences using the latest available admission data.
           </p>
@@ -1635,7 +1635,7 @@ export function CollegePredictorClient() {
                   aria-label="Filter by admission chance"
                   value={filterChance}
                   onChange={(e) => setFilterChance(e.target.value)}
-                  className="h-8 px-2.5 text-xs bg-white border border-[var(--color-border-strong)] rounded-md"
+                  className="edu-select h-8 px-2.5 text-xs bg-white border border-[var(--color-border-strong)] rounded-lg"
                 >
                   <option value="ALL">All Chances</option>
                   <option value="HIGH">High Chance</option>
@@ -1648,7 +1648,7 @@ export function CollegePredictorClient() {
                   aria-label="Filter by ownership"
                   value={filterOwnership}
                   onChange={(e) => setFilterOwnership(e.target.value)}
-                  className="h-8 px-2.5 text-xs bg-white border border-[var(--color-border-strong)] rounded-md"
+                  className="edu-select h-8 px-2.5 text-xs bg-white border border-[var(--color-border-strong)] rounded-lg"
                 >
                   <option value="ALL">All Ownerships</option>
                   <option value="Government">Government</option>
@@ -1727,7 +1727,7 @@ export function CollegePredictorClient() {
           )}
 
           {/* College Result Cards */}
-          <div className="space-y-3">
+          <div className="edu-stagger space-y-3">
             {filteredResults.map((item) => {
               const chanceBadge = CHANCE_BADGE_MAP[item.admissionChance];
               const isExpanded = expandedChartIds.has(item.id);
@@ -1748,7 +1748,7 @@ export function CollegePredictorClient() {
                   | null) ?? null;
 
               return (
-                <Card key={item.id} className="p-4 sm:p-5 space-y-3">
+                <Card key={item.id} interactive className="p-4 sm:p-5 space-y-3">
                   <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">

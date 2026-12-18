@@ -177,7 +177,7 @@ export default function AdminStudentDetailPage() {
       </Link>
 
       {/* Header Card with Full Admin Actions */}
-      <Card className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <Card className="p-5 sm:p-6 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold text-[var(--color-text)]">

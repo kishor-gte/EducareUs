@@ -487,19 +487,19 @@ export function CutoffsExplorer() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50/60 pb-16">
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60 pb-16">
+      <div className="edu-hero-band">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
                 <Sparkles className="h-3.5 w-3.5" />
                 Verified Historical Cutoff Intelligence
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Historical Cutoffs Explorer
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                Historical Cutoffs <span className="text-[var(--color-primary)]">Explorer</span>
               </h1>
-              <p className="max-w-2xl text-sm text-slate-600">
+              <p className="max-w-2xl text-sm text-slate-600 leading-relaxed">
                 Inspect historical opening and closing ranks, scores, and
                 year-wise trends across institutions, quotas, and categories.
               </p>
@@ -522,7 +522,7 @@ export function CutoffsExplorer() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by institution, programme, or examination..."
                 aria-label="Search cutoffs"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
               {searchInput && (
                 <button
@@ -540,13 +540,13 @@ export function CutoffsExplorer() {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="h-11 gap-1.5 px-3.5 lg:hidden"
+                className="h-11 gap-1.5 px-3.5 lg:hidden shrink-0"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
@@ -564,7 +564,7 @@ export function CutoffsExplorer() {
                   setPage(1);
                 }}
                 aria-label="Sort cutoffs"
-                className="h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
+                className="edu-select h-11 min-w-0 flex-1 sm:flex-initial max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="rank_asc">Closing Rank (Low–High)</option>
                 <option value="rank_desc">Closing Rank (High–Low)</option>
@@ -851,12 +851,12 @@ export function CutoffsExplorer() {
 
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="edu-modal-backdrop fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/45"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="relative ml-auto flex h-full w-full max-w-sm flex-col bg-white shadow-xl">
+          <div className="edu-drawer relative ml-auto flex h-full w-full max-w-sm flex-col bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
               <span className="text-sm font-semibold text-slate-900">
                 Filters

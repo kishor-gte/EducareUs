@@ -98,7 +98,7 @@ export default function CareerDetailPage() {
   const ai = data.aiExploratoryProfile;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 lg:px-8 py-6 space-y-6">
+    <div className="edu-enhanced edu-page-enter mx-auto max-w-[1440px] px-4 lg:px-8 py-6 space-y-6">
       <Link
         href="/careers"
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
@@ -108,7 +108,7 @@ export default function CareerDetailPage() {
       </Link>
 
       {/* Header Card */}
-      <Card className="p-5 sm:p-7 space-y-4">
+      <Card className="p-6 sm:p-7 space-y-4 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/40">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-2 max-w-3xl">
             <div className="flex items-center gap-2 flex-wrap">

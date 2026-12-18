@@ -290,9 +290,9 @@ export default function AdminCounselorsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[var(--color-text)]">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
             Counselor Management
           </h1>
           <p className="text-sm text-[var(--color-text-secondary)]">

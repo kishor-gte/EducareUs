@@ -225,15 +225,15 @@ export default function AdminImportBatchReviewPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <Link
             href="/admin/imports"
-            className="inline-flex items-center gap-1 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text)] mb-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Official Data Imports
           </Link>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
             {String(batchDetail?.batchCode ?? 'Import Batch')}
           </h1>
           <p className="text-xs text-[var(--color-text-secondary)]">

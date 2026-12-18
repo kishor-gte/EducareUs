@@ -46,7 +46,7 @@ function AuditLogsContent() {
 
   return (
     <div className="max-w-7xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex gap-2">
           <button
             type="button"
@@ -54,10 +54,10 @@ function AuditLogsContent() {
               setTab('audit');
               setPage(1);
             }}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
               tab === 'audit'
-                ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
-                : 'bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)]'
+                ? 'bg-[var(--color-primary)] text-white shadow-xs'
+                : 'bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-indigo-200'
             }`}
           >
             Audit Logs
@@ -68,10 +68,10 @@ function AuditLogsContent() {
               setTab('security');
               setPage(1);
             }}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
               tab === 'security'
-                ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
-                : 'bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)]'
+                ? 'bg-[var(--color-primary)] text-white shadow-xs'
+                : 'bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-indigo-200'
             }`}
           >
             Security Events
