@@ -4,6 +4,10 @@ import { AuditOutcome, type Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
+  executeAdminBulkDelete,
+  executeAdminDelete,
+} from './admin-delete.helper';
+import {
   type CreatePredictorFieldDto,
   type UpdatePredictorFieldDto,
 } from '../predictors/dto/predictors.dto';
@@ -1007,5 +1011,194 @@ export class AdminAdmissionsService {
     });
 
     return { deleted: true, id };
+  }
+
+  bulkDeletePredictorFields(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.predictorFieldDefinition.deleteMany({
+          where: { id: { in: ids } },
+        }),
+      'Predictor fields',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.predictor_field.bulk_deleted',
+        targetEntity: 'PredictorFieldDefinition',
+        correlationId,
+      },
+    );
+  }
+
+  deleteCutoff(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.historicalCutoff.delete({ where: { id } }),
+      'Historical cutoff',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.cutoff.deleted',
+        targetEntity: 'HistoricalCutoff',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteCutoffs(ids: string[], actorId: string, correlationId?: string) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.historicalCutoff.deleteMany({ where: { id: { in: ids } } }),
+      'Historical cutoffs',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.cutoff.bulk_deleted',
+        targetEntity: 'HistoricalCutoff',
+        correlationId,
+      },
+    );
+  }
+
+  deleteSeatMatrix(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.seatMatrix.delete({ where: { id } }),
+      'Seat matrix',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.seat_matrix.deleted',
+        targetEntity: 'SeatMatrix',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteSeatMatrices(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.seatMatrix.deleteMany({ where: { id: { in: ids } } }),
+      'Seat matrices',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.seat_matrix.bulk_deleted',
+        targetEntity: 'SeatMatrix',
+        correlationId,
+      },
+    );
+  }
+
+  deleteFeeStructure(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.feeStructure.delete({ where: { id } }),
+      'Fee structure',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.fee_structure.deleted',
+        targetEntity: 'FeeStructure',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteFeeStructures(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.feeStructure.deleteMany({ where: { id: { in: ids } } }),
+      'Fee structures',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.fee_structure.bulk_deleted',
+        targetEntity: 'FeeStructure',
+        correlationId,
+      },
+    );
+  }
+
+  deleteCycle(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.admissionCycle.delete({ where: { id } }),
+      'Admission cycle',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.admission_cycle.deleted',
+        targetEntity: 'AdmissionCycle',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteCycles(ids: string[], actorId: string, correlationId?: string) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.admissionCycle.deleteMany({ where: { id: { in: ids } } }),
+      'Admission cycles',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.admission_cycle.bulk_deleted',
+        targetEntity: 'AdmissionCycle',
+        correlationId,
+      },
+    );
+  }
+
+  deleteAuthority(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.admissionAuthority.delete({ where: { id } }),
+      'Admission authority',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.admission_authority.deleted',
+        targetEntity: 'AdmissionAuthority',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteAuthorities(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.admissionAuthority.deleteMany({
+          where: { id: { in: ids } },
+        }),
+      'Admission authorities',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.admission_authority.bulk_deleted',
+        targetEntity: 'AdmissionAuthority',
+        correlationId,
+      },
+    );
   }
 }

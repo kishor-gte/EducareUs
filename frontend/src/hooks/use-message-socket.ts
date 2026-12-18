@@ -23,39 +23,42 @@ export interface IncomingRealtimeMessageDeleted {
   studentUserId: string;
 }
 
+function useWindowCustomEvent<T>(
+  eventName: string,
+  handler?: (detail: T) => void,
+) {
+  const handlerRef = useRef(handler);
+
+  useEffect(() => {
+    handlerRef.current = handler;
+  }, [handler]);
+
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const custom = event as CustomEvent<T>;
+      if (custom.detail && handlerRef.current) {
+        handlerRef.current(custom.detail);
+      }
+    };
+    window.addEventListener(eventName, listener);
+    return () => {
+      window.removeEventListener(eventName, listener);
+    };
+  }, [eventName]);
+}
+
 export function useMessageSocket(
   onNewMessage: (msg: IncomingRealtimeMessage) => void,
   onMessageDeleted?: (deleted: IncomingRealtimeMessageDeleted) => void,
 ) {
-  const callbackRef = useRef(onNewMessage);
-  const deletedRef = useRef(onMessageDeleted);
+  useWindowCustomEvent('educareus:message', onNewMessage);
+  useWindowCustomEvent('educareus:message-deleted', onMessageDeleted);
+}
 
-  useEffect(() => {
-    callbackRef.current = onNewMessage;
-  }, [onNewMessage]);
-
-  useEffect(() => {
-    deletedRef.current = onMessageDeleted;
-  }, [onMessageDeleted]);
-
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const custom = event as CustomEvent<IncomingRealtimeMessage>;
-      if (custom.detail) {
-        callbackRef.current(custom.detail);
-      }
-    };
-    const deleteHandler = (event: Event) => {
-      const custom = event as CustomEvent<IncomingRealtimeMessageDeleted>;
-      if (custom.detail && deletedRef.current) {
-        deletedRef.current(custom.detail);
-      }
-    };
-    window.addEventListener('educareus:message', handler);
-    window.addEventListener('educareus:message-deleted', deleteHandler);
-    return () => {
-      window.removeEventListener('educareus:message', handler);
-      window.removeEventListener('educareus:message-deleted', deleteHandler);
-    };
-  }, []);
+export function useAdminMessageSocket<TNew = unknown, TDeleted = unknown>(
+  onNewMessage: (msg: TNew) => void,
+  onMessageDeleted?: (deleted: TDeleted) => void,
+) {
+  useWindowCustomEvent('educareus:admin-message', onNewMessage);
+  useWindowCustomEvent('educareus:admin-message-deleted', onMessageDeleted);
 }

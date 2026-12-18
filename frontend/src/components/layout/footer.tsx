@@ -70,30 +70,6 @@ export function Footer() {
             <ul className="space-y-2 text-xs text-[var(--color-text-secondary)]">
               <li>
                 <Link
-                  href="/pathways/after-10th"
-                  className="hover:text-[var(--color-primary)]"
-                >
-                  After Class 10
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/pathways/after-12th"
-                  className="hover:text-[var(--color-primary)]"
-                >
-                  After Class 12
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/pathways/after-graduation"
-                  className="hover:text-[var(--color-primary)]"
-                >
-                  After Graduation
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/compare"
                   className="hover:text-[var(--color-primary)]"
                 >

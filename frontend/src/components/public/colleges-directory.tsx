@@ -727,14 +727,16 @@ export function CollegesDirectory() {
 
       {/* Main Content */}
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row">
+        <div className="flex flex-col gap-6 lg:flex-row lg:h-[calc(100vh-5.5rem)] lg:overflow-hidden">
           {/* Desktop Filter Sidebar */}
-          <aside className="hidden w-72 shrink-0 lg:block">
-            <Card className="sticky top-20 p-4">{filterPanelContent}</Card>
+          <aside className="hidden w-72 shrink-0 lg:block lg:h-full lg:overflow-y-auto edu-scroll-panel pr-1">
+            <Card className="p-4 transition-all duration-300 ease-out">
+              {filterPanelContent}
+            </Card>
           </aside>
 
           {/* Results Column */}
-          <div className="min-w-0 flex-1 space-y-4">
+          <div className="min-w-0 flex-1 space-y-4 lg:h-full lg:overflow-y-auto edu-scroll-panel lg:pr-2">
             {/* Result Count & Active Chips */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-slate-600">

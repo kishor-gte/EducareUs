@@ -28,21 +28,9 @@ const NAV_LINKS = [
   { href: '/courses', label: 'Courses' },
   { href: '/exams', label: 'Exams' },
   { href: '/cutoffs', label: 'Cutoffs' },
-  { href: '/careers', label: 'Careers' },
 ];
 
 const EXPLORE_GROUPS = [
-  {
-    title: 'Education Pathways',
-    items: [
-      { label: 'After Class 10', href: '/pathways/after-10th' },
-      { label: 'After Class 12', href: '/pathways/after-12th' },
-      { label: 'After Graduation', href: '/pathways/after-graduation' },
-      { label: 'PUC & Higher Secondary', href: '/pathways/after-10th' },
-      { label: 'ITI & Vocational', href: '/streams/iti-vocational' },
-      { label: 'Polytechnic & Diploma', href: '/streams/polytechnic-diploma' },
-    ],
-  },
   {
     title: 'Programmes & Exams',
     items: [
@@ -194,7 +182,7 @@ export function Navbar() {
             </button>
 
             {exploreOpen && (
-              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[620px] bg-white border border-[var(--color-border)] rounded-lg p-4 shadow-lg grid grid-cols-3 gap-4 z-50">
+              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[440px] bg-white border border-[var(--color-border)] rounded-lg p-4 shadow-lg grid grid-cols-2 gap-4 z-50">
                 {EXPLORE_GROUPS.map((group) => (
                   <div key={group.title}>
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
@@ -373,13 +361,6 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/pathways"
-              onClick={() => setMobileOpen(false)}
-              className="px-2.5 py-2 text-sm font-medium rounded-md text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
-            >
-              Pathways
-            </Link>
           </div>
 
           <div className="border-t border-[var(--color-border)] pt-2">

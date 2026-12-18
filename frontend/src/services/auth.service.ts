@@ -264,7 +264,6 @@ export const authService = {
     currentPassword: string;
     newPassword: string;
     confirmPassword: string;
-    revokeOtherSessions?: boolean;
   }) {
     return apiData<{ changed: boolean }>('/auth/change-password', {
       method: 'POST',

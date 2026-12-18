@@ -8,10 +8,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/universities',
     '/courses',
     '/streams',
-    '/pathways',
-    '/pathways/after-10th',
-    '/pathways/after-12th',
-    '/pathways/after-graduation',
     '/exams',
     '/blogs',
   ];

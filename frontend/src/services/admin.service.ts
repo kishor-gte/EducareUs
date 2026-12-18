@@ -1806,4 +1806,17 @@ export const adminService = {
       },
     );
   },
+
+  deleteEducationItem(basePath: string, id: string) {
+    return apiData<{ id: string; deleted: boolean }>(`${basePath}/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  bulkDeleteEducationItems(basePath: string, ids: string[]) {
+    return apiData<{ deletedCount: number }>(`${basePath}/bulk-delete`, {
+      method: 'POST',
+      body: JSON.stringify({ ids }),
+    });
+  },
 };

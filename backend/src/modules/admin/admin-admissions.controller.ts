@@ -20,6 +20,7 @@ import {
   RequireRoles,
 } from '../../common';
 import { AdminAdmissionsService } from './admin-admissions.service';
+import { BulkDeleteDto } from './dto/bulk-delete.dto';
 import {
   CreatePredictorFieldDto,
   UpdatePredictorFieldDto,
@@ -382,6 +383,210 @@ export class AdminAdmissionsController {
       message: 'Predictor field deleted successfully',
       data: await this.adminAdmissionsService.deletePredictorField(
         id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('predictor-fields/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete predictor fields' })
+  async bulkDeletePredictorFields(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Predictor fields deleted successfully',
+      data: await this.adminAdmissionsService.bulkDeletePredictorFields(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('cutoffs/:id')
+  @ApiOperation({ summary: 'Delete a historical cutoff' })
+  async deleteCutoff(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Historical cutoff deleted successfully',
+      data: await this.adminAdmissionsService.deleteCutoff(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('cutoffs/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete historical cutoffs' })
+  async bulkDeleteCutoffs(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Historical cutoffs deleted successfully',
+      data: await this.adminAdmissionsService.bulkDeleteCutoffs(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('seat-matrices/:id')
+  @ApiOperation({ summary: 'Delete a seat matrix' })
+  async deleteSeatMatrix(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Seat matrix deleted successfully',
+      data: await this.adminAdmissionsService.deleteSeatMatrix(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('seat-matrices/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete seat matrices' })
+  async bulkDeleteSeatMatrices(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Seat matrices deleted successfully',
+      data: await this.adminAdmissionsService.bulkDeleteSeatMatrices(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('fee-structures/:id')
+  @ApiOperation({ summary: 'Delete a fee structure' })
+  async deleteFeeStructure(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Fee structure deleted successfully',
+      data: await this.adminAdmissionsService.deleteFeeStructure(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('fee-structures/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete fee structures' })
+  async bulkDeleteFeeStructures(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Fee structures deleted successfully',
+      data: await this.adminAdmissionsService.bulkDeleteFeeStructures(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('cycles/:id')
+  @ApiOperation({ summary: 'Delete an admission cycle' })
+  async deleteCycle(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admission cycle deleted successfully',
+      data: await this.adminAdmissionsService.deleteCycle(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('cycles/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete admission cycles' })
+  async bulkDeleteCycles(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admission cycles deleted successfully',
+      data: await this.adminAdmissionsService.bulkDeleteCycles(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('authorities/:id')
+  @ApiOperation({ summary: 'Delete an admission authority' })
+  async deleteAuthority(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admission authority deleted successfully',
+      data: await this.adminAdmissionsService.deleteAuthority(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('authorities/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete admission authorities' })
+  async bulkDeleteAuthorities(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Admission authorities deleted successfully',
+      data: await this.adminAdmissionsService.bulkDeleteAuthorities(
+        dto.ids,
         user.userId,
         correlationId,
       ),

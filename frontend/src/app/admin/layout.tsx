@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useMemo } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
   Award,
@@ -30,6 +30,7 @@ import {
   type SidebarNavGroup,
 } from '@/components/layout/dashboard-shell';
 import { Skeleton } from '@/components/ui/states';
+import { useAdminMessageSocket } from '@/hooks/use-message-socket';
 import { useAuth } from '@/providers/auth-provider';
 import { adminCounselorMessagesService } from '@/services/staff-messages.service';
 
@@ -139,6 +140,7 @@ function AdminLayoutInner({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { user, isLoading } = useAuth();
 
   const isLoginRoute = pathname === '/admin/login';
@@ -149,6 +151,25 @@ function AdminLayoutInner({
     enabled: Boolean(!isLoginRoute && user && user.role === 'ADMIN'),
     refetchInterval: 30000,
   });
+
+  useAdminMessageSocket(
+    () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['admin-unread-messages-count'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['staff-threads', 'admin-to-counselor'],
+      });
+    },
+    () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['admin-unread-messages-count'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['staff-threads', 'admin-to-counselor'],
+      });
+    },
+  );
 
   const navGroups = useMemo(() => {
     const unread = unreadQuery.data?.unreadCount ?? 0;

@@ -5311,6 +5311,124 @@
         ]
       }
     },
+    "/api/v1/admin/audit-logs/{id}": {
+      "delete": {
+        "operationId": "AdminController_deleteAuditLog_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an audit log entry",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs/bulk-delete": {
+      "post": {
+        "operationId": "AdminController_bulkDeleteAuditLogs_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete audit log entries",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/security-events/{id}": {
+      "delete": {
+        "operationId": "AdminController_deleteSecurityEvent_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a security event entry",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
+    "/api/v1/admin/security-events/bulk-delete": {
+      "post": {
+        "operationId": "AdminController_bulkDeleteSecurityEvents_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete security event entries",
+        "tags": [
+          "Administrator"
+        ]
+      }
+    },
     "/api/v1/admin/deletion-requests": {
       "get": {
         "operationId": "AdminController_listDeletionRequests_v1",
@@ -5676,6 +5794,33 @@
         "tags": [
           "Administrator — Institutions & Boards"
         ]
+      },
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteInstitution_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an educational institution",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
       }
     },
     "/api/v1/admin/universities": {
@@ -5870,6 +6015,33 @@
         "tags": [
           "Administrator — Institutions & Boards"
         ]
+      },
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteUniversity_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a university",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
       }
     },
     "/api/v1/admin/boards": {
@@ -6027,6 +6199,33 @@
           }
         ],
         "summary": "Update education board",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminInstitutionsController_deleteBoard_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an education board",
         "tags": [
           "Administrator — Institutions & Boards"
         ]
@@ -6952,6 +7151,96 @@
         ]
       }
     },
+    "/api/v1/admin/institutions/bulk-delete": {
+      "post": {
+        "operationId": "AdminInstitutionsController_bulkDeleteInstitutions_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete educational institutions",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/universities/bulk-delete": {
+      "post": {
+        "operationId": "AdminInstitutionsController_bulkDeleteUniversities_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete universities",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/boards/bulk-delete": {
+      "post": {
+        "operationId": "AdminInstitutionsController_bulkDeleteBoards_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete education boards",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
     "/api/v1/admin/academics/lookups": {
       "get": {
         "operationId": "AdminAcademicsController_getLookups_v1",
@@ -7131,6 +7420,33 @@
         "tags": [
           "Administrator — Academic Taxonomy"
         ]
+      },
+      "delete": {
+        "operationId": "AdminAcademicsController_deleteLevel_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an education level",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
       }
     },
     "/api/v1/admin/academics/streams": {
@@ -7289,6 +7605,33 @@
           }
         ],
         "summary": "Update stream",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAcademicsController_deleteStream_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a stream",
         "tags": [
           "Administrator — Academic Taxonomy"
         ]
@@ -7453,6 +7796,33 @@
         "tags": [
           "Administrator — Academic Taxonomy"
         ]
+      },
+      "delete": {
+        "operationId": "AdminAcademicsController_deleteDiscipline_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a discipline",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
       }
     },
     "/api/v1/admin/academics/programmes": {
@@ -7614,6 +7984,33 @@
         "tags": [
           "Administrator — Academic Taxonomy"
         ]
+      },
+      "delete": {
+        "operationId": "AdminAcademicsController_deleteProgramme_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a programme",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
       }
     },
     "/api/v1/admin/academics/qualifications": {
@@ -7772,6 +8169,183 @@
           }
         ],
         "summary": "Update qualification",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAcademicsController_deleteQualification_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a qualification",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/levels/bulk-delete": {
+      "post": {
+        "operationId": "AdminAcademicsController_bulkDeleteLevels_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete education levels",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/streams/bulk-delete": {
+      "post": {
+        "operationId": "AdminAcademicsController_bulkDeleteStreams_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete streams",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/disciplines/bulk-delete": {
+      "post": {
+        "operationId": "AdminAcademicsController_bulkDeleteDisciplines_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete disciplines",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/programmes/bulk-delete": {
+      "post": {
+        "operationId": "AdminAcademicsController_bulkDeleteProgrammes_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete programmes",
+        "tags": [
+          "Administrator — Academic Taxonomy"
+        ]
+      }
+    },
+    "/api/v1/admin/academics/qualifications/bulk-delete": {
+      "post": {
+        "operationId": "AdminAcademicsController_bulkDeleteQualifications_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete qualifications",
         "tags": [
           "Administrator — Academic Taxonomy"
         ]
@@ -7971,6 +8545,33 @@
         "tags": [
           "Administrator — Examinations"
         ]
+      },
+      "delete": {
+        "operationId": "AdminExaminationsController_deleteAuthority_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an examination authority",
+        "tags": [
+          "Administrator — Examinations"
+        ]
       }
     },
     "/api/v1/admin/examinations": {
@@ -8147,6 +8748,33 @@
         "tags": [
           "Administrator — Examinations"
         ]
+      },
+      "delete": {
+        "operationId": "AdminExaminationsController_deleteExamination_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an examination",
+        "tags": [
+          "Administrator — Examinations"
+        ]
       }
     },
     "/api/v1/admin/examinations/{id}/schedules": {
@@ -8210,6 +8838,66 @@
           }
         ],
         "summary": "Add schedule event to an examination session",
+        "tags": [
+          "Administrator — Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/authorities/bulk-delete": {
+      "post": {
+        "operationId": "AdminExaminationsController_bulkDeleteAuthorities_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete examination authorities",
+        "tags": [
+          "Administrator — Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/examinations/bulk-delete": {
+      "post": {
+        "operationId": "AdminExaminationsController_bulkDeleteExaminations_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete examinations",
         "tags": [
           "Administrator — Examinations"
         ]
@@ -8412,6 +9100,33 @@
         "tags": [
           "Administrator — Admissions & Cutoffs"
         ]
+      },
+      "delete": {
+        "operationId": "AdminAdmissionsController_deleteAuthority_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an admission authority",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
       }
     },
     "/api/v1/admin/admissions/cycles": {
@@ -8588,6 +9303,33 @@
           }
         ],
         "summary": "Update admission cycle",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAdmissionsController_deleteCycle_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an admission cycle",
         "tags": [
           "Administrator — Admissions & Cutoffs"
         ]
@@ -8910,6 +9652,33 @@
         "tags": [
           "Administrator — Admissions & Cutoffs"
         ]
+      },
+      "delete": {
+        "operationId": "AdminAdmissionsController_deleteCutoff_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a historical cutoff",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
       }
     },
     "/api/v1/admin/admissions/seat-matrices/{id}": {
@@ -8946,6 +9715,33 @@
           }
         ],
         "summary": "Update seat matrix record",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAdmissionsController_deleteSeatMatrix_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a seat matrix",
         "tags": [
           "Administrator — Admissions & Cutoffs"
         ]
@@ -9125,6 +9921,33 @@
           }
         ],
         "summary": "Update fee structure",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAdmissionsController_deleteFeeStructure_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a fee structure",
         "tags": [
           "Administrator — Admissions & Cutoffs"
         ]
@@ -9308,6 +10131,186 @@
           }
         ],
         "summary": "Delete a dynamic predictor form field",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/predictor-fields/bulk-delete": {
+      "post": {
+        "operationId": "AdminAdmissionsController_bulkDeletePredictorFields_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete predictor fields",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/cutoffs/bulk-delete": {
+      "post": {
+        "operationId": "AdminAdmissionsController_bulkDeleteCutoffs_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete historical cutoffs",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/seat-matrices/bulk-delete": {
+      "post": {
+        "operationId": "AdminAdmissionsController_bulkDeleteSeatMatrices_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete seat matrices",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/fee-structures/bulk-delete": {
+      "post": {
+        "operationId": "AdminAdmissionsController_bulkDeleteFeeStructures_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete fee structures",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/cycles/bulk-delete": {
+      "post": {
+        "operationId": "AdminAdmissionsController_bulkDeleteCycles_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete admission cycles",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/authorities/bulk-delete": {
+      "post": {
+        "operationId": "AdminAdmissionsController_bulkDeleteAuthorities_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete admission authorities",
         "tags": [
           "Administrator — Admissions & Cutoffs"
         ]
@@ -9498,6 +10501,33 @@
         "tags": [
           "Administrator — Official Data Imports"
         ]
+      },
+      "delete": {
+        "operationId": "AdminImportsController_deleteSource_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an official data source",
+        "tags": [
+          "Administrator — Official Data Imports"
+        ]
       }
     },
     "/api/v1/admin/imports/batches": {
@@ -9666,6 +10696,33 @@
           "Administrator — Official Data Imports"
         ]
       },
+      "delete": {
+        "operationId": "AdminImportsController_deleteBatch_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an import batch",
+        "tags": [
+          "Administrator — Official Data Imports"
+        ]
+      },
       "get": {
         "operationId": "AiController_getBatchDetail_v1",
         "parameters": [
@@ -9691,6 +10748,66 @@
         "summary": "Get AI import batch details, sources, jobs, and staging metrics",
         "tags": [
           "Administrator — AI Data Engine & Smart Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/sources/bulk-delete": {
+      "post": {
+        "operationId": "AdminImportsController_bulkDeleteSources_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete official data sources",
+        "tags": [
+          "Administrator — Official Data Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/imports/batches/bulk-delete": {
+      "post": {
+        "operationId": "AdminImportsController_bulkDeleteBatches_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk delete import batches",
+        "tags": [
+          "Administrator — Official Data Imports"
         ]
       }
     },
@@ -15356,6 +16473,21 @@
             "maxLength": 255
           }
         }
+      },
+      "BulkDeleteDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Array of UUIDs to delete",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
       },
       "ReviewDeletionRequestDto": {
         "type": "object",

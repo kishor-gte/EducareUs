@@ -9,7 +9,10 @@ import {
   type SidebarNavGroup,
 } from '@/components/layout/dashboard-shell';
 import { Skeleton } from '@/components/ui/states';
-import { useMessageSocket } from '@/hooks/use-message-socket';
+import {
+  useAdminMessageSocket,
+  useMessageSocket,
+} from '@/hooks/use-message-socket';
 import { useAuth } from '@/providers/auth-provider';
 import { counselorService } from '@/services/counselor.service';
 import { counselorAdminMessagesService } from '@/services/staff-messages.service';
@@ -65,10 +68,35 @@ function CounselorLayoutInner({
       void queryClient.invalidateQueries({
         queryKey: ['counselor-unread-messages-count'],
       });
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-message-threads'],
+      });
     },
     () => {
       void queryClient.invalidateQueries({
         queryKey: ['counselor-unread-messages-count'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-message-threads'],
+      });
+    },
+  );
+
+  useAdminMessageSocket(
+    () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-admin-unread-messages-count'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['staff-threads', 'counselor-to-admin'],
+      });
+    },
+    () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['counselor-admin-unread-messages-count'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['staff-threads', 'counselor-to-admin'],
       });
     },
   );

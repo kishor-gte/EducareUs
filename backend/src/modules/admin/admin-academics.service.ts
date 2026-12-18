@@ -8,6 +8,10 @@ import {
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
+  executeAdminBulkDelete,
+  executeAdminDelete,
+} from './admin-delete.helper';
+import {
   type AdminListAcademicsQueryDto,
   type CreateDisciplineDto,
   type CreateEducationLevelDto,
@@ -605,5 +609,169 @@ export class AdminAcademicsService {
     });
 
     return updated;
+  }
+
+  deleteEducationLevel(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.educationLevel.delete({ where: { id } }),
+      'Education level',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.education_level.deleted',
+        targetEntity: 'EducationLevel',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteEducationLevels(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.educationLevel.deleteMany({ where: { id: { in: ids } } }),
+      'Education levels',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.education_level.bulk_deleted',
+        targetEntity: 'EducationLevel',
+        correlationId,
+      },
+    );
+  }
+
+  deleteStream(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.stream.delete({ where: { id } }),
+      'Stream',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.stream.deleted',
+        targetEntity: 'Stream',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteStreams(ids: string[], actorId: string, correlationId?: string) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.stream.deleteMany({ where: { id: { in: ids } } }),
+      'Streams',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.stream.bulk_deleted',
+        targetEntity: 'Stream',
+        correlationId,
+      },
+    );
+  }
+
+  deleteDiscipline(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.discipline.delete({ where: { id } }),
+      'Discipline',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.discipline.deleted',
+        targetEntity: 'Discipline',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteDisciplines(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.discipline.deleteMany({ where: { id: { in: ids } } }),
+      'Disciplines',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.discipline.bulk_deleted',
+        targetEntity: 'Discipline',
+        correlationId,
+      },
+    );
+  }
+
+  deleteProgramme(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.programme.delete({ where: { id } }),
+      'Programme',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.programme.deleted',
+        targetEntity: 'Programme',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteProgrammes(ids: string[], actorId: string, correlationId?: string) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.programme.deleteMany({ where: { id: { in: ids } } }),
+      'Programmes',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.programme.bulk_deleted',
+        targetEntity: 'Programme',
+        correlationId,
+      },
+    );
+  }
+
+  deleteQualification(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.qualification.delete({ where: { id } }),
+      'Qualification',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.qualification.deleted',
+        targetEntity: 'Qualification',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteQualifications(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.qualification.deleteMany({ where: { id: { in: ids } } }),
+      'Qualifications',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.qualification.bulk_deleted',
+        targetEntity: 'Qualification',
+        correlationId,
+      },
+    );
   }
 }

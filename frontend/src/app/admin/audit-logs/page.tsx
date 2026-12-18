@@ -2,7 +2,13 @@
 
 import React, { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import {
+  BulkDeleteToolbar,
+  RowDeleteButton,
+  useRowSelection,
+} from '@/components/admin/bulk-delete-bar';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -40,9 +46,43 @@ function AuditLogsContent() {
     enabled: tab === 'security',
   });
 
+  const queryClient = useQueryClient();
   const activeQuery = tab === 'audit' ? auditQuery : securityQuery;
   const rows = activeQuery.data?.data ?? [];
   const meta = activeQuery.data?.meta;
+
+  const deleteBasePath =
+    tab === 'audit' ? '/admin/audit-logs' : '/admin/security-events';
+  const visibleIds = rows.map((r) => String(r.id ?? '')).filter(Boolean);
+  const selection = useRowSelection(visibleIds);
+
+  const deleteOneMutation = useMutation({
+    mutationFn: (id: string) =>
+      adminService.deleteEducationItem(deleteBasePath, id),
+    onSuccess: () => {
+      toast.success('Log entry deleted');
+      selection.clearSelection();
+      void queryClient.invalidateQueries({ queryKey: ['admin-audit-logs'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['admin-security-events'],
+      });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Delete failed'),
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: string[]) =>
+      adminService.bulkDeleteEducationItems(deleteBasePath, ids),
+    onSuccess: (res) => {
+      toast.success(`Deleted ${res.deletedCount} log entry(ies)`);
+      selection.clearSelection();
+      void queryClient.invalidateQueries({ queryKey: ['admin-audit-logs'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['admin-security-events'],
+      });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Bulk delete failed'),
+  });
 
   return (
     <div className="max-w-7xl space-y-4">
@@ -104,11 +144,34 @@ function AuditLogsContent() {
           description="Try clearing your filter or performing an action."
         />
       ) : (
-        <Card className="overflow-hidden">
+        <div className="space-y-3">
+          <BulkDeleteToolbar
+            selectedCount={selection.selectedIds.length}
+            totalCount={visibleIds.length}
+            entityLabel={tab === 'audit' ? 'audit logs' : 'security events'}
+            onDeleteSelected={() =>
+              bulkDeleteMutation.mutateAsync(selection.selectedIds).then(() => {})
+            }
+            onDeleteAll={() =>
+              bulkDeleteMutation.mutateAsync(visibleIds).then(() => {})
+            }
+            onClearSelection={selection.clearSelection}
+            loading={bulkDeleteMutation.isPending}
+          />
+          <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[var(--color-surface-secondary)] border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
+                  <th className="w-10 py-2.5 px-3">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all logs"
+                      checked={selection.allSelected}
+                      onChange={selection.toggleAll}
+                      className="h-3.5 w-3.5 rounded border-slate-300"
+                    />
+                  </th>
                   <th className="py-2.5 px-3 font-medium">
                     {tab === 'audit' ? 'Action' : 'Event Type'}
                   </th>
@@ -117,13 +180,28 @@ function AuditLogsContent() {
                   </th>
                   <th className="py-2.5 px-3 font-medium">Details</th>
                   <th className="py-2.5 px-3 font-medium">Timestamp</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
-                {rows.map((r, i) => (
-                  <tr key={String(r.id ?? i)}>
+                {rows.map((r, i) => {
+                  const id = String(r.id ?? '');
+                  const label = String(r.action ?? r.eventType ?? 'log entry');
+                  return (
+                  <tr key={id || i}>
+                    <td className="py-2.5 px-3">
+                      {id && (
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${label}`}
+                          checked={selection.selectedSet.has(id)}
+                          onChange={() => selection.toggleOne(id)}
+                          className="h-3.5 w-3.5 rounded border-slate-300"
+                        />
+                      )}
+                    </td>
                     <td className="py-2.5 px-3 font-medium text-[var(--color-text)]">
-                      {String(r.action ?? r.eventType ?? '')}
+                      {label}
                     </td>
                     <td className="py-2.5 px-3">
                       <Badge variant="neutral">
@@ -141,8 +219,20 @@ function AuditLogsContent() {
                         ? new Date(String(r.createdAt)).toLocaleString()
                         : '—'}
                     </td>
+                    <td className="py-2.5 px-3 text-right">
+                      {id && (
+                        <RowDeleteButton
+                          itemName={label}
+                          loading={deleteOneMutation.isPending}
+                          onConfirm={() =>
+                            deleteOneMutation.mutateAsync(id).then(() => {})
+                          }
+                        />
+                      )}
+                    </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -173,6 +263,7 @@ function AuditLogsContent() {
             </div>
           )}
         </Card>
+        </div>
       )}
     </div>
   );

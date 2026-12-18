@@ -27,6 +27,7 @@ import {
   RequireRoles,
 } from '../../common';
 import { AdminService } from './admin.service';
+import { BulkDeleteDto } from './dto/bulk-delete.dto';
 import {
   AdminAuditLogQueryDto,
   AdminDeletionRequestsQueryDto,
@@ -539,6 +540,84 @@ export class AdminController {
   @ApiOperation({ summary: 'Query user account security events' })
   async listSecurityEvents(@Query() query: AdminSecurityEventQueryDto) {
     return this.adminService.listSecurityEvents(query);
+  }
+
+  @Delete('audit-logs/:id')
+  @RequirePermissions('audit_logs.read')
+  @ApiOperation({ summary: 'Delete an audit log entry' })
+  async deleteAuditLog(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Audit log deleted successfully',
+      data: await this.adminService.deleteAuditLog(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('audit-logs/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('audit_logs.read')
+  @ApiOperation({ summary: 'Bulk delete audit log entries' })
+  async bulkDeleteAuditLogs(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Audit logs deleted successfully',
+      data: await this.adminService.bulkDeleteAuditLogs(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('security-events/:id')
+  @RequirePermissions('audit_logs.read')
+  @ApiOperation({ summary: 'Delete a security event entry' })
+  async deleteSecurityEvent(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Security event deleted successfully',
+      data: await this.adminService.deleteSecurityEvent(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('security-events/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('audit_logs.read')
+  @ApiOperation({ summary: 'Bulk delete security event entries' })
+  async bulkDeleteSecurityEvents(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Security events deleted successfully',
+      data: await this.adminService.bulkDeleteSecurityEvents(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
   }
 
   @Get('deletion-requests')

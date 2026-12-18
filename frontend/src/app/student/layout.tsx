@@ -4,6 +4,7 @@ import React, { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Bookmark,
   BookOpen,
   Building2,
   Calculator,
@@ -21,6 +22,7 @@ import {
 } from '@/components/layout/student-shell';
 import { Skeleton } from '@/components/ui/states';
 import { useMessageSocket } from '@/hooks/use-message-socket';
+import { useShortlistSummary } from '@/hooks/use-shortlist';
 import { useAuth } from '@/providers/auth-provider';
 import { studentService } from '@/services/student.service';
 
@@ -39,6 +41,7 @@ const STUDENT_NAV: StudentNavGroup[] = [
     title: 'My Education',
     items: [
       { label: 'My Profile', href: '/student/profile', icon: User },
+      { label: 'Saved', href: '/student/shortlist', icon: Bookmark },
       { label: 'Messages', href: '/student/messages', icon: MessageSquare },
       { label: 'Packages', href: '/student/packages', icon: Package },
     ],
@@ -120,15 +123,24 @@ export default function StudentLayout({
     },
   );
 
+  const { savedKeySet } = useShortlistSummary();
+  const savedCount = savedKeySet.size;
+
   const navGroups = useMemo(() => {
     const unread = unreadQuery.data?.unreadCount ?? 0;
     return STUDENT_NAV.map((group) => ({
       ...group,
-      items: group.items.map((item) =>
-        item.href === '/student/messages' ? { ...item, badge: unread } : item,
-      ),
+      items: group.items.map((item) => {
+        if (item.href === '/student/messages') {
+          return { ...item, badge: unread };
+        }
+        if (item.href === '/student/shortlist') {
+          return { ...item, badge: savedCount };
+        }
+        return item;
+      }),
     }));
-  }, [unreadQuery.data?.unreadCount]);
+  }, [unreadQuery.data?.unreadCount, savedCount]);
 
   useEffect(() => {
     if (isLoading) return;

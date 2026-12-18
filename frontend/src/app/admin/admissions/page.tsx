@@ -11,6 +11,11 @@ import { Modal } from '@/components/ui/modal';
 import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
 import { AdmissionAiPanel } from '@/components/admin/admission-ai-panel';
+import {
+  BulkDeleteToolbar,
+  RowDeleteButton,
+  useRowSelection,
+} from '@/components/admin/bulk-delete-bar';
 
 type ResourceKey = 'cutoffs' | 'seat-matrices' | 'fee-structures' | 'cycles' | 'authorities';
 
@@ -216,6 +221,32 @@ export default function AdminAdmissionsPage() {
   const items = Array.isArray(data?.data) ? data.data : [];
   const meta = data?.meta;
 
+  const deleteBasePath = `/admin/admissions/${tab}`;
+  const visibleIds = items.map((item) => String(item.id));
+  const selection = useRowSelection(visibleIds);
+
+  const deleteOneMutation = useMutation({
+    mutationFn: (id: string) =>
+      adminService.deleteEducationItem(deleteBasePath, id),
+    onSuccess: () => {
+      toast.success('Deleted successfully');
+      selection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-admissions'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Delete failed'),
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: string[]) =>
+      adminService.bulkDeleteEducationItems(deleteBasePath, ids),
+    onSuccess: (res) => {
+      toast.success(`Deleted ${res.deletedCount} record(s)`);
+      selection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-admissions'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Bulk delete failed'),
+  });
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -300,12 +331,35 @@ export default function AdminAdmissionsPage() {
           </p>
         </Card>
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
-                <tr>
-                  {tab === 'cutoffs' && (
+        <div className="space-y-3">
+          <BulkDeleteToolbar
+            selectedCount={selection.selectedIds.length}
+            totalCount={visibleIds.length}
+            entityLabel={tab}
+            onDeleteSelected={() =>
+              bulkDeleteMutation.mutateAsync(selection.selectedIds).then(() => {})
+            }
+            onDeleteAll={() =>
+              bulkDeleteMutation.mutateAsync(visibleIds).then(() => {})
+            }
+            onClearSelection={selection.clearSelection}
+            loading={bulkDeleteMutation.isPending}
+          />
+          <Card className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
+                  <tr>
+                    <th className="w-10 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all"
+                        checked={selection.allSelected}
+                        onChange={selection.toggleAll}
+                        className="h-4 w-4 rounded border-slate-300"
+                      />
+                    </th>
+                    {tab === 'cutoffs' && (
                     <>
                       <th className="px-4 py-3 font-medium">Institution / Programme</th>
                       <th className="px-4 py-3 font-medium">Session / Quota / Category</th>
@@ -351,6 +405,15 @@ export default function AdminAdmissionsPage() {
                     return (
                       <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
                         <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            aria-label="Select cutoff"
+                            checked={selection.selectedSet.has(id)}
+                            onChange={() => selection.toggleOne(id)}
+                            className="h-4 w-4 rounded border-slate-300"
+                          />
+                        </td>
+                        <td className="px-4 py-3">
                           <div className="font-medium text-[var(--color-text)]">{off?.institution?.canonicalName ?? '—'}</div>
                           <div className="text-xs text-[var(--color-text-muted)]">{off?.programme?.name ?? '—'}</div>
                         </td>
@@ -385,6 +448,13 @@ export default function AdminAdmissionsPage() {
                             <Pencil className="w-3.5 h-3.5 mr-1" />
                             Edit
                           </Button>
+                          <RowDeleteButton
+                            itemName={off?.institution?.canonicalName ?? 'cutoff'}
+                            loading={deleteOneMutation.isPending}
+                            onConfirm={() =>
+                              deleteOneMutation.mutateAsync(id).then(() => {})
+                            }
+                          />
                         </td>
                       </tr>
                     );
@@ -396,6 +466,15 @@ export default function AdminAdmissionsPage() {
                     const sess = item.academicSession as { name?: string } | null;
                     return (
                       <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                        <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            aria-label="Select seat matrix"
+                            checked={selection.selectedSet.has(id)}
+                            onChange={() => selection.toggleOne(id)}
+                            className="h-4 w-4 rounded border-slate-300"
+                          />
+                        </td>
                         <td className="px-4 py-3">
                           <div className="font-medium text-[var(--color-text)]">{off?.institution?.canonicalName ?? '—'}</div>
                           <div className="text-xs text-[var(--color-text-muted)]">{off?.programme?.name ?? '—'}</div>
@@ -423,6 +502,13 @@ export default function AdminAdmissionsPage() {
                             <Pencil className="w-3.5 h-3.5 mr-1" />
                             Edit
                           </Button>
+                          <RowDeleteButton
+                            itemName={off?.institution?.canonicalName ?? 'seat matrix'}
+                            loading={deleteOneMutation.isPending}
+                            onConfirm={() =>
+                              deleteOneMutation.mutateAsync(id).then(() => {})
+                            }
+                          />
                         </td>
                       </tr>
                     );
@@ -435,6 +521,15 @@ export default function AdminAdmissionsPage() {
                     const cat = item.reservationCategory as { code?: string } | null;
                     return (
                       <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                        <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            aria-label="Select fee structure"
+                            checked={selection.selectedSet.has(id)}
+                            onChange={() => selection.toggleOne(id)}
+                            className="h-4 w-4 rounded border-slate-300"
+                          />
+                        </td>
                         <td className="px-4 py-3">
                           <div className="font-medium text-[var(--color-text)]">{off?.institution?.canonicalName ?? '—'}</div>
                           <div className="text-xs text-[var(--color-text-muted)]">{off?.programme?.name ?? '—'}</div>
@@ -468,6 +563,13 @@ export default function AdminAdmissionsPage() {
                             <Pencil className="w-3.5 h-3.5 mr-1" />
                             Edit
                           </Button>
+                          <RowDeleteButton
+                            itemName={off?.institution?.canonicalName ?? 'fee structure'}
+                            loading={deleteOneMutation.isPending}
+                            onConfirm={() =>
+                              deleteOneMutation.mutateAsync(id).then(() => {})
+                            }
+                          />
                         </td>
                       </tr>
                     );
@@ -478,6 +580,15 @@ export default function AdminAdmissionsPage() {
                   const auth = item.authority as { shortName?: string; name?: string } | null;
                   return (
                     <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          aria-label="Select record"
+                          checked={selection.selectedSet.has(id)}
+                          onChange={() => selection.toggleOne(id)}
+                          className="h-4 w-4 rounded border-slate-300"
+                        />
+                      </td>
                       <td className="px-4 py-3">
                         <div className="font-medium text-[var(--color-text)]">{String(item.cycleName ?? item.name ?? '')}</div>
                         <div className="text-xs text-[var(--color-text-muted)]">{String(item.cycleCode ?? item.code ?? '')}</div>
@@ -494,10 +605,17 @@ export default function AdminAdmissionsPage() {
                           {isActive ? 'ACTIVE' : 'INACTIVE'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-right space-x-2">
                         <Button size="sm" variant="outline" onClick={() => toggleMutation.mutate({ id, isActive: !isActive })}>
                           {isActive ? 'Deactivate' : 'Activate'}
                         </Button>
+                        <RowDeleteButton
+                          itemName={String(item.cycleName ?? item.name ?? 'record')}
+                          loading={deleteOneMutation.isPending}
+                          onConfirm={() =>
+                            deleteOneMutation.mutateAsync(id).then(() => {})
+                          }
+                        />
                       </td>
                     </tr>
                   );
@@ -506,6 +624,7 @@ export default function AdminAdmissionsPage() {
             </table>
           </div>
         </Card>
+        </div>
       )}
 
       {meta && meta.totalPages > 1 && (

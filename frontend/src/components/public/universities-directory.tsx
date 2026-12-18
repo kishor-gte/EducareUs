@@ -61,6 +61,83 @@ export function UniversitiesDirectory() {
 
   const hasFilters = Boolean(search || stateId || universityCategory);
 
+  const filterPanel = (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-slate-900">Filters</h2>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              setStateId('');
+              setUniversityCategory('');
+              setPage(1);
+            }}
+            className="text-xs font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer"
+          >
+            Reset all
+          </button>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <label
+          htmlFor="uni-state-filter"
+          className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
+        >
+          State &amp; UT
+        </label>
+        <select
+          id="uni-state-filter"
+          value={stateId}
+          onChange={(e) => {
+            setStateId(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by state"
+          className="edu-select h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="">All States &amp; UTs</option>
+          {filtersQuery.data?.states.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="space-y-1.5">
+        <label
+          htmlFor="uni-category-filter"
+          className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
+        >
+          University Category
+        </label>
+        <select
+          id="uni-category-filter"
+          value={universityCategory}
+          onChange={(e) => {
+            setUniversityCategory(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by university category"
+          className="edu-select h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="">All Categories</option>
+          <option value="CENTRAL_UNIVERSITY">Central University</option>
+          <option value="STATE_PUBLIC">State Public University</option>
+          <option value="STATE_UNIVERSITY">State University</option>
+          <option value="DEEMED_UNIVERSITY">Deemed University</option>
+          <option value="PRIVATE_UNIVERSITY">Private University</option>
+          <option value="INSTITUTE_OF_NATIONAL_IMPORTANCE">
+            Institute of National Importance
+          </option>
+        </select>
+      </div>
+    </div>
+  );
+
   return (
     <PageTransitionShell className="min-h-screen bg-slate-50/60 pb-14">
       <PremiumHeroBanner
@@ -83,12 +160,15 @@ export function UniversitiesDirectory() {
         }
       >
         <div className="pt-2 grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="relative md:col-span-6">
+          <div className="relative md:col-span-12 lg:col-span-12">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search university name, short name, or keyword..."
               aria-label="Search university name"
               className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
@@ -96,7 +176,10 @@ export function UniversitiesDirectory() {
             {search && (
               <button
                 type="button"
-                onClick={() => setSearch('')}
+                onClick={() => {
+                  setSearch('');
+                  setPage(1);
+                }}
                 aria-label="Clear search"
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 cursor-pointer"
               >
@@ -105,11 +188,14 @@ export function UniversitiesDirectory() {
             )}
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-6 lg:hidden">
             <select
               value={stateId}
-              onChange={(e) => setStateId(e.target.value)}
-              aria-label="Filter by state"
+              onChange={(e) => {
+                setStateId(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter by state (mobile)"
               className="edu-select h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
             >
               <option value="">All States &amp; UTs</option>
@@ -121,11 +207,14 @@ export function UniversitiesDirectory() {
             </select>
           </div>
 
-          <div className="md:col-span-3 flex items-center gap-2">
+          <div className="md:col-span-6 lg:hidden flex items-center gap-2">
             <select
               value={universityCategory}
-              onChange={(e) => setUniversityCategory(e.target.value)}
-              aria-label="Filter by university category"
+              onChange={(e) => {
+                setUniversityCategory(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter by university category (mobile)"
               className="edu-select h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
             >
               <option value="">All Categories</option>
@@ -147,6 +236,7 @@ export function UniversitiesDirectory() {
                   setSearch('');
                   setStateId('');
                   setUniversityCategory('');
+                  setPage(1);
                 }}
               >
                 Reset
@@ -156,7 +246,15 @@ export function UniversitiesDirectory() {
         </div>
       </PremiumHeroBanner>
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 pt-6 space-y-5">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:h-[calc(100vh-5.5rem)] lg:overflow-hidden">
+          <aside className="hidden w-72 shrink-0 lg:block lg:h-full lg:overflow-y-auto edu-scroll-panel pr-1">
+            <Card className="p-4 transition-all duration-300 ease-out">
+              {filterPanel}
+            </Card>
+          </aside>
+
+          <div className="min-w-0 flex-1 space-y-5 lg:h-full lg:overflow-y-auto edu-scroll-panel lg:pr-2">
         {!universitiesQuery.isLoading && !universitiesQuery.isError && (
           <p className="text-sm text-slate-600">
             Showing{' '}
@@ -299,6 +397,8 @@ export function UniversitiesDirectory() {
           />
           </>
         )}
+          </div>
+        </div>
       </div>
     </PageTransitionShell>
   );

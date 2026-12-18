@@ -10,6 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
+import {
+  BulkDeleteToolbar,
+  RowDeleteButton,
+  useRowSelection,
+} from '@/components/admin/bulk-delete-bar';
 import { ExaminationAiPanel } from '@/components/admin/examination-ai-panel';
 
 type TabKey = 'examinations' | 'authorities';
@@ -168,6 +173,37 @@ export default function AdminExaminationsPage() {
   const items = Array.isArray(activeData?.data) ? activeData.data : [];
   const meta = activeData?.meta;
 
+  const deleteBasePath =
+    tab === 'examinations'
+      ? '/admin/examinations'
+      : '/admin/examinations/authorities';
+  const visibleIds = items.map((item) => String(item.id));
+  const selection = useRowSelection(visibleIds);
+
+  const deleteOneMutation = useMutation({
+    mutationFn: (id: string) =>
+      adminService.deleteEducationItem(deleteBasePath, id),
+    onSuccess: () => {
+      toast.success('Deleted successfully');
+      selection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-examinations'] });
+      qc.invalidateQueries({ queryKey: ['admin-exam-authorities'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Delete failed'),
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: string[]) =>
+      adminService.bulkDeleteEducationItems(deleteBasePath, ids),
+    onSuccess: (res) => {
+      toast.success(`Deleted ${res.deletedCount} record(s)`);
+      selection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-examinations'] });
+      qc.invalidateQueries({ queryKey: ['admin-exam-authorities'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Bulk delete failed'),
+  });
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -243,12 +279,35 @@ export default function AdminExaminationsPage() {
           </p>
         </Card>
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Name / Code</th>
+        <div className="space-y-3">
+          <BulkDeleteToolbar
+            selectedCount={selection.selectedIds.length}
+            totalCount={visibleIds.length}
+            entityLabel={tab === 'examinations' ? 'examinations' : 'authorities'}
+            onDeleteSelected={() =>
+              bulkDeleteMutation.mutateAsync(selection.selectedIds).then(() => {})
+            }
+            onDeleteAll={() =>
+              bulkDeleteMutation.mutateAsync(visibleIds).then(() => {})
+            }
+            onClearSelection={selection.clearSelection}
+            loading={bulkDeleteMutation.isPending}
+          />
+          <Card className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
+                  <tr>
+                    <th className="w-10 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all"
+                        checked={selection.allSelected}
+                        onChange={selection.toggleAll}
+                        className="h-4 w-4 rounded border-slate-300"
+                      />
+                    </th>
+                    <th className="px-4 py-3 font-medium">Name / Code</th>
                   <th className="px-4 py-3 font-medium">{tab === 'examinations' ? 'Authority & Category' : 'Scope'}</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
@@ -267,6 +326,15 @@ export default function AdminExaminationsPage() {
 
                   return (
                     <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${name}`}
+                          checked={selection.selectedSet.has(id)}
+                          onChange={() => selection.toggleOne(id)}
+                          className="h-4 w-4 rounded border-slate-300"
+                        />
+                      </td>
                       <td className="px-4 py-3">
                         <div className="font-medium text-[var(--color-text)]">{name}</div>
                         <div className="text-xs text-[var(--color-text-muted)]">{code}</div>
@@ -352,6 +420,13 @@ export default function AdminExaminationsPage() {
                             {isActive ? 'Deactivate' : 'Activate'}
                           </Button>
                         )}
+                        <RowDeleteButton
+                          itemName={name || code || 'record'}
+                          loading={deleteOneMutation.isPending}
+                          onConfirm={() =>
+                            deleteOneMutation.mutateAsync(id).then(() => {})
+                          }
+                        />
                       </td>
                     </tr>
                   );
@@ -360,6 +435,7 @@ export default function AdminExaminationsPage() {
             </table>
           </div>
         </Card>
+        </div>
       )}
 
       {meta && meta.totalPages > 1 && (

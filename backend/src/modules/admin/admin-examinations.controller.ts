@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -19,6 +20,7 @@ import {
   RequireRoles,
 } from '../../common';
 import { AdminExaminationsService } from './admin-examinations.service';
+import { BulkDeleteDto } from './dto/bulk-delete.dto';
 import {
   AdminListExaminationsQueryDto,
   CreateExamAuthorityDto,
@@ -166,6 +168,80 @@ export class AdminExaminationsController {
       data: await this.adminExaminationsService.addExamSchedule(
         id,
         dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('authorities/:id')
+  @ApiOperation({ summary: 'Delete an examination authority' })
+  async deleteAuthority(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Examination authority deleted successfully',
+      data: await this.adminExaminationsService.deleteAuthority(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('authorities/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete examination authorities' })
+  async bulkDeleteAuthorities(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Examination authorities deleted successfully',
+      data: await this.adminExaminationsService.bulkDeleteAuthorities(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete an examination' })
+  async deleteExamination(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Examination deleted successfully',
+      data: await this.adminExaminationsService.deleteExamination(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete examinations' })
+  async bulkDeleteExaminations(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Examinations deleted successfully',
+      data: await this.adminExaminationsService.bulkDeleteExaminations(
+        dto.ids,
         user.userId,
         correlationId,
       ),

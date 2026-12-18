@@ -536,10 +536,10 @@ export function WorkspaceUpdatesGuidanceSection() {
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
-                  href="/pathways"
+                  href="/streams"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
                 >
-                  Explore Education Pathways
+                  Explore Academic Streams
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
@@ -896,10 +896,10 @@ export function ClosingCtaSection() {
                 <ArrowRight className="h-4 w-4 text-indigo-600" />
               </Link>
               <Link
-                href="/pathways"
+                href="/colleges"
                 className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl border border-indigo-300/50 bg-indigo-950/60 text-sm font-semibold text-white hover:bg-indigo-900/70 transition-colors"
               >
-                Explore Pathways
+                Explore Colleges
               </Link>
             </>
           )}

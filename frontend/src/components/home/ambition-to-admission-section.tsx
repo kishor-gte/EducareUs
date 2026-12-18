@@ -48,8 +48,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
       { label: 'Focus', value: 'Clinical · Engineering · Management' },
       { label: 'Workflow', value: 'Interest-to-Degree Mapping' },
     ],
-    href: '/pathways',
-    ctaLabel: 'Explore Education Paths',
+    href: '/streams',
+    ctaLabel: 'Explore Education Streams',
     icon: Sparkles,
   },
   {
@@ -64,8 +64,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
       { label: 'Entry Points', value: 'Class 10 · Class 12 · Graduate' },
       { label: 'Eligibility Check', value: 'Prerequisite & Lateral-Entry Rules' },
     ],
-    href: '/pathways',
-    ctaLabel: 'View Academic Pathways',
+    href: '/colleges',
+    ctaLabel: 'Browse Institutions',
     icon: Route,
   },
   {
@@ -186,9 +186,9 @@ export function EcosystemTransitionStrip() {
   const pillars = [
     {
       icon: Route,
-      label: 'Academic Pathways',
-      value: 'Class 10 · 12 · PG',
-      href: '/pathways',
+      label: 'Academic Streams',
+      value: 'Engineering · Medical · Law',
+      href: '/streams',
     },
     {
       icon: BookOpen,

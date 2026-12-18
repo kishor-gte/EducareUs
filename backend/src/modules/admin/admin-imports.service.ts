@@ -8,6 +8,10 @@ import {
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
+  executeAdminBulkDelete,
+  executeAdminDelete,
+} from './admin-delete.helper';
+import {
   type AdminListImportsQueryDto,
   type CreateDataSourceDto,
   type CreateImportBatchDto,
@@ -279,5 +283,65 @@ export class AdminImportsService {
     });
 
     return updated;
+  }
+
+  deleteSource(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.dataSource.delete({ where: { id } }),
+      'Data source',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.data_source.deleted',
+        targetEntity: 'DataSource',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteSources(ids: string[], actorId: string, correlationId?: string) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.dataSource.deleteMany({ where: { id: { in: ids } } }),
+      'Data sources',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.data_source.bulk_deleted',
+        targetEntity: 'DataSource',
+        correlationId,
+      },
+    );
+  }
+
+  deleteBatch(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.importBatch.delete({ where: { id } }),
+      'Import batch',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.import_batch.deleted',
+        targetEntity: 'ImportBatch',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteBatches(ids: string[], actorId: string, correlationId?: string) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.importBatch.deleteMany({ where: { id: { in: ids } } }),
+      'Import batches',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.import_batch.bulk_deleted',
+        targetEntity: 'ImportBatch',
+        correlationId,
+      },
+    );
   }
 }

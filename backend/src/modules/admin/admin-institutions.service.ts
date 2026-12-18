@@ -8,6 +8,10 @@ import {
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
+  executeAdminBulkDelete,
+  executeAdminDelete,
+} from './admin-delete.helper';
+import {
   type AdminListBoardsQueryDto,
   type AdminListInstitutionsQueryDto,
   type AdminListUniversitiesQueryDto,
@@ -1456,5 +1460,107 @@ export class AdminInstitutionsService {
       where: { id: affiliationId },
     });
     return { deleted: true };
+  }
+
+  deleteInstitution(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.educationalInstitution.delete({ where: { id } }),
+      'Institution',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.institution.deleted',
+        targetEntity: 'EducationalInstitution',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteInstitutions(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.educationalInstitution.deleteMany({
+          where: { id: { in: ids } },
+        }),
+      'Institutions',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.institution.bulk_deleted',
+        targetEntity: 'EducationalInstitution',
+        correlationId,
+      },
+    );
+  }
+
+  deleteUniversity(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.university.delete({ where: { id } }),
+      'University',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.university.deleted',
+        targetEntity: 'University',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteUniversities(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.university.deleteMany({ where: { id: { in: ids } } }),
+      'Universities',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.university.bulk_deleted',
+        targetEntity: 'University',
+        correlationId,
+      },
+    );
+  }
+
+  deleteBoard(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.educationBoard.delete({ where: { id } }),
+      'Education board',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.board.deleted',
+        targetEntity: 'EducationBoard',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteBoards(ids: string[], actorId: string, correlationId?: string) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.educationBoard.deleteMany({ where: { id: { in: ids } } }),
+      'Education boards',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.board.bulk_deleted',
+        targetEntity: 'EducationBoard',
+        correlationId,
+      },
+    );
   }
 }

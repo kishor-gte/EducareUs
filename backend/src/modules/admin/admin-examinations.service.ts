@@ -8,6 +8,10 @@ import {
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
+  executeAdminBulkDelete,
+  executeAdminDelete,
+} from './admin-delete.helper';
+import {
   type AdminListExaminationsQueryDto,
   type CreateExamAuthorityDto,
   type CreateExaminationDto,
@@ -398,5 +402,76 @@ export class AdminExaminationsService {
     });
 
     return schedule;
+  }
+
+  deleteExamination(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.examination.delete({ where: { id } }),
+      'Examination',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.examination.deleted',
+        targetEntity: 'Examination',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteExaminations(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.examination.deleteMany({ where: { id: { in: ids } } }),
+      'Examinations',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.examination.bulk_deleted',
+        targetEntity: 'Examination',
+        correlationId,
+      },
+    );
+  }
+
+  deleteAuthority(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.examinationAuthority.delete({ where: { id } }),
+      'Examination authority',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.exam_authority.deleted',
+        targetEntity: 'ExaminationAuthority',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteAuthorities(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.examinationAuthority.deleteMany({
+          where: { id: { in: ids } },
+        }),
+      'Examination authorities',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.exam_authority.bulk_deleted',
+        targetEntity: 'ExaminationAuthority',
+        correlationId,
+      },
+    );
   }
 }

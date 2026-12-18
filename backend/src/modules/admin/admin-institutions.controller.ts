@@ -25,6 +25,7 @@ import {
   RequireRoles,
 } from '../../common';
 import { AdminInstitutionsService } from './admin-institutions.service';
+import { BulkDeleteDto } from './dto/bulk-delete.dto';
 import {
   AdminListBoardsQueryDto,
   AdminListInstitutionsQueryDto,
@@ -589,6 +590,117 @@ export class AdminInstitutionsController {
       data: await this.adminInstitutionsService.unlinkUniversityAffiliation(
         id,
         affiliationId,
+      ),
+    };
+  }
+
+  @Delete('institutions/:id')
+  @ApiOperation({ summary: 'Delete an educational institution' })
+  async deleteInstitution(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Institution deleted successfully',
+      data: await this.adminInstitutionsService.deleteInstitution(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('institutions/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete educational institutions' })
+  async bulkDeleteInstitutions(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Institutions deleted successfully',
+      data: await this.adminInstitutionsService.bulkDeleteInstitutions(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('universities/:id')
+  @ApiOperation({ summary: 'Delete a university' })
+  async deleteUniversity(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'University deleted successfully',
+      data: await this.adminInstitutionsService.deleteUniversity(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('universities/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete universities' })
+  async bulkDeleteUniversities(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Universities deleted successfully',
+      data: await this.adminInstitutionsService.bulkDeleteUniversities(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('boards/:id')
+  @ApiOperation({ summary: 'Delete an education board' })
+  async deleteBoard(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Education board deleted successfully',
+      data: await this.adminInstitutionsService.deleteBoard(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('boards/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete education boards' })
+  async bulkDeleteBoards(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Education boards deleted successfully',
+      data: await this.adminInstitutionsService.bulkDeleteBoards(
+        dto.ids,
+        user.userId,
+        correlationId,
       ),
     };
   }

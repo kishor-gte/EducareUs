@@ -20,6 +20,11 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import {
+  BulkDeleteToolbar,
+  useRowSelection,
+} from '@/components/admin/bulk-delete-bar';
+import { adminService } from '@/services/admin.service';
+import {
   type DynamicPredictorField,
   type SupportedProgrammeCode,
   predictorsService,
@@ -242,6 +247,23 @@ export default function AdminPredictorsPage() {
     },
     onError: (err: Error) => {
       toast.error(err.message || 'Failed to delete predictor field.');
+    },
+  });
+
+  const visibleFieldIds = fields.map((f) => f.id);
+  const selection = useRowSelection(visibleFieldIds);
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: string[]) =>
+      adminService.bulkDeleteEducationItems('/admin/admissions/predictor-fields', ids),
+    onSuccess: (res) => {
+      toast.success(`Deleted ${res.deletedCount} predictor field(s).`);
+      selection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-predictor-fields'] });
+      qc.invalidateQueries({ queryKey: ['predictor-filters'] });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to delete selected fields.');
     },
   });
 
@@ -539,10 +561,33 @@ export default function AdminPredictorsPage() {
             render on <code>/predictors</code>.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="space-y-3">
+            <BulkDeleteToolbar
+              selectedCount={selection.selectedIds.length}
+              totalCount={visibleFieldIds.length}
+              entityLabel="predictor fields"
+              onDeleteSelected={() =>
+                bulkDeleteMutation.mutateAsync(selection.selectedIds).then(() => {})
+              }
+              onDeleteAll={() =>
+                bulkDeleteMutation.mutateAsync(visibleFieldIds).then(() => {})
+              }
+              onClearSelection={selection.clearSelection}
+              loading={bulkDeleteMutation.isPending}
+            />
+            <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
+                  <th className="w-8 py-2 pr-2">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all predictor fields"
+                      checked={selection.allSelected}
+                      onChange={selection.toggleAll}
+                      className="h-3.5 w-3.5 rounded border-slate-300"
+                    />
+                  </th>
                   <th className="py-2 pr-3 font-medium">Label</th>
                   <th className="py-2 pr-3 font-medium">Key</th>
                   <th className="py-2 pr-3 font-medium">Type</th>
@@ -555,6 +600,15 @@ export default function AdminPredictorsPage() {
               <tbody className="divide-y divide-[var(--color-border)]">
                 {fields.map((f) => (
                   <tr key={f.id}>
+                    <td className="py-2.5 pr-2">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${f.label}`}
+                        checked={selection.selectedSet.has(f.id)}
+                        onChange={() => selection.toggleOne(f.id)}
+                        className="h-3.5 w-3.5 rounded border-slate-300"
+                      />
+                    </td>
                     <td className="py-2.5 pr-3 font-semibold text-[var(--color-text)]">
                       {f.label}
                       {f.isRequired && (
@@ -649,6 +703,7 @@ export default function AdminPredictorsPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </Card>

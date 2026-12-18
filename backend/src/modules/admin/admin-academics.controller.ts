@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -19,6 +20,7 @@ import {
   RequireRoles,
 } from '../../common';
 import { AdminAcademicsService } from './admin-academics.service';
+import { BulkDeleteDto } from './dto/bulk-delete.dto';
 import {
   AdminListAcademicsQueryDto,
   CreateDisciplineDto,
@@ -270,6 +272,191 @@ export class AdminAcademicsController {
       data: await this.adminAcademicsService.updateQualification(
         id,
         dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('levels/:id')
+  @ApiOperation({ summary: 'Delete an education level' })
+  async deleteLevel(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Education level deleted successfully',
+      data: await this.adminAcademicsService.deleteEducationLevel(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('levels/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete education levels' })
+  async bulkDeleteLevels(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Education levels deleted successfully',
+      data: await this.adminAcademicsService.bulkDeleteEducationLevels(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('streams/:id')
+  @ApiOperation({ summary: 'Delete a stream' })
+  async deleteStream(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Stream deleted successfully',
+      data: await this.adminAcademicsService.deleteStream(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('streams/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete streams' })
+  async bulkDeleteStreams(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Streams deleted successfully',
+      data: await this.adminAcademicsService.bulkDeleteStreams(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('disciplines/:id')
+  @ApiOperation({ summary: 'Delete a discipline' })
+  async deleteDiscipline(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Discipline deleted successfully',
+      data: await this.adminAcademicsService.deleteDiscipline(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('disciplines/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete disciplines' })
+  async bulkDeleteDisciplines(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Disciplines deleted successfully',
+      data: await this.adminAcademicsService.bulkDeleteDisciplines(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('programmes/:id')
+  @ApiOperation({ summary: 'Delete a programme' })
+  async deleteProgramme(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Programme deleted successfully',
+      data: await this.adminAcademicsService.deleteProgramme(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('programmes/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete programmes' })
+  async bulkDeleteProgrammes(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Programmes deleted successfully',
+      data: await this.adminAcademicsService.bulkDeleteProgrammes(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('qualifications/:id')
+  @ApiOperation({ summary: 'Delete a qualification' })
+  async deleteQualification(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Qualification deleted successfully',
+      data: await this.adminAcademicsService.deleteQualification(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('qualifications/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete qualifications' })
+  async bulkDeleteQualifications(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Qualifications deleted successfully',
+      data: await this.adminAcademicsService.bulkDeleteQualifications(
+        dto.ids,
         user.userId,
         correlationId,
       ),

@@ -40,13 +40,24 @@ export default function StudentSecurityPage() {
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      toast.error('Please fill in all password fields.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.error('New password must be at least 8 characters long.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error('New password and confirmation password do not match.');
+      return;
+    }
     setChangingPass(true);
     try {
       await authService.changePassword({
         currentPassword,
         newPassword,
         confirmPassword,
-        revokeOtherSessions: true,
       });
       setCurrentPassword('');
       setNewPassword('');
@@ -150,16 +161,19 @@ export default function StudentSecurityPage() {
               label="Current Password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
+              required
             />
             <PasswordInput
               label="New Password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              required
             />
             <PasswordInput
               label="Confirm New Password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              required
             />
             <Button type="submit" loading={changingPass}>
               Update Password
@@ -179,26 +193,6 @@ export default function StudentSecurityPage() {
               </span>{' '}
               ({user?.emailVerified ? 'Verified' : 'Unverified'})
             </p>
-            {user?.email && !user.emailVerified && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={async () => {
-                  try {
-                    await authService.sendEmailVerification();
-                    toast.success('Verification email queued.');
-                  } catch (err) {
-                    toast.error(
-                      err instanceof ApiClientError
-                        ? err.message
-                        : 'Failed to send verification email.',
-                    );
-                  }
-                }}
-              >
-                Send Verification Email
-              </Button>
-            )}
           </div>
 
           <div className="pt-3 border-t border-[var(--color-border)] space-y-2">

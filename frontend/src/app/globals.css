@@ -67,6 +67,36 @@ body {
   overflow-x: clip;
 }
 
+.edu-scroll-panel {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  transition:
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.edu-scroll-panel::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.edu-scroll-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.edu-scroll-panel::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+  transition: background-color 200ms ease;
+}
+
+.edu-scroll-panel:hover::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.65);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

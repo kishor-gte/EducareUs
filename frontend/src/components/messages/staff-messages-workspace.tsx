@@ -278,8 +278,9 @@ export function StaffMessagesWorkspace({
         queryKey: ['staff-messages', mode, targetPeerId],
       });
       void queryClient.invalidateQueries({ queryKey: threadsKey });
+      void queryClient.invalidateQueries({ queryKey: [unreadQueryKey] });
     },
-    [mode, queryClient, threadsKey],
+    [mode, queryClient, threadsKey, unreadQueryKey],
   );
 
   useEffect(() => {

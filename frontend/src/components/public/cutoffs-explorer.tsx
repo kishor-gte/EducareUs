@@ -576,12 +576,14 @@ export function CutoffsExplorer() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row">
-          <aside className="hidden w-72 shrink-0 lg:block">
-            <Card className="sticky top-20 p-4">{filterPanel}</Card>
+        <div className="flex flex-col gap-6 lg:flex-row lg:h-[calc(100vh-5.5rem)] lg:overflow-hidden">
+          <aside className="hidden w-72 shrink-0 lg:block lg:h-full lg:overflow-y-auto edu-scroll-panel pr-1">
+            <Card className="p-4 transition-all duration-300 ease-out">
+              {filterPanel}
+            </Card>
           </aside>
 
-          <div className="min-w-0 flex-1 space-y-5">
+          <div className="min-w-0 flex-1 space-y-5 lg:h-full lg:overflow-y-auto edu-scroll-panel lg:pr-2">
             {/* Trend Summary Cards */}
             {trendsQuery.data && trendsQuery.data.length > 0 && (
               <Card className="p-5">

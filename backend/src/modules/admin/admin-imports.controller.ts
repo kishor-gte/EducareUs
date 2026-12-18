@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -19,6 +20,7 @@ import {
   RequireRoles,
 } from '../../common';
 import { AdminImportsService } from './admin-imports.service';
+import { BulkDeleteDto } from './dto/bulk-delete.dto';
 import {
   AdminListImportsQueryDto,
   CreateDataSourceDto,
@@ -129,6 +131,80 @@ export class AdminImportsController {
       data: await this.adminImportsService.updateBatch(
         id,
         dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('sources/:id')
+  @ApiOperation({ summary: 'Delete an official data source' })
+  async deleteSource(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Data source deleted successfully',
+      data: await this.adminImportsService.deleteSource(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('sources/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete official data sources' })
+  async bulkDeleteSources(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Data sources deleted successfully',
+      data: await this.adminImportsService.bulkDeleteSources(
+        dto.ids,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Delete('batches/:id')
+  @ApiOperation({ summary: 'Delete an import batch' })
+  async deleteBatch(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Import batch deleted successfully',
+      data: await this.adminImportsService.deleteBatch(
+        id,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post('batches/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk delete import batches' })
+  async bulkDeleteBatches(
+    @Body() dto: BulkDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Import batches deleted successfully',
+      data: await this.adminImportsService.bulkDeleteBatches(
+        dto.ids,
         user.userId,
         correlationId,
       ),

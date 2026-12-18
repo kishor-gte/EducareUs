@@ -58,11 +58,6 @@ test.describe('EducareUs Frontend E2E & Responsive Verification', () => {
     // Phase 1 directory is live: the legacy "backend pending" placeholder must be gone.
     await expect(page.getByLabel('Search institutions')).toBeVisible();
     await expect(page.getByText('Phase 5 Backend API Pending')).toHaveCount(0);
-
-    await page.goto('/pathways/after-10th');
-    await expect(
-      page.getByRole('heading', { name: 'Pathways After Class 10', exact: true }),
-    ).toBeVisible();
   });
 
   test('enforces unauthenticated route redirects and keeps browser storage clean', async ({

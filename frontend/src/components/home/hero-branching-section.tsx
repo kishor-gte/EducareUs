@@ -330,17 +330,17 @@ export function HeroBranchingSection() {
               Discover Colleges
             </Link>
             <Link
-              href="/pathways"
+              href="/streams"
               className="inline-flex items-center gap-1.5 h-10 px-4 text-sm font-medium text-indigo-700 hover:underline"
             >
               <Compass className="h-4 w-4" />
               Explore Education
             </Link>
             <Link
-              href="/pathways"
+              href="/exams"
               className="inline-flex items-center gap-1.5 h-10 px-4 text-sm font-medium text-slate-600 hover:text-indigo-700 hover:underline"
             >
-              Find Your Education Path
+              Explore Entrance Exams
             </Link>
           </div>
         </div>

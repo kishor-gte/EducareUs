@@ -27,6 +27,11 @@ import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
+import {
+  BulkDeleteToolbar,
+  RowDeleteButton,
+  useRowSelection,
+} from '@/components/admin/bulk-delete-bar';
 
 type TabKey = 'ai-import' | 'batches' | 'review-queue' | 'sources' | 'history';
 type SourceMethod = 'AI_DISCOVERY' | 'MANUAL_URL' | 'FILE_UPLOAD';
@@ -366,6 +371,37 @@ export default function AdminImportsPage() {
   const batchItems = Array.isArray(batchesData?.data) ? batchesData.data : [];
   const sourceItems = Array.isArray(sourcesData?.data) ? sourcesData.data : [];
   const activeMeta = tab === 'sources' ? sourcesData?.meta : batchesData?.meta;
+
+  const batchIds = batchItems.map((item) => String(item.id));
+  const sourceIds = sourceItems.map((item) => String(item.id));
+  const batchSelection = useRowSelection(batchIds);
+  const sourceSelection = useRowSelection(sourceIds);
+
+  const deleteImportOneMutation = useMutation({
+    mutationFn: ({ basePath, id }: { basePath: string; id: string }) =>
+      adminService.deleteEducationItem(basePath, id),
+    onSuccess: () => {
+      toast.success('Deleted successfully');
+      batchSelection.clearSelection();
+      sourceSelection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-imports'] });
+      qc.invalidateQueries({ queryKey: ['admin-import-summary'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Delete failed'),
+  });
+
+  const bulkDeleteImportMutation = useMutation({
+    mutationFn: ({ basePath, ids }: { basePath: string; ids: string[] }) =>
+      adminService.bulkDeleteEducationItems(basePath, ids),
+    onSuccess: (res) => {
+      toast.success(`Deleted ${res.deletedCount} record(s)`);
+      batchSelection.clearSelection();
+      sourceSelection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-imports'] });
+      qc.invalidateQueries({ queryKey: ['admin-import-summary'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Bulk delete failed'),
+  });
 
   const usageSummary = (aiStatus?.usage ?? {}) as Record<string, unknown>;
 
@@ -945,12 +981,45 @@ export default function AdminImportsPage() {
               No import batches found.
             </Card>
           ) : (
-            <Card className="overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">Batch Code / Type</th>
+            <div className="space-y-3">
+              <BulkDeleteToolbar
+                selectedCount={batchSelection.selectedIds.length}
+                totalCount={batchIds.length}
+                entityLabel="batches"
+                onDeleteSelected={() =>
+                  bulkDeleteImportMutation
+                    .mutateAsync({
+                      basePath: '/admin/imports/batches',
+                      ids: batchSelection.selectedIds,
+                    })
+                    .then(() => {})
+                }
+                onDeleteAll={() =>
+                  bulkDeleteImportMutation
+                    .mutateAsync({
+                      basePath: '/admin/imports/batches',
+                      ids: batchIds,
+                    })
+                    .then(() => {})
+                }
+                onClearSelection={batchSelection.clearSelection}
+                loading={bulkDeleteImportMutation.isPending}
+              />
+              <Card className="overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
+                      <tr>
+                        <th className="w-10 px-4 py-3">
+                          <input
+                            type="checkbox"
+                            aria-label="Select all batches"
+                            checked={batchSelection.allSelected}
+                            onChange={batchSelection.toggleAll}
+                            className="h-4 w-4 rounded border-slate-300"
+                          />
+                        </th>
+                        <th className="px-4 py-3 font-medium">Batch Code / Type</th>
                       <th className="px-4 py-3 font-medium">Stage &amp; Progress</th>
                       <th className="px-4 py-3 font-medium">Rows (Total / Failed)</th>
                       <th className="px-4 py-3 font-medium">Status</th>
@@ -965,6 +1034,15 @@ export default function AdminImportsPage() {
                       const src = item.dataSource as { shortName?: string; name?: string } | null;
                       return (
                         <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                          <td className="px-4 py-3">
+                            <input
+                              type="checkbox"
+                              aria-label={`Select batch ${String(item.batchCode)}`}
+                              checked={batchSelection.selectedSet.has(id)}
+                              onChange={() => batchSelection.toggleOne(id)}
+                              className="h-4 w-4 rounded border-slate-300"
+                            />
+                          </td>
                           <td className="px-4 py-3">
                             <div className="font-medium text-[var(--color-text)]">{String(item.batchCode)}</div>
                             <div className="text-xs text-[var(--color-text-muted)]">
@@ -994,12 +1072,24 @@ export default function AdminImportsPage() {
                               {status}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3 text-right space-x-2">
                             <Link href={`/admin/imports/${id}`}>
                               <Button size="sm" variant="outline">
                                 Review Batch
                               </Button>
                             </Link>
+                            <RowDeleteButton
+                              itemName={String(item.batchCode)}
+                              loading={deleteImportOneMutation.isPending}
+                              onConfirm={() =>
+                                deleteImportOneMutation
+                                  .mutateAsync({
+                                    basePath: '/admin/imports/batches',
+                                    id,
+                                  })
+                                  .then(() => {})
+                              }
+                            />
                           </td>
                         </tr>
                       );
@@ -1008,6 +1098,7 @@ export default function AdminImportsPage() {
                 </table>
               </div>
             </Card>
+            </div>
           )}
         </div>
       )}
@@ -1018,12 +1109,45 @@ export default function AdminImportsPage() {
           {sourcesLoading ? (
             <div className="h-32 rounded-lg bg-[var(--color-surface-secondary)] animate-pulse" />
           ) : (
-            <Card className="overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">Source / Code</th>
+            <div className="space-y-3">
+              <BulkDeleteToolbar
+                selectedCount={sourceSelection.selectedIds.length}
+                totalCount={sourceIds.length}
+                entityLabel="sources"
+                onDeleteSelected={() =>
+                  bulkDeleteImportMutation
+                    .mutateAsync({
+                      basePath: '/admin/imports/sources',
+                      ids: sourceSelection.selectedIds,
+                    })
+                    .then(() => {})
+                }
+                onDeleteAll={() =>
+                  bulkDeleteImportMutation
+                    .mutateAsync({
+                      basePath: '/admin/imports/sources',
+                      ids: sourceIds,
+                    })
+                    .then(() => {})
+                }
+                onClearSelection={sourceSelection.clearSelection}
+                loading={bulkDeleteImportMutation.isPending}
+              />
+              <Card className="overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
+                      <tr>
+                        <th className="w-10 px-4 py-3">
+                          <input
+                            type="checkbox"
+                            aria-label="Select all sources"
+                            checked={sourceSelection.allSelected}
+                            onChange={sourceSelection.toggleAll}
+                            className="h-4 w-4 rounded border-slate-300"
+                          />
+                        </th>
+                        <th className="px-4 py-3 font-medium">Source / Code</th>
                       <th className="px-4 py-3 font-medium">Domain &amp; Scope</th>
                       <th className="px-4 py-3 font-medium">Status</th>
                       <th className="px-4 py-3 font-medium text-right">Actions</th>
@@ -1035,6 +1159,15 @@ export default function AdminImportsPage() {
                       const isActive = Boolean(item.isActive ?? true);
                       return (
                         <tr key={id}>
+                          <td className="px-4 py-3">
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${String(item.name)}`}
+                              checked={sourceSelection.selectedSet.has(id)}
+                              onChange={() => sourceSelection.toggleOne(id)}
+                              className="h-4 w-4 rounded border-slate-300"
+                            />
+                          </td>
                           <td className="px-4 py-3">
                             <div className="font-medium text-[var(--color-text)]">{String(item.name)}</div>
                             <div className="text-xs text-[var(--color-text-muted)]">{String(item.code)}</div>
@@ -1050,7 +1183,7 @@ export default function AdminImportsPage() {
                               {isActive ? 'ACTIVE' : 'DISABLED'}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3 text-right space-x-2">
                             <Button
                               size="sm"
                               variant="outline"
@@ -1058,6 +1191,18 @@ export default function AdminImportsPage() {
                             >
                               {isActive ? 'Disable' : 'Enable'}
                             </Button>
+                            <RowDeleteButton
+                              itemName={String(item.name)}
+                              loading={deleteImportOneMutation.isPending}
+                              onConfirm={() =>
+                                deleteImportOneMutation
+                                  .mutateAsync({
+                                    basePath: '/admin/imports/sources',
+                                    id,
+                                  })
+                                  .then(() => {})
+                              }
+                            />
                           </td>
                         </tr>
                       );
@@ -1066,6 +1211,7 @@ export default function AdminImportsPage() {
                 </table>
               </div>
             </Card>
+            </div>
           )}
         </div>
       )}

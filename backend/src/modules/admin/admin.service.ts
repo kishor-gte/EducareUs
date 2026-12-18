@@ -9,6 +9,10 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { AccountStatus, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import {
+  executeAdminBulkDelete,
+  executeAdminDelete,
+} from './admin-delete.helper';
 import { PermissionsService } from '../permissions/permissions.service';
 import { RolesService } from '../roles/roles.service';
 import { SessionsService } from '../sessions/sessions.service';
@@ -2091,5 +2095,72 @@ export class AdminService {
         countsByMode: byComparisonMode,
       },
     };
+  }
+
+  deleteAuditLog(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.auditLog.delete({ where: { id } }),
+      'Audit log',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.audit_log.deleted',
+        targetEntity: 'AuditLog',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteAuditLogs(ids: string[], actorId: string, correlationId?: string) {
+    return executeAdminBulkDelete(
+      ids,
+      () => this.prisma.auditLog.deleteMany({ where: { id: { in: ids } } }),
+      'Audit logs',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.audit_log.bulk_deleted',
+        targetEntity: 'AuditLog',
+        correlationId,
+      },
+    );
+  }
+
+  deleteSecurityEvent(id: string, actorId: string, correlationId?: string) {
+    return executeAdminDelete(
+      () => this.prisma.userSecurityEvent.delete({ where: { id } }),
+      'Security event',
+      id,
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.security_event.deleted',
+        targetEntity: 'UserSecurityEvent',
+        correlationId,
+      },
+    );
+  }
+
+  bulkDeleteSecurityEvents(
+    ids: string[],
+    actorId: string,
+    correlationId?: string,
+  ) {
+    return executeAdminBulkDelete(
+      ids,
+      () =>
+        this.prisma.userSecurityEvent.deleteMany({
+          where: { id: { in: ids } },
+        }),
+      'Security events',
+      {
+        auditLogsService: this.auditLogsService,
+        actorId,
+        action: 'admin.security_event.bulk_deleted',
+        targetEntity: 'UserSecurityEvent',
+        correlationId,
+      },
+    );
   }
 }

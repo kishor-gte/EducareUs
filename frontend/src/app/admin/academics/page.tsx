@@ -10,6 +10,11 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { AcademicAiPanel } from '@/components/admin/academic-ai-panel';
+import {
+  BulkDeleteToolbar,
+  RowDeleteButton,
+  useRowSelection,
+} from '@/components/admin/bulk-delete-bar';
 import { Select } from '@/components/ui/select';
 import { adminService } from '@/services/admin.service';
 
@@ -98,6 +103,32 @@ export default function AdminAcademicsPage() {
 
   const items = Array.isArray(data?.data) ? data.data : [];
   const meta = data?.meta;
+
+  const deleteBasePath = `/admin/academics/${tab}`;
+  const visibleIds = items.map((item) => String(item.id));
+  const selection = useRowSelection(visibleIds);
+
+  const deleteOneMutation = useMutation({
+    mutationFn: (id: string) =>
+      adminService.deleteEducationItem(deleteBasePath, id),
+    onSuccess: () => {
+      toast.success('Deleted successfully');
+      selection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-academics'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Delete failed'),
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: string[]) =>
+      adminService.bulkDeleteEducationItems(deleteBasePath, ids),
+    onSuccess: (res) => {
+      toast.success(`Deleted ${res.deletedCount} record(s)`);
+      selection.clearSelection();
+      qc.invalidateQueries({ queryKey: ['admin-academics'] });
+    },
+    onError: (e: Error) => toast.error(e.message || 'Bulk delete failed'),
+  });
 
   return (
     <div className="space-y-6">
@@ -202,12 +233,35 @@ export default function AdminAcademicsPage() {
           </p>
         </Card>
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Code / Name</th>
+        <div className="space-y-3">
+          <BulkDeleteToolbar
+            selectedCount={selection.selectedIds.length}
+            totalCount={visibleIds.length}
+            entityLabel={tab}
+            onDeleteSelected={() =>
+              bulkDeleteMutation.mutateAsync(selection.selectedIds).then(() => {})
+            }
+            onDeleteAll={() =>
+              bulkDeleteMutation.mutateAsync(visibleIds).then(() => {})
+            }
+            onClearSelection={selection.clearSelection}
+            loading={bulkDeleteMutation.isPending}
+          />
+          <Card className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-left">
+                  <tr>
+                    <th className="w-10 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all"
+                        checked={selection.allSelected}
+                        onChange={selection.toggleAll}
+                        className="h-4 w-4 rounded border-slate-300"
+                      />
+                    </th>
+                    <th className="px-4 py-3 font-medium">Code / Name</th>
                   {tab === 'programmes' && <th className="px-4 py-3 font-medium">Level &amp; Stream</th>}
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
@@ -226,6 +280,15 @@ export default function AdminAcademicsPage() {
 
                   return (
                     <tr key={id} className="hover:bg-[var(--color-surface-secondary)]/50">
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${itemName}`}
+                          checked={selection.selectedSet.has(id)}
+                          onChange={() => selection.toggleOne(id)}
+                          className="h-4 w-4 rounded border-slate-300"
+                        />
+                      </td>
                       <td className="px-4 py-3">
                         <div className="font-medium text-[var(--color-text)]">{itemName}</div>
                         <div className="text-xs text-[var(--color-text-muted)]">{itemCode}</div>
@@ -296,6 +359,13 @@ export default function AdminAcademicsPage() {
                         >
                           {isActive ? 'Deactivate' : 'Activate'}
                         </Button>
+                        <RowDeleteButton
+                          itemName={itemName || itemCode || 'record'}
+                          loading={deleteOneMutation.isPending}
+                          onConfirm={() =>
+                            deleteOneMutation.mutateAsync(id).then(() => {})
+                          }
+                        />
                       </td>
                     </tr>
                   );
@@ -304,6 +374,7 @@ export default function AdminAcademicsPage() {
             </table>
           </div>
         </Card>
+        </div>
       )}
 
       {meta && meta.totalPages > 1 && (
