@@ -454,7 +454,8 @@ export class AuthService {
     dto: VerifyOtpDto,
     context: SessionClientContext,
   ): Promise<{
-    tokens: IssuedSessionTokens;
+    verified: boolean;
+    accountActivated: boolean;
     user: Awaited<ReturnType<UsersService['findSanitizedAccountSummary']>>;
   }> {
     if (dto.purpose === OtpPurpose.LOGIN) {
@@ -524,7 +525,6 @@ export class AuthService {
       data: {
         mobileVerifiedAt: user.mobileVerifiedAt ?? now,
         accountStatus: 'ACTIVE',
-        lastLoginAt: now,
       },
     });
 
@@ -548,13 +548,6 @@ export class AuthService {
           );
         });
     }
-
-    const tokens = await this.sessionsService.createSession({
-      userId: user.id,
-      role: 'STUDENT',
-      mfaVerified: false,
-      context: { ...context, deviceName: dto.deviceName },
-    });
 
     await this.auditLogsService.recordSecurityEvent({
       userId: user.id,
@@ -580,7 +573,7 @@ export class AuthService {
     const summary = await this.usersService.findSanitizedAccountSummary(
       user.id,
     );
-    return { tokens, user: summary };
+    return { verified: true, accountActivated: true, user: summary };
   }
 
   async loginStudentWithPassword(

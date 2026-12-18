@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { LocationAutocomplete } from '@/components/ui/location-autocomplete';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -333,6 +334,16 @@ export function StudentProfileWizard() {
   const [subDistrictId, setSubDistrictId] = useState('');
   const [cityId, setCityId] = useState('');
   const [postalCode, setPostalCode] = useState('');
+  const [pinLookupResults, setPinLookupResults] = useState<
+    Array<{
+      Name: string;
+      Block?: string;
+      District?: string;
+      State?: string;
+    }>
+  >([]);
+  const [pinLookupLoading, setPinLookupLoading] = useState(false);
+  const [pinLookupError, setPinLookupError] = useState<string | null>(null);
   const [domicileStateId, setDomicileStateId] = useState('');
   const [reservationCategory, setReservationCategory] = useState('');
   const [pwdStatus, setPwdStatus] = useState('NO');
@@ -429,12 +440,12 @@ export function StudentProfileWizard() {
   const subDistrictsQuery = useQuery({
     queryKey: ['master-sub-districts', districtId],
     queryFn: () => studentService.listSubDistricts(districtId || undefined),
-    enabled: Boolean(districtId),
+    enabled: /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(districtId),
   });
   const citiesQuery = useQuery({
     queryKey: ['master-cities', districtId],
     queryFn: () => studentService.listCities(districtId || undefined),
-    enabled: Boolean(districtId),
+    enabled: /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(districtId),
   });
   const qualificationsQuery = useQuery({
     queryKey: ['master-qualifications', currentEducationLevelId],
@@ -2167,11 +2178,21 @@ export function StudentProfileWizard() {
                           label="Country"
                           required
                         />
-                        <select
+                        <LocationAutocomplete
                           id="countryId"
+                          level="country"
                           value={countryId}
-                          onChange={(e) => {
-                            setCountryId(e.target.value);
+                          options={countriesQuery.data ?? []}
+                          isLoadingOptions={countriesQuery.isLoading}
+                          optionsError={countriesQuery.isError}
+                          onRetryOptions={() => countriesQuery.refetch()}
+                          placeholder="Search country (e.g. India)..."
+                          ariaInvalid={Boolean(errors.countryId)}
+                          ariaDescribedBy={
+                            errors.countryId ? 'countryId-error' : undefined
+                          }
+                          onChange={(nextId) => {
+                            setCountryId(nextId);
                             setStateId('');
                             setDistrictId('');
                             setSubDistrictId('');
@@ -2180,20 +2201,7 @@ export function StudentProfileWizard() {
                             if (errors.countryId)
                               setErrors((p) => ({ ...p, countryId: '' }));
                           }}
-                          aria-invalid={Boolean(errors.countryId)}
-                          className={`${inputBaseClass} ${
-                            errors.countryId
-                              ? 'border-rose-500'
-                              : 'border-slate-200'
-                          }`}
-                        >
-                          <option value="">Select country</option>
-                          {countriesQuery.data?.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <FieldError
                           id="countryId-error"
                           message={errors.countryId}
@@ -2206,12 +2214,34 @@ export function StudentProfileWizard() {
                           label="State / Union Territory"
                           required
                         />
-                        <select
+                        <LocationAutocomplete
                           id="stateId"
+                          level="state"
                           value={stateId}
+                          options={statesQuery.data ?? []}
                           disabled={!countryId}
-                          onChange={(e) => {
-                            setStateId(e.target.value);
+                          isLoadingOptions={statesQuery.isLoading}
+                          optionsError={statesQuery.isError}
+                          onRetryOptions={() => statesQuery.refetch()}
+                          countryCode={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.iso2 ?? 'IN'
+                          }
+                          parentContext={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.name
+                          }
+                          placeholder={
+                            countryId
+                              ? 'Search state (e.g. Karnataka)...'
+                              : 'Select country first'
+                          }
+                          ariaInvalid={Boolean(errors.stateId)}
+                          ariaDescribedBy={
+                            errors.stateId ? 'stateId-error' : undefined
+                          }
+                          onChange={(nextId) => {
+                            setStateId(nextId);
                             setDistrictId('');
                             setSubDistrictId('');
                             setCityId('');
@@ -2219,24 +2249,7 @@ export function StudentProfileWizard() {
                             if (errors.stateId)
                               setErrors((p) => ({ ...p, stateId: '' }));
                           }}
-                          aria-invalid={Boolean(errors.stateId)}
-                          className={`${inputBaseClass} ${
-                            errors.stateId
-                              ? 'border-rose-500'
-                              : 'border-slate-200'
-                          }`}
-                        >
-                          <option value="">
-                            {countryId
-                              ? 'Select state'
-                              : 'Select country first'}
-                          </option>
-                          {statesQuery.data?.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <FieldError
                           id="stateId-error"
                           message={errors.stateId}
@@ -2250,42 +2263,41 @@ export function StudentProfileWizard() {
                           required={(districtsQuery.data?.length ?? 0) > 0}
                           optional={(districtsQuery.data?.length ?? 0) === 0}
                         />
-                        <select
+                        <LocationAutocomplete
                           id="districtId"
+                          level="district"
                           value={districtId}
+                          displayText={districtId}
+                          options={districtsQuery.data ?? []}
                           disabled={!stateId || districtsQuery.isLoading}
-                          onChange={(e) => {
-                            setDistrictId(e.target.value);
+                          isLoadingOptions={districtsQuery.isLoading}
+                          optionsError={districtsQuery.isError}
+                          onRetryOptions={() => districtsQuery.refetch()}
+                          countryCode={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.iso2 ?? 'IN'
+                          }
+                          parentContext={
+                            statesQuery.data?.find((s) => s.id === stateId)?.name
+                          }
+                          placeholder={
+                            !stateId
+                              ? 'Select state first'
+                              : 'Search district (e.g. Mysuru)...'
+                          }
+                          ariaInvalid={Boolean(errors.districtId)}
+                          ariaDescribedBy={
+                            errors.districtId ? 'districtId-error' : undefined
+                          }
+                          onChange={(nextId) => {
+                            setDistrictId(nextId);
                             setSubDistrictId('');
                             setCityId('');
                             setHasUnsavedChanges(true);
                             if (errors.districtId)
                               setErrors((p) => ({ ...p, districtId: '' }));
                           }}
-                          aria-invalid={Boolean(errors.districtId)}
-                          className={`${inputBaseClass} ${
-                            errors.districtId
-                              ? 'border-rose-500'
-                              : 'border-slate-200'
-                          }`}
-                        >
-                          <option value="">
-                            {!stateId
-                              ? 'Please select your state first.'
-                              : districtsQuery.isLoading
-                                ? 'Loading districts...'
-                                : districtsQuery.isError
-                                  ? 'Unable to load districts. Please try again.'
-                                  : (districtsQuery.data?.length ?? 0) === 0
-                                    ? 'No districts available for the selected state.'
-                                    : 'Select district'}
-                          </option>
-                          {districtsQuery.data?.map((d) => (
-                            <option key={d.id} value={d.id}>
-                              {d.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <FieldError
                           id="districtId-error"
                           message={errors.districtId}
@@ -2298,27 +2310,35 @@ export function StudentProfileWizard() {
                           label="Taluk / Sub-district"
                           optional
                         />
-                        <select
+                        <LocationAutocomplete
                           id="subDistrictId"
+                          level="taluk"
                           value={subDistrictId}
-                          disabled={!districtId}
-                          onChange={(e) => {
-                            setSubDistrictId(e.target.value);
+                          displayText={subDistrictId}
+                          options={subDistrictsQuery.data ?? []}
+                          disabled={!stateId}
+                          isLoadingOptions={subDistrictsQuery.isLoading}
+                          optionsError={subDistrictsQuery.isError}
+                          onRetryOptions={() => subDistrictsQuery.refetch()}
+                          countryCode={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.iso2 ?? 'IN'
+                          }
+                          parentContext={
+                            districtsQuery.data?.find((d) => d.id === districtId)
+                              ?.name ??
+                            statesQuery.data?.find((s) => s.id === stateId)?.name
+                          }
+                          placeholder={
+                            stateId
+                              ? 'Search taluk / sub-district (e.g. Nanjangud)...'
+                              : 'Select state first'
+                          }
+                          onChange={(nextId) => {
+                            setSubDistrictId(nextId);
                             setHasUnsavedChanges(true);
                           }}
-                          className={`${inputBaseClass} border-slate-200`}
-                        >
-                          <option value="">
-                            {districtId
-                              ? 'Select sub-district'
-                              : 'Select district first'}
-                          </option>
-                          {subDistrictsQuery.data?.map((sd) => (
-                            <option key={sd.id} value={sd.id}>
-                              {sd.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                       </div>
 
                       <div>
@@ -2328,34 +2348,40 @@ export function StudentProfileWizard() {
                           required={(citiesQuery.data?.length ?? 0) > 0}
                           optional={(citiesQuery.data?.length ?? 0) === 0}
                         />
-                        <select
+                        <LocationAutocomplete
                           id="cityId"
+                          level="city"
                           value={cityId}
-                          disabled={!districtId}
-                          onChange={(e) => {
-                            setCityId(e.target.value);
+                          displayText={cityId}
+                          options={citiesQuery.data ?? []}
+                          disabled={!stateId}
+                          isLoadingOptions={citiesQuery.isLoading}
+                          optionsError={citiesQuery.isError}
+                          onRetryOptions={() => citiesQuery.refetch()}
+                          countryCode={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.iso2 ?? 'IN'
+                          }
+                          parentContext={
+                            districtsQuery.data?.find((d) => d.id === districtId)
+                              ?.name
+                          }
+                          placeholder={
+                            districtId
+                              ? 'Search city / town (e.g. Bengaluru)...'
+                              : 'Select district first'
+                          }
+                          ariaInvalid={Boolean(errors.cityId)}
+                          ariaDescribedBy={
+                            errors.cityId ? 'cityId-error' : undefined
+                          }
+                          onChange={(nextId) => {
+                            setCityId(nextId);
                             setHasUnsavedChanges(true);
                             if (errors.cityId)
                               setErrors((p) => ({ ...p, cityId: '' }));
                           }}
-                          aria-invalid={Boolean(errors.cityId)}
-                          className={`${inputBaseClass} ${
-                            errors.cityId
-                              ? 'border-rose-500'
-                              : 'border-slate-200'
-                          }`}
-                        >
-                          <option value="">
-                            {districtId
-                              ? 'Select city / town'
-                              : 'Select district first'}
-                          </option>
-                          {citiesQuery.data?.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <FieldError
                           id="cityId-error"
                           message={errors.cityId}
@@ -2371,15 +2397,56 @@ export function StudentProfileWizard() {
                         <input
                           id="postalCode"
                           type="text"
+                          inputMode="numeric"
                           maxLength={6}
                           value={postalCode}
-                          onChange={(e) => {
-                            setPostalCode(e.target.value.replace(/\D/g, ''));
+                          onChange={async (e) => {
+                            const digits = e.target.value
+                              .replace(/\D/g, '')
+                              .slice(0, 6);
+                            setPostalCode(digits);
                             setHasUnsavedChanges(true);
+                            setPinLookupError(null);
                             if (errors.postalCode)
                               setErrors((p) => ({ ...p, postalCode: '' }));
+
+                            if (digits.length === 6) {
+                              setPinLookupLoading(true);
+                              try {
+                                const resp = await fetch(
+                                  `https://api.postalpincode.in/pincode/${digits}`,
+                                );
+                                const json = (await resp.json()) as Array<{
+                                  Status?: string;
+                                  PostOffice?: Array<{
+                                    Name: string;
+                                    Block?: string;
+                                    District?: string;
+                                    State?: string;
+                                  }>;
+                                }>;
+                                const first = json?.[0];
+                                if (
+                                  first?.Status === 'Success' &&
+                                  first.PostOffice?.length
+                                ) {
+                                  setPinLookupResults(first.PostOffice);
+                                } else {
+                                  setPinLookupResults([]);
+                                  setPinLookupError(
+                                    'No postal areas found for this PIN code.',
+                                  );
+                                }
+                              } catch {
+                                setPinLookupResults([]);
+                              } finally {
+                                setPinLookupLoading(false);
+                              }
+                            } else {
+                              setPinLookupResults([]);
+                            }
                           }}
-                          placeholder="e.g. 560001"
+                          placeholder="e.g. 571301"
                           aria-invalid={Boolean(errors.postalCode)}
                           className={`${inputBaseClass} ${
                             errors.postalCode
@@ -2387,6 +2454,55 @@ export function StudentProfileWizard() {
                               : 'border-slate-200'
                           }`}
                         />
+                        {pinLookupLoading && (
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            Looking up postal areas...
+                          </p>
+                        )}
+                        {pinLookupError && (
+                          <p className="mt-1 text-[11px] text-amber-600">
+                            {pinLookupError}
+                          </p>
+                        )}
+                        {pinLookupResults.length > 0 && (
+                          <div className="mt-1.5 max-h-40 overflow-y-auto rounded-md border border-slate-200 bg-white p-1 shadow-sm">
+                            <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                              Matching Postal Areas ({pinLookupResults.length})
+                            </p>
+                            {pinLookupResults.map((po) => (
+                              <button
+                                key={`${po.Name}-${po.Block ?? ''}`}
+                                type="button"
+                                onClick={() => {
+                                  if (po.State && statesQuery.data) {
+                                    const matchedState = statesQuery.data.find(
+                                      (s) =>
+                                        s.name.toLowerCase() ===
+                                        po.State?.toLowerCase(),
+                                    );
+                                    if (matchedState) setStateId(matchedState.id);
+                                  }
+                                  if (po.District) setDistrictId(po.District);
+                                  if (po.Block && po.Block !== 'NA') {
+                                    setSubDistrictId(po.Block);
+                                  }
+                                  setPinLookupResults([]);
+                                  setHasUnsavedChanges(true);
+                                }}
+                                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs hover:bg-slate-50"
+                              >
+                                <span className="font-medium text-slate-700">
+                                  {po.Name}
+                                </span>
+                                <span className="text-[11px] text-slate-500">
+                                  {[po.Block, po.District, po.State]
+                                    .filter((v) => v && v !== 'NA')
+                                    .join(', ')}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         <FieldError
                           id="postalCode-error"
                           message={errors.postalCode}

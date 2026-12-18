@@ -443,10 +443,10 @@
         },
         "responses": {
           "200": {
-            "description": "Account verified and authenticated"
+            "description": "Account verified and activated"
           }
         },
-        "summary": "Verify mobile OTP, activate student account, and create session",
+        "summary": "Verify OTP and activate student account without creating a session",
         "tags": [
           "Authentication & Sessions"
         ]

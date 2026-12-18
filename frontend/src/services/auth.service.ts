@@ -65,13 +65,14 @@ export const authService = {
     otp: string;
     purpose: OtpPurpose;
     deviceName?: string;
-  }): Promise<AuthSessionResponse> {
-    const data = await apiData<AuthSessionResponse>('/auth/otp/verify', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    setAccessToken(data.accessToken);
-    return data;
+  }): Promise<{ verified: boolean; accountActivated: boolean }> {
+    return apiData<{ verified: boolean; accountActivated: boolean }>(
+      '/auth/otp/verify',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    );
   },
 
   async loginStudent(payload: {
