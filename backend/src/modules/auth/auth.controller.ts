@@ -127,34 +127,20 @@ export class AuthController {
   @Post('otp/verify')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Verify mobile OTP, activate student account, and create session',
+    summary:
+      'Verify OTP and activate student account without creating a session',
   })
-  @ApiOkResponse({ description: 'Account verified and authenticated' })
+  @ApiOkResponse({ description: 'Account verified and activated' })
   async verifyOtp(
     @Body() dto: VerifyOtpDto,
     @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
     @CorrelationId() correlationId: string,
   ) {
-    const result = await this.authService.verifyOtpAndActivate(dto, {
+    return this.authService.verifyOtpAndActivate(dto, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
       correlationId,
     });
-
-    const cookieCfg = this.authService.getCookieConfig();
-    setRefreshCookie(res, result.tokens.refreshToken, {
-      ...cookieCfg,
-      maxAgeMs: result.tokens.refreshExpiresInMs,
-    });
-
-    return {
-      accessToken: result.tokens.accessToken,
-      refreshToken: result.tokens.refreshToken,
-      expiresInSeconds: Math.floor(result.tokens.accessExpiresInMs / 1000),
-      sessionId: result.tokens.sessionId,
-      user: result.user,
-    };
   }
 
   @Public()

@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -29,6 +30,7 @@ function VerifyOtpContent() {
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -51,25 +53,31 @@ function VerifyOtpContent() {
       return;
     }
 
+    if (submitting || registrationSuccess) return;
     setSubmitting(true);
     try {
-      const session =
-        purpose === 'login'
-          ? await authService.loginStudentOtp({
-              mobileNumber,
-              otp,
-              deviceName: 'EducareUs Web',
-            })
-          : await authService.verifyOtp({
-              mobileNumber,
-              otp,
-              purpose,
-              deviceName: 'EducareUs Web',
-            });
-
-      setAuthenticatedSession(session);
-      toast.success('Account verified. Welcome to EducareUs!');
-      router.push('/student/dashboard');
+      if (purpose === 'login') {
+        const session = await authService.loginStudentOtp({
+          mobileNumber,
+          otp,
+          deviceName: 'EducareUs Web',
+        });
+        setAuthenticatedSession(session);
+        toast.success('Signed in successfully. Welcome to EducareUs!');
+        router.push('/student/dashboard');
+      } else {
+        const result = await authService.verifyOtp({
+          mobileNumber,
+          otp,
+          purpose,
+          deviceName: 'EducareUs Web',
+        });
+        if (result.verified && result.accountActivated) {
+          setRegistrationSuccess(true);
+        } else {
+          setError('Account verification could not be confirmed. Please try again.');
+        }
+      }
     } catch (err) {
       const msg =
         err instanceof ApiClientError
@@ -173,6 +181,40 @@ function VerifyOtpContent() {
           Change details
         </Link>
       </div>
+
+      {registrationSuccess && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="registration-success-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-2xl text-center animate-in zoom-in-95 duration-200">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 animate-bounce">
+              <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
+            </div>
+            <h2
+              id="registration-success-title"
+              className="text-xl font-semibold text-[var(--color-text)]"
+            >
+              Registration Successful!
+            </h2>
+            <p className="mt-2 text-sm text-[var(--color-text-secondary)] leading-relaxed">
+              Your EducareUs account has been created and verified successfully.
+              Please sign in to continue.
+            </p>
+            <div className="mt-6">
+              <Button
+                type="button"
+                className="w-full"
+                onClick={() => router.push('/login')}
+              >
+                Continue to Login
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }

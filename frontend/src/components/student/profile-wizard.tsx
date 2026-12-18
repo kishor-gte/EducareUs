@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { LocationAutocomplete } from '@/components/ui/location-autocomplete';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -2167,11 +2168,21 @@ export function StudentProfileWizard() {
                           label="Country"
                           required
                         />
-                        <select
+                        <LocationAutocomplete
                           id="countryId"
+                          level="country"
                           value={countryId}
-                          onChange={(e) => {
-                            setCountryId(e.target.value);
+                          options={countriesQuery.data ?? []}
+                          isLoadingOptions={countriesQuery.isLoading}
+                          optionsError={countriesQuery.isError}
+                          onRetryOptions={() => countriesQuery.refetch()}
+                          placeholder="Search country (e.g. India)..."
+                          ariaInvalid={Boolean(errors.countryId)}
+                          ariaDescribedBy={
+                            errors.countryId ? 'countryId-error' : undefined
+                          }
+                          onChange={(nextId) => {
+                            setCountryId(nextId);
                             setStateId('');
                             setDistrictId('');
                             setSubDistrictId('');
@@ -2180,20 +2191,7 @@ export function StudentProfileWizard() {
                             if (errors.countryId)
                               setErrors((p) => ({ ...p, countryId: '' }));
                           }}
-                          aria-invalid={Boolean(errors.countryId)}
-                          className={`${inputBaseClass} ${
-                            errors.countryId
-                              ? 'border-rose-500'
-                              : 'border-slate-200'
-                          }`}
-                        >
-                          <option value="">Select country</option>
-                          {countriesQuery.data?.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <FieldError
                           id="countryId-error"
                           message={errors.countryId}
@@ -2206,12 +2204,34 @@ export function StudentProfileWizard() {
                           label="State / Union Territory"
                           required
                         />
-                        <select
+                        <LocationAutocomplete
                           id="stateId"
+                          level="state"
                           value={stateId}
+                          options={statesQuery.data ?? []}
                           disabled={!countryId}
-                          onChange={(e) => {
-                            setStateId(e.target.value);
+                          isLoadingOptions={statesQuery.isLoading}
+                          optionsError={statesQuery.isError}
+                          onRetryOptions={() => statesQuery.refetch()}
+                          countryCode={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.iso2 ?? 'IN'
+                          }
+                          parentContext={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.name
+                          }
+                          placeholder={
+                            countryId
+                              ? 'Search state (e.g. Karnataka)...'
+                              : 'Select country first'
+                          }
+                          ariaInvalid={Boolean(errors.stateId)}
+                          ariaDescribedBy={
+                            errors.stateId ? 'stateId-error' : undefined
+                          }
+                          onChange={(nextId) => {
+                            setStateId(nextId);
                             setDistrictId('');
                             setSubDistrictId('');
                             setCityId('');
@@ -2219,24 +2239,7 @@ export function StudentProfileWizard() {
                             if (errors.stateId)
                               setErrors((p) => ({ ...p, stateId: '' }));
                           }}
-                          aria-invalid={Boolean(errors.stateId)}
-                          className={`${inputBaseClass} ${
-                            errors.stateId
-                              ? 'border-rose-500'
-                              : 'border-slate-200'
-                          }`}
-                        >
-                          <option value="">
-                            {countryId
-                              ? 'Select state'
-                              : 'Select country first'}
-                          </option>
-                          {statesQuery.data?.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <FieldError
                           id="stateId-error"
                           message={errors.stateId}
@@ -2250,42 +2253,40 @@ export function StudentProfileWizard() {
                           required={(districtsQuery.data?.length ?? 0) > 0}
                           optional={(districtsQuery.data?.length ?? 0) === 0}
                         />
-                        <select
+                        <LocationAutocomplete
                           id="districtId"
+                          level="district"
                           value={districtId}
+                          options={districtsQuery.data ?? []}
                           disabled={!stateId || districtsQuery.isLoading}
-                          onChange={(e) => {
-                            setDistrictId(e.target.value);
+                          isLoadingOptions={districtsQuery.isLoading}
+                          optionsError={districtsQuery.isError}
+                          onRetryOptions={() => districtsQuery.refetch()}
+                          countryCode={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.iso2 ?? 'IN'
+                          }
+                          parentContext={
+                            statesQuery.data?.find((s) => s.id === stateId)?.name
+                          }
+                          placeholder={
+                            !stateId
+                              ? 'Select state first'
+                              : 'Search district (e.g. Mysuru)...'
+                          }
+                          ariaInvalid={Boolean(errors.districtId)}
+                          ariaDescribedBy={
+                            errors.districtId ? 'districtId-error' : undefined
+                          }
+                          onChange={(nextId) => {
+                            setDistrictId(nextId);
                             setSubDistrictId('');
                             setCityId('');
                             setHasUnsavedChanges(true);
                             if (errors.districtId)
                               setErrors((p) => ({ ...p, districtId: '' }));
                           }}
-                          aria-invalid={Boolean(errors.districtId)}
-                          className={`${inputBaseClass} ${
-                            errors.districtId
-                              ? 'border-rose-500'
-                              : 'border-slate-200'
-                          }`}
-                        >
-                          <option value="">
-                            {!stateId
-                              ? 'Please select your state first.'
-                              : districtsQuery.isLoading
-                                ? 'Loading districts...'
-                                : districtsQuery.isError
-                                  ? 'Unable to load districts. Please try again.'
-                                  : (districtsQuery.data?.length ?? 0) === 0
-                                    ? 'No districts available for the selected state.'
-                                    : 'Select district'}
-                          </option>
-                          {districtsQuery.data?.map((d) => (
-                            <option key={d.id} value={d.id}>
-                              {d.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <FieldError
                           id="districtId-error"
                           message={errors.districtId}
@@ -2328,34 +2329,39 @@ export function StudentProfileWizard() {
                           required={(citiesQuery.data?.length ?? 0) > 0}
                           optional={(citiesQuery.data?.length ?? 0) === 0}
                         />
-                        <select
+                        <LocationAutocomplete
                           id="cityId"
+                          level="city"
                           value={cityId}
+                          options={citiesQuery.data ?? []}
                           disabled={!districtId}
-                          onChange={(e) => {
-                            setCityId(e.target.value);
+                          isLoadingOptions={citiesQuery.isLoading}
+                          optionsError={citiesQuery.isError}
+                          onRetryOptions={() => citiesQuery.refetch()}
+                          countryCode={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.iso2 ?? 'IN'
+                          }
+                          parentContext={
+                            districtsQuery.data?.find((d) => d.id === districtId)
+                              ?.name
+                          }
+                          placeholder={
+                            districtId
+                              ? 'Search city / town (e.g. Bengaluru)...'
+                              : 'Select district first'
+                          }
+                          ariaInvalid={Boolean(errors.cityId)}
+                          ariaDescribedBy={
+                            errors.cityId ? 'cityId-error' : undefined
+                          }
+                          onChange={(nextId) => {
+                            setCityId(nextId);
                             setHasUnsavedChanges(true);
                             if (errors.cityId)
                               setErrors((p) => ({ ...p, cityId: '' }));
                           }}
-                          aria-invalid={Boolean(errors.cityId)}
-                          className={`${inputBaseClass} ${
-                            errors.cityId
-                              ? 'border-rose-500'
-                              : 'border-slate-200'
-                          }`}
-                        >
-                          <option value="">
-                            {districtId
-                              ? 'Select city / town'
-                              : 'Select district first'}
-                          </option>
-                          {citiesQuery.data?.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         <FieldError
                           id="cityId-error"
                           message={errors.cityId}
