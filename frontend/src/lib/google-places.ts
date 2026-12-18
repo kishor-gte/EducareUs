@@ -1,6 +1,12 @@
 'use client';
 
-export type LocationLevel = 'country' | 'state' | 'district' | 'city';
+export type LocationLevel =
+  | 'country'
+  | 'state'
+  | 'district'
+  | 'taluk'
+  | 'city'
+  | 'pincode';
 
 export interface PlaceSuggestion {
   placeId: string;
@@ -150,8 +156,10 @@ export async function fetchGooglePlaceSuggestions(params: {
   const typesMap: Record<LocationLevel, string[]> = {
     country: ['country'],
     state: ['administrative_area_level_1'],
-    district: ['administrative_area_level_2'],
+    district: ['(regions)'],
+    taluk: ['(regions)'],
     city: ['(cities)'],
+    pincode: ['postal_code'],
   };
 
   const queryInput =

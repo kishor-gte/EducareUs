@@ -334,6 +334,16 @@ export function StudentProfileWizard() {
   const [subDistrictId, setSubDistrictId] = useState('');
   const [cityId, setCityId] = useState('');
   const [postalCode, setPostalCode] = useState('');
+  const [pinLookupResults, setPinLookupResults] = useState<
+    Array<{
+      Name: string;
+      Block?: string;
+      District?: string;
+      State?: string;
+    }>
+  >([]);
+  const [pinLookupLoading, setPinLookupLoading] = useState(false);
+  const [pinLookupError, setPinLookupError] = useState<string | null>(null);
   const [domicileStateId, setDomicileStateId] = useState('');
   const [reservationCategory, setReservationCategory] = useState('');
   const [pwdStatus, setPwdStatus] = useState('NO');
@@ -430,12 +440,12 @@ export function StudentProfileWizard() {
   const subDistrictsQuery = useQuery({
     queryKey: ['master-sub-districts', districtId],
     queryFn: () => studentService.listSubDistricts(districtId || undefined),
-    enabled: Boolean(districtId),
+    enabled: /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(districtId),
   });
   const citiesQuery = useQuery({
     queryKey: ['master-cities', districtId],
     queryFn: () => studentService.listCities(districtId || undefined),
-    enabled: Boolean(districtId),
+    enabled: /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(districtId),
   });
   const qualificationsQuery = useQuery({
     queryKey: ['master-qualifications', currentEducationLevelId],
@@ -2257,6 +2267,7 @@ export function StudentProfileWizard() {
                           id="districtId"
                           level="district"
                           value={districtId}
+                          displayText={districtId}
                           options={districtsQuery.data ?? []}
                           disabled={!stateId || districtsQuery.isLoading}
                           isLoadingOptions={districtsQuery.isLoading}
@@ -2299,27 +2310,35 @@ export function StudentProfileWizard() {
                           label="Taluk / Sub-district"
                           optional
                         />
-                        <select
+                        <LocationAutocomplete
                           id="subDistrictId"
+                          level="taluk"
                           value={subDistrictId}
-                          disabled={!districtId}
-                          onChange={(e) => {
-                            setSubDistrictId(e.target.value);
+                          displayText={subDistrictId}
+                          options={subDistrictsQuery.data ?? []}
+                          disabled={!stateId}
+                          isLoadingOptions={subDistrictsQuery.isLoading}
+                          optionsError={subDistrictsQuery.isError}
+                          onRetryOptions={() => subDistrictsQuery.refetch()}
+                          countryCode={
+                            countriesQuery.data?.find((c) => c.id === countryId)
+                              ?.iso2 ?? 'IN'
+                          }
+                          parentContext={
+                            districtsQuery.data?.find((d) => d.id === districtId)
+                              ?.name ??
+                            statesQuery.data?.find((s) => s.id === stateId)?.name
+                          }
+                          placeholder={
+                            stateId
+                              ? 'Search taluk / sub-district (e.g. Nanjangud)...'
+                              : 'Select state first'
+                          }
+                          onChange={(nextId) => {
+                            setSubDistrictId(nextId);
                             setHasUnsavedChanges(true);
                           }}
-                          className={`${inputBaseClass} border-slate-200`}
-                        >
-                          <option value="">
-                            {districtId
-                              ? 'Select sub-district'
-                              : 'Select district first'}
-                          </option>
-                          {subDistrictsQuery.data?.map((sd) => (
-                            <option key={sd.id} value={sd.id}>
-                              {sd.name}
-                            </option>
-                          ))}
-                        </select>
+                        />
                       </div>
 
                       <div>
@@ -2333,8 +2352,9 @@ export function StudentProfileWizard() {
                           id="cityId"
                           level="city"
                           value={cityId}
+                          displayText={cityId}
                           options={citiesQuery.data ?? []}
-                          disabled={!districtId}
+                          disabled={!stateId}
                           isLoadingOptions={citiesQuery.isLoading}
                           optionsError={citiesQuery.isError}
                           onRetryOptions={() => citiesQuery.refetch()}
@@ -2377,15 +2397,56 @@ export function StudentProfileWizard() {
                         <input
                           id="postalCode"
                           type="text"
+                          inputMode="numeric"
                           maxLength={6}
                           value={postalCode}
-                          onChange={(e) => {
-                            setPostalCode(e.target.value.replace(/\D/g, ''));
+                          onChange={async (e) => {
+                            const digits = e.target.value
+                              .replace(/\D/g, '')
+                              .slice(0, 6);
+                            setPostalCode(digits);
                             setHasUnsavedChanges(true);
+                            setPinLookupError(null);
                             if (errors.postalCode)
                               setErrors((p) => ({ ...p, postalCode: '' }));
+
+                            if (digits.length === 6) {
+                              setPinLookupLoading(true);
+                              try {
+                                const resp = await fetch(
+                                  `https://api.postalpincode.in/pincode/${digits}`,
+                                );
+                                const json = (await resp.json()) as Array<{
+                                  Status?: string;
+                                  PostOffice?: Array<{
+                                    Name: string;
+                                    Block?: string;
+                                    District?: string;
+                                    State?: string;
+                                  }>;
+                                }>;
+                                const first = json?.[0];
+                                if (
+                                  first?.Status === 'Success' &&
+                                  first.PostOffice?.length
+                                ) {
+                                  setPinLookupResults(first.PostOffice);
+                                } else {
+                                  setPinLookupResults([]);
+                                  setPinLookupError(
+                                    'No postal areas found for this PIN code.',
+                                  );
+                                }
+                              } catch {
+                                setPinLookupResults([]);
+                              } finally {
+                                setPinLookupLoading(false);
+                              }
+                            } else {
+                              setPinLookupResults([]);
+                            }
                           }}
-                          placeholder="e.g. 560001"
+                          placeholder="e.g. 571301"
                           aria-invalid={Boolean(errors.postalCode)}
                           className={`${inputBaseClass} ${
                             errors.postalCode
@@ -2393,6 +2454,55 @@ export function StudentProfileWizard() {
                               : 'border-slate-200'
                           }`}
                         />
+                        {pinLookupLoading && (
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            Looking up postal areas...
+                          </p>
+                        )}
+                        {pinLookupError && (
+                          <p className="mt-1 text-[11px] text-amber-600">
+                            {pinLookupError}
+                          </p>
+                        )}
+                        {pinLookupResults.length > 0 && (
+                          <div className="mt-1.5 max-h-40 overflow-y-auto rounded-md border border-slate-200 bg-white p-1 shadow-sm">
+                            <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                              Matching Postal Areas ({pinLookupResults.length})
+                            </p>
+                            {pinLookupResults.map((po) => (
+                              <button
+                                key={`${po.Name}-${po.Block ?? ''}`}
+                                type="button"
+                                onClick={() => {
+                                  if (po.State && statesQuery.data) {
+                                    const matchedState = statesQuery.data.find(
+                                      (s) =>
+                                        s.name.toLowerCase() ===
+                                        po.State?.toLowerCase(),
+                                    );
+                                    if (matchedState) setStateId(matchedState.id);
+                                  }
+                                  if (po.District) setDistrictId(po.District);
+                                  if (po.Block && po.Block !== 'NA') {
+                                    setSubDistrictId(po.Block);
+                                  }
+                                  setPinLookupResults([]);
+                                  setHasUnsavedChanges(true);
+                                }}
+                                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs hover:bg-slate-50"
+                              >
+                                <span className="font-medium text-slate-700">
+                                  {po.Name}
+                                </span>
+                                <span className="text-[11px] text-slate-500">
+                                  {[po.Block, po.District, po.State]
+                                    .filter((v) => v && v !== 'NA')
+                                    .join(', ')}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         <FieldError
                           id="postalCode-error"
                           message={errors.postalCode}

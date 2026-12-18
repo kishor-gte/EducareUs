@@ -30,6 +30,7 @@ interface LocationAutocompleteProps {
   onRetryOptions?: () => void;
   countryCode?: string;
   parentContext?: string;
+  displayText?: string;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
 }
@@ -47,6 +48,7 @@ export function LocationAutocomplete({
   onRetryOptions,
   countryCode,
   parentContext,
+  displayText,
   ariaInvalid,
   ariaDescribedBy,
 }: LocationAutocompleteProps) {
@@ -67,7 +69,9 @@ export function LocationAutocomplete({
   const [googleError, setGoogleError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
 
-  const inputValue = isOpen ? query : (selectedOption?.name ?? '');
+  const inputValue = isOpen
+    ? query
+    : (selectedOption?.name ?? displayText ?? '');
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -157,6 +161,12 @@ export function LocationAutocomplete({
           ...gs,
           masterId: match.id,
           option: match,
+        });
+      } else if (!match && !seenIds.has(gs.placeId)) {
+        seenIds.add(gs.placeId);
+        masterMatches.push({
+          ...gs,
+          option: { id: gs.primaryText, name: gs.primaryText },
         });
       }
     }
