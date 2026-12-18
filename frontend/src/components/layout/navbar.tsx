@@ -23,6 +23,7 @@ const NAV_LINKS = [
   { href: '/universities', label: 'Universities' },
   { href: '/courses', label: 'Courses' },
   { href: '/exams', label: 'Exams' },
+  { href: '/cutoffs', label: 'Cutoffs' },
   { href: '/careers', label: 'Careers' },
 ];
 

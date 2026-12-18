@@ -784,17 +784,11 @@ export default function InstitutionDetailsPage({
                     </tbody>
                   </table>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <div className="mt-3 text-xs text-slate-500">
                   <span>
                     Historical cutoffs are provided for reference and do not
                     guarantee future admission.
                   </span>
-                  <Link
-                    href="/cutoffs"
-                    className="font-medium text-indigo-600 hover:underline"
-                  >
-                    Open Cutoffs Explorer →
-                  </Link>
                 </div>
               </>
             )}
