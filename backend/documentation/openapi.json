@@ -1532,6 +1532,60 @@
         ]
       }
     },
+    "/api/v1/public/streams": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listStreams_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active educational streams",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/streams/{slug}": {
+      "get": {
+        "operationId": "PublicDiscoveryController_getStreamBySlug_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get active stream details with programmes",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
+    "/api/v1/public/updates": {
+      "get": {
+        "operationId": "PublicDiscoveryController_listUpdates_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List recent published examination schedules and active admission cycles",
+        "tags": [
+          "Public Discovery"
+        ]
+      }
+    },
     "/api/v1/careers/overview": {
       "get": {
         "operationId": "CareersController_getOverview_v1",
@@ -11850,6 +11904,189 @@
         ]
       }
     },
+    "/api/v1/admin/careers/categories": {
+      "get": {
+        "operationId": "AdminCareersController_listCategories_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List career categories",
+        "tags": [
+          "Administrator - Careers"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCareersController_createCategory_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCareerCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a career category",
+        "tags": [
+          "Administrator - Careers"
+        ]
+      }
+    },
+    "/api/v1/admin/careers/categories/{id}": {
+      "patch": {
+        "operationId": "AdminCareersController_updateCategory_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCareerCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a career category",
+        "tags": [
+          "Administrator - Careers"
+        ]
+      }
+    },
+    "/api/v1/admin/careers/roles": {
+      "get": {
+        "operationId": "AdminCareersController_listRoles_v1",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List career roles",
+        "tags": [
+          "Administrator - Careers"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCareersController_createRole_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCareerRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a career role",
+        "tags": [
+          "Administrator - Careers"
+        ]
+      }
+    },
+    "/api/v1/admin/careers/roles/{id}": {
+      "patch": {
+        "operationId": "AdminCareersController_updateRole_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCareerRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a career role",
+        "tags": [
+          "Administrator - Careers"
+        ]
+      }
+    },
     "/api/v1/admin/imports/lookups": {
       "get": {
         "operationId": "AdminImportsController_getLookups_v1",
@@ -17772,6 +18009,22 @@
         "properties": {}
       },
       "UpdatePredictorFieldDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateCareerCategoryDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateCareerCategoryDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateCareerRoleDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateCareerRoleDto": {
         "type": "object",
         "properties": {}
       },

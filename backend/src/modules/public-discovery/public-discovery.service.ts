@@ -355,7 +355,25 @@ export class PublicDiscoveryService {
         approvals: {
           include: { authority: { select: { code: true, name: true } } },
         },
-        boardAffiliations: true,
+        boardAffiliations: {
+          where: { isCurrent: true },
+          include: {
+            board: { select: { id: true, code: true, name: true, shortName: true } },
+          },
+        },
+        placementStats: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            offering: {
+              select: {
+                id: true,
+                programme: { select: { id: true, name: true } },
+              },
+            },
+            academicSession: { select: { id: true, name: true } },
+          },
+          take: 25,
+        },
         programmeOfferings: {
           where: { isActive: true },
           include: {
@@ -664,6 +682,12 @@ export class PublicDiscoveryService {
         discipline: { select: { id: true, name: true } },
         branch: { select: { id: true, name: true } },
         specialisation: { select: { id: true, name: true } },
+        eligibilities: {
+          include: {
+            entryQualificationLevel: { select: { id: true, name: true } },
+            requiredStream: { select: { id: true, name: true } },
+          },
+        },
         offerings: {
           where: {
             isActive: true,
@@ -675,6 +699,7 @@ export class PublicDiscoveryService {
           },
           select: {
             id: true,
+            totalIntake: true,
             institution: {
               select: {
                 id: true,
@@ -683,6 +708,8 @@ export class PublicDiscoveryService {
                 slug: true,
                 state: { select: { id: true, name: true } },
                 district: { select: { id: true, name: true } },
+                ownership: { select: { id: true, name: true } },
+                institutionType: { select: { id: true, name: true } },
               },
             },
             studyMode: { select: { id: true, name: true } },
@@ -1275,5 +1302,137 @@ export class PublicDiscoveryService {
         maxClosingRank: maxClosing,
       };
     });
+  }
+
+  async listStreams() {
+    return this.prisma.stream.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        slug: true,
+        description: true,
+        _count: {
+          select: {
+            programmes: { where: { isActive: true } },
+            disciplines: true,
+          },
+        },
+      },
+    });
+  }
+
+  async getStreamBySlug(slug: string) {
+    const stream = await this.prisma.stream.findFirst({
+      where: {
+        isActive: true,
+        OR: [
+          { slug },
+          { code: slug.toUpperCase() },
+        ],
+      },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        slug: true,
+        description: true,
+        programmes: {
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+          take: 50,
+          select: {
+            id: true,
+            code: true,
+            slug: true,
+            name: true,
+            shortName: true,
+            educationLevel: { select: { id: true, name: true } },
+            qualification: { select: { id: true, name: true } },
+            discipline: { select: { id: true, name: true } },
+          },
+        },
+        disciplines: {
+          select: {
+            discipline: {
+              select: { id: true, code: true, name: true, slug: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!stream) {
+      throw new AppException('Stream not found.', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    return stream;
+  }
+
+  async listUpdates() {
+    const [examSchedules, admissionCycles] = await Promise.all([
+      this.prisma.examinationSchedule.findMany({
+        where: {
+          examSession: {
+            isActive: true,
+            examination: {
+              isActive: true,
+              publicationStatus: 'PUBLISHED',
+              verificationStatus: 'VERIFIED',
+            },
+          },
+        },
+        orderBy: [{ startDate: 'desc' }, { updatedAt: 'desc' }],
+        take: 25,
+        select: {
+          id: true,
+          eventType: true,
+          eventName: true,
+          startDate: true,
+          endDate: true,
+          isTentative: true,
+          notes: true,
+          updatedAt: true,
+          examSession: {
+            select: {
+              sessionLabel: true,
+              examination: {
+                select: {
+                  id: true,
+                  name: true,
+                  shortName: true,
+                  slug: true,
+                  officialUrl: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+      this.prisma.admissionCycle.findMany({
+        where: { isActive: true },
+        orderBy: { updatedAt: 'desc' },
+        take: 20,
+        select: {
+          id: true,
+          cycleCode: true,
+          cycleName: true,
+          updatedAt: true,
+          academicSession: { select: { name: true } },
+          authority: { select: { name: true, shortName: true, websiteUrl: true } },
+          state: { select: { name: true } },
+        },
+      }),
+    ]);
+
+    return {
+      examSchedules,
+      admissionCycles,
+    };
   }
 }

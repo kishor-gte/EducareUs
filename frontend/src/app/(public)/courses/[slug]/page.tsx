@@ -97,8 +97,15 @@ export default function CourseDetailsPage({
   const eligibilities =
     (prog.eligibilities as Array<{
       id: string;
-      description?: string | null;
+      pathwayType?: string | null;
+      minPercentage?: number | string | null;
       minimumMarksPercentage?: number | null;
+      minAge?: number | null;
+      maxAge?: number | null;
+      notes?: string | null;
+      description?: string | null;
+      entryQualificationLevel?: NamedEntity | null;
+      requiredStream?: NamedEntity | null;
     }>) ?? [];
   const offerings = (prog.offerings as CourseOfferingItem[]) ?? [];
 
@@ -239,20 +246,37 @@ export default function CourseDetailsPage({
                 </p>
               ) : (
                 <div className="mt-3 space-y-2">
-                  {eligibilities.map((e) => (
-                    <div
-                      key={e.id}
-                      className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-sm text-slate-700"
-                    >
-                      {e.description ?? 'Eligibility criteria recorded.'}
-                      {e.minimumMarksPercentage !== null &&
-                        e.minimumMarksPercentage !== undefined && (
+                  {eligibilities.map((e) => {
+                    const minPct = e.minPercentage ?? e.minimumMarksPercentage;
+                    const label =
+                      e.notes ??
+                      e.description ??
+                      ([
+                        e.entryQualificationLevel?.name
+                          ? `Entry: ${e.entryQualificationLevel.name}`
+                          : null,
+                        e.requiredStream?.name
+                          ? `Stream: ${e.requiredStream.name}`
+                          : null,
+                        e.pathwayType ? `Pathway: ${e.pathwayType}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') ||
+                        'Eligibility criteria recorded.');
+                    return (
+                      <div
+                        key={e.id}
+                        className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-sm text-slate-700"
+                      >
+                        {label}
+                        {minPct !== null && minPct !== undefined && (
                           <span className="ml-2 font-medium text-indigo-700">
-                            (Min. {e.minimumMarksPercentage}%)
+                            (Min. {String(minPct)}%)
                           </span>
                         )}
-                    </div>
-                  ))}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </Card>

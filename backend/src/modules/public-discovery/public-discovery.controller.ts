@@ -223,4 +223,24 @@ export class PublicDiscoveryController {
       institutionId,
     });
   }
+
+  @Get('streams')
+  @ApiOperation({ summary: 'List active educational streams' })
+  async listStreams() {
+    return this.discoveryService.listStreams();
+  }
+
+  @Get('streams/:slug')
+  @ApiOperation({ summary: 'Get active stream details with programmes' })
+  async getStreamBySlug(@Param('slug') slug: string) {
+    return this.discoveryService.getStreamBySlug(slug);
+  }
+
+  @Get('updates')
+  @ApiOperation({
+    summary: 'List recent published examination schedules and active admission cycles',
+  })
+  async listUpdates() {
+    return this.discoveryService.listUpdates();
+  }
 }

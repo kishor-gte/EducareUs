@@ -4,6 +4,8 @@ import { AdminAcademicsController } from './admin-academics.controller';
 import { AdminAcademicsService } from './admin-academics.service';
 import { AdminAdmissionsController } from './admin-admissions.controller';
 import { AdminAdmissionsService } from './admin-admissions.service';
+import { AdminCareersController } from './admin-careers.controller';
+import { AdminCareersService } from './admin-careers.service';
 import { AdminCounselorsController } from './admin-counselors.controller';
 import { AdminCounselorsService } from './admin-counselors.service';
 import { AdminController } from './admin.controller';
@@ -26,6 +28,7 @@ import { AdminService } from './admin.service';
     AdminAcademicsController,
     AdminExaminationsController,
     AdminAdmissionsController,
+    AdminCareersController,
     AdminImportsController,
     AdminCounselorsController,
     AdminSubscriptionsController,
@@ -37,6 +40,7 @@ import { AdminService } from './admin.service';
     AdminAcademicsService,
     AdminExaminationsService,
     AdminAdmissionsService,
+    AdminCareersService,
     AdminImportsService,
     AdminCounselorsService,
     AdminSubscriptionsService,
@@ -47,6 +51,7 @@ import { AdminService } from './admin.service';
     AdminAcademicsService,
     AdminExaminationsService,
     AdminAdmissionsService,
+    AdminCareersService,
     AdminImportsService,
     AdminCounselorsService,
     AdminSubscriptionsService,

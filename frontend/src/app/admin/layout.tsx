@@ -8,6 +8,7 @@ import {
   Award,
   BookOpen,
   Building2,
+  Compass,
   CreditCard,
   Database,
   FileCheck2,
@@ -61,6 +62,11 @@ const ADMIN_NAV: SidebarNavGroup[] = [
         label: 'Academic Taxonomy',
         href: '/admin/academics',
         icon: BookOpen,
+      },
+      {
+        label: 'Careers',
+        href: '/admin/careers',
+        icon: Compass,
       },
       {
         label: 'Examinations',
