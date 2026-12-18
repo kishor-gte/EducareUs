@@ -309,17 +309,13 @@ describe('EducareUs Phase 3 Authentication, RBAC, Students & Admin (e2e)', () =>
         })
         .expect(200);
 
-      // Verify HttpOnly cookie is set
-      const setCookies = verifyRes.headers['set-cookie'];
-      expect(Array.isArray(setCookies)).toBe(true);
-      expect(setCookies[0]).toContain('educareus_refresh_token=');
-      expect(setCookies[0]).toContain('HttpOnly');
+      // Verify NO HttpOnly session cookie is set during registration OTP verification
+      expect(verifyRes.headers['set-cookie']).toBeUndefined();
 
       const verifyData = (
         verifyRes.body as ApiSuccessResponse<{
-          accessToken: string;
-          refreshToken: string;
-          sessionId: string;
+          verified: boolean;
+          accountActivated: boolean;
           user: {
             role: string;
             accountStatus: string;
@@ -327,12 +323,37 @@ describe('EducareUs Phase 3 Authentication, RBAC, Students & Admin (e2e)', () =>
           };
         }>
       ).data;
+      expect(verifyData.verified).toBe(true);
+      expect(verifyData.accountActivated).toBe(true);
       expect(verifyData.user.role).toBe('STUDENT');
       expect(verifyData.user.accountStatus).toBe('ACTIVE');
       expect(verifyData.user.mobileVerified).toBe(true);
-      student1AccessToken = verifyData.accessToken;
-      student1RefreshToken = verifyData.refreshToken;
-      student1SessionId = verifyData.sessionId;
+
+      // Sign in explicitly after registration to obtain session & tokens
+      const s1LoginRes = await request(app.getHttpServer())
+        .post('/api/v1/auth/student/login')
+        .send({
+          mobileNumber: student1MobileRaw,
+          password: studentPassword,
+          deviceName: 'Jest E2E Browser',
+        })
+        .expect(200);
+
+      const setCookies = s1LoginRes.headers['set-cookie'];
+      expect(Array.isArray(setCookies)).toBe(true);
+      expect(setCookies[0]).toContain('educareus_refresh_token=');
+      expect(setCookies[0]).toContain('HttpOnly');
+
+      const s1LoginData = (
+        s1LoginRes.body as ApiSuccessResponse<{
+          accessToken: string;
+          refreshToken: string;
+          sessionId: string;
+        }>
+      ).data;
+      student1AccessToken = s1LoginData.accessToken;
+      student1RefreshToken = s1LoginData.refreshToken;
+      student1SessionId = s1LoginData.sessionId;
 
       // Replay of consumed OTP must fail
       await request(app.getHttpServer())
@@ -413,15 +434,19 @@ describe('EducareUs Phase 3 Authentication, RBAC, Students & Admin (e2e)', () =>
           purpose: OtpPurpose.REGISTRATION,
         })
         .expect(200);
-      student2AccessToken = (
-        s2Verify.body as ApiSuccessResponse<{
-          accessToken: string;
-          user: { id: string };
-        }>
-      ).data.accessToken;
       student2UserId = (
         s2Verify.body as ApiSuccessResponse<{ user: { id: string } }>
       ).data.user.id;
+      const s2Login = await request(app.getHttpServer())
+        .post('/api/v1/auth/student/login')
+        .send({
+          mobileNumber: student2MobileRaw,
+          password: studentPassword,
+        })
+        .expect(200);
+      student2AccessToken = (
+        s2Login.body as ApiSuccessResponse<{ accessToken: string }>
+      ).data.accessToken;
       createdUserIds.push(student2UserId);
     });
   });
