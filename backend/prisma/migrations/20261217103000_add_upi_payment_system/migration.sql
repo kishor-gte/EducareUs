@@ -1,0 +1,298 @@
+-- CreateEnum
+CREATE TYPE "PaymentProviderType" AS ENUM ('DIRECT_UPI_MANUAL', 'DIRECT_BANK_UPI', 'RAZORPAY_LEGACY');
+
+-- CreateEnum
+CREATE TYPE "PaymentOrderStatus" AS ENUM ('CREATED', 'PENDING', 'PENDING_VERIFICATION', 'SUCCESS', 'FAILED', 'EXPIRED', 'CANCELLED', 'REQUIRES_REVIEW', 'REFUND_PENDING', 'PARTIALLY_REFUNDED', 'REFUNDED');
+
+-- CreateEnum
+CREATE TYPE "PaymentVerificationSource" AS ENUM ('MANUAL_ADMIN', 'BANK_API', 'BANK_WEBHOOK', 'RAZORPAY_SIGNATURE', 'RAZORPAY_WEBHOOK');
+
+-- CreateEnum
+CREATE TYPE "PaymentVerificationDecision" AS ENUM ('APPROVED', 'REJECTED', 'REQUIRES_REVIEW');
+
+-- CreateEnum
+CREATE TYPE "PaymentRefundStatus" AS ENUM ('INITIATED', 'PENDING', 'PROCESSED', 'FAILED');
+
+-- CreateEnum
+CREATE TYPE "PaymentReconciliationStatus" AS ENUM ('MATCHED', 'AMOUNT_MISMATCH', 'LATE_PAYMENT', 'DUPLICATE_CREDIT', 'UNMATCHED', 'RESOLVED');
+
+-- CreateTable
+CREATE TABLE "payment_orders" (
+    "id" UUID NOT NULL,
+    "merchant_order_ref" VARCHAR(64) NOT NULL,
+    "student_user_id" UUID NOT NULL,
+    "package_id" UUID NOT NULL,
+    "package_name" VARCHAR(160) NOT NULL,
+    "expected_amount_paise" INTEGER NOT NULL,
+    "received_amount_paise" INTEGER,
+    "currency" VARCHAR(8) NOT NULL DEFAULT 'INR',
+    "provider" "PaymentProviderType" NOT NULL,
+    "status" "PaymentOrderStatus" NOT NULL DEFAULT 'CREATED',
+    "upi_uri" TEXT,
+    "merchant_vpa" VARCHAR(120),
+    "merchant_name" VARCHAR(120),
+    "provider_order_id" VARCHAR(120),
+    "bank_transaction_ref" VARCHAR(120),
+    "submitted_utr" VARCHAR(120),
+    "proof_file_name" VARCHAR(255),
+    "proof_storage_key" VARCHAR(255),
+    "proof_mime_type" VARCHAR(120),
+    "verification_source" "PaymentVerificationSource",
+    "verified_at" TIMESTAMPTZ(6),
+    "expires_at" TIMESTAMPTZ(6) NOT NULL,
+    "activated_subscription_id" UUID,
+    "receipt_number" VARCHAR(64),
+    "failure_reason" VARCHAR(500),
+    "idempotency_key" VARCHAR(128),
+    "metadata" JSONB,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "payment_orders_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payment_attempts" (
+    "id" UUID NOT NULL,
+    "payment_order_id" UUID NOT NULL,
+    "provider" "PaymentProviderType" NOT NULL,
+    "attempt_number" INTEGER NOT NULL DEFAULT 1,
+    "status" "PaymentOrderStatus" NOT NULL DEFAULT 'CREATED',
+    "provider_order_id" VARCHAR(120),
+    "upi_uri" TEXT,
+    "error_code" VARCHAR(64),
+    "error_message" VARCHAR(500),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "payment_attempts_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payment_transactions" (
+    "id" UUID NOT NULL,
+    "payment_order_id" UUID NOT NULL,
+    "provider" "PaymentProviderType" NOT NULL,
+    "provider_transaction_id" VARCHAR(128),
+    "bank_transaction_ref" VARCHAR(128),
+    "utr_number" VARCHAR(64),
+    "amount_paise" INTEGER NOT NULL,
+    "currency" VARCHAR(8) NOT NULL DEFAULT 'INR',
+    "status" "PaymentOrderStatus" NOT NULL,
+    "payer_vpa" VARCHAR(120),
+    "raw_status" VARCHAR(64),
+    "settled_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "payment_transactions_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payment_verifications" (
+    "id" UUID NOT NULL,
+    "payment_order_id" UUID NOT NULL,
+    "source" "PaymentVerificationSource" NOT NULL,
+    "verified_by_user_id" UUID,
+    "decision" "PaymentVerificationDecision" NOT NULL,
+    "submitted_utr" VARCHAR(64),
+    "verified_bank_ref" VARCHAR(128),
+    "verified_amount_paise" INTEGER,
+    "destination_account_matched" BOOLEAN NOT NULL DEFAULT false,
+    "reason" VARCHAR(500),
+    "evidence_notes" TEXT,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "payment_verifications_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payment_webhook_events" (
+    "id" UUID NOT NULL,
+    "provider" "PaymentProviderType" NOT NULL,
+    "event_id" VARCHAR(128) NOT NULL,
+    "event_type" VARCHAR(120) NOT NULL,
+    "payment_order_id" UUID,
+    "signature_valid" BOOLEAN NOT NULL DEFAULT false,
+    "processed" BOOLEAN NOT NULL DEFAULT false,
+    "processing_error" TEXT,
+    "payload" JSONB NOT NULL,
+    "received_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "processed_at" TIMESTAMPTZ(6),
+
+    CONSTRAINT "payment_webhook_events_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payment_refunds" (
+    "id" UUID NOT NULL,
+    "payment_order_id" UUID NOT NULL,
+    "refund_ref" VARCHAR(64) NOT NULL,
+    "provider_refund_id" VARCHAR(128),
+    "amount_paise" INTEGER NOT NULL,
+    "currency" VARCHAR(8) NOT NULL DEFAULT 'INR',
+    "reason" VARCHAR(500) NOT NULL,
+    "status" "PaymentRefundStatus" NOT NULL DEFAULT 'INITIATED',
+    "initiated_by_user_id" UUID NOT NULL,
+    "processed_at" TIMESTAMPTZ(6),
+    "failure_reason" VARCHAR(500),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "payment_refunds_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payment_reconciliations" (
+    "id" UUID NOT NULL,
+    "payment_order_id" UUID NOT NULL,
+    "status" "PaymentReconciliationStatus" NOT NULL,
+    "expected_amount_paise" INTEGER NOT NULL,
+    "actual_amount_paise" INTEGER,
+    "bank_transaction_ref" VARCHAR(128),
+    "discrepancy_reason" VARCHAR(500),
+    "resolved_by_user_id" UUID,
+    "resolution_notes" TEXT,
+    "resolved_at" TIMESTAMPTZ(6),
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "payment_reconciliations_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payment_audit_logs" (
+    "id" UUID NOT NULL,
+    "payment_order_id" UUID,
+    "actor_id" UUID,
+    "actor_role" VARCHAR(32),
+    "action" VARCHAR(96) NOT NULL,
+    "status_before" "PaymentOrderStatus",
+    "status_after" "PaymentOrderStatus",
+    "correlation_id" VARCHAR(128),
+    "metadata" JSONB,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "payment_audit_logs_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_orders_merchant_order_ref_key" ON "payment_orders"("merchant_order_ref");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_orders_activated_subscription_id_key" ON "payment_orders"("activated_subscription_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_orders_receipt_number_key" ON "payment_orders"("receipt_number");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_orders_idempotency_key_key" ON "payment_orders"("idempotency_key");
+
+-- CreateIndex
+CREATE INDEX "payment_orders_student_user_id_created_at_idx" ON "payment_orders"("student_user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_orders_status_created_at_idx" ON "payment_orders"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_orders_provider_status_idx" ON "payment_orders"("provider", "status");
+
+-- CreateIndex
+CREATE INDEX "payment_orders_submitted_utr_idx" ON "payment_orders"("submitted_utr");
+
+-- CreateIndex
+CREATE INDEX "payment_orders_bank_transaction_ref_idx" ON "payment_orders"("bank_transaction_ref");
+
+-- CreateIndex
+CREATE INDEX "payment_orders_expires_at_idx" ON "payment_orders"("expires_at");
+
+-- CreateIndex
+CREATE INDEX "payment_attempts_payment_order_id_created_at_idx" ON "payment_attempts"("payment_order_id", "created_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_attempts_payment_order_id_attempt_number_key" ON "payment_attempts"("payment_order_id", "attempt_number");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_transactions_provider_transaction_id_key" ON "payment_transactions"("provider_transaction_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_transactions_bank_transaction_ref_key" ON "payment_transactions"("bank_transaction_ref");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_transactions_utr_number_key" ON "payment_transactions"("utr_number");
+
+-- CreateIndex
+CREATE INDEX "payment_transactions_payment_order_id_created_at_idx" ON "payment_transactions"("payment_order_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_verifications_payment_order_id_created_at_idx" ON "payment_verifications"("payment_order_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_verifications_verified_by_user_id_created_at_idx" ON "payment_verifications"("verified_by_user_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_webhook_events_payment_order_id_received_at_idx" ON "payment_webhook_events"("payment_order_id", "received_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_webhook_events_provider_event_id_key" ON "payment_webhook_events"("provider", "event_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_refunds_refund_ref_key" ON "payment_refunds"("refund_ref");
+
+-- CreateIndex
+CREATE INDEX "payment_refunds_payment_order_id_created_at_idx" ON "payment_refunds"("payment_order_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_reconciliations_payment_order_id_created_at_idx" ON "payment_reconciliations"("payment_order_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_reconciliations_status_created_at_idx" ON "payment_reconciliations"("status", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_audit_logs_payment_order_id_created_at_idx" ON "payment_audit_logs"("payment_order_id", "created_at");
+
+-- CreateIndex
+CREATE INDEX "payment_audit_logs_actor_id_created_at_idx" ON "payment_audit_logs"("actor_id", "created_at");
+
+-- AddForeignKey
+ALTER TABLE "payment_orders" ADD CONSTRAINT "payment_orders_student_user_id_fkey" FOREIGN KEY ("student_user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_orders" ADD CONSTRAINT "payment_orders_package_id_fkey" FOREIGN KEY ("package_id") REFERENCES "subscription_packages"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_orders" ADD CONSTRAINT "payment_orders_activated_subscription_id_fkey" FOREIGN KEY ("activated_subscription_id") REFERENCES "student_subscriptions"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_attempts" ADD CONSTRAINT "payment_attempts_payment_order_id_fkey" FOREIGN KEY ("payment_order_id") REFERENCES "payment_orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_transactions" ADD CONSTRAINT "payment_transactions_payment_order_id_fkey" FOREIGN KEY ("payment_order_id") REFERENCES "payment_orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_verifications" ADD CONSTRAINT "payment_verifications_payment_order_id_fkey" FOREIGN KEY ("payment_order_id") REFERENCES "payment_orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_verifications" ADD CONSTRAINT "payment_verifications_verified_by_user_id_fkey" FOREIGN KEY ("verified_by_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_webhook_events" ADD CONSTRAINT "payment_webhook_events_payment_order_id_fkey" FOREIGN KEY ("payment_order_id") REFERENCES "payment_orders"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_refunds" ADD CONSTRAINT "payment_refunds_payment_order_id_fkey" FOREIGN KEY ("payment_order_id") REFERENCES "payment_orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_refunds" ADD CONSTRAINT "payment_refunds_initiated_by_user_id_fkey" FOREIGN KEY ("initiated_by_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_reconciliations" ADD CONSTRAINT "payment_reconciliations_payment_order_id_fkey" FOREIGN KEY ("payment_order_id") REFERENCES "payment_orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_reconciliations" ADD CONSTRAINT "payment_reconciliations_resolved_by_user_id_fkey" FOREIGN KEY ("resolved_by_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_audit_logs" ADD CONSTRAINT "payment_audit_logs_payment_order_id_fkey" FOREIGN KEY ("payment_order_id") REFERENCES "payment_orders"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_audit_logs" ADD CONSTRAINT "payment_audit_logs_actor_id_fkey" FOREIGN KEY ("actor_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+

@@ -47,13 +47,15 @@ export default function StudentPackagesPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--color-text)] flex items-center gap-2">
-          <Package className="h-5 w-5 text-[var(--color-primary)]" />
-          My Package
+    <div className="max-w-4xl space-y-6">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+            <Package className="h-4.5 w-4.5" />
+          </span>
+          My Guidance Package
         </h1>
-        <p className="text-sm text-[var(--color-text-secondary)] mt-1">
+        <p className="text-sm text-[var(--color-text-secondary)] mt-1.5">
           View your current counseling communication package or browse all
           available packages.
         </p>

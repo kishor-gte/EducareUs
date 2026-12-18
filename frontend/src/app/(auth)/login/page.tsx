@@ -103,9 +103,12 @@ function StudentLoginContent() {
   };
 
   return (
-    <Card className="w-full max-w-md p-6">
-      <div className="mb-5">
-        <h1 className="text-xl font-semibold text-[var(--color-text)]">
+    <Card className="w-full max-w-md p-6 sm:p-8 shadow-lg">
+      <div className="mb-6">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 mb-2.5">
+          EducareUs Account Access
+        </span>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
           {roleTab === 'student' ? 'Student Sign In' : 'Counselor Sign In'}
         </h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
@@ -126,7 +129,7 @@ function StudentLoginContent() {
       )}
 
       {/* Role Switcher */}
-      <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--color-surface-secondary)] rounded-md mb-5">
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-[var(--color-surface-secondary)] rounded-xl border border-slate-200/70 mb-5">
         <button
           type="button"
           onClick={() => {
@@ -134,9 +137,9 @@ function StudentLoginContent() {
             setError(null);
             setUnverifiedHint(false);
           }}
-          className={`h-8 text-xs font-medium rounded transition-colors cursor-pointer ${
+          className={`h-9 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             roleTab === 'student'
-              ? 'bg-white text-[var(--color-text)] shadow-xs'
+              ? 'bg-white text-[var(--color-primary)] shadow-sm'
               : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
           }`}
         >
@@ -149,9 +152,9 @@ function StudentLoginContent() {
             setError(null);
             setUnverifiedHint(false);
           }}
-          className={`h-8 text-xs font-medium rounded transition-colors cursor-pointer ${
+          className={`h-9 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             roleTab === 'counselor'
-              ? 'bg-white text-[var(--color-text)] shadow-xs'
+              ? 'bg-white text-[var(--color-primary)] shadow-sm'
               : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
           }`}
         >

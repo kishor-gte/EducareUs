@@ -388,8 +388,8 @@ export function StaffMessagesWorkspace({
 
   return (
     <div className="space-y-4 max-w-7xl">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--color-text)]">{title}</h1>
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 px-5 py-4 shadow-xs">
+        <h1 className="text-xl font-extrabold tracking-tight text-[var(--color-text)]">{title}</h1>
         <p className="text-sm text-[var(--color-text-secondary)]">
           {subtitle}
         </p>

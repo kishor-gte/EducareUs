@@ -270,19 +270,19 @@ export function AdmissionsDirectory() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50/60">
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60">
+      <div className="edu-hero-band">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
                 <Sparkles className="h-3.5 w-3.5" />
                 All-India Admission &amp; Counselling Intelligence
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Admissions &amp; Counselling Cycles
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                Admissions &amp; <span className="text-[var(--color-primary)]">Counselling Cycles</span>
               </h1>
-              <p className="max-w-2xl text-sm text-slate-600">
+              <p className="max-w-2xl text-sm text-slate-600 leading-relaxed">
                 Explore central and state admission cycles, counselling rounds,
                 sanctioned seat matrices, and fee information across India.
               </p>
@@ -305,7 +305,7 @@ export function AdmissionsDirectory() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by admission cycle, code, authority, or state..."
                 aria-label="Search admissions"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
               {searchInput && (
                 <button
@@ -347,7 +347,7 @@ export function AdmissionsDirectory() {
                   setPage(1);
                 }}
                 aria-label="Sort admissions"
-                className="h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
+                className="edu-select h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="name_asc">Cycle Name (A–Z)</option>
                 <option value="name_desc">Cycle Name (Z–A)</option>
@@ -461,7 +461,7 @@ export function AdmissionsDirectory() {
               !admissionsQuery.isError &&
               admissionsQuery.data &&
               admissionsQuery.data.items.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="edu-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
                   {admissionsQuery.data.items.map(
                     (cycle: PublicAdmissionItem) => {
                       const roundsCount =
@@ -473,6 +473,7 @@ export function AdmissionsDirectory() {
                       return (
                         <Card
                           key={cycle.id}
+                          interactive
                           className="flex flex-col justify-between p-5"
                         >
                           <div>
@@ -622,12 +623,12 @@ export function AdmissionsDirectory() {
 
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="edu-modal-backdrop fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/45"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="relative ml-auto flex h-full w-full max-w-sm flex-col bg-white shadow-xl">
+          <div className="edu-drawer relative ml-auto flex h-full w-full max-w-sm flex-col bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
               <span className="text-sm font-semibold text-slate-900">
                 Filters

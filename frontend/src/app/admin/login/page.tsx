@@ -86,10 +86,10 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-bg)] px-4 py-8">
-      <Card className="w-full max-w-md p-6">
-        <div className="flex items-center gap-2.5 mb-5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+    <div className="edu-enhanced min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/70 px-4 py-8">
+      <Card className="edu-page-enter w-full max-w-md p-6 sm:p-7">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div>

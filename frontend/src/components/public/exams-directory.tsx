@@ -307,20 +307,20 @@ export function ExamsDirectory() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50/60">
-      {/* Compact Header */}
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60">
+      {/* Premium Header Band */}
+      <div className="edu-hero-band">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
                 <Sparkles className="h-3.5 w-3.5" />
                 All-India Examination Intelligence
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Entrance &amp; Competitive Examinations
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                Entrance &amp; Competitive <span className="text-[var(--color-primary)]">Examinations</span>
               </h1>
-              <p className="max-w-2xl text-sm text-slate-600">
+              <p className="max-w-2xl text-sm text-slate-600 leading-relaxed">
                 Discover verified national, state, and university entrance exams
                 across Engineering, Medical, Management, Law, and Vocational
                 pathways.
@@ -345,7 +345,7 @@ export function ExamsDirectory() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by examination name, short name, code, or conducting authority..."
                 aria-label="Search examinations"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
               {searchInput && (
                 <button
@@ -387,7 +387,7 @@ export function ExamsDirectory() {
                   setPage(1);
                 }}
                 aria-label="Sort examinations"
-                className="h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
+                className="edu-select h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="name_asc">Name (A–Z)</option>
                 <option value="name_desc">Name (Z–A)</option>
@@ -502,7 +502,7 @@ export function ExamsDirectory() {
               !examsQuery.isError &&
               examsQuery.data &&
               examsQuery.data.items.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="edu-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
                   {examsQuery.data.items.map((ex: PublicExaminationItem) => {
                     const latestSession = ex.sessions?.[0];
                     const nextSchedule = latestSession?.schedules?.[0];
@@ -510,7 +510,8 @@ export function ExamsDirectory() {
                     return (
                       <Card
                         key={ex.id}
-                        className="group flex flex-col justify-between p-5 transition-all duration-200 hover:border-indigo-200 hover:shadow-md"
+                        interactive
+                        className="group flex flex-col justify-between p-5"
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -634,12 +635,12 @@ export function ExamsDirectory() {
 
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="edu-modal-backdrop fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/45"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="relative ml-auto flex h-full w-full max-w-sm flex-col bg-white shadow-xl">
+          <div className="edu-drawer relative ml-auto flex h-full w-full max-w-sm flex-col bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
               <span className="text-sm font-semibold text-slate-900">
                 Filters

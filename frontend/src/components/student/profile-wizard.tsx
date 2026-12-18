@@ -195,7 +195,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 const inputBaseClass =
-  'w-full h-11 px-3.5 text-sm rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed';
+  'edu-input w-full h-11 px-3.5 text-sm rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed';
 
 export function StudentProfileWizard() {
   const router = useRouter();
@@ -1250,7 +1250,7 @@ export function StudentProfileWizard() {
       ref={formContainerRef}
     >
       {/* 1. Premium Profile Overview Header */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 p-5 sm:p-6 text-white shadow-sm">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 p-5 sm:p-6 text-white shadow-lg">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"

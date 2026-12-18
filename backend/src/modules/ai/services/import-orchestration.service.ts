@@ -256,6 +256,31 @@ export class ImportOrchestrationService {
       params.batchCode?.trim() ||
       `AI-${params.importType.slice(0, 6)}-${Date.now().toString(36).toUpperCase()}`;
 
+    const existingBatch = await this.prisma.importBatch.findUnique({
+      where: { batchCode },
+      select: { id: true },
+    });
+    if (existingBatch) {
+      throw new AppException(
+        `Batch code "${batchCode}" already exists. Please use a unique batch code.`,
+        {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        },
+      );
+    }
+
+    const sessionExists = await this.prisma.academicSession.findUnique({
+      where: { id: params.academicSessionId },
+      select: { id: true },
+    });
+    if (!sessionExists) {
+      throw new AppException('Selected academic session was not found.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.BAD_REQUEST,
+      });
+    }
+
     const batch = await this.prisma.$transaction(async (tx) => {
       const created = await tx.importBatch.create({
         data: {
@@ -284,17 +309,19 @@ export class ImportOrchestrationService {
           data: {
             importBatchId: created.id,
             dataSourceId: src.dataSourceId ?? resolvedDataSourceId,
-            title: src.title,
-            authorityName: src.authorityName ?? null,
-            sourceUrl: src.sourceUrl ?? null,
-            domain,
-            documentType: src.documentType,
-            academicYear: src.academicYear ?? null,
+            title: src.title.slice(0, 512),
+            authorityName: src.authorityName?.slice(0, 255) ?? null,
+            sourceUrl: src.sourceUrl?.slice(0, 1024) ?? null,
+            domain: domain?.slice(0, 255) ?? null,
+            documentType: (src.documentType || 'HTML').slice(0, 64),
+            academicYear: src.academicYear?.slice(0, 32) ?? null,
             counsellingRound:
-              src.counsellingRound ?? params.counsellingRound ?? null,
-            publicationDate: src.publicationDate ?? null,
-            verificationStatus:
-              src.verificationStatus ?? 'PENDING_VERIFICATION',
+              (src.counsellingRound ?? params.counsellingRound)?.slice(0, 64) ??
+              null,
+            publicationDate: src.publicationDate?.slice(0, 64) ?? null,
+            verificationStatus: (
+              src.verificationStatus ?? 'PENDING_VERIFICATION'
+            ).slice(0, 32),
             retrievalStatus: src.storagePath ? 'DOWNLOADED' : 'DISCOVERED',
             storagePath: src.storagePath ?? null,
             checksumSha256: src.checksumSha256 ?? null,
@@ -320,17 +347,28 @@ export class ImportOrchestrationService {
       return { created, job };
     });
 
-    await this.aiImportQueue.add(
-      'process-ai-import',
-      {
+    try {
+      await this.aiImportQueue.add(
+        'process-ai-import',
+        {
+          importBatchId: batch.created.id,
+          aiImportJobId: batch.job.id,
+          actorId: params.actorId,
+        },
+        {
+          jobId: `ai-batch-${batch.created.id}-${batch.job.id}`,
+        },
+      );
+    } catch (err) {
+      this.logger.warn(
+        `BullMQ enqueue failed for batch ${batch.created.id} (${err instanceof Error ? err.message : String(err)}); running inline.`,
+      );
+      void this.processBatchExecution({
         importBatchId: batch.created.id,
         aiImportJobId: batch.job.id,
         actorId: params.actorId,
-      },
-      {
-        jobId: `ai-batch-${batch.created.id}-${batch.job.id}`,
-      },
-    );
+      });
+    }
 
     await this.auditLogsService.recordAudit({
       actorId: params.actorId,
@@ -544,12 +582,28 @@ export class ImportOrchestrationService {
           examinationId: batch.examinationId,
         });
 
+      const errorCount = await this.prisma.aiImportError.count({
+        where: { importBatchId: batch.id },
+      });
+
+      const noRecordsAndFailed =
+        validationSummary.total === 0 && errorCount > 0;
+      const noRecordsFound = validationSummary.total === 0 && errorCount === 0;
+
       await this.prisma.importBatch.update({
         where: { id: batch.id },
         data: {
-          status: BatchStatus.PROCESSING,
-          currentStage: 'READY_FOR_REVIEW',
-          progressPercent: 90,
+          status: noRecordsAndFailed
+            ? BatchStatus.FAILED
+            : noRecordsFound
+              ? BatchStatus.COMPLETED
+              : BatchStatus.PROCESSING,
+          currentStage: noRecordsAndFailed
+            ? 'EXTRACTION_FAILED'
+            : noRecordsFound
+              ? 'NO_RECORDS_EXTRACTED'
+              : 'READY_FOR_REVIEW',
+          progressPercent: noRecordsAndFailed || noRecordsFound ? 100 : 90,
           totalRows: validationSummary.total,
           processedRows: validationSummary.total,
           failedRows: validationSummary.invalid,
@@ -559,8 +613,15 @@ export class ImportOrchestrationService {
       await this.prisma.aiImportJob.update({
         where: { id: params.aiImportJobId },
         data: {
-          status: 'COMPLETED',
-          currentStage: 'READY_FOR_REVIEW',
+          status: noRecordsAndFailed ? 'FAILED' : 'COMPLETED',
+          currentStage: noRecordsAndFailed
+            ? 'EXTRACTION_FAILED'
+            : noRecordsFound
+              ? 'NO_RECORDS_EXTRACTED'
+              : 'READY_FOR_REVIEW',
+          errorMessage: noRecordsAndFailed
+            ? 'All selected documents failed extraction (check Document Errors below).'
+            : null,
           lockToken: null,
           completedAt: new Date(),
         },
@@ -624,43 +685,34 @@ export class ImportOrchestrationService {
       });
     }
 
-    const [
-      total,
-      valid,
-      invalid,
-      duplicate,
-      unmapped,
-      conflicting,
-      approved,
-      rejected,
-      published,
-    ] = await Promise.all([
-      this.prisma.aiImportRecord.count({ where: { importBatchId: id } }),
-      this.prisma.aiImportRecord.count({
-        where: { importBatchId: id, validationStatus: 'VALID' },
+    const [validationGroups, reviewGroups] = await Promise.all([
+      this.prisma.aiImportRecord.groupBy({
+        by: ['validationStatus'],
+        where: { importBatchId: id },
+        _count: { _all: true },
       }),
-      this.prisma.aiImportRecord.count({
-        where: { importBatchId: id, validationStatus: 'INVALID' },
-      }),
-      this.prisma.aiImportRecord.count({
-        where: { importBatchId: id, validationStatus: 'DUPLICATE' },
-      }),
-      this.prisma.aiImportRecord.count({
-        where: { importBatchId: id, validationStatus: 'UNMAPPED' },
-      }),
-      this.prisma.aiImportRecord.count({
-        where: { importBatchId: id, validationStatus: 'CONFLICTING' },
-      }),
-      this.prisma.aiImportRecord.count({
-        where: { importBatchId: id, reviewStatus: 'APPROVED' },
-      }),
-      this.prisma.aiImportRecord.count({
-        where: { importBatchId: id, reviewStatus: 'REJECTED' },
-      }),
-      this.prisma.aiImportRecord.count({
-        where: { importBatchId: id, reviewStatus: 'PUBLISHED' },
+      this.prisma.aiImportRecord.groupBy({
+        by: ['reviewStatus'],
+        where: { importBatchId: id },
+        _count: { _all: true },
       }),
     ]);
+
+    const valCount = (status: string) =>
+      validationGroups.find((g) => g.validationStatus === status)?._count
+        ._all ?? 0;
+    const revCount = (status: string) =>
+      reviewGroups.find((g) => g.reviewStatus === status)?._count._all ?? 0;
+
+    const total = validationGroups.reduce((acc, g) => acc + g._count._all, 0);
+    const valid = valCount('VALID');
+    const invalid = valCount('INVALID');
+    const duplicate = valCount('DUPLICATE');
+    const unmapped = valCount('UNMAPPED');
+    const conflicting = valCount('CONFLICTING');
+    const approved = revCount('APPROVED');
+    const rejected = revCount('REJECTED');
+    const published = revCount('PUBLISHED');
 
     return {
       ...batch,

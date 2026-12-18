@@ -41,7 +41,11 @@ export default function AdminImportBatchReviewPage() {
   const [mappingTargetId, setMappingTargetId] = useState('');
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
 
-  const { data: batchDetail, isLoading: batchLoading } = useQuery({
+  const {
+    data: batchDetail,
+    isLoading: batchLoading,
+    error: batchError,
+  } = useQuery({
     queryKey: ['admin-ai-batch-detail', batchId],
     queryFn: () => adminService.getAiBatchDetail(batchId),
     refetchInterval: (query) => {
@@ -68,6 +72,8 @@ export default function AdminImportBatchReviewPage() {
   const { data: lookups } = useQuery({
     queryKey: ['admin-ai-import-lookups'],
     queryFn: () => adminService.getAiImportLookups(),
+    enabled: mappingModalOpen,
+    staleTime: 5 * 60 * 1000,
   });
 
   const invalidateBatch = () => {
@@ -80,7 +86,13 @@ export default function AdminImportBatchReviewPage() {
     mutationFn: (payload: { recordIds?: string[]; approveAllValid?: boolean }) =>
       adminService.approveAiRecords(batchId, payload),
     onSuccess: (res) => {
-      toast.success(`Approved ${res.approvedCount} record(s)`);
+      if (res.approvedCount === 0) {
+        toast.info(
+          '0 records approved. Ensure records are VALID and MAPPED (use Resolve Mappings first if any are UNMAPPED).',
+        );
+      } else {
+        toast.success(`Approved ${res.approvedCount} record(s) for publishing`);
+      }
       setSelectedIds([]);
       invalidateBatch();
     },
@@ -156,7 +168,10 @@ export default function AdminImportBatchReviewPage() {
     : [];
 
   const exportCsv = () => {
-    if (records.length === 0) return;
+    if (records.length === 0) {
+      toast.info('No records available to export on the current view.');
+      return;
+    }
     const headers = ['rowIndex', 'validationStatus', 'reviewStatus', 'mappingStatus', 'normalizedPayload'];
     const lines = [
       headers.join(','),
@@ -175,25 +190,50 @@ export default function AdminImportBatchReviewPage() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `${String(batchDetail?.batchCode ?? 'batch')}-records.csv`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    toast.success(`Exported ${records.length} record(s) to CSV`);
   };
 
   if (batchLoading) {
     return <div className="h-48 rounded-xl bg-[var(--color-surface-secondary)] animate-pulse" />;
   }
 
+  if (batchError || !batchDetail) {
+    return (
+      <Card className="p-8 text-center space-y-3">
+        <XCircle className="w-8 h-8 text-[var(--color-error)] mx-auto" />
+        <h1 className="text-lg font-bold text-[var(--color-text)]">
+          Import Batch Not Found
+        </h1>
+        <p className="text-xs text-[var(--color-text-secondary)]">
+          This import batch does not exist or has been removed.
+        </p>
+        <div>
+          <Link href="/admin/imports">
+            <Button variant="outline" size="sm">
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
+              Back to Official Data Imports
+            </Button>
+          </Link>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <Link
             href="/admin/imports"
-            className="inline-flex items-center gap-1 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text)] mb-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Official Data Imports
           </Link>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
             {String(batchDetail?.batchCode ?? 'Import Batch')}
           </h1>
           <p className="text-xs text-[var(--color-text-secondary)]">

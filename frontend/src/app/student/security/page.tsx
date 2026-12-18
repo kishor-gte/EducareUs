@@ -130,6 +130,15 @@ export default function StudentSecurityPage() {
 
   return (
     <div className="max-w-4xl space-y-5">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs">
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+          Security &amp; Privacy
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Manage your account password, verified email, privacy consents, and active device sessions.
+        </p>
+      </div>
+
       {/* Password & Email Verification */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="p-5 space-y-4">

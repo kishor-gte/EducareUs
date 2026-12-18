@@ -214,6 +214,16 @@ export class ImportPublishingService {
         }
       }
 
+      if (publishedCount === 0) {
+        throw new AppException(
+          '0 approved records could be published because required mapped references (offering, academic session, quota, or category) are missing. Please use Resolve Mappings first.',
+          {
+            statusCode: HttpStatus.BAD_REQUEST,
+            code: ErrorCode.BAD_REQUEST,
+          },
+        );
+      }
+
       const remainingPending = await tx.aiImportRecord.count({
         where: {
           importBatchId: params.importBatchId,

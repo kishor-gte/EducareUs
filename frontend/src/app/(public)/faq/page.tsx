@@ -1,4 +1,11 @@
+import Link from 'next/link';
+import { HelpCircle, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+  PageTransitionShell,
+  PremiumHeroBanner,
+} from '@/components/ui/motion-primitives';
 
 const FAQS = [
   {
@@ -17,22 +24,57 @@ const FAQS = [
 
 export default function FaqPage() {
   return (
-    <div className="mx-auto max-w-[1000px] px-4 lg:px-8 py-10 space-y-5">
-      <h1 className="text-2xl sm:text-[28px] font-bold text-[var(--color-text)]">
-        Frequently Asked Questions
-      </h1>
-      <div className="space-y-3">
-        {FAQS.map((item) => (
-          <Card key={item.q} className="p-5 space-y-1.5">
-            <h2 className="text-sm font-semibold text-[var(--color-text)]">
-              {item.q}
-            </h2>
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              {item.a}
-            </p>
-          </Card>
-        ))}
+    <PageTransitionShell className="min-h-screen bg-slate-50/60 pb-14 space-y-8">
+      <PremiumHeroBanner
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'FAQ' },
+        ]}
+        eyebrow="Platform Answers & Data Standards"
+        eyebrowIcon={HelpCircle}
+        title="Frequently Asked"
+        highlight="Questions"
+        description="Everything you need to know about registration, official statutory datasets, and student data privacy."
+      />
+
+      <div className="mx-auto max-w-[1000px] px-4 sm:px-6 lg:px-8 space-y-4">
+        <div className="edu-stagger space-y-3">
+          {FAQS.map((item, idx) => (
+            <Card key={item.q} interactive className="p-5 sm:p-6 space-y-2">
+              <div className="flex items-start gap-3">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-700 border border-indigo-100 edu-tabular">
+                  0{idx + 1}
+                </span>
+                <div className="space-y-1.5">
+                  <h2 className="text-base font-bold text-slate-900">
+                    {item.q}
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+
+        <Card className="p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-br from-white to-indigo-50/40">
+          <span className="flex items-center gap-2 text-sm text-slate-600">
+            <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+            Need policy details or account privacy controls?
+          </span>
+          <div className="flex gap-2">
+            <Link href="/privacy-policy">
+              <Button variant="outline" size="sm">
+                Privacy Policy
+              </Button>
+            </Link>
+            <Link href="/contact">
+              <Button size="sm">Contact</Button>
+            </Link>
+          </div>
+        </Card>
       </div>
-    </div>
+    </PageTransitionShell>
   );
 }

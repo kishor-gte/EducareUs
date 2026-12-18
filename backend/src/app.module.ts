@@ -42,6 +42,7 @@ import { ConsentModule } from './modules/consent/consent.module';
 import { CounselorModule } from './modules/counselor/counselor.module';
 import { HealthModule } from './modules/health/health.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
+import { PredictorsModule } from './modules/predictors/predictors.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 import { PublicDiscoveryModule } from './modules/public-discovery/public-discovery.module';
@@ -92,6 +93,7 @@ import { VerificationModule } from './modules/verification/verification.module';
     AdminModule,
     CounselorModule,
     AiModule,
+    PredictorsModule,
     HealthModule,
   ],
   providers: [

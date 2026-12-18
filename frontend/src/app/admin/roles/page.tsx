@@ -25,19 +25,19 @@ export default function AdminRolesPage() {
   }
 
   return (
-    <div className="max-w-5xl space-y-4">
-      <div>
-        <h2 className="text-base font-semibold text-[var(--color-text)]">
+    <div className="max-w-5xl space-y-5">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 shadow-xs">
+        <h2 className="text-lg font-extrabold tracking-tight text-[var(--color-text)]">
           System Roles &amp; Permissions
         </h2>
-        <p className="text-xs text-[var(--color-text-secondary)]">
-          EducareUs enforces strictly two Phase 3 roles: STUDENT and ADMIN.
+        <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
+          Platform role definitions and capability permissions matrix.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="edu-stagger grid grid-cols-1 lg:grid-cols-2 gap-4">
         {(rolesQuery.data ?? []).map((role) => (
-          <Card key={role.id} className="p-5 space-y-3">
+          <Card key={role.id} interactive className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-[var(--color-text)]">
                 {role.code}

@@ -24,7 +24,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           aria-invalid={Boolean(error)}
-          className={`w-full h-9 px-3 text-sm bg-white text-[var(--color-text)] border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] disabled:bg-[var(--color-surface-secondary)] ${
+          className={`edu-select w-full h-10 px-3 text-sm bg-white text-[var(--color-text)] border rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] disabled:bg-[var(--color-surface-secondary)] cursor-pointer ${
             error
               ? 'border-[var(--color-error)]'
               : 'border-[var(--color-border-strong)]'

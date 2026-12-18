@@ -58,7 +58,7 @@ export function OtpInput({
   return (
     <div className="space-y-1.5">
       <div
-        className="flex items-center gap-2"
+        className="flex flex-wrap items-center gap-1.5 sm:gap-2"
         role="group"
         aria-label="One-time verification code"
       >
@@ -77,10 +77,12 @@ export function OtpInput({
             aria-label={`OTP digit ${idx + 1}`}
             onChange={(e) => handleDigitChange(idx, e.target.value)}
             onKeyDown={(e) => handleKeyDown(idx, e)}
-            className={`w-10 h-11 text-center text-base font-semibold bg-white text-[var(--color-text)] border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] ${
+            className={`edu-input w-9 sm:w-11 h-11 sm:h-12 text-center text-base font-bold bg-white text-[var(--color-text)] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] ${
               error
                 ? 'border-[var(--color-error)]'
-                : 'border-[var(--color-border-strong)]'
+                : digit
+                  ? 'border-indigo-400 bg-indigo-50/40'
+                  : 'border-[var(--color-border-strong)]'
             }`}
           />
         ))}

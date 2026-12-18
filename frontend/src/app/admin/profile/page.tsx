@@ -104,10 +104,10 @@ export default function AdminProfilePage() {
 
   return (
     <div className="max-w-2xl space-y-4">
-      <Card className="p-5 space-y-4">
-        <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
+      <Card className="p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-4">
           <div>
-            <h2 className="text-base font-semibold text-[var(--color-text)]">
+            <h2 className="text-lg font-extrabold tracking-tight text-[var(--color-text)]">
               Administrator Profile
             </h2>
             <p className="text-xs text-[var(--color-text-secondary)]">

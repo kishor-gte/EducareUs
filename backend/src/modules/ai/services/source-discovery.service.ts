@@ -152,15 +152,39 @@ export class SourceDiscoveryService {
         createdBy: params.actorId,
       });
     } catch (error) {
+      const errMsg = error instanceof Error ? error.message : 'Unknown error';
+      const isQuotaError =
+        errMsg.includes('429') ||
+        errMsg.toLowerCase().includes('quota') ||
+        errMsg.toLowerCase().includes('rate limit') ||
+        errMsg.toLowerCase().includes('resource_exhausted');
+
       await this.usageService.recordUsage({
         operation: 'SOURCE_DISCOVERY',
         model: this.cfg.discoveryModel,
         status: 'FAILED',
-        errorCode: 'DISCOVERY_FAILED',
-        errorMessage: error instanceof Error ? error.message : 'Unknown error',
+        errorCode: isQuotaError
+          ? 'GROUNDING_QUOTA_FALLBACK'
+          : 'DISCOVERY_FAILED',
+        errorMessage: errMsg,
         createdBy: params.actorId,
       });
-      throw error;
+
+      if (!isQuotaError) {
+        throw error;
+      }
+
+      this.logger.warn(
+        `Google Search grounding quota hit (${errMsg}); falling back to registered official DataSources and exam portals.`,
+      );
+      discovery = await this.buildOfficialRegistryFallback({
+        importType: params.importType,
+        exam,
+        state,
+        academicYear,
+        counsellingRound: params.counsellingRound,
+        activeSources,
+      });
     }
 
     const modelItems = this.tryParseDiscoveryJson(discovery.text);
@@ -250,6 +274,211 @@ export class SourceDiscoveryService {
     }
 
     return { ...payload, cached: false };
+  }
+
+  private async buildOfficialRegistryFallback(params: {
+    importType: string;
+    exam: {
+      code: string;
+      name: string;
+      shortName: string | null;
+      officialUrl: string | null;
+    } | null;
+    state: { code: string; name: string } | null;
+    academicYear: string;
+    counsellingRound?: string;
+    activeSources: Array<{
+      id: string;
+      name: string;
+      organisationName: string | null;
+      officialDomain: string | null;
+      officialUrl: string | null;
+    }>;
+  }) {
+    const chunks: Array<{ title: string; uri: string }> = [];
+    const items: DiscoveredSourceItem[] = [];
+
+    if (params.exam?.officialUrl) {
+      chunks.push({
+        title: `${params.exam.shortName ?? params.exam.name} Official Portal`,
+        uri: params.exam.officialUrl,
+      });
+      items.push({
+        title: `${params.exam.name} Official Portal`,
+        authorityName: params.exam.shortName ?? params.exam.name,
+        url: params.exam.officialUrl,
+        documentType: this.inferDocType(params.exam.officialUrl),
+        academicYear: params.academicYear,
+        counsellingRound: params.counsellingRound ?? null,
+        publicationDate: null,
+        relevanceSummary: `Official examination portal for ${params.exam.name}`,
+      });
+    }
+
+    const keywords = [
+      params.exam?.code,
+      params.exam?.shortName,
+      params.exam?.name,
+      params.state?.name,
+      params.importType,
+    ]
+      .filter((v): v is string => Boolean(v))
+      .join(' ')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3);
+
+    const scoredSources = params.activeSources
+      .map((src) => {
+        const hay =
+          `${src.name} ${src.organisationName ?? ''} ${src.officialDomain ?? ''}`.toLowerCase();
+        const score = keywords.reduce(
+          (acc, kw) => (hay.includes(kw) ? acc + 1 : acc),
+          0,
+        );
+        return { src, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const relevantSources = scoredSources
+      .filter((s) => s.score > 0)
+      .slice(0, 4)
+      .map((s) => s.src);
+
+    const fallbackPool =
+      relevantSources.length > 0
+        ? relevantSources
+        : params.exam?.officialUrl
+          ? []
+          : params.activeSources.slice(0, 3);
+
+    const portalUrlsToScan: Array<{
+      url: string;
+      title: string;
+      authority: string;
+    }> = [];
+    if (params.exam?.officialUrl) {
+      portalUrlsToScan.push({
+        url: params.exam.officialUrl,
+        title: `${params.exam.name} Official Portal`,
+        authority: params.exam.shortName ?? params.exam.name,
+      });
+    }
+    for (const src of fallbackPool) {
+      const url =
+        src.officialUrl ??
+        (src.officialDomain ? `https://${src.officialDomain}` : null);
+      if (!url) continue;
+      portalUrlsToScan.push({
+        url,
+        title: src.name,
+        authority: src.organisationName ?? src.name,
+      });
+    }
+
+    const linkKeywordRegex =
+      /(cutoff|cut-off|closing.?rank|opening.?rank|allotment|seat.?matrix|counselling.?schedule|exam.?schedule|important.?dates|rank.?list)/i;
+    const excludeLinkRegex =
+      /(option\s*entry|application\s*link|apply\s*online|login|sign\s*in|mentorship|registration|admit\s*card|hall\s*ticket|mock\s*test|presentation|annual\s*report)/i;
+
+    for (const portal of portalUrlsToScan.slice(0, 3)) {
+      let foundSubLinks = 0;
+      try {
+        await this.urlSecurity.assertSafePublicUrl(portal.url);
+        const res = await fetch(portal.url, {
+          signal: AbortSignal.timeout(5000),
+          headers: { 'User-Agent': 'EducareUs-Importer/1.0' },
+        });
+        if (
+          res.ok &&
+          (res.headers.get('content-type') ?? '').includes('html')
+        ) {
+          const html = await res.text();
+          const anchorMatches = html.matchAll(
+            /<a\s+[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
+          );
+          for (const m of anchorMatches) {
+            if (foundSubLinks >= 4) break;
+            const rawHref = m[1].trim();
+            const linkText = m[2]
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (
+              !rawHref ||
+              rawHref.startsWith('#') ||
+              rawHref.startsWith('javascript:')
+            ) {
+              continue;
+            }
+            if (
+              excludeLinkRegex.test(rawHref) ||
+              excludeLinkRegex.test(linkText)
+            ) {
+              continue;
+            }
+            if (
+              !linkKeywordRegex.test(rawHref) &&
+              !linkKeywordRegex.test(linkText)
+            ) {
+              continue;
+            }
+            try {
+              const resolved = new URL(rawHref, portal.url).toString();
+              await this.urlSecurity.assertSafePublicUrl(resolved);
+              if (chunks.some((c) => c.uri === resolved)) continue;
+              const docTitle =
+                linkText.length >= 4 ? linkText.slice(0, 200) : portal.title;
+              chunks.push({ title: docTitle, uri: resolved });
+              items.push({
+                title: docTitle,
+                authorityName: portal.authority,
+                url: resolved,
+                documentType: this.inferDocType(resolved),
+                academicYear: params.academicYear,
+                counsellingRound: params.counsellingRound ?? null,
+                publicationDate: null,
+                relevanceSummary: `Discovered on ${portal.title} for ${params.importType}`,
+              });
+              foundSubLinks++;
+            } catch {
+              // ignore unsafe or invalid href
+            }
+          }
+        }
+      } catch {
+        // ignore portal fetch failure and still include portal URL
+      }
+
+      if (foundSubLinks === 0 && !chunks.some((c) => c.uri === portal.url)) {
+        chunks.push({ title: portal.title, uri: portal.url });
+        items.push({
+          title: portal.title,
+          authorityName: portal.authority,
+          url: portal.url,
+          documentType: this.inferDocType(portal.url),
+          academicYear: params.academicYear,
+          counsellingRound: params.counsellingRound ?? null,
+          publicationDate: null,
+          relevanceSummary: `Official portal for ${params.importType}`,
+        });
+      }
+    }
+
+    return {
+      text: JSON.stringify(items),
+      groundingChunks: chunks,
+      webSearchQueries: [
+        `${params.exam?.shortName ?? params.importType} ${params.state?.name ?? 'India'} ${params.academicYear}`.trim(),
+      ],
+      model: `${this.cfg.discoveryModel} (official-registry-fallback)`,
+      usage: {
+        inputTokens: 0,
+        outputTokens: 0,
+        totalTokens: 0,
+        latencyMs: 0,
+      },
+    };
   }
 
   private tryParseDiscoveryJson(text: string): DiscoveredSourceItem[] {

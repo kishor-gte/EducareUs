@@ -148,7 +148,7 @@ export default function AdminStudentsPage() {
   return (
     <div className="space-y-4 max-w-7xl">
       {/* Compact Toolbar */}
-      <Card className="p-3 flex flex-col md:flex-row md:items-center gap-2.5">
+      <Card className="p-3.5 flex flex-col md:flex-row md:items-center gap-3">
         <div className="relative flex-1">
           <Search className="h-4 w-4 text-[var(--color-text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -160,7 +160,7 @@ export default function AdminStudentsPage() {
             }}
             placeholder="Search by name, email, or mobile..."
             aria-label="Search students"
-            className="w-full h-9 pl-9 pr-3 text-sm bg-white border border-[var(--color-border-strong)] rounded-md"
+            className="edu-input w-full h-10 pl-9 pr-3 text-sm bg-white border border-[var(--color-border-strong)] rounded-lg"
           />
         </div>
 

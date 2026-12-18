@@ -779,6 +779,7 @@ model Programme {
   studentPreferredProgrammes StudentPreferredProgramme[]
   shortlistItems             StudentShortlistItem[]
   comparisonItems            StudentComparisonItem[]
+  predictorRequests          PredictorRequest[]
 
   @@index([educationLevelId, streamId, disciplineId])
   @@index([qualificationId, branchId, specialisationId])
@@ -981,6 +982,7 @@ model EducationalInstitution {
   studentPreferredInstitutions StudentPreferredInstitution[]
   shortlistItems               StudentShortlistItem[]
   comparisonItems              StudentComparisonItem[]
+  predictorResults             PredictorResult[]
 
   @@index([stateId, districtId])
   @@index([institutionTypeId, ownershipId])
@@ -2767,6 +2769,7 @@ model User {
   receivedCalls         CallSession[]            @relation("CallSessionReceiver")
   endedCalls            CallSession[]            @relation("CallSessionEndedBy")
   studentSubscriptions  StudentSubscription[]
+  predictorRequests     PredictorRequest[]
 
   @@index([accountStatus, roleId])
   @@index([createdAt])
@@ -4072,4 +4075,200 @@ model StudentCareerActionTask {
 
   @@index([actionPlanId, sortOrder])
   @@map("student_career_action_tasks")
+}
+
+// ============================================================================
+// COLLEGE ADMISSION PREDICTOR ENGINE
+// ============================================================================
+
+enum PredictorJobStatus {
+  QUEUED
+  CHECKING_ELIGIBILITY
+  RESEARCHING_SOURCES
+  ANALYSING_CUTOFFS
+  PREPARING_RESULTS
+  COMPLETED
+  FAILED
+}
+
+enum AdmissionChance {
+  HIGH
+  MODERATE
+  LOW
+  INSUFFICIENT_DATA
+  NOT_ELIGIBLE
+}
+
+enum DataConfidenceLevel {
+  HIGH
+  MEDIUM
+  LOW
+  INSUFFICIENT
+}
+
+enum PredictorSourceVerificationStatus {
+  AUTO_VERIFIED
+  PENDING_ADMIN_REVIEW
+  VERIFIED_BY_ADMIN
+  REJECTED
+}
+
+model PredictorRequest {
+  id                  String             @id @default(uuid()) @db.Uuid
+  userId              String?            @map("user_id") @db.Uuid
+  programmeId         String?            @map("programme_id") @db.Uuid
+  programmeCode       String             @map("programme_code") @db.VarChar(64)
+  admissionYear       Int                @map("admission_year")
+  examinationCode     String             @map("examination_code") @db.VarChar(64)
+  examinationYear     Int                @map("examination_year")
+  requestHash         String             @map("request_hash") @db.VarChar(64)
+  normalizedInputs    Json               @map("normalized_inputs") @db.JsonB
+  preferences         Json               @db.JsonB
+  jobStatus           PredictorJobStatus @default(QUEUED) @map("job_status")
+  progressPercent     Int                @default(0) @map("progress_percent")
+  progressStage       String             @default("Queued") @map("progress_stage") @db.VarChar(128)
+  errorMessage        String?            @map("error_message") @db.Text
+  methodologyVersion  String             @default("v1.0.0") @map("methodology_version") @db.VarChar(32)
+  geminiUsed          Boolean            @default(false) @map("gemini_used")
+  fallbackUsed        Boolean            @default(false) @map("fallback_used")
+  dataFreshnessAt     DateTime?          @map("data_freshness_at") @db.Timestamptz(6)
+  summary             Json?              @db.JsonB
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  completedAt         DateTime?          @map("completed_at") @db.Timestamptz(6)
+
+  user         User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  programme    Programme?             @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  dataSnapshot PredictorDataSnapshot?
+  sources      PredictorSource[]
+  results      PredictorResult[]
+
+  @@index([userId, createdAt])
+  @@index([programmeCode, examinationCode, admissionYear])
+  @@index([requestHash, createdAt])
+  @@index([jobStatus])
+  @@map("predictor_requests")
+}
+
+model PredictorDataSnapshot {
+  id              String   @id @default(uuid()) @db.Uuid
+  requestId       String   @unique @map("request_id") @db.Uuid
+  programmeCode   String   @map("programme_code") @db.VarChar(64)
+  examinationCode String   @map("examination_code") @db.VarChar(64)
+  admissionYear   Int      @map("admission_year")
+  sourceCount     Int      @default(0) @map("source_count")
+  dbRecordCount   Int      @default(0) @map("db_record_count")
+  aiRecordCount   Int      @default(0) @map("ai_record_count")
+  snapshotData    Json     @map("snapshot_data") @db.JsonB
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  request PredictorRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([programmeCode, examinationCode, admissionYear])
+  @@map("predictor_data_snapshots")
+}
+
+model PredictorSource {
+  id                 String                            @id @default(uuid()) @db.Uuid
+  requestId          String                            @map("request_id") @db.Uuid
+  title              String                            @db.VarChar(300)
+  url                String                            @db.VarChar(1024)
+  domain             String                            @db.VarChar(255)
+  authorityName      String?                           @map("authority_name") @db.VarChar(192)
+  isOfficial         Boolean                           @default(false) @map("is_official")
+  verificationStatus PredictorSourceVerificationStatus @default(PENDING_ADMIN_REVIEW) @map("verification_status")
+  publicationDate    String?                           @map("publication_date") @db.VarChar(64)
+  supportingSnippet  String?                           @map("supporting_snippet") @db.Text
+  rawMetadata        Json?                             @map("raw_metadata") @db.JsonB
+  reviewedByUserId   String?                           @map("reviewed_by_user_id") @db.Uuid
+  reviewedAt         DateTime?                         @map("reviewed_at") @db.Timestamptz(6)
+  reviewNotes        String?                           @map("review_notes") @db.Text
+  retrievedAt        DateTime                          @default(now()) @map("retrieved_at") @db.Timestamptz(6)
+
+  request PredictorRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@index([verificationStatus, isOfficial])
+  @@index([domain])
+  @@map("predictor_sources")
+}
+
+model PredictorResult {
+  id                     String              @id @default(uuid()) @db.Uuid
+  requestId              String              @map("request_id") @db.Uuid
+  institutionId          String?             @map("institution_id") @db.Uuid
+  institutionName        String              @map("institution_name") @db.VarChar(255)
+  city                   String?             @db.VarChar(128)
+  state                  String?             @db.VarChar(128)
+  institutionType        String?             @map("institution_type") @db.VarChar(96)
+  ownershipType          String?             @map("ownership_type") @db.VarChar(96)
+  programmeCode          String              @map("programme_code") @db.VarChar(64)
+  programmeName          String              @map("programme_name") @db.VarChar(255)
+  specialization         String?             @db.VarChar(255)
+  examinationCode        String              @map("examination_code") @db.VarChar(64)
+  counsellingAuthority   String?             @map("counselling_authority") @db.VarChar(192)
+  quota                  String?             @db.VarChar(128)
+  category               String?             @db.VarChar(128)
+  admissionChance        AdmissionChance     @map("admission_chance")
+  dataConfidence         DataConfidenceLevel @map("data_confidence")
+  latestCutoffRank       Int?                @map("latest_cutoff_rank")
+  latestCutoffScore      Decimal?            @map("latest_cutoff_score") @db.Decimal(10, 4)
+  latestCutoffPercentile Decimal?            @map("latest_cutoff_percentile") @db.Decimal(6, 3)
+  latestCutoffYear       Int?                @map("latest_cutoff_year")
+  historicalCutoffs      Json                @map("historical_cutoffs") @db.JsonB
+  forecastRange          Json?               @map("forecast_range") @db.JsonB
+  annualTuitionFee       Decimal?            @map("annual_tuition_fee") @db.Decimal(14, 2)
+  seatIntake             Int?                @map("seat_intake")
+  aiExplanation          String?             @map("ai_explanation") @db.Text
+  sourceUrl              String?             @map("source_url") @db.VarChar(1024)
+  lastVerifiedAt         DateTime?           @map("last_verified_at") @db.Timestamptz(6)
+  isSaved                Boolean             @default(false) @map("is_saved")
+  needsAdminVerification Boolean             @default(false) @map("needs_admin_verification")
+  rankScore              Float               @default(0) @map("rank_score")
+  createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  request     PredictorRequest        @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  institution EducationalInstitution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, admissionChance])
+  @@index([requestId, rankScore])
+  @@index([institutionId])
+  @@index([needsAdminVerification])
+  @@map("predictor_results")
+}
+
+enum PredictorFieldType {
+  TEXT
+  NUMBER
+  SELECT
+  BOOLEAN
+}
+
+enum PredictorFieldSection {
+  ACADEMIC_EXAM
+  PREFERENCES
+}
+
+model PredictorFieldDefinition {
+  id               String                @id @default(uuid()) @db.Uuid
+  fieldKey         String                @unique @map("field_key") @db.VarChar(64)
+  label            String                @db.VarChar(128)
+  fieldType        PredictorFieldType    @default(TEXT) @map("field_type")
+  section          PredictorFieldSection @default(ACADEMIC_EXAM)
+  programmeCodes   String[]              @default([]) @map("programme_codes")
+  examinationCodes String[]              @default([]) @map("examination_codes")
+  placeholder      String?               @db.VarChar(192)
+  helpText         String?               @map("help_text") @db.VarChar(300)
+  options          Json?                 @db.JsonB
+  minValue         Decimal?              @map("min_value") @db.Decimal(14, 4)
+  maxValue         Decimal?              @map("max_value") @db.Decimal(14, 4)
+  isRequired       Boolean               @default(false) @map("is_required")
+  isActive         Boolean               @default(true) @map("is_active")
+  sortOrder        Int                   @default(100) @map("sort_order")
+  createdByUserId  String?               @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([isActive, section, sortOrder])
+  @@map("predictor_field_definitions")
 }

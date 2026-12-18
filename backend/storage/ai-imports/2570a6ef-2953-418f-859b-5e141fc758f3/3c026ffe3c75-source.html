@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KEA – Karnataka Examinations Authority</title>
+
+    <!-- Bootstrap 5.3.3 (CSS only) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        /* ============================================================
+               GLOBAL THEME VARIABLES
+               ============================================================ */
+        :root {
+            --theme-primary: #AF12B0;
+            --theme-primary-dark: #1B608E;
+            --theme-primary-light: rgba(175, 18, 176, 0.10);
+            --theme-background: #f8f9fa;
+            --theme-surface: #ffffff;
+            --theme-text-primary: #333333;
+            --theme-text-secondary: #666666;
+            --theme-border: rgba(175, 18, 176, 0.12);
+            --theme-shadow: rgba(175, 18, 176, 0.10);
+            --theme-gradient: linear-gradient(90deg, #AF12B0 0%, #1B608E 75%);
+
+            /* ---- Section Colors ---- */
+            --section-common: #1B608E;
+            --section-common-light: rgba(27, 96, 142, 0.12);
+            --section-common-bg: #f0f6fb;
+
+            --section-admission: #1B7A4A;
+            --section-admission-light: rgba(27, 122, 74, 0.12);
+            --section-admission-bg: #f0f8f3;
+
+            --section-recruitment: #8B1A4A;
+            --section-recruitment-light: rgba(139, 26, 74, 0.12);
+            --section-recruitment-bg: #f8f0f3;
+
+            /* ---- Quick Links colors ---- */
+            --quicklinks-bg: #f5f0f8;
+            --quicklinks-border: rgba(139, 26, 74, 0.08);
+
+            /* ---- Header heights ---- */
+            --header-height: 82px;
+            --header-height-tablet: 72px;
+            --header-height-mobile: 64px;
+            --navbar-height: 58px;
+            --navbar-height-mobile: 48px;
+        }
+
+        /* ============================================================
+               RESET & BASE
+               ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--theme-background);
+            color: var(--theme-text-primary);
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            padding-top: calc(var(--header-height) + var(--navbar-height));
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            color: var(--theme-primary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        a:hover {
+            color: var(--theme-primary-dark);
+            text-decoration: underline;
+        }
+
+        /* ============================================================
+               HEADER – FIXED
+               ============================================================ */
+        .kea-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1050;
+            background: var(--theme-surface);
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
+            border-bottom: 2px solid var(--theme-border);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.25rem;
+            transition: height 0.2s ease;
+        }
+
+        .kea-header .container-fluid {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .header-left,
+        .header-right {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 52px;
+        }
+
+        .header-left .logo-wrapper,
+        .header-right .logo-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--theme-gradient);
+            color: #fff;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 10px var(--theme-shadow);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .header-left .logo-wrapper:hover,
+        .header-right .logo-wrapper:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(175, 18, 176, 0.25);
+        }
+
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .header-center {
+            flex: 1 1 auto;
+            text-align: center;
+            padding: 0 0.25rem;
+            min-width: 0;
+        }
+
+        .header-title-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
+        }
+
+        .header-title-kn {
+            font-weight: 700;
+            color: var(--theme-primary);
+            letter-spacing: 0.02em;
+            font-size: clamp(1rem, 2.4vw, 1.55rem);
+            transition: font-size 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .header-title-en {
+            font-weight: 500;
+            color: var(--theme-primary-dark);
+            letter-spacing: 0.01em;
+            font-size: clamp(0.7rem, 1.6vw, 1.05rem);
+            transition: font-size 0.2s ease;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 992px) {
+            .header-title-kn {
+                font-size: clamp(1.15rem, 2.6vw, 1.65rem);
+            }
+            .header-title-en {
+                font-size: clamp(0.8rem, 1.7vw, 1.1rem);
+            }
+            .header-title-kn .short {
+                display: none;
+            }
+            .header-title-kn .full {
+                display: inline;
+            }
+            .header-title-en .short {
+                display: none;
+            }
+            .header-title-en .full {
+                display: inline;
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            .header-title-kn {
+                font-size: clamp(0.9rem, 2.8vw, 1.25rem);
+            }
+            .header-title-en {
+                font-size: clamp(0.6rem, 1.8vw, 0.85rem);
+            }
+            .header-title-kn .full {
+                display: none;
+            }
+            .header-title-kn .short {
+                display: inline;
+            }
+            .header-title-en .full {
+                display: none;
+            }
+            .header-title-en .short {
+                display: inline;
+            }
+
+            .kea-header {
+                height: var(--header-height-tablet);
+                padding: 0 0.75rem;
+            }
+            body {
+                padding-top: calc(var(--header-height-tablet) + var(--navbar-height));
+            }
+            .header-left .logo-wrapper,
+            .header-right .logo-wrapper {
+                width: 44px;
+                height: 44px;
+                font-size: 1.2rem;
+            }
+            .logo-img {
+                width: 44px;
+                height: 44px;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .kea-header {
+                height: var(--header-height-mobile);
+                padding: 0 0.5rem;
+            }
+            body {
+                padding-top: calc(var(--header-height-mobile) + var(--navbar-height-mobile));
+            }
+            .header-left .logo-wrapper,
+            .header-right .logo-wrapper {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+            }
+            .logo-img {
+                width: 38px;
+                height: 38px;
+            }
+            .header-title-kn {
+                font-size: clamp(0.7rem, 3.2vw, 0.95rem);
+            }
+            .header-title-en {
+                font-size: clamp(0.5rem, 2vw, 0.7rem);
+            }
+            .header-center {
+                padding: 0 0.15rem;
+            }
+            .header-left,
+            .header-right {
+                min-width: 32px;
+            }
+        }
+
+        /* ============================================================
+               NAVBAR – FIXED, FULL-WIDTH, ALWAYS VISIBLE
+               ============================================================ */
+        .kea-navbar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            z-index: 1040;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            height: var(--navbar-height);
+            display: flex;
+            align-items: center;
+            transition: top 0.2s ease, box-shadow 0.3s ease, background 0.3s ease;
+            padding: 0 1rem;
+            width: 100%;
+        }
+
+        .kea-navbar .nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            height: 100%;
+        }
+
+        .kea-navbar .nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1.4rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--theme-text-secondary);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            min-height: 40px;
+        }
+
+        .kea-navbar .nav-link .nav-icon {
+            font-size: 1.1rem;
+            line-height: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .kea-navbar .nav-link .nav-label {
+            transition: all 0.3s ease;
+        }
+
+        .kea-navbar .nav-link:hover {
+            background: rgba(0, 0, 0, 0.04);
+            color: var(--theme-text-primary);
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .kea-navbar .nav-link:hover .nav-icon {
+            transform: scale(1.15) rotate(-4deg);
+        }
+
+        .kea-navbar .nav-link.active-common {
+            background: var(--section-common);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(27, 96, 142, 0.35);
+            transform: translateY(-1px);
+        }
+        .kea-navbar .nav-link.active-common:hover {
+            background: var(--section-common);
+            color: #fff;
+            box-shadow: 0 6px 24px rgba(27, 96, 142, 0.40);
+        }
+        .kea-navbar .nav-link.active-common .nav-icon {
+            color: #fff;
+        }
+
+        .kea-navbar .nav-link.active-admission {
+            background: var(--section-admission);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(27, 122, 74, 0.35);
+            transform: translateY(-1px);
+        }
+        .kea-navbar .nav-link.active-admission:hover {
+            background: var(--section-admission);
+            color: #fff;
+            box-shadow: 0 6px 24px rgba(27, 122, 74, 0.40);
+        }
+        .kea-navbar .nav-link.active-admission .nav-icon {
+            color: #fff;
+        }
+
+        .kea-navbar .nav-link.active-recruitment {
+            background: var(--section-recruitment);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(139, 26, 74, 0.35);
+            transform: translateY(-1px);
+        }
+        .kea-navbar .nav-link.active-recruitment:hover {
+            background: var(--section-recruitment);
+            color: #fff;
+            box-shadow: 0 6px 24px rgba(139, 26, 74, 0.40);
+        }
+        .kea-navbar .nav-link.active-recruitment .nav-icon {
+            color: #fff;
+        }
+
+        .kea-navbar .nav-link:focus-visible {
+            outline: 2px solid var(--theme-primary);
+            outline-offset: 2px;
+        }
+
+        .kea-navbar .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            width: 0;
+            height: 2.5px;
+            border-radius: 4px;
+            background: var(--theme-gradient);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: translateX(-50%);
+            opacity: 0;
+        }
+
+        .kea-navbar .nav-link:hover::after {
+            width: 40%;
+            opacity: 0.6;
+        }
+
+        .kea-navbar .nav-link.active-common::after,
+        .kea-navbar .nav-link.active-admission::after,
+        .kea-navbar .nav-link.active-recruitment::after {
+            width: 50%;
+            opacity: 0.9;
+            background: #fff;
+        }
+
+        /* ---- Navbar responsive ---- */
+        @media (min-width: 992px) {
+            .kea-navbar .nav-link {
+                padding: 0.5rem 1.8rem;
+                font-size: 0.95rem;
+            }
+            .kea-navbar .nav-link .nav-icon {
+                font-size: 1.15rem;
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            .kea-navbar {
+                top: var(--header-height-tablet);
+                height: var(--navbar-height);
+                padding: 0 0.75rem;
+            }
+            body {
+                padding-top: calc(var(--header-height-tablet) + var(--navbar-height));
+            }
+            .kea-navbar .nav-link {
+                padding: 0.35rem 1rem;
+                font-size: 0.82rem;
+                min-height: 36px;
+                gap: 0.35rem;
+            }
+            .kea-navbar .nav-link .nav-icon {
+                font-size: 1rem;
+            }
+            .kea-navbar .nav-inner {
+                gap: 0.2rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .kea-navbar {
+                top: var(--header-height-mobile);
+                height: var(--navbar-height-mobile);
+                padding: 0 0.4rem;
+                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            }
+            body {
+                padding-top: calc(var(--header-height-mobile) + var(--navbar-height-mobile));
+            }
+            .kea-navbar .nav-inner {
+                gap: 0.1rem;
+                justify-content: space-around;
+            }
+            .kea-navbar .nav-link {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.65rem;
+                min-height: 32px;
+                gap: 0.2rem;
+                border-radius: 30px;
+                flex: 1 1 auto;
+                max-width: 33.33%;
+                justify-content: center;
+            }
+            .kea-navbar .nav-link .nav-icon {
+                font-size: 0.85rem;
+            }
+            .kea-navbar .nav-link .nav-label {
+                font-size: 0.6rem;
+                letter-spacing: 0.02em;
+            }
+
+            @media (max-width: 400px) {
+                .kea-navbar .nav-link .nav-label {
+                    display: none;
+                }
+                .kea-navbar .nav-link {
+                    padding: 0.2rem 0.3rem;
+                    font-size: 0.6rem;
+                    min-height: 28px;
+                }
+                .kea-navbar .nav-link .nav-icon {
+                    font-size: 1rem;
+                }
+            }
+
+            .kea-navbar .nav-link::after {
+                bottom: 2px;
+                height: 2px;
+            }
+            .kea-navbar .nav-link.active-common,
+            .kea-navbar .nav-link.active-admission,
+            .kea-navbar .nav-link.active-recruitment {
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+                transform: translateY(0);
+            }
+            .kea-navbar .nav-link:hover::after {
+                width: 30%;
+            }
+            .kea-navbar .nav-link.active-common::after,
+            .kea-navbar .nav-link.active-admission::after,
+            .kea-navbar .nav-link.active-recruitment::after {
+                width: 40%;
+            }
+        }
+
+        @media (max-width: 359.98px) {
+            .kea-navbar .nav-link .nav-label {
+                display: none !important;
+            }
+            .kea-navbar .nav-link {
+                padding: 0.15rem 0.2rem;
+                min-height: 26px;
+                font-size: 0.55rem;
+            }
+            .kea-navbar .nav-link .nav-icon {
+                font-size: 0.9rem;
+            }
+            .kea-navbar .nav-inner {
+                gap: 0.05rem;
+            }
+        }
+
+        /* ============================================================
+               MAIN CONTENT
+               ============================================================ */
+        .main-content {
+            flex: 1 0 auto;
+            padding: 1.75rem 0 2.5rem;
+        }
+
+        /* ---- Section wrappers ---- */
+        .section-common-wrapper {
+            background: var(--section-common-bg);
+            border-radius: 1.5rem;
+            padding: 1.75rem 1.5rem 2rem;
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(27, 96, 142, 0.08);
+            transition: box-shadow 0.3s ease;
+        }
+        .section-common-wrapper:hover {
+            box-shadow: 0 4px 24px rgba(27, 96, 142, 0.06);
+        }
+
+        .section-admission-wrapper {
+            background: var(--section-admission-bg);
+            border-radius: 1.5rem;
+            padding: 1.75rem 1.5rem 2rem;
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(27, 122, 74, 0.08);
+            transition: box-shadow 0.3s ease;
+        }
+        .section-admission-wrapper:hover {
+            box-shadow: 0 4px 24px rgba(27, 122, 74, 0.06);
+        }
+
+        .section-recruitment-wrapper {
+            background: var(--section-recruitment-bg);
+            border-radius: 1.5rem;
+            padding: 1.75rem 1.5rem 2rem;
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(139, 26, 74, 0.08);
+            transition: box-shadow 0.3s ease;
+        }
+        .section-recruitment-wrapper:hover {
+            box-shadow: 0 4px 24px rgba(139, 26, 74, 0.06);
+        }
+
+        /* ---- Quick Links wrapper ---- */
+        .quick-links-wrapper {
+            background: var(--quicklinks-bg);
+            border-radius: 1.5rem;
+            padding: 1.75rem 1.5rem 2rem;
+            margin-bottom: 2.5rem;
+            border: 1px solid var(--quicklinks-border);
+            transition: box-shadow 0.3s ease;
+        }
+        .quick-links-wrapper:hover {
+            box-shadow: 0 4px 24px rgba(139, 26, 74, 0.06);
+        }
+
+        @media (max-width: 575.98px) {
+            .section-common-wrapper,
+            .section-admission-wrapper,
+            .section-recruitment-wrapper,
+            .quick-links-wrapper {
+                padding: 1.25rem 0.75rem 1.5rem;
+                border-radius: 1rem;
+                margin-bottom: 1.5rem;
+            }
+        }
+
+        /* ---- Section Headings ---- */
+        .section-heading {
+            font-weight: 700;
+            font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.1rem;
+        }
+
+        .section-heading-common {
+            color: var(--section-common);
+        }
+        .section-heading-admission {
+            color: var(--section-admission);
+        }
+        .section-heading-recruitment {
+            color: var(--section-recruitment);
+        }
+        .section-heading-quicklinks {
+            color: var(--section-recruitment);
+        }
+
+        .section-divider {
+            height: 3px;
+            border-radius: 4px;
+            margin: 0.2rem 0 1.1rem 0;
+            width: 56px;
+        }
+        .section-divider-common {
+            background: var(--section-common);
+        }
+        .section-divider-admission {
+            background: var(--section-admission);
+        }
+        .section-divider-recruitment {
+            background: var(--section-recruitment);
+        }
+        .section-divider-quicklinks {
+            background: var(--section-recruitment);
+        }
+
+        .section-sub {
+            color: var(--theme-text-secondary);
+            font-size: clamp(0.82rem, 1vw, 0.95rem);
+            margin-bottom: 0.75rem;
+        }
+
+        /* ============================================================
+               COMMON SECTION – LIST STYLE (like the reference image)
+               ============================================================ */
+        .common-list-card {
+            background: var(--theme-surface);
+            border-radius: 1rem;
+            padding: 1.25rem 1.5rem 1.25rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--theme-border);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .common-list-card:hover {
+            box-shadow: 0 8px 32px rgba(27, 96, 142, 0.08), 0 0 0 1px rgba(27, 96, 142, 0.10);
+        }
+
+        .common-list-card .cl-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid rgba(27, 96, 142, 0.08);
+        }
+
+        .common-list-card .cl-header .cl-icon {
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+
+        .common-list-card .cl-header .cl-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--section-common);
+            letter-spacing: -0.01em;
+        }
+
+        .common-list-card .cl-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.4rem 1.5rem;
+        }
+
+        .common-list-card .cl-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 0.6rem;
+            border-radius: 10px;
+            transition: background 0.2s ease, transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .common-list-card .cl-item:hover {
+            background: var(--section-common-light);
+            transform: translateX(4px);
+        }
+
+        .common-list-card .cl-item .cl-li-icon {
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            width: 28px;
+            text-align: center;
+            color: var(--section-common);
+        }
+
+        .common-list-card .cl-item a {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--theme-text-primary);
+            transition: color 0.2s ease;
+            text-decoration: none;
+            flex: 1;
+            line-height: 1.3;
+        }
+
+        .common-list-card .cl-item a:hover {
+            color: var(--section-common);
+            text-decoration: underline;
+        }
+
+        .common-list-card .cl-item .cl-arrow {
+            font-size: 0.7rem;
+            color: var(--theme-text-secondary);
+            transition: transform 0.3s ease, color 0.3s ease;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .common-list-card .cl-item:hover .cl-arrow {
+            transform: translateX(4px);
+            color: var(--section-common);
+        }
+
+        /* ---- Common List responsive ---- */
+        @media (max-width: 767.98px) {
+            .common-list-card .cl-grid {
+                grid-template-columns: 1fr;
+                gap: 0.2rem;
+            }
+
+            .common-list-card {
+                padding: 1rem 0.9rem 1rem;
+            }
+
+            .common-list-card .cl-item {
+                padding: 0.4rem 0.4rem;
+                gap: 0.4rem;
+            }
+
+            .common-list-card .cl-item a {
+                font-size: 0.82rem;
+            }
+
+            .common-list-card .cl-item .cl-li-icon {
+                font-size: 0.8rem;
+                width: 24px;
+            }
+
+            .common-list-card .cl-header .cl-title {
+                font-size: 0.95rem;
+            }
+            .common-list-card .cl-header .cl-icon {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .common-list-card .cl-item {
+                flex-wrap: wrap;
+                gap: 0.15rem;
+                padding: 0.3rem 0.3rem;
+            }
+            .common-list-card .cl-item a {
+                font-size: 0.75rem;
+            }
+            .common-list-card .cl-item .cl-li-icon {
+                font-size: 0.7rem;
+                width: 20px;
+            }
+            .common-list-card .cl-item .cl-arrow {
+                font-size: 0.6rem;
+            }
+        }
+
+        /* ============================================================
+               CARDS – For Admission & Recruitment sections
+               ============================================================ */
+        .card-recruit {
+            background: var(--theme-surface);
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--theme-border);
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .card-recruit:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 40px var(--theme-shadow), 0 0 0 1px var(--theme-primary-light);
+        }
+
+        .card-recruit .card-body {
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card-recruit .card-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 0.8rem;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+            line-height: 1;
+        }
+
+        /* ---- Admission section card accents ---- */
+        .section-admission-wrapper .card-recruit .card-icon {
+            background: var(--section-admission-light);
+            color: var(--section-admission);
+        }
+        .section-admission-wrapper .card-recruit:hover .card-icon {
+            background: var(--section-admission);
+            color: #fff;
+            transform: scale(1.04) rotate(-2deg);
+        }
+        .section-admission-wrapper .card-recruit .badge-theme {
+            background: var(--section-admission-light);
+            color: var(--section-admission);
+            border-color: rgba(27, 122, 74, 0.12);
+        }
+        .section-admission-wrapper .card-recruit .btn-theme {
+            background: var(--section-admission);
+            box-shadow: 0 2px 12px rgba(27, 122, 74, 0.20);
+        }
+        .section-admission-wrapper .card-recruit .btn-theme:hover {
+            box-shadow: 0 6px 24px rgba(27, 122, 74, 0.30);
+        }
+        .section-admission-wrapper .card-recruit .card-link-list a {
+            color: var(--section-admission);
+        }
+        .section-admission-wrapper .card-recruit .card-link-list a:hover {
+            background: var(--section-admission-light);
+            color: var(--section-admission);
+        }
+
+        /* ---- Recruitment section card accents ---- */
+        .section-recruitment-wrapper .card-recruit .card-icon {
+            background: var(--section-recruitment-light);
+            color: var(--section-recruitment);
+        }
+        .section-recruitment-wrapper .card-recruit:hover .card-icon {
+            background: var(--section-recruitment);
+            color: #fff;
+            transform: scale(1.04) rotate(-2deg);
+        }
+        .section-recruitment-wrapper .card-recruit .badge-theme {
+            background: var(--section-recruitment-light);
+            color: var(--section-recruitment);
+            border-color: rgba(139, 26, 74, 0.12);
+        }
+        .section-recruitment-wrapper .card-recruit .btn-theme {
+            background: var(--section-recruitment);
+            box-shadow: 0 2px 12px rgba(139, 26, 74, 0.20);
+        }
+        .section-recruitment-wrapper .card-recruit .btn-theme:hover {
+            box-shadow: 0 6px 24px rgba(139, 26, 74, 0.30);
+        }
+        .section-recruitment-wrapper .card-recruit .card-link-list a {
+            color: var(--section-recruitment);
+        }
+        .section-recruitment-wrapper .card-recruit .card-link-list a:hover {
+            background: var(--section-recruitment-light);
+            color: var(--section-recruitment);
+        }
+
+        /* ---- Card shared styles ---- */
+        .card-recruit .card-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--theme-text-primary);
+            margin-bottom: 0.3rem;
+            letter-spacing: -0.01em;
+        }
+
+        .card-recruit .card-text {
+            color: var(--theme-text-secondary);
+            font-size: 0.9rem;
+            flex: 1 1 auto;
+            margin-bottom: 0.65rem;
+        }
+
+        .card-recruit .card-link-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 0.4rem 0;
+        }
+
+        .card-recruit .card-link-list li {
+            margin-bottom: 0.4rem;
+        }
+
+        .card-recruit .card-link-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-recruit .card-link-list a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            padding: 0.2rem 0.5rem;
+            border-radius: 8px;
+            transition: background 0.2s ease, color 0.2s ease;
+            font-size: 0.88rem;
+        }
+
+        .card-recruit .card-link-list a .link-emoji {
+            font-size: 0.85rem;
+            transition: transform 0.2s ease;
+        }
+
+        .card-recruit .card-link-list a:hover .link-emoji {
+            transform: translateX(4px);
+        }
+
+        .card-recruit .btn-theme {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #fff;
+            border: none;
+            padding: 0.45rem 1.3rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: transform 0.2s ease, box-shadow 0.25s ease;
+            align-self: flex-start;
+            margin-top: 0.1rem;
+            text-decoration: none;
+        }
+
+        .card-recruit .btn-theme:hover {
+            transform: translateY(-2px);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .card-recruit .btn-theme .btn-emoji {
+            font-size: 0.85rem;
+        }
+
+        .card-recruit .badge-theme {
+            font-weight: 600;
+            font-size: 0.65rem;
+            padding: 0.2rem 0.65rem;
+            border-radius: 50px;
+            letter-spacing: 0.03em;
+            display: inline-block;
+            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+        }
+
+        .card-recruit .btn-theme:focus-visible,
+        .card-recruit .card-link-list a:focus-visible {
+            outline: 3px solid var(--theme-primary);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 575.98px) {
+            .card-recruit .card-body {
+                padding: 1.1rem 0.9rem;
+            }
+            .card-recruit .card-icon {
+                width: 44px;
+                height: 44px;
+                font-size: 1.3rem;
+                border-radius: 12px;
+            }
+            .card-recruit .card-title {
+                font-size: 0.95rem;
+            }
+            .card-recruit .btn-theme {
+                font-size: 0.78rem;
+                padding: 0.35rem 1rem;
+            }
+            .main-content {
+                padding: 1rem 0 1.5rem;
+            }
+        }
+
+        @media (min-width: 576px) and (max-width: 767.98px) {
+            .card-recruit .card-body {
+                padding: 1.25rem 1rem;
+            }
+        }
+
+        /* ============================================================
+               QUICK LINKS CARDS
+               ============================================================ */
+        .quick-links-card {
+            background: var(--theme-surface);
+            border-radius: 1rem;
+            padding: 1.5rem 1.5rem 1.25rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--theme-border);
+            height: 100%;
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .quick-links-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 36px rgba(139, 26, 74, 0.08), 0 0 0 1px rgba(139, 26, 74, 0.10);
+        }
+
+        .quick-links-card .ql-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid var(--quicklinks-border);
+        }
+
+        .quick-links-card .ql-header .ql-icon {
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+
+        .quick-links-card .ql-header .ql-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--theme-text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .quick-links-card .ql-header .ql-title.ql-admission {
+            color: var(--section-admission);
+        }
+        .quick-links-card .ql-header .ql-title.ql-recruitment {
+            color: var(--section-recruitment);
+        }
+
+        .quick-links-card .ql-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .quick-links-card .ql-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 0.6rem;
+            border-radius: 10px;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .quick-links-card .ql-list li:hover {
+            background: var(--theme-primary-light);
+            transform: translateX(4px);
+        }
+
+        .quick-links-card .ql-list li .ql-li-icon {
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            width: 24px;
+            text-align: center;
+        }
+
+        .quick-links-card .ql-list li a {
+            font-weight: 500;
+            font-size: 0.92rem;
+            color: var(--theme-text-primary);
+            transition: color 0.2s ease;
+            text-decoration: none;
+            flex: 1;
+        }
+
+        .quick-links-card .ql-list li a:hover {
+            color: var(--theme-primary);
+            text-decoration: underline;
+        }
+
+        .quick-links-card .ql-list li .ql-arrow {
+            font-size: 0.7rem;
+            color: var(--theme-text-secondary);
+            transition: transform 0.3s ease, color 0.3s ease;
+            margin-left: auto;
+        }
+
+        .quick-links-card .ql-list li:hover .ql-arrow {
+            transform: translateX(4px);
+            color: var(--theme-primary);
+        }
+
+        /* ---- Quick Links responsive ---- */
+        @media (max-width: 575.98px) {
+            .quick-links-card {
+                padding: 1.1rem 0.9rem 1rem;
+            }
+            .quick-links-card .ql-header .ql-title {
+                font-size: 1rem;
+            }
+            .quick-links-card .ql-header .ql-icon {
+                font-size: 1.3rem;
+            }
+            .quick-links-card .ql-list li {
+                padding: 0.35rem 0.4rem;
+                gap: 0.4rem;
+            }
+            .quick-links-card .ql-list li a {
+                font-size: 0.82rem;
+            }
+            .quick-links-card .ql-list li .ql-li-icon {
+                font-size: 0.75rem;
+                width: 20px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .quick-links-card .ql-list li {
+                flex-wrap: wrap;
+                gap: 0.2rem;
+                padding: 0.3rem 0.3rem;
+            }
+            .quick-links-card .ql-list li a {
+                font-size: 0.78rem;
+            }
+            .quick-links-card .ql-list li .ql-li-icon {
+                font-size: 0.7rem;
+                width: 18px;
+            }
+        }
+
+        /* ============================================================
+               INFO BAR
+               ============================================================ */
+        .info-bar {
+            background: var(--theme-primary-light);
+            border-radius: 1rem;
+            border: 1px solid var(--theme-border);
+            padding: 1rem 1.5rem;
+        }
+
+        .info-bar .info-emoji {
+            margin-right: 0.5rem;
+        }
+
+        /* ============================================================
+               FOOTER – ENHANCED
+               ============================================================ */
+        .kea-footer {
+            background: var(--theme-surface);
+            border-top: 2px solid var(--theme-border);
+            padding: 2.5rem 0 1rem;
+            margin-top: 2rem;
+            flex-shrink: 0;
+        }
+
+        .kea-footer .footer-brand {
+            font-weight: 700;
+            color: var(--theme-primary);
+            font-size: 1.2rem;
+        }
+
+        .kea-footer .footer-brand .brand-emoji {
+            margin-right: 0.4rem;
+        }
+
+        .kea-footer .footer-text {
+            color: var(--theme-text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Footer links */
+        .kea-footer .footer-links a {
+            color: var(--theme-text-secondary);
+            font-size: 0.9rem;
+            margin: 0 0.6rem;
+            transition: color 0.2s ease;
+            text-decoration: none;
+        }
+        .kea-footer .footer-links a:hover {
+            color: var(--theme-primary);
+            text-decoration: none;
+        }
+
+        /* Social icons */
+        .kea-footer .footer-social a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--theme-primary-light);
+            color: var(--theme-primary);
+            font-size: 1.2rem;
+            margin: 0 0.3rem;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            border: 1px solid transparent;
+        }
+        .kea-footer .footer-social a:hover {
+            background: var(--theme-gradient);
+            color: #fff;
+            transform: translateY(-3px) scale(1.05);
+            border-color: var(--theme-primary);
+            box-shadow: 0 6px 16px rgba(175, 18, 176, 0.25);
+        }
+
+        .kea-footer .footer-social a i {
+            line-height: 1;
+        }
+
+        .kea-footer .footer-divider {
+            border-color: var(--theme-border);
+            opacity: 0.4;
+            margin: 1.25rem 0 0.75rem;
+        }
+
+        .kea-footer .footer-copy {
+            font-size: 0.8rem;
+            color: var(--theme-text-secondary);
+        }
+
+        .kea-footer .footer-dev {
+            font-size: 0.8rem;
+            color: var(--theme-text-secondary);
+            font-weight: 500;
+        }
+        .kea-footer .footer-dev strong {
+            color: var(--theme-primary);
+            font-weight: 700;
+        }
+
+        /* Responsive footer */
+        @media (max-width: 767.98px) {
+            .kea-footer .footer-social a {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+                margin: 0 0.2rem;
+            }
+            .kea-footer .footer-links a {
+                margin: 0 0.4rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* ============================================================
+               UTILITY
+               ============================================================ */
+        .text-theme-primary {
+            color: var(--theme-primary);
+        }
+        .text-theme-dark {
+            color: var(--theme-primary-dark);
+        }
+        .bg-theme-light {
+            background-color: var(--theme-primary-light);
+        }
+        .border-theme {
+            border-color: var(--theme-border);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(var(--header-height) + var(--navbar-height) + 1rem);
+        }
+
+        @media (max-width: 991.98px) {
+            html {
+                scroll-padding-top: calc(var(--header-height-tablet) + var(--navbar-height) + 0.75rem);
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            html {
+                scroll-padding-top: calc(var(--header-height-mobile) + var(--navbar-height-mobile) + 0.5rem);
+            }
+        }
+
+        *:focus-visible {
+            outline: 2px solid var(--theme-primary);
+            outline-offset: 2px;
+        }
+
+        /* ============================================================
+               NOTIFICATION IFRAME WRAPPER – ENHANCED
+               ============================================================ */
+        .notification-iframe-wrapper {
+            margin: 2rem 0 1rem;
+            background: transparent;
+        }
+
+        .notification-iframe-container {
+            position: relative;  /* for overlay positioning */
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(20, 50, 80, 0.08);
+            border: 1px solid rgba(175, 18, 176, 0.08);
+            transition: box-shadow 0.3s ease, opacity 0.3s ease;
+            min-height: 100px; /* prevent collapse during load */
+        }
+        .notification-iframe-container:hover {
+            box-shadow: 0 12px 40px rgba(20, 50, 80, 0.12);
+        }
+
+        .notification-iframe-container.hidden {
+            display: none !important;
+            opacity: 0;
+        }
+
+        .notification-iframe-container iframe {
+            border: none;
+            width: 100%;
+            display: block;
+            min-height: 50px;
+            height: auto;
+            background: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Overlay – blocks interactions while iframe loads */
+        .iframe-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            pointer-events: auto;    /* capture all mouse events */
+            border-radius: 18px;
+            transition: opacity 0.4s ease;
+        }
+        .iframe-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;    /* allow clicks to pass through */
+        }
+        .iframe-overlay .spinner {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 575.98px) {
+            .notification-iframe-container {
+                border-radius: 14px;
+                margin: 0 0.5rem;
+            }
+            .iframe-overlay {
+                border-radius: 14px;
+            }
+        }
+
+        /* ============================================================
+               STATUS BADGES (New / Ongoing / Completed)
+               ============================================================ */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 700;
+            font-size: 0.66rem;
+            line-height: 1;
+            padding: 0.32rem 0.7rem;
+            border-radius: 50px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            margin-bottom: 0.45rem;
+            vertical-align: middle;
+        }
+        .badge-status i { font-size: 0.72rem; line-height: 1; }
+
+        .badge-status.badge-new {
+            background: linear-gradient(135deg, #ff7a00 0%, #ff3d71 100%);
+            color: #fff;
+            box-shadow: 0 3px 12px rgba(255, 90, 60, 0.35);
+            animation: badgePulse 1.8s ease-in-out infinite;
+            margin-bottom: 0;
+            margin-right: 0.6rem;
+            font-size: 0.72rem;
+            padding: 0.38rem 0.8rem;
+        }
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 3px 12px rgba(255, 90, 60, 0.35); }
+            50%      { transform: scale(1.07); box-shadow: 0 5px 18px rgba(255, 90, 60, 0.55); }
+        }
+
+        .section-recruitment-wrapper .card-recruit .badge-status.badge-ongoing {
+            background: rgba(22, 163, 74, 0.12);
+            color: #15803d;
+            border-color: rgba(22, 163, 74, 0.35);
+        }
+        .badge-ongoing .live-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #16a34a;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6);
+            animation: liveDot 1.6s infinite;
+        }
+        @keyframes liveDot {
+            0%   { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+            70%  { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+        }
+
+        .section-recruitment-wrapper .card-recruit .badge-status.badge-completed {
+            background: rgba(220, 38, 38, 0.09);
+            color: #b91c1c;
+            border-color: rgba(220, 38, 38, 0.30);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .badge-status.badge-new, .badge-ongoing .live-dot { animation: none; }
+        }
+
+        /* ============================================================
+               ADMISSION – SINGLE CARD
+               ============================================================ */
+        .admission-single-card {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            background: var(--theme-surface);
+            border-radius: 1rem;
+            padding: 1.4rem 1.6rem;
+            border-left: 6px solid var(--section-admission);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(27, 122, 74, 0.12);
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+        }
+        .admission-single-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 36px rgba(27, 122, 74, 0.14), 0 0 0 1px rgba(27, 122, 74, 0.2);
+        }
+        .admission-single-card .adm-icon {
+            width: 60px; height: 60px;
+            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem;
+            border-radius: 16px;
+            background: var(--section-admission-light);
+            color: var(--section-admission);
+            transition: all 0.25s ease;
+        }
+        .admission-single-card:hover .adm-icon {
+            background: var(--section-admission);
+            transform: scale(1.05) rotate(-3deg);
+        }
+        .admission-single-card .adm-body { flex: 1 1 auto; min-width: 0; }
+        .admission-single-card .adm-title {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem 0;
+            margin: 0 0 0.3rem;
+            font-size: clamp(1rem, 1.6vw, 1.3rem);
+        }
+        .admission-single-card .adm-title a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--section-admission);
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -0.01em;
+            transition: color 0.2s ease, gap 0.2s ease;
+        }
+        .admission-single-card .adm-title a strong { font-weight: 800; }
+        .admission-single-card .adm-title a:hover {
+            color: #0f5132;
+            text-decoration: underline;
+            gap: 0.8rem;
+        }
+        .admission-single-card .adm-go { font-size: 1.1em; }
+        .admission-single-card .adm-text {
+            margin: 0;
+            color: var(--theme-text-secondary);
+            font-size: 0.92rem;
+        }
+
+        @media (max-width: 575.98px) {
+            .admission-single-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+                padding: 1.1rem 1rem;
+                border-left-width: 5px;
+            }
+            .admission-single-card .adm-icon { width: 46px; height: 46px; font-size: 1.4rem; border-radius: 12px; }
+            .admission-single-card .adm-text { font-size: 0.85rem; }
+            .badge-status { font-size: 0.6rem; padding: 0.28rem 0.6rem; }
+            .badge-status.badge-new { font-size: 0.64rem; }
+        }
+        @media (max-width: 359.98px) {
+            .admission-single-card .adm-title { font-size: 0.92rem; }
+            .badge-status { font-size: 0.56rem; }
+        }
+
+        /* ============================================================
+               EXTRA RESPONSIVE – XXL / large screens
+               ============================================================ */
+        @media (min-width: 1400px) {
+            .container { max-width: 1360px; }
+            .card-recruit .card-title { font-size: 1.1rem; }
+            .card-recruit .card-text { font-size: 0.93rem; }
+            .admission-single-card { padding: 1.7rem 2rem; }
+        }
+        @media (min-width: 1920px) {
+            .container { max-width: 1560px; }
+            .kea-header .container-fluid, .kea-navbar .nav-inner { max-width: 1560px; }
+        }
+        img, iframe { max-width: 100%; }
+        .card-recruit .card-title { word-break: break-word; }
+
+        /* ============================================================
+               ADMISSION – STACKED LIST
+               ============================================================ */
+        .adm-list { list-style: none; margin: 0; padding: 0; }
+        .adm-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem 0;
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px dashed rgba(27, 122, 74, 0.25);
+            font-size: clamp(1rem, 1.5vw, 1.25rem);
+            transition: background 0.2s ease, padding-left 0.2s ease;
+            border-radius: 8px;
+        }
+        .adm-item:last-child { border-bottom: none; }
+        .adm-item:hover { background: var(--section-admission-light); padding-left: 0.9rem; }
+        .adm-item a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: black;
+            font-weight: 200;
+            text-decoration: none;
+            transition: color 0.2s ease, gap 0.2s ease;
+        }
+        .adm-item a:hover { color: #0f5132; text-decoration: underline; gap: 0.8rem; }
+        .adm-item .adm-go { font-size: 1.05em; }
+
+        /* ============================================================
+               RECRUITMENT – GROUPS (Ongoing / Completed)
+               ============================================================ */
+        .rec-group { margin-bottom: 2rem; }
+        .rec-group:last-child { margin-bottom: 0; }
+        .rec-group-head {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            padding: 0.55rem 1rem;
+            border-radius: 12px;
+            border: 1px solid transparent;
+        }
+        .rec-group-head i { font-size: 1.2rem; line-height: 1; }
+        .rec-group-title { margin: 0; font-size: clamp(1rem, 1.8vw, 1.25rem); font-weight: 700; }
+        .rec-count {
+            margin-left: auto;
+            min-width: 28px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            color: #fff;
+        }
+        .rec-group-ongoing .rec-group-head { background: rgba(22,163,74,0.10); border-color: rgba(22,163,74,0.30); color: #15803d; }
+        .rec-group-ongoing .rec-count { background: #16a34a; }
+        .rec-group-completed .rec-group-head { background: rgba(220,38,38,0.08); border-color: rgba(220,38,38,0.28); color: #b91c1c; }
+        .rec-group-completed .rec-count { background: #dc2626; }
+
+        .card-recruit.is-completed { border-top: 4px solid #dc2626; }
+        .card-recruit:not(.is-completed) { border-top: 4px solid #16a34a; }
+        .rec-date { font-size: 0.78rem; color: var(--theme-text-secondary); margin-bottom: 0.35rem; }
+        .rec-date i { margin-right: 0.3rem; }
+        .rec-loading, .rec-empty { text-align: center; color: var(--theme-text-secondary); margin: 1rem 0; }
+
+        @media (max-width: 575.98px) {
+            .rec-group-head { padding: 0.45rem 0.75rem; }
+            .adm-item { padding: 0.6rem 0.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    HEADER – FIXED
+    ============================================================ -->
+    <header class="kea-header" role="banner">
+        <div class="container-fluid">
+
+            <!-- LEFT: Government of Karnataka Logo -->
+            <div class="header-left">
+                <div class="logo-wrapper" aria-label="Government of Karnataka Logo">
+                    <img src="assets/logos/Karnataka-Logo.png"
+                    alt="Government of Karnataka Logo"
+                    class="logo-img">
+                </div>
+            </div>
+
+            <!-- CENTER: Title -->
+            <div class="header-center">
+                <div class="header-title-group">
+                    <span class="header-title-kn">
+                        <span class="full">ಕರ್ನಾಟಕ ಪರೀಕ್ಷಾ ಪ್ರಾಧಿಕಾರ</span>
+                        <span class="short">ಕರ್ನಾಟಕ ಪರೀಕ್ಷಾ ಪ್ರಾಧಿಕಾರ</span>
+                    </span>
+                    <span class="header-title-en">
+                        <span class="full">Karnataka Examinations Authority</span>
+                        <span class="short">Karnataka Examinations Authority</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- RIGHT: KEA Logo -->
+            <div class="header-right">
+                <div class="logo-wrapper" aria-label="KEA Logo">
+                    <img src="assets/logos/kealogo.png"
+                    alt="KEA Logo"
+                    class="logo-img">
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ============================================================
+    NAVBAR – FIXED, FULL-WIDTH, ALWAYS VISIBLE
+    ============================================================ -->
+    <nav class="kea-navbar" id="mainNav" role="navigation" aria-label="Main Navigation">
+        <div class="nav-inner">
+
+            <a href="#section-common" class="nav-link active-common" data-section="common">
+                <span class="nav-icon">Common</span>
+                <span class="nav-label"></span>
+            </a>
+
+            <a href="#section-admission" class="nav-link" data-section="admission">
+                <span class="nav-icon">Admissions</span>
+                <span class="nav-label"></span>
+            </a>
+
+            <a href="#section-recruitment" class="nav-link" data-section="recruitment">
+                <span class="nav-icon">Recruitment</span>
+                <span class="nav-label"></span>
+            </a>
+
+            <!-- Quick Links nav item -->
+            <a href="#section-quicklinks" class="nav-link" data-section="quicklinks">
+                <span class="nav-icon">🔗</span>
+                <span class="nav-label">Quick Links</span>
+            </a>
+
+        </div>
+    </nav>
+
+    <!-- ============================================================
+    MAIN CONTENT
+    ============================================================ -->
+    <main class="main-content" role="main">
+        <div class="container">
+
+            <!-- Page Heading -->
+            <div class="text-center mb-4 mb-md-5">
+                <h1 style="color: var(--theme-primary); font-weight: 700; font-size: clamp(1.4rem, 3.2vw, 2.2rem); letter-spacing: -0.02em; margin-bottom: 0.25rem;">
+                    KEA Admission &amp; Recruitment Portal
+                </h1>
+                <p style="color: var(--theme-text-secondary); font-size: clamp(0.85rem, 1.1vw, 1.05rem); margin-bottom: 0.25rem;">
+                    Quick access to all KEA services – Common, Admission &amp; Recruitment
+                </p>
+                <div style="width: 72px; height: 3px; background: var(--theme-gradient); border-radius: 4px; margin: 0.25rem auto 0;"></div>
+            </div>
+
+            <!-- ============================================================
+            SECTION 5: LIVE NOTIFICATIONS (from dbapplns.aspx)
+            ============================================================ -->
+            <!-- <section id="section-notifications" class="notification-iframe-wrapper">
+                <div class="container">
+                    <div id="notificationIframeContainer" class="notification-iframe-container">
+                   
+                        <div id="iframeOverlay" class="iframe-overlay">
+                            <div class="spinner-border spinner text-primary" role="status">
+                                <span class="visually-hidden">Loading notifications...</span>
+                            </div>
+                        </div>
+                        <iframe 
+                            id="notificationIframe"
+                            src="" 
+                            title="KEA Latest Notifications"
+                            loading="lazy"
+                            sandbox="allow-scripts allow-same-origin"
+                            style="border: none; width: 100%; display: block;"
+                        ></iframe>
+                    </div>
+                </div>
+            </section> -->
+
+            <!-- ============================================================
+            SECTION 1: COMMON
+            ============================================================ -->
+            <section id="section-common" class="section-common-wrapper">
+                <div class="d-flex align-items-center gap-2 mb-0">
+                    <span style="font-size: 2rem;">🔄</span>
+                    <h2 class="section-heading section-heading-common">Common</h2>
+                </div>
+                <p class="section-sub">General services and resources available for all users.</p>
+                <div class="section-divider section-divider-common"></div>
+
+                <!-- List-style container -->
+                <div class="common-list-card">
+                    <div class="cl-header">
+                        <span class="cl-icon">📋</span>
+                        <span class="cl-title">Quick Access</span>
+                    </div>
+                    <div class="cl-grid">
+                      
+                      
+                        <div class="cl-item">
+                            <span class="cl-li-icon">📄</span>
+                            <a href="https://kearesults.karnataka.gov.in/keaomrs/kries.aspx" target="_blank"><bold>CenterWise OMR View Link 1</bold></a>
+                        </div>
+<div class="cl-item">
+                            <span class="cl-li-icon">📄</span>
+                            <a href="https://kearecruitment.karnataka.gov.in/keaomrs/kries.aspx" target="_blank"><bold>CenterWise OMR View Link 2</bold></a>
+                        </div>
+                        
+                        <div class="cl-item">
+                            <span class="cl-li-icon">🏛️</span>
+                            <a href="https://cetonline.karnataka.gov.in/ugcollegeportal2026/Login.aspx" target="_blank"><bold>UG College Portal 2026</bold></a>
+                        </div>
+
+                        <div class="cl-item">
+                            <span class="cl-li-icon">🏛️</span>
+                            <a href="https://cetonline.karnataka.gov.in/Pgcollegeportal2026/Login.aspx" target="_blank"><bold>PG College Portal 2026</bold></a>
+                        </div>
+
+                        <div class="cl-item">
+                            <span class="cl-li-icon">🎫</span>
+                            <a href="https://www.cetonline.karnataka.gov.in/KEA_EXAM_PORTAL/Forms/Candidates/Login" target="_blank"><bold>Hall Ticket Download</bold></a>
+                        </div>
+                        
+<div class="cl-item">
+                            <span class="cl-li-icon">📄</span>
+                            <a href="https://cetonline.karnataka.gov.in/keaobjections/forms/login.aspx" target="_blank"><bold>Key Answers Objection Link</bold></a>
+                        </div>
+
+                        <div class="cl-item">
+                            <span class="cl-li-icon">🌐</span>
+                            <a href="https://cetonline.karnataka.gov.in/kea/indexnew" target="_blank"><bold>KEA Home Page</bold></a>                         
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+            SECTION 2: ADMISSION
+            ============================================================ -->
+            <!-- ===== OLD ADMISSION SECTION (commented out) =====
+            <section id="section-admission" class="section-admission-wrapper">
+                <div class="d-flex align-items-center gap-2 mb-0">
+                    <span style="font-size: 2rem;">🎓</span>
+                    <h2 class="section-heading section-heading-admission">Admission</h2>
+                </div>
+                <p class="section-sub">Application, option entry, and enrolment links for various entrance exams.</p>
+                <div class="section-divider section-divider-admission"></div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="card-recruit">
+                            <div class="card-body">
+                                <div class="card-icon">📝</div>
+                                <span class="badge-theme">ADMISSION</span>
+                                <h5 class="card-title">UGCET / UGNEET 2026 – Admission</h5>
+                                <p class="card-text">Undergraduate Common Entrance Test – application, option entry &amp; new enrolment.</p>
+                                <ul class="card-link-list">
+                                    <li>
+                                        <a href="https://cetonline.karnataka.gov.in/onlineapp2026/forms/login.aspx" target="_blank">
+                                            <span class="link-emoji">🔗</span> Application Link (UGCET / UGNEET)
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="https://keaonline.karnataka.gov.in/main/index.php" target="_blank">
+                                            <span class="link-emoji">✏️</span> Option Entry Link (UGCET / UGNEET)
+                                        </a>
+                                    </li>
+                                    
+                                    <li>
+                                        <a href="https://cetonline.karnataka.gov.in/keaconnect2026app/login" target="_blank">
+                                            <span class="link-emoji">🆕</span> UGCET Mentorship Portal 2026 (KEA Connect)
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="card-recruit">
+                            <div class="card-body">
+                                <div class="card-icon">📘</div>
+                                <span class="badge-theme">ADMISSION</span>
+                                <h5 class="card-title">DCET 2026 – Admission</h5>
+                                <p class="card-text">Diploma Common Entrance Test – application &amp; option entry.</p>
+                                <ul class="card-link-list">
+                                    <li>
+                                        <a href="https://cetonline.karnataka.gov.in/dcet2026app/login" target="_blank">
+                                            <span class="link-emoji">🔗</span> DCET Regular Link
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="https://cetonline.karnataka.gov.in/dcetwrkng2026app/login" target="_blank">
+                                            <span class="link-emoji">🔗</span> DCET Working Professional Link
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="https://keaonline.karnataka.gov.in/dcet_opt_etry_2026_v1/main/index.php" target="_blank">
+                                            <span class="link-emoji">✏️</span> DCET Regular Option Entry Link
+                                        </a>
+                                        <a href="https://keaonline.karnataka.gov.in/dcet_working_prof_opt_etry_2026_v1/main/index.php" target="_blank">
+                                            <span class="link-emoji">✏️</span> DCET Working Professional Option Entry Link
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="card-recruit">
+                            <div class="card-body">
+                                <div class="card-icon">📚</div>
+                                <span class="badge-theme">ADMISSION</span>
+                                <h5 class="card-title">PGCET 2026 – Admission</h5>
+                                <p class="card-text">Postgraduate Common Entrance Test – application link.</p>
+                                <ul class="card-link-list">
+                                    <li>
+                                        <a href="https://cetonline.karnataka.gov.in/PGCET_2026" target="_blank">
+                                            <span class="link-emoji">🔗</span> Application Link
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="card-recruit">
+                            <div class="card-body">
+                                <div class="card-icon">🎓</div>
+                                <span class="badge-theme">Eligibility Test</span>
+                                <h5 class="card-title">KSET - 2026</h5>
+                                <p class="card-text">Karnataka State Eligibility Test – Application Link.</p>
+                                <ul class="card-link-list">
+                                    <li>
+                                        <a href="https://cetonline.karnataka.gov.in/kset2026/Account/Login" target="_blank">
+                                            <span class="link-emoji">🔗</span> Application Link
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="card-recruit">
+                            <div class="card-body">
+                                <div class="card-icon">📚</div>
+                                <span class="badge-theme">ADMISSION</span>
+                                <h5 class="card-title">PG-Dental 2026</h5>
+                                <p class="card-text">PostGraduate Dental – Application Link.</p>
+                                <ul class="card-link-list">
+                                    <li>
+                                        <a href="https://cetonline.karnataka.gov.in/pgmds2026/Auth/Login" target="_blank">
+                                            <span class="link-emoji">🔗</span> Application Link
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="card-recruit">
+                            <div class="card-body">
+                                <div class="card-icon">📚</div>
+                                <span class="badge-theme">ADMISSION</span>
+                                <h5 class="card-title">M.Sc - Post Baccalaureate Courses</h5>
+                                <p class="card-text">M.Sc NURSING/MPT/M.Sc AHS/MPharma and Pharma-D (Post Baccalaureate) courses - 2026</p>
+                                <ul class="card-link-list">
+                                    <li>
+                                        <a href="https://cetonline.karnataka.gov.in/mscnursing2026/" target="_blank">
+                                            <span class="link-emoji">🔗</span> Application Link
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            ===== END OLD ADMISSION SECTION ===== -->
+
+            <!-- ===== NEW ADMISSION SECTION (one card, titles listed one below another) ===== -->
+            <section id="section-admission" class="section-admission-wrapper">
+                <div class="d-flex align-items-center gap-2 mb-0">
+                    <span style="font-size: 2rem;">🎓</span>
+                    <h2 class="section-heading section-heading-admission">Admission</h2>
+                </div>
+                <p class="section-sub">Application, option entry, and enrolment for entrance exams.</p>
+                <div class="section-divider section-divider-admission"></div>
+
+                <div class="admission-single-card">
+                    <!-- <div class="adm-icon">📝</div> -->
+                    <div class="adm-body">
+                        <ul class="adm-list">
+                            <li class="adm-item">
+                                <span class="badge-status badge-new"><i class="bi bi-stars"></i>New</span>
+                                <a href="https://cetonline.karnataka.gov.in/kea/ugcet2027" target="_blank" rel="noopener">
+                                    <strong>UGCET (Undergraduate Common Entrance Test) - 2027</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <span class="badge-status badge-new"><i class="bi bi-stars"></i>New</span>
+                                <a href="https://cetonline.karnataka.gov.in/kea/bed2026" target="_blank" rel="noopener">
+                                    <strong>B.Ed (Bachelor of Education) - 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/ugcet2026" target="_blank" rel="noopener">
+                                    <strong>UGCET (Undergraduate Common Entrance Test) - 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/ugneet2026" target="_blank" rel="noopener">
+                                    <strong>UGNEET-2026 (Medical/Dental/AYUSH) </strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/nursingltr2026" target="_blank" rel="noopener">
+                                    <strong>PB B.Sc, B.P.T, Lateral B.Sc, AHS Lateral - 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/pgayush2026" target="_blank" rel="noopener">
+                                    <strong>PGAYUSH (Postgraduate Ayurveda, Unani, Siddha and Homoeopathy) - 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/dcet2026" target="_blank" rel="noopener">
+                                    <strong>Diploma CET - 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/pgnursing2026" target="_blank" rel="noopener">
+                                    <strong>M.Sc NURSING/MPT/M.Sc AHS/MPharma and Pharma-D (Post Baccalaureate) courses - 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/pgden2026" target="_blank" rel="noopener">
+                                    <strong>PG-Dental 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/pgetmed2026" target="_blank" rel="noopener">
+                                    <strong>PG-Medical/DNB - 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/pgcet2026" target="_blank" rel="noopener">
+                                    <strong>PGCET-2026 (M.Tech/MBA/MCA/M.Arch)</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/kreis2026" target="_blank" rel="noopener">
+                                    <strong>Karnataka Residential Educational Institutions Society (KREIS)/ Ekalavya Model Residential School (EMRS) - 2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                            <li class="adm-item">
+                                <a href="https://cetonline.karnataka.gov.in/kea/kset2026" target="_blank" rel="noopener">
+                                    <strong>KARNATAKA STATE ELIGIBILITY TEST(K-SET)-2026</strong>
+                                    <i class="bi bi-arrow-up-right-circle-fill adm-go"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+            SECTION 3: RECRUITMENT
+            ============================================================ -->
+            <section id="section-recruitment" class="section-recruitment-wrapper">
+                <div class="d-flex align-items-center gap-2 mb-0">
+                    <span style="font-size: 2rem;">💼</span>
+                    <h2 class="section-heading section-heading-recruitment">Recruitment</h2>
+                </div>
+                <p class="section-sub">Direct links to active recruitment portals and notifications.</p>
+                <div class="section-divider section-divider-recruitment"></div>
+
+                <!-- Cards are generated from assets/Data/Recruitment.js -->
+                <div id="recruitmentContainer" aria-live="polite">
+                    <p class="rec-loading">Loading recruitments…</p>
+                </div>
+            </section>
+
+            <!-- ============================================================
+            SECTION 4: QUICK LINKS
+            ============================================================ -->
+            <section id="section-quicklinks" class="quick-links-wrapper">
+                <div class="d-flex align-items-center gap-2 mb-0">
+                    <span style="font-size: 2rem;">🔗</span>
+                    <h2 class="section-heading section-heading-quicklinks">Quick Links</h2>
+                </div>
+                <p class="section-sub">Direct access to admission and recruitment portals – one-click away.</p>
+                <div class="section-divider section-divider-quicklinks"></div>
+
+                <div class="row g-4">
+
+                    <!-- ---- LEFT COLUMN: Admissions Quick Links ---- -->
+                    <div class="col-12 col-md-6">
+                        <div class="quick-links-card">
+                            <div class="ql-header">
+                                <span class="ql-icon">🎓</span>
+                                <span class="ql-title ql-admission">Admissions</span>
+                            </div>
+                            <ul class="ql-list">
+                                <li>
+                                    <span class="ql-li-icon">📄</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/ugcet2026" target="_blank">Undergraduate Common Entrance Test (UGCET - 2026)</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">📘</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/ugneet2026" target="_blank">Undergraduate National Eligibility Cum Entrance Test (UGNEET - 2026)</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">📄</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/nursingltr2026" target="_blank">PB B.Sc, B.P.T Lateral , B.Sc AHS Lateral - 2026</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">📘</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/dcet2026" target="_blank">Diploma Common Entrance Test (DCET - 2026)</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">📚</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/pgcet2026" target="_blank">Post Graduate Common Entrance Test (PGCET - 2026)</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+                                 <li>
+                                    <span class="ql-li-icon">🎓</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kset2026" target="_blank">Karnataka State Eligibility Test (KSET - 2026)</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">📚</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/pgden2026" target="_blank">PostGraduate Dental (PGDental - 2026)</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+                                 <li>
+                                    <span class="ql-li-icon">📚</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/pgetmed2026" target="_blank">PostGraduate Dental (PG-Medical/DNB)</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+
+                                <li>
+                                    <span class="ql-li-icon">📚</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/pgnursing2026" target="_blank">M.Sc NURSING/MPT/M.Sc AHS/MPharma and Pharma-D (Post Baccalaureate) courses - 2026</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">🎓</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/pgnursing2026" target="_blank">M.Sc NURSING/MPT/M.Sc AHS/MPharma and Pharma-D (Post Baccalaureate) courses - 2026</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+                                 <li>
+                                    <span class="ql-li-icon">📄</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kreis2026" target="_blank">Karnataka Residential Educational Institutions Society (KREIS)/ Ekalavya Model Residential School (EMRS) - 2026</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- ---- RIGHT COLUMN: Recruitment Quick Links ---- -->
+                    <div class="col-12 col-md-6">
+                        <div class="quick-links-card">
+                            <div class="ql-header">
+                                <span class="ql-icon">💼</span>
+                                <span class="ql-title ql-recruitment">Recruitment</span>
+                            </div>
+                            <ul class="ql-list">
+
+                                 <li>
+                                    <span class="ql-li-icon">📋</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/examinfo" target="_blank">EXAM INSTRUCTIONS</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">📋</span>
+                                    <a href="https://cetonline.karnataka.gov.in/keawebentry456/vdptrecnhk2025/VER_REC_NOTE_31082026english.pdf" target="_blank">KEA Upcoming Recruitment Exam Notification Details [31-08-2026]</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">📚</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/dsepuerpc2026" target="_blank">Department of School Education (Pre-University) Recruitment of Lecturers for Various Subjects (RPC) - 2026</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/dsepuehk2026" target="_blank">Department of School Education (Pre-University) Recruitment of Lecturers for Various Subjectst (KK) - 2026</a>
+                                </li>
+
+                                 <li>
+                                    <span class="ql-li-icon">🌳</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kfdrrpc2026" target="_blank">Karnataka Forest Department Recruitment (RPC) - 2026</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kfdrkk2026" target="_blank">Karnataka Forest Department Recruitment (KK) - 2026</a>
+                                </li>
+
+                                 <li>
+                                    <span class="ql-li-icon">🚒</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/ksfedrpc2026" target="_blank">Karnataka State Fire and Emergency Services Department Recruitment (RPC) - 2026</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/ksfedkk2026" target="_blank">Karnataka State Fire and Emergency Services Department Recruitment (KK) - 2026</a>
+                                </li>
+
+                                  <li>
+                                    <span class="ql-li-icon">🏭</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/teharpc2026" target="_blank">HANDLOOM AND TEXTILE Departments 'Group-C' TEXTILE INSPECTOR Recruitment (RPC) - 2026</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/tehakk2026" target="_blank">HANDLOOM AND TEXTILE Departments 'Group-C' TEXTILE INSPECTOR Recruitment (KK) - 2026</a>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">🌱</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/seragkk2026" target="_blank">Department of Sericulture/Agricultural Marketing(KK) - 2026</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">📈</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/indrpc2026" target="_blank">Department of Industries and Commerce(RPC) - 2026</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+
+
+                                <li>
+                                    <span class="ql-li-icon">⚖️</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/lawrpc2026" target="_blank">Assistant Public Prosecutor-cum-Assistant Government Pleader Recruitment (RPC) - 2026</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/lawkk2026" target="_blank">Assistant Public Prosecutor-cum-Assistant Government Pleader Recruitment (KK) - 2026</a>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">👩‍💼</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/wcwdrpc2026" target="_blank">Women and Childen Development Department Recruitment (RPC) - 2026</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/wcwdkk2026" target="_blank">Women and Childen Development Department Recruitment (KK) - 2026</a>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">🏫</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/gpcjecivilrpc2026" target="_blank">Various Department Group-C JE-CIVIL & Equivalent posts (RPC) -2026</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/gpcjecivilkk2026" target="_blank">Various Department Group-C JE-CIVIL & Equivalent posts (KK) -2026</a>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">🏫</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/gpcfdasdarpc2026" target="_blank">Various Department Group-C FDA & SDA Equivalent posts (RPC) -2026 </a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/gpcfdasdakk2026" target="_blank">Various Department Group-C FDA & SDA Equivalent posts (KK) -2026 </a>
+                                </li>
+
+                                <li>
+                                    <span class="ql-li-icon">👮‍♂️</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/pdrrpc2026" target="_blank">Prison Department Recruitment (RPC)- 2026</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/pdrkk2026" target="_blank">Prison Department Recruitment (KK)- 2026</a>
+                                </li>
+
+
+                                 <li>
+                                    <span class="ql-li-icon">🏫</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/purecnhk2026" target="_blank">Department of School Education (Pre-University) Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/purechk2026" target="_blank">Department of School Education (Pre-University) Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">🚔</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/cpcrpc2026" target="_blank">Civil Police Constable Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/cpckk2026" target="_blank">Civil Police Constable Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">🏢</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/vaorpc2026" target="_blank">Village Administrative Officer Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/vaokk2026" target="_blank">Village Administrative Officer Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">🏢</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/landrpc2026" target="_blank">Land surveyor Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/landkk2026" target="_blank">Land surveyor Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">🏫</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kreisrpc2026" target="_blank">KREIS Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kreiskk2026" target="_blank">KREIS Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">🌿</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/hortrpc2026" target="_blank">HORTICULTURE Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/hortkk2026" target="_blank">HORTICULTURE Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">🚔</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kisrpc2026" target="_blank">KSRP Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kiskk2026" target="_blank">KSRP Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">🚔</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/nurrpc2026" target="_blank">NURSING &amp; PHARMACY RECRUITMENT - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/nurkk2026" target="_blank">NURSING &amp; PHARMACY RECRUITMENT - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">📋</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/swrtrpc2026" target="_blank">Social Welfare Residential School Teacher Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/swrtkk2026" target="_blank">Social Welfare Residential School Teacher Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">📋</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/vdptrecnhk2026" target="_blank">Various Departments Recruitment - 2026 (RPC)</a>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/vdptrechk2026" target="_blank">Various Departments Recruitment - 2026 (KK)</a>
+                                </li>
+                                <li>
+                                    <span class="ql-li-icon">🏫</span>
+                                    <a href="https://cetonline.karnataka.gov.in/kea/kearpcrec2026" target="_blank">Karnataka Examinations Authority (FDA &amp; SDA) Recruitment - 2026 (RPC)</a>
+                                </li>
+                                
+                                <li>
+                                    <span class="ql-li-icon">🎫</span>
+                                    <a href="https://www.cetonline.karnataka.gov.in/KEA_EXAM_PORTAL/Forms/Candidates/Login" target="_blank">Hall Ticket Download</a>
+                                    <span class="ql-arrow">→</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div><!-- /row -->
+            </section>
+
+            <!-- ============================================================
+            INFO BAR
+            ============================================================ -->
+            <div class="row mt-3 g-3">
+                <div class="col-12">
+                    <div class="info-bar text-center">
+                        <p class="mb-0" style="color: var(--theme-text-secondary); font-size: 0.92rem;">
+                            <span class="info-emoji">📢</span>
+                            For any queries regarding recruitment or admission, please visit the
+                            <a href="https://cetonline.karnataka.gov.in/kea/indexnew" target="_blank" class="fw-semibold" style="color: var(--theme-primary);">
+                                KEA Home Page
+                            </a>
+                            or contact the helpdesk at
+                            <a href="tel:+918023460460" class="fw-semibold" style="color: var(--theme-primary); text-decoration: none;">
+                                080 - 23460460
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /container -->
+    </main>
+
+    <!-- ============================================================
+    FOOTER – ENHANCED
+    ============================================================ -->
+    <footer class="kea-footer" role="contentinfo">
+        <div class="container">
+            <div class="row align-items-center g-4">
+
+                <!-- Left: Brand -->
+                <div class="col-12 col-md-4 text-center text-md-start">
+                    <span class="footer-brand">
+                        <span class="brand-emoji">🎓</span> KEA
+                    </span>
+                    <p class="footer-text">
+                        Karnataka Examinations Authority<br />
+                        <span style="font-size: 0.8rem; color: var(--theme-text-secondary);">
+                            <span class="brand-emoji">📅</span> 2026
+                        </span>
+                    </p>
+                </div>
+
+                <!-- Center: Links & Social Icons -->
+                <div class="col-12 col-md-4 text-center">
+                    <div class="footer-social">
+                        <a href="javascript:void(0);" aria-label="Facebook" title="Facebook" onclick="return false;" style="cursor: not-allowed; opacity: 0.5;"><i class="bi bi-facebook"></i></a>
+                        <a href="https://x.com/KEA_karnataka?lang=en" target="_blank" rel="noopener noreferrer" aria-label="Twitter" title="Twitter"><i class="bi bi-twitter"></i></a>
+                        <a href="https://www.youtube.com/@keavikasana5543" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="bi bi-youtube"></i></a>
+                        <a href="https://www.instagram.com/karnatakaexaminationsauthority/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="mailto:keauthority-ka@nic.in" target="_blank" rel="noopener noreferrer" aria-label="Gmail" title="Gmail"><i class="bi bi-envelope"></i></a>
+                        <a href="tel:08023460460" target="_blank" rel="noopener noreferrer" aria-label="Call Center" title="Call Center"><i class="bi bi-headset"></i></a>
+                        <a href="tel:08023461576" target="_blank" rel="noopener noreferrer" aria-label="FAX" title="FAX"><i class="bi bi-telephone"></i></a>
+                    </div>
+                </div>
+
+                <!-- Right: Developed & Maintained -->
+                <div class="col-12 col-md-4 text-center text-md-end">
+                    <div class="footer-dev">
+                        Developed &amp; Maintained by<br />
+                        <strong>Karnataka Examinations Authority</strong>
+                    </div>
+                    <p class="footer-copy mt-2 mb-0">
+                        &copy; 2026 KEA &middot; All rights reserved
+                    </p>
+                </div>
+
+            </div>
+
+            <hr class="footer-divider" />
+
+            <!-- Bottom line: extra small -->
+            <div class="text-center footer-copy">
+                <span>Version 3.0 &middot; </span>
+                <span id="currentDateTime"></span>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- ============================================================
+    SCRIPTS
+    ============================================================ -->
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Security JS (external) -->
+    <script src="assets/js/security.js"></script>
+
+    <!-- Recruitment data (edit assets/Data/Recruitment.js) -->
+    <script src="assets/Data/Recruitment.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        var box = document.getElementById('recruitmentContainer');
+        if (!box) return;
+
+        function esc(t) {
+            return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function safeUrl(u) {
+            u = String(u || '').trim();
+            return /^https?:\/\//i.test(u) ? u : '#';
+        }
+
+        if (typeof RECRUITMENT_DATA === 'undefined' || !Array.isArray(RECRUITMENT_DATA)) {
+            box.innerHTML = '<p class="rec-empty">Recruitment data could not be loaded.</p>';
+            return;
+        }
+
+        function card(r, done) {
+            var badge = done
+                ? '<span class="badge-status badge-completed"><i class="bi bi-check-circle-fill"></i> Completed</span>'
+                : '<span class="badge-status badge-ongoing"><span class="live-dot"></span> Ongoing</span>';
+            var btnText = r.buttonText || (done ? 'View Details' : 'Apply Now');
+            var date = r.date
+                ? '<div class="rec-date"><i class="bi bi-calendar-event"></i> ' + esc(r.date) + '</div>' : '';
+            return '' +
+            '<div class="col-12 col-sm-6 col-lg-4 col-xl-3">' +
+              '<div class="card-recruit' + (done ? ' is-completed' : '') + '">' +
+                '<div class="card-body">' +
+                  '<div class="card-icon">' + esc(r.icon) + '</div>' +
+                  badge + date +
+                  '<h5 class="card-title">' + esc(r.title) + '</h5>' +
+                  '<p class="card-text">' + esc(r.description) + '</p>' +
+                  '<a href="' + esc(safeUrl(r.link)) + '" target="_blank" rel="noopener" class="btn-theme">' +
+                    '<span class="btn-emoji">🔗</span> ' + esc(btnText) +
+                  '</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        function group(list, done) {
+            if (!list.length) return '';
+            var cls = done ? 'rec-group-completed' : 'rec-group-ongoing';
+            var title = done ? 'Completed / Closed' : 'Ongoing';
+            var icon = done ? 'bi-check-circle-fill' : 'bi-broadcast';
+            return '<div class="rec-group ' + cls + '">' +
+                '<div class="rec-group-head">' +
+                    '<i class="bi ' + icon + '"></i>' +
+                    '<h3 class="rec-group-title">' + title + '</h3>' +
+                    '<span class="rec-count">' + list.length + '</span>' +
+                '</div>' +
+                '<div class="row g-4">' + list.map(function (r) { return card(r, done); }).join('') + '</div>' +
+            '</div>';
+        }
+
+        var isDone = function (r) { return /^(completed|closed)$/i.test(String(r.status || '').trim()); };
+        var ongoing = RECRUITMENT_DATA.filter(function (r) { return !isDone(r); });
+        var completed = RECRUITMENT_DATA.filter(isDone);
+
+        box.innerHTML = group(ongoing, false) + group(completed, true) ||
+            '<p class="rec-empty">No recruitments available.</p>';
+    })();
+    </script>
+
+    <!-- ============================================================
+    IFRAME RESIZE & HIDE – parent side
+    ============================================================ -->
+    <script>
+
+        function updateDateTime() {
+            const now = new Date();
+            const options = {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            };
+            document.getElementById('currentDateTime').textContent =
+                now.toLocaleString('en-IN', options);
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        (function() {
+    'use strict';
+
+    var iframe = document.getElementById('notificationIframe');
+    var container = document.getElementById('notificationIframeContainer');
+    var overlay = document.getElementById('iframeOverlay');
+
+    if (!iframe || !container || !overlay) return;
+
+    var isFirstMessage = true;
+
+    // Listen for messages from the iframe
+    window.addEventListener('message', function(e) {
+        // Optional: verify origin for security (uncomment and set your domain)
+        // if (e.origin !== 'https://164.100.133.71') return;
+
+        if (e.data && e.data.type === 'KEA_IFRAME_RESIZE') {
+            // Hide overlay on first message
+            if (isFirstMessage) {
+                overlay.classList.add('hidden');
+                isFirstMessage = false;
+            }
+
+            if (e.data.hasContent && e.data.height > 0) {
+                container.classList.remove('hidden');
+                iframe.style.height = e.data.height + 'px';
+            } else {
+                // Hide container only when the iframe explicitly says no content
+                container.classList.add('hidden');
+            }
+        }
+    });
+
+    // Fallback: hide overlay after 5 seconds even if no message,
+    // but NEVER hide the container – only the overlay.
+    setTimeout(function() {
+        if (isFirstMessage) {
+            // If the iframe never responded, remove the overlay
+            overlay.classList.add('hidden');
+            isFirstMessage = false;
+            // Optionally, try to detect content manually (but don't hide)
+            try {
+                var doc = iframe.contentDocument || iframe.contentWindow.document;
+                var section = doc.querySelector('.notification-section');
+                if (section && section.offsetHeight > 0) {
+                    container.classList.remove('hidden');
+                    iframe.style.height = (section.scrollHeight + 24) + 'px';
+                } else {
+                    // If no content, hide container as last resort
+                    container.classList.add('hidden');
+                }
+            } catch (ignore) {
+                // Cross‑origin – keep visible (fallback)
+            }
+        }
+    }, 5000);
+
+})();
+    </script>
+
+    <!-- ============================================================
+    CUSTOM JS – ACTIVE LINK ON SCROLL
+    ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            const navLinks = document.querySelectorAll('.kea-navbar .nav-link');
+
+            const sections = [
+                { id: 'section-common', className: 'active-common' },
+                { id: 'section-admission', className: 'active-admission' },
+                { id: 'section-recruitment', className: 'active-recruitment' },
+                { id: 'section-quicklinks', className: 'active-recruitment' }
+            ];
+
+            function getActiveSection(scrollY) {
+                let active = null;
+                let lastTop = -Infinity;
+
+                sections.forEach(function(sec) {
+                    const el = document.getElementById(sec.id);
+                    if (!el) return;
+                    const rect = el.getBoundingClientRect();
+                    const top = rect.top + window.scrollY;
+                    const bottom = top + rect.height;
+
+                    if (scrollY >= top && scrollY < bottom) {
+                        active = sec;
+                        return;
+                    }
+
+                    if (top <= scrollY && top > lastTop) {
+                        lastTop = top;
+                        active = sec;
+                    }
+                });
+
+                if (!active) {
+                    const last = sections[sections.length - 1];
+                    const lastEl = document.getElementById(last.id);
+                    if (lastEl) {
+                        const lastBottom = lastEl.getBoundingClientRect().bottom + window.scrollY;
+                        if (scrollY >= lastBottom) {
+                            active = last;
+                        } else if (scrollY < sections[0].id) {
+                            active = sections[0];
+                        }
+                    }
+                }
+
+                if (!active) {
+                    active = sections[0];
+                }
+
+                return active;
+            }
+
+            function updateActiveLink() {
+                const scrollY = window.scrollY + 80;
+                const active = getActiveSection(scrollY);
+
+                navLinks.forEach(function(link) {
+                    link.className = 'nav-link';
+                    const section = link.getAttribute('data-section');
+                    if (section && active && section === active.id.replace('section-', '')) {
+                        link.classList.add(active.className);
+                    }
+                });
+            }
+
+            let ticking = false;
+            window.addEventListener('scroll', function() {
+                if (!ticking) {
+                    window.requestAnimationFrame(function() {
+                        updateActiveLink();
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+
+            window.addEventListener('load', function() {
+                setTimeout(updateActiveLink, 100);
+                updateActiveLink();
+            });
+
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    updateActiveLink();
+                }, 200);
+            });
+
+            window.addEventListener('hashchange', function() {
+                setTimeout(updateActiveLink, 300);
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
+
+
+
+

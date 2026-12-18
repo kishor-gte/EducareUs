@@ -28,7 +28,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           aria-invalid={Boolean(error)}
-          className={`w-full h-9 px-3 text-sm bg-white text-[var(--color-text)] border rounded-md placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] disabled:bg-[var(--color-surface-secondary)] disabled:cursor-not-allowed ${
+          className={`edu-input w-full h-10 px-3 text-sm bg-white text-[var(--color-text)] border rounded-lg placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] disabled:bg-[var(--color-surface-secondary)] disabled:cursor-not-allowed ${
             error
               ? 'border-[var(--color-error)]'
               : 'border-[var(--color-border-strong)]'
@@ -71,7 +71,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             type={visible ? 'text' : 'password'}
             aria-invalid={Boolean(error)}
-            className={`w-full h-9 pl-3 pr-9 text-sm bg-white text-[var(--color-text)] border rounded-md placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] ${
+            className={`edu-input w-full h-10 pl-3 pr-10 text-sm bg-white text-[var(--color-text)] border rounded-lg placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] ${
               error
                 ? 'border-[var(--color-error)]'
                 : 'border-[var(--color-border-strong)]'

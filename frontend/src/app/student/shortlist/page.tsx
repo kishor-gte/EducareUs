@@ -311,7 +311,7 @@ function StudentShortlistInner() {
   return (
     <div className="max-w-6xl space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 border border-slate-200/90 p-5 sm:p-6 shadow-xs">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
             <Bookmark className="h-5 w-5" />

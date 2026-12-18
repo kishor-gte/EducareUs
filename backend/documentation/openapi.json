@@ -11667,6 +11667,189 @@
         ]
       }
     },
+    "/api/v1/admin/admissions/predictor-reviews": {
+      "get": {
+        "operationId": "AdminAdmissionsController_getPredictorReviews_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List AI-discovered predictor sources and unverified institutions for admin review",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/predictor-sources/{id}/review": {
+      "patch": {
+        "operationId": "AdminAdmissionsController_reviewPredictorSource_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Approve or reject an AI-discovered predictor source",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/predictor-monitoring": {
+      "get": {
+        "operationId": "AdminAdmissionsController_getPredictorMonitoring_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Monitor predictor coverage and Gemini research failures",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/predictor-fields": {
+      "get": {
+        "operationId": "AdminAdmissionsController_listPredictorFields_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List dynamic predictor form fields",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAdmissionsController_createPredictorField_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePredictorFieldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a dynamic predictor form field",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
+    "/api/v1/admin/admissions/predictor-fields/{id}": {
+      "patch": {
+        "operationId": "AdminAdmissionsController_updatePredictorField_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePredictorFieldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a dynamic predictor form field",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAdmissionsController_deletePredictorField_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a dynamic predictor form field",
+        "tags": [
+          "Administrator — Admissions & Cutoffs"
+        ]
+      }
+    },
     "/api/v1/admin/imports/lookups": {
       "get": {
         "operationId": "AdminImportsController_getLookups_v1",
@@ -13338,6 +13521,217 @@
         "summary": "Download or preview an Admin chat attachment",
         "tags": [
           "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/predictors/programmes": {
+      "get": {
+        "operationId": "PredictorsController_getProgrammes_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List strictly supported programmes for the AI College Predictor",
+        "tags": [
+          "College Predictor"
+        ]
+      }
+    },
+    "/api/v1/predictors/filters": {
+      "get": {
+        "operationId": "PredictorsController_getFilters_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get dynamic examinations, counselling authorities, quotas, categories, and verified specializations",
+        "tags": [
+          "College Predictor"
+        ]
+      }
+    },
+    "/api/v1/predictors/profile-prefill": {
+      "get": {
+        "operationId": "PredictorsController_getProfilePrefill_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Retrieve authenticated student profile, exam records, and preferences for predictor auto-fill",
+        "tags": [
+          "College Predictor"
+        ]
+      }
+    },
+    "/api/v1/predictors/predict": {
+      "post": {
+        "operationId": "PredictorsController_predict_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePredictionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Start an AI-grounded college admission prediction job for a supported programme",
+        "tags": [
+          "College Predictor"
+        ]
+      }
+    },
+    "/api/v1/predictors/jobs/{id}": {
+      "get": {
+        "operationId": "PredictorsController_getJobStatus_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get live status and progress of a prediction job",
+        "tags": [
+          "College Predictor"
+        ]
+      }
+    },
+    "/api/v1/predictors/history": {
+      "get": {
+        "operationId": "PredictorsController_getHistory_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List authenticated student prediction history",
+        "tags": [
+          "College Predictor"
+        ]
+      }
+    },
+    "/api/v1/predictors/results/{id}": {
+      "get": {
+        "operationId": "PredictorsController_getResults_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get completed prediction results, verified sources, and historical cutoff trends",
+        "tags": [
+          "College Predictor"
+        ]
+      }
+    },
+    "/api/v1/predictors/results/{id}/save": {
+      "post": {
+        "operationId": "PredictorsController_saveResult_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePredictedCollegeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Save a predicted college result to student shortlist and prediction record",
+        "tags": [
+          "College Predictor"
+        ]
+      }
+    },
+    "/api/v1/predictors/history/{id}": {
+      "delete": {
+        "operationId": "PredictorsController_deleteHistory_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an owned prediction history record",
+        "tags": [
+          "College Predictor"
         ]
       }
     },
@@ -17373,6 +17767,14 @@
           }
         }
       },
+      "CreatePredictorFieldDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdatePredictorFieldDto": {
+        "type": "object",
+        "properties": {}
+      },
       "CreateDataSourceDto": {
         "type": "object",
         "properties": {
@@ -17667,6 +18069,14 @@
         }
       },
       "SendCounselorMessageDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreatePredictionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SavePredictedCollegeDto": {
         "type": "object",
         "properties": {}
       },

@@ -15,6 +15,7 @@ import {
   KeyRound,
   LayoutDashboard,
   MessageSquare,
+  Sparkles,
   User,
   UserCheck,
   Users,
@@ -70,6 +71,11 @@ const ADMIN_NAV: SidebarNavGroup[] = [
         label: 'Admissions & Cutoffs',
         href: '/admin/admissions',
         icon: Award,
+      },
+      {
+        label: 'Prediction',
+        href: '/admin/predictors',
+        icon: Sparkles,
       },
       {
         label: 'Official Data Imports',

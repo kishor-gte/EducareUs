@@ -111,14 +111,17 @@ function VerifyOtpContent() {
   };
 
   return (
-    <Card className="w-full max-w-md p-6">
-      <div className="mb-5">
-        <h1 className="text-xl font-semibold text-[var(--color-text)]">
+    <Card className="w-full max-w-md p-6 sm:p-8 shadow-lg">
+      <div className="mb-6">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 mb-2.5">
+          Two-Factor Verification
+        </span>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
           Verify Email OTP
         </h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
           Enter the 6-digit verification code sent to{' '}
-          <span className="font-medium text-[var(--color-text)]">
+          <span className="font-semibold text-[var(--color-text)]">
             {email || masked || 'your registered email'}
           </span>
           .

@@ -30,17 +30,17 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="edu-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-[var(--color-border)] rounded-lg p-5 shadow-lg"
+        className="edu-modal-panel w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
           <div>
             <h2
               id="modal-title"

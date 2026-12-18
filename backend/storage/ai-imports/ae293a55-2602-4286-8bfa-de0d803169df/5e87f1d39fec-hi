@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="hi" dir="ltr" prefix="content: http://purl.org/rss/1.0/modules/content/  dc: http://purl.org/dc/terms/  foaf: http://xmlns.com/foaf/0.1/  og: http://ogp.me/ns#  rdfs: http://www.w3.org/2000/01/rdf-schema#  schema: http://schema.org/  sioc: http://rdfs.org/sioc/ns#  sioct: http://rdfs.org/sioc/types#  skos: http://www.w3.org/2004/02/skos/core#  xsd: http://www.w3.org/2001/XMLSchema# ">
+  <head>
+    <meta charset="utf-8" />
+<link rel="canonical" href="http://dgt.gov.in/hi" />
+<link rel="shortlink" href="http://dgt.gov.in/hi" />
+<link rel="prev" href="/node" />
+<meta name="description" content="मुखपृष्ठ |" />
+<meta name="keywords" content="मुखपृष्ठ, प्रशिक्षण महानिदेशालय" />
+<meta name="MobileOptimized" content="width" />
+<meta name="HandheldFriendly" content="true" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="/sites/default/files/2024-08/dgt.png" type="image/png" />
+
+    <title>मुखपृष्ठ | प्रशिक्षण महानिदेशालय, DIRECTORATE GENERAL OF TRAINING</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <link rel="stylesheet" media="all" href="/libraries/slick/slick/slick.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/slick/css/layout/slick.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/system-status-counter.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/system-status-report-counters.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/system-status-report-general-info.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/ajax-progress.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/align.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/autocomplete-loading.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/fieldgroup.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/container-inline.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/clearfix.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/details.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/hidden.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/item-list.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/js.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/nowrap.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/position-container.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/progress.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/reset-appearance.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/resize.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/sticky-header.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/tabledrag.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/tablesort.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/system/components/tree-child.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/stable/css/views/views.module.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/view_marquee/css/style.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/blazy/css/blazy.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/blazy/css/components/grid/blazy.grid.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/blazy/css/components/blazy.ratio.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/blazy/css/components/grid/blazy.column.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/video_embed_field/css/video_embed_field.responsive-video.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/libraries/slick/slick/slick-theme.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/simple_popup_views/css/simple_popup_views.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/extlink/extlink.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/ckeditor_accordion/css/accordion.frontend.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/slick/css/theme/slick.theme.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/slick/css/theme/slick.theme--full.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/slick/css/theme/slick.theme--fullwidth.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/quicktabs/css/quicktabs.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/quicktabs/css/tabsbar.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/modules/paragraphs/css/paragraphs.unpublished.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/base/elements.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/layout.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/action-links.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/breadcrumb.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/button.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/collapse-processed.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/container-inline.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/details.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/exposed-filters.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/field.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/form.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/icons.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/inline-form.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/item-list.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/link.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/links.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/menu.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/more-link.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/pager.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/tabledrag.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/tableselect.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/tablesort.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/tabs.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/textarea.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/ui-dialog.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/messages.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/file.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/node.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/core/themes/classy/css/components/progress.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/block.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/book.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/breadcrumb.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/captions.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/comments.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/contextual.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/demo-block.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/dropbutton.component.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/featured-top.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/feed-icon.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/field.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/forum.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/header.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/help.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/highlighted.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/item-list.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/list-group.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/list.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/main-content.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/menu.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/messages.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/node.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/node-preview.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/page-title.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/pager.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/panel.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/primary-menu.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/search-results.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/secondary-menu.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/shortcut.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/sidebar.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/site-branding.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/site-footer.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/table.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/tablesort-indicator.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/tabs.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/text-formatted.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/toolbar.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/featured-bottom.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/password-suggestions.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/ui.widget.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/vertical-tabs.component.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/views.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/buttons.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/image-button.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/components/ui-dialog.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/colors.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/color_theme.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/fontawesome-4.3.0.min.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/responsive.css?tq0vpv" />
+<link rel="stylesheet" media="print" href="/themes/rvs/css/print.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/chat-assest/css/chatbot-styles.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/chat-assest/css/swiper.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/chat-assest/src/flow.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/chat-assest/src/flowchat.css?tq0vpv" />
+<link rel="stylesheet" media="all" href="/themes/rvs/css/others/colorbox_style.css?tq0vpv" />
+
+     
+     
+
+  </head>
+  <body class="layout-no-sidebars has-featured-top path-frontpage">
+        
+      <div class="dialog-off-canvas-main-canvas" data-off-canvas-main-canvas>
+    <div id="page-wrapper">
+  <div id="page">
+  
+  	      <div class="topheader">
+        <div class="layout-container">
+            <div class="region region-top-header">
+    <div id="block-leftheader" class="block block-block-content block-block-contentf9b8d130-bec2-45eb-9a17-61d32601c45f">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><p style="margin: 0 70px 5px;">भारत सरकार | कौशल विकास एवं उद्यमशीलता मंत्रालय</p>
+</div>
+      
+    </div>
+  </div>
+<div id="block-skiptocontent" class="block block-block-content block-block-contentcf82e8f9-0fae-45aa-833c-7647fcbb4dd1">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><div class="skipcontent"><a href="#block-rvs-main-menu">मुख्य विषयवस्तु में जाएं</a></div>
+</div>
+      
+    </div>
+  </div>
+<div id="block-screenreaderaccess" class="block block-block-content block-block-content4a7261cb-e195-47b8-9692-cf030f4c3708">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><ul class="scaccess"><li><a class="screen-reader" href="/hi/node/35" title="Screen Reader Access"><img alt="Screen Reader Access" class="align-center" data-entity-type="file" data-entity-uuid="7997e96f-b9eb-4af8-afee-28dbff06100f" src="/sites/default/files/inline-images/screen_reader_icon_0.gif" title="स्क्रीन रीडर एक्सेस" /></a></li>
+</ul></div>
+      
+    </div>
+  </div>
+<div id="block-textresize" class="block block-text-resize block-text-resize-block">
+  
+    
+      <div class="content" tabindex="0">
+      <div class="content">
+<a href="javascript:;" class="changer" id="text_resize_decrease" title="Decrease Text Size"><img src="/sites/default/files/textresize/text_decrease.png" alt="Decrease Text Size"></a><a href="javascript:;" class="changer" id="text_resize_reset" title="Normal Text Size"><img src="/sites/default/files/textresize/text_normal.png" alt="Normal Text Size"></a><a href="javascript:;" class="changer" id="text_resize_increase" title="Increase Text Size"><img src="/sites/default/files/textresize//text_increase.png" alt="Increase Text Size"></a><div id="text_resize_clear"></div>
+</div>
+
+
+    </div>
+  </div>
+<div id="block-themechange" class="block block-block-content block-block-content36fb1d4d-ffd8-46db-bc6d-f379a6b9f4f0">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><ul><li><a class="black-bg" href="javascript:void(0)" id="color1" title="Black Theme"><img alt="Black Theme" data-entity-type="file" data-entity-uuid="e04e64a9-c98a-4ed1-bb31-de5e4e7491d3" src="/sites/default/files/inline-images/black-theme.png" title="काली थीम&#10;" /></a></li>
+	<li><a class="white-bg" href="javascript:void(0)" id="color2" title="Default Theme"><img alt="Default Theme" data-entity-type="file" data-entity-uuid="cb4f96c4-fe25-47eb-ae5b-9197be7b26a9" src="/sites/default/files/inline-images/default-theme.png" title="डिफॉल्ट थीम" /></a></li>
+</ul></div>
+      
+    </div>
+  </div>
+<div class="search-block-form block block-search container-inline" data-drupal-selector="search-block-form" id="block-rvs-search" role="search">
+  
+    
+    <div class="content container-inline">
+  <fieldset>
+  <legend class="hidden">Search</legend>
+        <form action="/hi/search/node" method="get" id="search-block-form" accept-charset="UTF-8" class="search-form search-block-form">
+  <div class="js-form-item form-item js-form-type-search form-type-search js-form-item-keys form-item-keys form-no-label">
+      <label for="edit-keys" class="visually-hidden">खोज</label>
+        <input title="आप जिसकी खोज करना चाहते हैं वह शब्द दर्ज करें ." placeholder="Search here..." data-drupal-selector="edit-keys" type="search" id="edit-keys" name="keys" value="" size="15" maxlength="128" class="form-search" />
+
+        </div>
+<div data-drupal-selector="edit-actions-search-block-form" class="form-actions js-form-wrapper form-wrapper" id="edit-actions-search_block_form"><input class="search-form__submit button js-form-submit form-submit" data-drupal-selector="edit-submit-search-block-form" type="submit" id="edit-submit-search_block_form" value="खोज" />
+</div>
+
+</form>
+
+  
+	</fieldset>
+  </div>
+</div>
+<div class="language-switcher-language-url block block-language block-language-blocklanguage-interface" id="block-languageswitcher" role="navigation">
+  
+    
+      <div class="content" tabindex="0">
+      <ul class="links"><li hreflang="en" data-drupal-link-system-path="node" class="en"><a href="/en/node" class="language-link" hreflang="en" data-drupal-link-system-path="node">अंग्रेजी</a></li><li hreflang="hi" data-drupal-link-system-path="node" class="hi is-active"><a href="/hi/node" class="language-link is-active" hreflang="hi" data-drupal-link-system-path="node">हिन्दी</a></li></ul>
+    </div>
+  </div>
+
+  </div>
+
+        </div>
+      </div>
+	  
+    	<div class="top-option">
+	<div class="layout-container">
+	  <div class="region region-top-head">
+    <div id="block-socialiconsheader" class="block block-block-content block-block-contentd0143834-6926-44a7-9b74-c9e65d618787">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><nav class="social-nav"><ul class="social-nav-ul"><li><a href="https://www.facebook.com/DGETMSDE" onclick="myFunction();" rel="noopener" target="_blank" title="this link opens in a new window"><i class="fa fa-facebook"> </i><span>Facebook</span></a></li>
+	<li><a href="https://twitter.com/DGT_MSDE" onclick="myFunction();" rel="noopener" target="_blank" title="this link opens in a new window"><i class="fa fa-twitter"> </i><span>Twitter</span></a></li>
+	<li><a href="https://www.instagram.com/dgt_msde" rel="noopener" target="_blank" title="this link opens in a new window"><i class="fa fa-instagram"> </i><span>Instagram</span></a></li>
+	<li><a href="https://www.youtube.com/channel/UCTuwJccA7rK5b6-aAhthuiw" onclick="myFunction();" rel="noopener" target="_blank" title="this link opens in a new window"><i class="fa fa-youtube"> </i><span>Youtube</span></a></li>
+	<li><a href="https://whatsapp.com/channel/0029Vao0znH5a23zzYW1I10I" onclick="myFunction();" rel="noopener" target="_blank" title="this link opens in a new window"><i class="fa fa-whatsapp"> </i><span>WhatApp</span></a></li>
+</ul></nav></div>
+      
+    </div>
+  </div>
+
+  </div>
+
+	</div>
+	</div>
+	<header id="header" class="header">
+      <div class="layout-container">
+        <div class="row">
+			<div class="col-md-7 col-xs-9 logo-sec">
+			  <div class="region region-site-branding">
+    <div id="block-sitebranding" class="clearfix site-branding block block-system block-system-branding-block">
+  
+    
+        <a href="/hi" title="Department Logo" rel="home" class="site-branding__logo">
+      <img src="/sites/default/files/emblem-dark_1.png" alt="Department Logo" />
+    </a>
+        <div class="site-branding__text">
+              <div class="site-branding__name">
+        
+          <a href="/hi" title="Department Name" rel="home">प्रशिक्षण महानिदेशालय</a>
+        </div>
+                    <div class="site-branding__slogan"><a href="/hi" title="Department Name" rel="home">DIRECTORATE GENERAL OF TRAINING</a></div>
+          </div>
+  </div>
+
+  </div>
+
+			</div>
+			<div class="col-md-5 col-xs-3 text-right emblem-sec">
+				  <div class="region region-site-branding-right">
+    <div id="block-govlogo" class="block block-block-content block-block-content73bddcab-d10b-45d9-b6a7-5c0fe6771cf7">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><div class="row float-right client_logo">
+<div class="col-md-4 col-sm-6"><img alt="ffff" data-entity-type="file" data-entity-uuid="80153cba-0748-43d6-8969-e7e950afe9c2" src="/sites/default/files/inline-images/dgt.png" /></div>
+
+<div class="col-md-4 col-sm-6"><img alt="mm" data-entity-type="file" data-entity-uuid="bfdf1cc1-b21a-4544-83a5-083a6d78508f" src="/sites/default/files/inline-images/skill-india.png" /></div>
+
+<div class="col-md-4 col-sm-6"><img alt="oo" data-entity-type="file" data-entity-uuid="940f26bc-3430-4c9b-85ab-ae482916dc2b" src="/sites/default/files/inline-images/iti.png" /></div>
+</div>
+</div>
+      
+    </div>
+  </div>
+
+  </div>
+
+			</div>
+		</div>
+      </div>
+    </header>
+	<div class="mainnav">
+		<div class="layout-container">
+			  <div class="region region-primary-menu">
+    <nav role="navigation" aria-labelledby="block-rvs-main-menu-menu" id="block-rvs-main-menu" class="block block-menu navigation menu--main">
+            
+  <h2 class="visually-hidden" id="block-rvs-main-menu-menu">Main navigation</h2>
+  
+
+      <div class="content" tabindex="0">
+        <div class="menu-toggle-target menu-toggle-target-show" id="show-block-rvs-main-menu"></div>
+    <div class="menu-toggle-target" id="hide-block-rvs-main-menu"></div>
+    <a class="menu-toggle" href="#show-block-rvs-main-menu">Main navigation</a>
+    <a class="menu-toggle menu-toggle--hide" href="#hide-block-rvs-main-menu">Main navigation</a>
+    
+              <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi" data-drupal-link-system-path="&lt;front&gt;" class="is-active">मुख पृष्ठ</a>
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="">हमारे बारे में</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi/abouthi" data-drupal-link-system-path="node/464">डीजीटी के बारे में</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://dgt.gov.in/sites/default/files/v2%20DGT%20long%20presentation%20(2)_0%20(1).pdf">प्रस्तुतीकरण</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/hamaarae-baarae-maen/sangathana-sanracanaa" data-drupal-link-system-path="node/41">संगठनात्मक चार्ट</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/who-s-who" data-drupal-link-system-path="who-s-who">कौन क्या है</a>
+              </li>
+                <li class="menu-item">
+        <a href="/kds">कौशल दीक्षांत समारोह</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/central-institutes-lists" data-drupal-link-system-path="central-institutes-lists">केंद्रीय संस्थान</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/rsde-lists" data-drupal-link-system-path="rsde-lists">आरडीएसडीई</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://www.youtube.com/watch?v=OiKWUBYBa2o">डीजीटी वीडियो</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="">योजना/कार्यक्रम</a>
+                                <ul class="menu">
+                    <li class="menu-item menu-item--expanded">
+        <a href="">प्रशिक्षण हेतु योजना</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi/CTS" data-drupal-link-system-path="node/473">सीटीएस</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/Flexi_MOU" data-drupal-link-system-path="node/488">लोचशील समझौता-ज्ञापन</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/AVTS" data-drupal-link-system-path="node/490">एवीटीएस</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/advanced_diploma" data-drupal-link-system-path="node/492">उन्नत (व्यावसायिक) डिप्लोमा</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/Apprenticeship_Training" data-drupal-link-system-path="node/491">शिक्षुता प्रशिक्षण</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/Dual_System" data-drupal-link-system-path="node/489">दोहरी प्रशिक्षण प्रणाली</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="">प्रशिक्षकों के प्रशिक्षण हेतु योजना</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi/CITS" data-drupal-link-system-path="node/493">सीआईटीएस</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="">प्रशिक्षण अवसंरचना के सृजन/सुधार हेतु योजना</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi/Left_Wing_Extremism" data-drupal-link-system-path="node/497">कौशल विकास-एलडब्ल्यूई जिले</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/Upgradation_ITIs" data-drupal-link-system-path="node/498">पीपीपी के माध्यम से 1396 सरकारी आईटीआइज का उन्नयन</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/ITI_NE_States" data-drupal-link-system-path="node/496">ईएसडीआई-उत्तर पूर्वी राज्य</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/Grading_ITI" data-drupal-link-system-path="node/501">आईटीआइज की ग्रेडिंग</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/MODEL_ITI" data-drupal-link-system-path="node/500">आदर्श आईटीआई</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/Strive" data-drupal-link-system-path="node/499">औद्योगिक मूल्य संवर्द्धन हेतु कौशल सुदृढ़ीकरण (स्ट्राइव)</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/VTIP" data-drupal-link-system-path="node/502">वीटीआईपी</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/1000-aitaiai-kai-unanayana-yaojanaa" data-drupal-link-system-path="node/3555">1000 आईटीआई की उन्नयन योजना</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item">
+        <a href="/hi/yaojanaakaarayakarama/polytechnics" data-drupal-link-system-path="node/1575">पॉलिटेक्निक</a>
+              </li>
+                <li class="menu-item">
+        <a href="/en/sdi-scheme-guidlines">एसडीआई योजना दिशानिर्देश</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/pm-surya" data-drupal-link-system-path="pm-surya"> पीएम-सूर्य घर: मुफ्त बिजली योजना</a>
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="/hi/pm-setu-states/uts-clusters-rfps" data-drupal-link-system-path="pm-setu-states/uts-clusters-rfps">पीएम-सेतु</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi/pm-setu-states/uts-clusters-rfps" data-drupal-link-system-path="pm-setu-states/uts-clusters-rfps">pm setu cluster rfp</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/pm-setu-guidlines" data-drupal-link-system-path="pm-setu-guidlines">PM Setu Guidlines</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/pm-setu-tender-notices" data-drupal-link-system-path="pm-setu-tender-notices">PM Setu Tender / Notice</a>
+              </li>
+        </ul>
+  
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href=""> प्रकाशन/दस्तावेज</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi/policies" data-drupal-link-system-path="policies">नीतियां</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/order-circular" data-drupal-link-system-path="order-circular">आदेश/परिपत्र</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/mou-s" data-drupal-link-system-path="mou-s">एमओयू</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/baaithaka-kae-kaarayavarta" data-drupal-link-system-path="node/449">बैठक के कार्यवृत</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/tender-notices" data-drupal-link-system-path="tender-notices">निविदा/सूचना</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/budget" data-drupal-link-system-path="budget">बजट</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/affiliation-admission" data-drupal-link-system-path="affiliation-admission">संबद्धता / प्रवेश</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="/hi" data-drupal-link-system-path="&lt;front&gt;" class="is-active">परीक्षा</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi/examination/examination-information" data-drupal-link-system-path="node/442">परीक्षा सूचना</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/avaorada" data-drupal-link-system-path="node/443">अवॉर्ड</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/exam-corner" data-drupal-link-system-path="exam-corner">परीक्षा कॉर्नर</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="/hi" data-drupal-link-system-path="&lt;front&gt;" class="is-active">उपयोगार्थ लिंक</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="http://www.apprenticeshipindia.gov.in/">शिक्षुता	</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://bharatskills.gov.in/">भारत कौशल शिक्षण पोर्टल</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://www.cstaricalcutta.gov.in/">एनएसवीटी एमआईएस</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://www.ncs.gov.in/">राष्ट्रीय आजीविका सेवाएं (एनसीएस)</a>
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="/hi" data-drupal-link-system-path="&lt;front&gt;" class="is-active">संसदीय प्रश्न/उत्तर</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="https://rajyasabha.nic.in/Questions/QuestionChart">राज्य सभा</a>
+              </li>
+                <li class="menu-item">
+        <a href="http://164.100.47.194/Loksabha/Questions/Qtextsearch.aspx">लोक सभा</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item">
+        <a href="https://pgportal.gov.in/">जनशिकायत निवारण</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://affiliation-dgt.skillindiadigital.gov.in/">आईटीआई संबद्धता पोर्टल</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://ncvet.gov.in/hi/">जन शिक्षण संस्थान (जे.एस.एस.)	</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://rtionline.gov.in/">सूचना का अधिकार</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://worldskillsindia.co.in/">विश्व कौशल भारत पंजीकरण</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://nimi.gov.in/web/index.php">NIMI Portal</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://www.skillindiadigital.gov.in/home">स्किल इंडिया डिजिटल हब पोर्टल</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://dgt.skillindiadigital.gov.in/">डीजीटी सिद्ध पोर्टल</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://fleximou.dgt.gov.in/">DGT Agniveer Portal</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://fleximou.dgt.gov.in/flexi_industry/">डीजीटी फ्लेक्सी एमओयू पोर्टल</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item menu-item--expanded">
+        <a href="/hi" data-drupal-link-system-path="&lt;front&gt;" class="is-active">मीडिया सेंटर</a>
+                                <ul class="menu">
+                    <li class="menu-item">
+        <a href="/hi/press-release" data-drupal-link-system-path="press-release">प्रेस विज्ञप्तियां</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/what-s-new" data-drupal-link-system-path="what-s-new">समाचार तथा घोषणाएं</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/social-media" data-drupal-link-system-path="node/461">सोशल मीडिया</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/photo-gallery" data-drupal-link-system-path="photo-gallery">फोटो गैलरी</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/video-gallery" data-drupal-link-system-path="video-gallery">वीडियो-गैलरी</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/cts-promotional-videos" data-drupal-link-system-path="cts-promotional-videos">CTS प्रमोशनल वीडियो</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/newsletter" data-drupal-link-system-path="newsletter">न्यूज़लैटर</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="menu-item">
+        <a href="/hi/rajbhasha" data-drupal-link-system-path="rajbhasha"> राजभाषा कॉर्नर</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://dgt.gov.in/emp_corner/">कर्मचारी कॉर्नर</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/right-information-act" data-drupal-link-system-path="node/4615">आरटीआई</a>
+              </li>
+        </ul>
+  
+
+
+  </div>
+</nav>
+
+  </div>
+
+		</div>
+	</div>
+	
+			  <div class="homeslider">
+			<div class="slider-container">
+			    <div class="region region-homeslider">
+    <div class="views-element-container block block-views block-views-blocknew-slider-block-1" id="block-views-block-new-slider-block-1">
+  
+    
+      <div class="content" tabindex="0">
+      <div><div class="view view-new-slider view-id-new_slider view-display-id-block_1 js-view-dom-id-eb35bd2d76212e7dff622732166d8cd219f4db9a75decc1cbc650b47f8c20750">
+  
+    
+      
+      <div class="view-content">
+      <div class="item-list">
+  
+  <ul>
+
+          <li><div class="views-field views-field-field-slide-image"><div class="field-content">  <img loading="lazy" src="/sites/default/files/2026-11/website-banner-.png" width="1800" height="600" alt="Cdk2026" title="Kaushal Diksha Samaraho" typeof="foaf:Image" />
+
+</div></div></li>
+          <li><div class="views-field views-field-field-slide-image"><div class="field-content">  <img loading="lazy" src="/sites/default/files/2026-10/CITS_2026_zonal_toppers.jpg" width="1800" height="600" alt="CITS_2026_zonal_toppers" title="CITS_2026_zonal_toppers" typeof="foaf:Image" />
+
+</div></div></li>
+          <li><div class="views-field views-field-field-slide-image"><div class="field-content">  <img loading="lazy" src="/sites/default/files/2026-10/CTS_2026_special_category.jpg" width="1800" height="600" alt="CTS_2026_special_category" title="CTS_2026_special_category" typeof="foaf:Image" />
+
+</div></div></li>
+          <li><div class="views-field views-field-field-slide-image"><div class="field-content">  <img loading="lazy" src="/sites/default/files/2026-10/CTS_2026_zonal_south_west_central.jpg" width="1800" height="600" alt="CTS_2026_zonal_south_west_central" title="CTS_2026_zonal_south_west_central" typeof="foaf:Image" />
+
+</div></div></li>
+          <li><div class="views-field views-field-field-slide-image"><div class="field-content">  <img loading="lazy" src="/sites/default/files/2026-10/CTS_2026_zonal_north_ne_east.jpg" width="1800" height="600" alt="CTS_2026_zonal_north_ne_east" title="CTS_2026_zonal_north_ne_east" typeof="foaf:Image" />
+
+</div></div></li>
+          <li><div class="views-field views-field-field-slide-image"><div class="field-content"><a href="https://bhashini.gov.in/sahyogi/hackathon/open-handheld-ai" target="_blank">  <img loading="lazy" src="/sites/default/files/2026-06/bhash.png" width="2172" height="724" alt="Bhashini" title="Bhashini" typeof="foaf:Image" />
+
+</a></div></div></li>
+    
+  </ul>
+
+</div>
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+			</div>
+		  </div>
+		
+  
+      </div>
+    	
+				<div class="breadcrumb-sec">
+			<div class="layout-container">
+				
+			</div>
+		</div>
+		
+		 
+			<div class="clear"></div>
+		  <div class="cutom_block">
+			<div class="container">
+			    <div class="region region-cutom-block">
+    <div id="block-homepageblock" class="block block-block-content block-block-contentda4f215b-3cfa-4b5d-b6ed-951a24953dd3">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><style type="text/css">
+<!--/*--><![CDATA[/* ><!--*/
+.trainee {
+  
+  /* background: url(../images/bg.jpg) repeat left top; */
+ 
+  background: #1d2553;
+    padding: 2rem 0rem;
+    margin-top: -10px;
+    z-index: 9;
+    position: relative;
+    
+}
+.trainee .card {
+  border: 0;
+ 
+}
+.trainee .card hr {
+  border-color: #fff;
+  border-width: .25rem;
+  width: 3rem;
+  margin-left: 43%;
+}
+.orange{
+  background-color: #00933db0;
+    color: #fff;
+	box-shadow:  inset 0 0 10px #172052;
+}
+.blue 
+{
+  background-color: #303F9F;
+    color: #fff;
+   box-shadow:  inset 0 0 5px #776d6d;
+   
+}
+.yellow 
+{
+  background-color: #f07901;
+    color: #fff;
+   box-shadow:  inset 0 0 10px #776d6d;
+   
+}
+.red 
+{
+  background-color: #D32F2F;
+    color: #fff;
+   box-shadow:  inset 0 0 10px #776d6d;
+   
+}
+.black 
+{
+  background-color: #00796B;
+    color: #fff;
+   box-shadow:  inset 0 0 10px #776d6d;
+   
+}
+.trainee .card-body {
+  padding: 1.6rem;
+  border: 10px solid #fff;
+}
+.trainee .card-body h4 {
+  font-size: 1.5rem;
+  font-family: "CircularStdBold";
+}
+
+
+.bg_blue {
+    background: #303f9f;
+    width: 70px;
+    margin: 0 auto;
+    height: 70px;
+    border-radius: 50%;
+    margin-top: -60px;
+    margin-bottom: 1rem;
+	border: 3px solid #fff;
+}
+.bg_yellow {
+    background: #f07901;
+    width: 70px;
+    margin: 0 auto;
+    height: 70px;
+    border-radius: 50%;
+    margin-top: -60px;
+    margin-bottom: 1rem;
+	border: 3px solid #fff;
+}
+.bg_red {
+    background: #d32f2f;
+    width: 70px;
+    margin: 0 auto;
+    height: 70px;
+    border-radius: 50%;
+    margin-top: -60px;
+    margin-bottom: 1rem;
+	border: 3px solid #fff;
+}
+.bg_black {
+    background: #00796B;
+    width: 70px;
+    margin: 0 auto;
+    height: 70px;
+    border-radius: 50%;
+    margin-top: -60px;
+    margin-bottom: 1rem;
+	border: 3px solid #fff;
+}
+.green .fa {
+    line-height: 2.5;
+    font-size: 1.7rem;
+    color: #172052 !important;
+    /* background: #00943a; */
+}
+.orange .fa {
+    line-height: 2.5;
+    font-size: 1.7rem;
+    color: #00933d !important;
+    /* background: #00943a; */
+}
+
+.home1{width: 38px;
+    padding: 8px 0px 0px;
+   
+    padding-right: 4px;}
+.home2{width: 38px;
+    padding: 8px 0px 0px;
+   
+    padding-right: 0px;}
+.home3{width: 38px;
+    padding: 8px 0px 0px;
+   
+    padding-right: 0px;}
+
+/*--><!]]>*/
+</style><div class="section1 new_section_code" data-rel="1">
+<section class="trainee"><div class="container">
+<div class="row">
+<div class="col-md-4 mb-4 mb-md-0">
+<div class="card py-1 h-100 blue">
+<div class="card-body text-center">
+<div class="bg_blue">  <svg aria-hidden="true" class="svg-inline--fa fa-user fa-w-14 text-primary mb-2 home1" data-fa-i2svg="" data-icon="user" data-prefix="fa" role="img" viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M224 256c70.7 0 128-57.3 128-128S294.7 0 224 0 96 57.3 96 128s57.3 128 128 128zm89.6 32h-16.7c-22.2 10.2-46.9 16-72.9 16s-50.6-5.8-72.9-16h-16.7C60.2 288 0 348.2 0 422.4V464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48v-41.6c0-74.2-60.2-134.4-134.4-134.4z" fill="currentColor"></path></svg></div>
+
+<h4 class="text m-0">आईटीआई</h4>
+
+<hr class="my-3" /><h4 data-speed="1500" data-to=" 14955">13,888</h4>
+</div>
+</div>
+</div>
+
+<div class="col-md-4 mb-4 mb-md-0">
+<div class="card py-1 h-100 yellow">
+<div class="card-body text-center">
+<div class="bg_yellow"><svg aria-hidden="true" class="svg-inline--fa fa-suitcase fa-w-16 text-primary mb-2 home2" data-fa-i2svg="" data-icon="suitcase" data-prefix="fa" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M128 480h256V80c0-26.5-21.5-48-48-48H176c-26.5 0-48 21.5-48 48v400zm64-384h128v32H192V96zm320 80v256c0 26.5-21.5 48-48 48h-48V128h48c26.5 0 48 21.5 48 48zM96 480H48c-26.5 0-48-21.5-48-48V176c0-26.5 21.5-48 48-48h48v352z" fill="currentColor"></path></svg></div>
+
+<h4 class="text m-0">आईटीआई प्रशिक्षणार्थी</h4>
+
+<hr class="my-3" /><h4 data-speed="1500" data-to="2314000">2,389,514</h4>
+</div>
+</div>
+</div>
+
+<div class="col-md-4 mb-4 mb-md-0">
+<div class="card py-1 h-100 red">
+<div class="card-body text-center">
+<div class="bg_red"><svg aria-hidden="true" class="svg-inline--fa fa-users fa-w-20 text-primary mb-2 home3" data-fa-i2svg="" data-icon="users" data-prefix="fa" role="img" viewbox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M96 224c35.3 0 64-28.7 64-64s-28.7-64-64-64-64 28.7-64 64 28.7 64 64 64zm448 0c35.3 0 64-28.7 64-64s-28.7-64-64-64-64 28.7-64 64 28.7 64 64 64zm32 32h-64c-17.6 0-33.5 7.1-45.1 18.6 40.3 22.1 68.9 62 75.1 109.4h66c17.7 0 32-14.3 32-32v-32c0-35.3-28.7-64-64-64zm-256 0c61.9 0 112-50.1 112-112S381.9 32 320 32 208 82.1 208 144s50.1 112 112 112zm76.8 32h-8.3c-20.8 10-43.9 16-68.5 16s-47.6-6-68.5-16h-8.3C179.6 288 128 339.6 128 403.2V432c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48v-28.8c0-63.6-51.6-115.2-115.2-115.2zm-223.7-13.4C161.5 263.1 145.6 256 128 256H64c-35.3 0-64 28.7-64 64v32c0 17.7 14.3 32 32 32h65.9c6.3-47.4 34.9-87.3 75.2-109.4z" fill="currentColor"></path></svg></div>
+
+<h4 class="text m-0">शिक्षु</h4>
+
+<p style="color: white;">( अधिसूचित ट्रेडों के अंतर्गत )</p>
+
+<hr class="my-3" /><h4 data-speed="1500" data-to="197053">213,580</h4>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section></div>
+</div>
+      
+    </div>
+  </div>
+
+  </div>
+
+			</div>
+		  </div>
+		 
+          <div class="highlighted">
+        <div class="layout-container">
+            <div class="region region-highlighted">
+    <div data-drupal-messages-fallback class="hidden"></div>
+<div class="views-element-container block block-views block-views-blocklatest-news2-block-1" id="block-views-block-latest-news2-block-1">
+  
+      <h2 tabindex="0">Latest News</h2>
+    
+      <div class="content" tabindex="0">
+      <div><div class="view view-latest-news2 view-id-latest_news2 view-display-id-block_1 js-view-dom-id-3339a203bfaf359360b5dee7c22220e7a39603ec553b2450933aa5cf3847205f">
+  
+    
+      
+      <div class="view-content">
+      
+<div class="views-view-marquee marquee-direction-left">
+  <marquee direction=left behavior=scroll scrollamount=7 scrolldelay=3 onmouseover=this.stop(); onmouseout=this.start();>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/nae-aitaiai-sansathaanaon-haetau-daijaitai-sanbadadhataa-paoratala-avaedana-amantaraita-karanae-kae" hreflang="hi">नए आईटीआई संस्थानों हेतु डीजीटी संबद्धता पोर्टल आवेदन आमंत्रित करने के लिए खुल गया है। इच्छुक एवं पात्र संस्थान ऑनलाइन आवेदन करें।</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/aitaiai-kae-garaedainga-sakaora-sae-sanbandhaita-apatataiyaansaikaayataen-daijaitai-saravaisa" hreflang="hi">आईटीआई के ग्रेडिंग स्कोर से संबंधित आपत्तियाँ/शिकायतें डीजीटी सर्विस डेस्क पर प्रस्तुत करने की अंतिम तिथि 19 जून 2026 (शुक्रवार) रात्रि 11:59 बजे तक है।</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/sanbadadhataa-maanadanda-2025-kae-antaragata-nae-evan-sancaalaita-aitaiai-sansathaanaon-kae" hreflang="hi">संबद्धता मानदंड – 2025 के अंतर्गत नए एवं संचालित आईटीआई संस्थानों के प्रत्यायन तथा संबद्धता हेतु आवेदन आमंत्रित करने के लिए आईटीआई संबद्धता पोर्टल का शुभारंभ।</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/aitaiai-audayaogaika-parasaikasana-sansathaana-01052026-sae-30052026-taka-gaaira-daiesatai" hreflang="hi">आईटीआई (औद्योगिक प्रशिक्षण संस्थान) 01.05.2026 से 30.05.2026 तक गैर-डीएसटी इकाइयों की तृतीय पाली (3rd शिफ्ट) के डी-अफिलिएशन से संबंधित शिकायतें दर्ज करने हेतु यहाँ क्लिक कर सकते हैं।</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/dainaanka-10042026-kaa-patara-upa-mahaanaidaesaka-raajayaon-kao-cits-paravaesa-satara-2026-27-kae" hreflang="hi">दिनांक 10.04.2026 का पत्र (उप महानिदेशक) - राज्यों को CITS प्रवेश सत्र 2026–27 के संबंध में</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/daio-patara-mahaanaidaesaka-davaaraa-cits-paravaesa-satara-kae-sanbandha-maen-sanlaganakaon-sahaita" hreflang="hi">डी.ओ. पत्र - महानिदेशक द्वारा CITS प्रवेश सत्र के संबंध में (संलग्नकों सहित)</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/laikhaita-parasanaon-kae-parasatautaikarana-aura-pauurava-sauucanaa-sauucanaa-samamaelana-kae" hreflang="hi">लिखित प्रश्नों के प्रस्तुतीकरण और पूर्व-सूचना सूचना सम्मेलन के आयोजन संबंधी सूचना - संदर्भ</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/sanbadadhataaparavaesa" hreflang="hi">संबद्धता/प्रवेश</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/paiema-saetau-yaojanaa-kae-daisaanairadaesa" hreflang="hi">पीएम-सेतु योजना के दिशानिर्देश</a></span></div>
+      </div>
+          <div class=marquee-row>
+      <div class="views-field views-field-title"><span class="field-content"><a href="/hi/sabhai-taraedaon-maen-saitaiesa-taoparasa-kai-sauucai" hreflang="hi">सभी ट्रेडों में सीटीएस टॉपर्स की सूची</a></span></div>
+      </div>
+      </marquee>
+</div>
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+        </div>
+      </div>
+		
+	      <div class="minister_profile">
+        <div class="minister-container">
+            <div class="region region-minister-profile">
+    <div id="block-minister-block" class="block block-block-content block-block-contentcc078b37-b60a-4ae3-898e-1a289711a593">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><!-- WHO WE ARE SECTION -->
+<section class="py-5" style="background:#fff;"><div class="layout-container">
+<div class="row align-items-start"><!-- LEFT CONTENT -->
+<div class="col-lg-9">
+<h5 class="text-primary fw-bold">हम कौन हैं <span style="color:#f36f21;"> —</span></h5>
+
+<h1 class="fw-bold" style="color:#4b1cac;">प्रशिक्षण महानिदेशालय (डीजीटी)</h1>
+
+<p class="text-muted" style="font-size:17px; line-height:1.7; text-align:justify;"><strong>कौशल विकास और उद्यमिता मंत्रालय के अंतर्गत प्रशिक्षण महानिदेशालय</strong> (DGT) व्यावसायिक प्रशिक्षण, जिसमें महिलाओं का व्यावसायिक प्रशिक्षण भी शामिल है, से संबंधित कार्यक्रमों के लिए राष्ट्रीय स्तर पर विकास तथा समन्वय हेतु कौशल विकास एवं उद्यमशीलता मंत्रालय में प्रशिक्षण महानिदेशालय (डीजीटी) एक शीर्षस्थ संगठन है। औद्योगिक प्रशिक्षण संस्थान राज्य सरकारों या संघराज्य क्षेत्रों के प्रशासनों के प्रशासनिक तथा वित्तीय नियंत्रणाधीन हैं। डीजीटी भी अपने सीधे नियंत्रण में क्षेत्रीय संस्थानों के माध्यम से कुछ विशिष्ट क्षेत्रों में व्यावसायिक प्रशिक्षण योजनाएं संचालित करता है। राष्ट्रीय स्तर पर इन कार्यक्रमों का विस्तार करने की जिम्मेदारी विशेषतः सामान्य नीतियों, सामान्य मानक तथा प्रक्रियाओं, अनुदेशकों के प्रशिक्षण तथा व्यवसाय परीक्षण संबंधी क्षेत्र में, डीजीटी की है। परन्तु औद्योगिक प्रशिक्षण संस्थानों की दैनंदिन व्यवस्था की जिम्मेदारी राज्य सरकारों/संघ राज्य क्षेत्रों के प्रशासनों की है। <a class="read-more-btn" href="/hi/abouthi"> और पढ़ें</a>
+<style type="text/css">
+<!--/*--><![CDATA[/* ><!--*/
+.read-more-btn {
+    display: inline-block;
+    padding: 5px 8px;
+    background-color: #0078ff;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+}
+.read-more-btn:hover {
+    background-color: #0078ff;
+    color:#fff;
+}
+/*--><!]]>*/
+</style></p>
+<!-- Bullet Points -->
+
+<div class="row mt-4"> </div>
+</div>
+<!-- RIGHT SIDE MINISTER CARD -->
+
+<div class="col-lg-3 mt-4 mt-lg-0">
+<div class="minister-card shadow p-3 rounded-4"><img class="img-fluid rounded-4 mb-3" data-cke-saved-src="/sites/default/files/2025-11/msdeminister.jpeg" src="/sites/default/files/2025-11/msdeminister.jpeg" /><div class="text-center">
+<h6 class="fw-bold">श्री जयन्त चौधरी</h6>
+
+<p class="text-muted mb-0" style="font-size:13px;">माननीय राज्य मंत्री (स्वतंत्र प्रभार)</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section></div>
+      
+    </div>
+  </div>
+
+  </div>
+
+        </div>
+      </div>
+		
+    <div id="main-wrapper" class="layout-main-wrapper clearfix">
+      <div id="main" class="layout-main layout-container clearfix">
+		<div class="  main-content-sec">
+			<div class="row">
+		        								 <div class="section-middle col-md-12" tabindex="0">
+									<main id="content" class="column main-content" >
+					  <section class="section">
+						<a id="main-content" tabindex="-1"></a>
+						  <div class="region region-content">
+    <div id="block-pagetitle" class="block block-core block-page-title-block">
+  
+    
+      <div class="content" tabindex="0">
+      
+  <h1 class="title page-title">मुखपृष्ठ</h1>
+
+
+    </div>
+  </div>
+<div class="views-element-container"><div class="view view-frontpage view-id-frontpage view-display-id-page_1 js-view-dom-id-59eef7ab2454a07a3a75eb8739428b8945284c1596efdca41870c4b028a74393">
+  
+    
+      
+      <div class="view-content">
+          <div class="views-row">
+<div data-history-node-id="5161" about="/hi/node/5161" class="node node--type-tender-noticed node--promoted node--view-mode-teaser clearfix">
+  <header>
+    
+          <h2 class="node__title" tabindex="0">
+        <span class="field field--name-title field--type-string field--label-hidden">Request for Proposal (RFP) For Selection of an Anchor Industry Partner (AIP) for Upgradation of ITI Clusters (Govt. ITI Leh- Hub and Govt. ITI Kargil- Spoke) under PM-SETU in the UT of Ladakh</span>
+
+      </h2>
+        
+          <div class="node__meta">
+       
+        <span>
+                    December 11, 2026        </span>
+        
+      </div>
+      </header>
+  <div class="node__content clearfix details-page-content" tabindex="0">
+      <div class="node__links">
+    <ul class="links inline"><li class="node-readmore"><a href="/hi/node/5161" rel="tag" title="Request for Proposal (RFP) For Selection of an Anchor Industry Partner (AIP) for Upgradation of ITI Clusters (Govt. ITI Leh- Hub and Govt. ITI Kargil- Spoke) under PM-SETU in the UT of Ladakh" hreflang="hi">अधिक पढ़ें</a></li></ul>  </div>
+
+  </div>
+</div>
+</div>
+    <div class="views-row">
+<div data-history-node-id="5159" about="/hi/node/5159" class="node node--type-tender-noticed node--promoted node--view-mode-teaser clearfix">
+  <header>
+    
+          <h2 class="node__title" tabindex="0">
+        <span class="field field--name-title field--type-string field--label-hidden">Minutes, Including Corrigenda of the Pre-RFP Meeting held on 06.10.2026 for  Selection of Service Provider to Conduct End-to-End Computer Based Test and Engineering  Drawing Examination for various schemes of Directorate General of Training - reg. </span>
+
+      </h2>
+        
+          <div class="node__meta">
+       
+        <span>
+                    December 09, 2026        </span>
+        
+      </div>
+      </header>
+  <div class="node__content clearfix details-page-content" tabindex="0">
+      <div class="node__links">
+    <ul class="links inline"><li class="node-readmore"><a href="/hi/node/5159" rel="tag" title="Minutes, Including Corrigenda of the Pre-RFP Meeting held on 06.10.2026 for  Selection of Service Provider to Conduct End-to-End Computer Based Test and Engineering  Drawing Examination for various schemes of Directorate General of Training - reg. " hreflang="hi">अधिक पढ़ें</a></li></ul>  </div>
+
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><p>Minutes, Including Corrigenda of the Pre-RFP Meeting held on 06.10.2026 for Selection of Service Provider to Conduct End-to-End Computer Based Test and Engineering Drawing Examination for various schemes of Directorate General of Training - reg.</p></div>
+      
+  </div>
+</div>
+</div>
+
+    </div>
+  
+      
+          </div>
+</div>
+
+  </div>
+
+					  </section>
+					</main>
+				 </div>
+						</div>
+
+		<section class="newthings mt-4">
+  <div class="layout-container">
+    <div class="row">
+      <div class="col-md-3">
+	  	  <div class="card-header exam-corner-header">
+    <span class="icon">📚</span>परीक्षा कॉर्नर
+</div>
+	  <aside class="section praveenscroll">
+          <div class="region region-sec-1">
+    <div class="views-element-container block block-views block-views-blockexam-corner-block-1" id="block-views-block-exam-corner-block-1">
+  
+    
+      <div class="content" tabindex="0">
+      <div><div class="view view-exam-corner view-id-exam_corner view-display-id-block_1 js-view-dom-id-5f79f5d68c8997fb8ebd9ad8c1c9226556e9d0e48dfe6da52732153e9034a77e">
+  
+    
+      <div class="view-header">
+      
+    </div>
+      
+      <div class="view-content">
+      <table class="views-table views-view-table cols-0">
+      <tbody>
+          <tr>
+                                                                                        <td class="views-field views-field-title"><a href="/hi/node/5155" hreflang="hi">सीटीएस की शेष/पूरक परीक्षा, 2026 के विस्तृत कार्यक्रम के संबंध में।</a>          </td>
+              </tr>
+          <tr>
+                                                                                        <td class="views-field views-field-title"><a href="/hi/node/5136" hreflang="hi">5वें कौशल दीक्षांत समारोह-2026 हेतु राज्यों/संघ राज्य क्षेत्रों के उत्कृष्टता केंद्रों (CoEs) को आमंत्रित किए जाने के संबंध में।</a>          </td>
+              </tr>
+          <tr>
+                                                                                        <td class="views-field views-field-title"><a href="/hi/node/5134" hreflang="hi">5वें कौशल दीक्षांत समारोह-2026 हेतु मेधावी प्रशिक्षार्थियों को आमंत्रित करने एवं आईटीआई/एनएसटीआई में दीक्षांत समारोह के आयोजन हेतु दिशा-निर्देश जारी करने के संबंध में।</a>          </td>
+              </tr>
+          <tr>
+                                                                                        <td class="views-field views-field-title"><a href="/hi/node/5108" hreflang="hi">5वें कौशल दीक्षांत समारोह–2026 हेतु मेधावी अभ्यर्थियों के पुलिस सत्यापन के संबंध में।</a>          </td>
+              </tr>
+          <tr>
+                                                                                        <td class="views-field views-field-title"><a href="/hi/node/5080" hreflang="hi">CTS एवं CITS मुख्य परीक्षा, 2026 में ट्रेडवार सर्वोच्च स्थान प्राप्त करने वाले अभ्यर्थियों के संबंध में।</a>          </td>
+              </tr>
+          <tr>
+                                                                                        <td class="views-field views-field-title"><a href="/hi/node/5036" hreflang="hi">5वें कौशल दीक्षांत समारोह – 2026 के लिए टॉपर्स की घोषणा – संबंधी</a>          </td>
+              </tr>
+          <tr>
+                                                                                        <td class="views-field views-field-title"><a href="/hi/node/4780" hreflang="hi">सीआईटीएस (आरपीएल) के अंतर्गत शिल्प प्रशिक्षकों की अखिल भारतीय व्यवसाय परीक्षा (AITT) – सितंबर 2026 (अनुपूरक परीक्षा) हेतु गतिविधियों की समय-सारिणी के संबंध में।</a>          </td>
+              </tr>
+      </tbody>
+</table>
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+		</aside>
+		 		<div class="card-footer">
+    <a href="/exam-corner" target="_blank" class="view-more-btn">और देखें →</a>
+  </div>
+        </div>
+      <div class="col-md-3">
+	  	  <div class="card-header press-release-header">
+    <span class="icon">📢</span> नया क्या है
+</div>
+
+	  <aside class="section praveenscroll">
+          <div class="region region-sec-2">
+    <div class="views-element-container block block-views block-views-blockwhat-s-new-block-1" id="block-views-block-what-s-new-block-1">
+  
+    
+      <div class="content" tabindex="0">
+      <div><div class="view view-what-s-new view-id-what_s_new view-display-id-block_1 js-view-dom-id-d91a4ff1be7fbd27233ca7d34c2796495ba87fc4f97d5b4179216be95b920885">
+  
+    
+      
+      <div class="view-content">
+          <div class="views-row"><div class="views-field views-field-field-file-of-what"><div class="field-content"><a href="/sites/default/files/2026-11/advertisement_0.pdf" target="_blank"><a href="/hi/node/5139" hreflang="hi">प्रतिनियुक्ति के आधार पर प्रशिक्षण निदेशक (महिला प्रशिक्षण) के पद को भरने हेतु विज्ञापन सूचना – के संबंध में।</a></a></div></div></div>
+    <div class="views-row"><div class="views-field views-field-field-file-of-what"><div class="field-content"><a href="/sites/default/files/2026-10/Extension-of-Time-limit-for-fillip-the-Gr-C-posts-of-RDSDE-Kanpur_0.pdf" target="_blank"><a href="/hi/node/5031" hreflang="hi">एनएसटीआई, कानपुर एवं आरडीएसडीई, कानपुर में पदोन्नति/प्रतिनियुक्ति के आधार पर विभिन्न पदों को भरने हेतु आवेदन की समय-सीमा बढ़ाने एवं व्यापक प्रचार-प्रसार के संबंध में।</a></a></div></div></div>
+    <div class="views-row"><div class="views-field views-field-field-file-of-what"><div class="field-content"><a href="/sites/default/files/2026-10/Draft-RR-VI-%28WT%29_0.pdf" target="_blank"><a href="/hi/node/5021" hreflang="hi">डीजीटी, एमएसडीई के अंतर्गत व्यावसायिक अनुदेशक/भंडारपाल (महिला प्रशिक्षण) के पद हेतु भर्ती नियमों के प्रारूप पर हितधारकों से टिप्पणियाँ आमंत्रित करने के संबंध में।</a></a></div></div></div>
+    <div class="views-row"><div class="views-field views-field-field-file-of-what"><div class="field-content"><a href="/sites/default/files/2026-09/DGT-Ceveat-Notice-Jodhpur-High-Court_1.pdf" target="_blank"><a href="/hi/node/4982" hreflang="hi">माननीय राजस्थान उच्च न्यायालय, जोधपुर खंडपीठ के समक्ष SCAAs के निर्णयों के अनुपालन में संबद्धता समाप्ति संबंधी कार्यवाही के संबंध में कैविएट नोटिस के प्रकाशन के संबंध में।</a></a></div></div></div>
+    <div class="views-row"><div class="views-field views-field-field-file-of-what"><div class="field-content"><a href="/sites/default/files/2026-09/MX-M464N_20260903_193322_0.pdf" target="_blank"><a href="/hi/node/4932" hreflang="hi">महिला प्रशिक्षण के अंतर्गत प्रशिक्षण उप निदेशकों की दिनांक 01.09.2026 की स्थिति के अनुसार वरिष्ठता सूची के संबंध में।</a></a></div></div></div>
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+		</aside>
+		 		<div class="card-footer">
+    <a href="/what-s-new" target="_blank" class="view-more-btn">और देखें →</a>
+  </div>
+        </div>
+      <div class="col-md-3">
+	  	  <div class="card-header affiliation-admission-header">
+    <span class="icon">🎓</span>सम्बद्धता / प्रवेश 
+</div>
+
+	  <aside class="section praveenscroll">
+	    <div class="region region-sec-3">
+    <div class="views-element-container block block-views block-views-blockaffiliation-admission-block-1" id="block-views-block-affiliation-admission-block-1">
+  
+    
+      <div class="content" tabindex="0">
+      <div><div class="view view-affiliation-admission view-id-affiliation_admission view-display-id-block_1 js-view-dom-id-2f416184387cf715e7f9efb9bab89aef79bc2e9f08a263b62751a99dbde89047">
+  
+    
+      
+      <div class="view-content">
+          <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5163" hreflang="hi">माननीय इलाहाबाद उच्च न्यायालय, लखनऊ खंडपीठ द्वारा रिट याचिका संख्या 11216/2026 – बाबू दुर्गा राय (बी.डी.आर.) प्राइवेट आई.टी.आई., ठेकमा, आजमगढ़ के संबंध में पारित दिनांक 12.11.2026 के आदेश का अनुपालन – दिनांक 09.02.2026 के अभ्यावेदन का निस्तारण – के संबंध </a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5130" hreflang="hi">द्वैध प्रशिक्षण प्रणाली के अंतर्गत प्रशिक्षण प्रारंभ करने हेतु अनुमोदन के संबंध में।</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5128" hreflang="hi">सरकारी/निजी औद्योगिक प्रशिक्षण संस्थानों (ITI) में संचालित ट्रेडों/इकाइयों की NCVET से संबद्धता के संबंध में।</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5116" hreflang="hi">36वीं बैठक के “मान्यता एवं संबद्धता संबंधी स्थायी समिति की कार्यवाही का विवरण, दिनांक 21.10.2026 एवं 22.10.2026”</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5069" hreflang="hi">मध्य प्रदेश के निजी औद्योगिक प्रशिक्षण संस्थानों (आईटीआई) के संबंध में 20.08.2026 एवं 21.08.2026 को आयोजित 35वीं स्थायी समिति (प्रत्यायन एवं संबद्धता) की बैठक में की गई चर्चा के अनुसार, असंबद्धता आदेश जारी किए जाने के संबंध में</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5067" hreflang="hi">तमिलनाडु के निजी औद्योगिक प्रशिक्षण संस्थान (आईटीआई) के लिए 20.08.2026 एवं 21.08.2026 को आयोजित 35वीं स्थायी समिति (प्रत्यायन एवं संबद्धता) की बैठक में की गई चर्चा के अनुसार, असंबद्धता आदेश जारी किए जाने के संबंध में</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5065" hreflang="hi">झारखंड के निजी औद्योगिक प्रशिक्षण संस्थानों (आईटीआई) के लिए 20.08.2026 एवं 21.08.2026 को आयोजित 35वीं स्थायी समिति (प्रत्यायन एवं संबद्धता) की बैठक में की गई चर्चा के अनुसार, असंबद्धता आदेश जारी किए जाने के संबंध में</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5063" hreflang="hi">राजस्थान के निजी औद्योगिक प्रशिक्षण संस्थानों (आईटीआई) के लिए 20.08.2026 एवं 21.08.2026 को आयोजित 35वीं स्थायी समिति (प्रत्यायन एवं संबद्धता) की बैठक में की गई चर्चा के अनुसार, असंबद्धता आदेश जारी किए जाने के संबंध में</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5055" hreflang="hi">सत्र 2026-27 के दौरान प्रशिक्षण छोड़ चुके प्रशिक्षुओं के SIDH पोर्टल पर माइग्रेट किए गए डेटा को एकमुश्त निष्क्रिय किए जाने के संबंध में</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5041" hreflang="hi">शिल्पकार प्रशिक्षण योजना (CTS) के अंतर्गत सत्र 2026-27 के लिए सभी सरकारी एवं निजी औद्योगिक प्रशिक्षण संस्थानों (ITIs) में प्रवेश की अंतिम तिथि बढ़ाने के संबंध में।</a></span></div></div>
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+	  </aside>
+	  	  <div class="card-footer">
+    <a href="/affiliation-admission" target="_blank" class="view-more-btn">और देखें →</a>
+  </div>
+        </div>
+      <div class="col-md-3">
+	  	  <div class="card-header tenders-header">
+            <span class="icon">📜</span> आदेश एवं परिपत्र
+        </div>
+		
+	  <aside class="section praveenscroll">
+          <div class="region region-sec-4">
+    <div class="views-element-container block block-views block-views-blockorder-circular-block-1" id="block-views-block-order-circular-block-1">
+  
+    
+      <div class="content" tabindex="0">
+      <div><div class="view view-order-circular view-id-order_circular view-display-id-block_1 js-view-dom-id-117b3e514306ce1b87eabbb82dbd2abf3ef1f510c90167adeccde27370f145fa">
+  
+    
+      
+      <div class="view-content">
+          <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5150" hreflang="hi">नव नियुक्त प्रशिक्षण अधिकारियों (महिला प्रशिक्षण को छोड़कर) को कार्यभार ग्रहण कराने एवं पदस्थापन संबंधी आदेश।</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5141" hreflang="hi">नवनियुक्त प्रशिक्षण अधिकारियों (महिला प्रशिक्षण को छोड़कर) को कार्यबल में शामिल किए जाने एवं पदस्थापना आदेश के संबंध में।</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5153" hreflang="hi">iGOT कर्मयोगी पोर्टल पर वार्षिक क्षमता निर्माण योजना (ACBP) 2026–27 के क्रियान्वयन के संबंध में।</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5124" hreflang="hi">सुश्री सोनाली तिवारी, प्रशिक्षण अधिकारी (महिला प्रशिक्षण को छोड़कर) – मैकेनिक रेफ्रिजरेशन एवं एयर कंडीशनिंग के कार्यभार ग्रहण एवं पदस्थापन आदेश के संबंध में।</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5118" hreflang="hi">मैकेनिक रेफ्रिजरेशन एवं एयर कंडीशनिंग (महिला प्रशिक्षण को छोड़कर) ट्रेड हेतु प्रशिक्षण अधिकारी की पदस्थापना एवं कार्यग्रहण के संबंध में।</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5122" hreflang="hi">डीजीटी में उप निदेशक (प्रशिक्षण) [डब्ल्यूटी] के स्थानांतरण/पदस्थापन के संबंध में।</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-title"><span class="field-content"><a href="/hi/node/5120" hreflang="hi">श्री सी. एस. मूर्ति, निदेशक, डीजीटी के स्थानांतरण/पदस्थापन आदेश को निरस्त किए जाने के संबंध में।</a></span></div></div>
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+		</aside>
+		 		<div class="card-footer">
+    <a href="/order-circular" target="_blank" class="view-more-btn">और देखें →</a>
+  </div>
+        </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="newthings mt-4">
+  <div class="layout-container">
+    <div class="row">
+      
+      
+      
+      <div class="col-md-9">
+	  <aside class="section">
+         <div class="region region-sec-6">
+    <div id="block-quicktabsmediagallery-2" class="block block-quicktabs block-quicktabs-blockmedia-gallery">
+  
+    
+      <div class="content" tabindex="0">
+      <div class="quicktabs-wrapper tabsbar" id="quicktabs-media_gallery"><div class="item-list"><ul class="quicktabs-tabs" role="tablist"><li role="tab" aria-controls="quicktabs-tabpage-media_gallery-0" aria-selected="true" id="quicktabs-tab-media_gallery-0" tabIndex="-1" class="active photo-gallery" tabindex="0"><a href="/hi/quicktabs/nojs/media_gallery/0" class="quicktabs-loaded" data-quicktabs-tab-index="0">Photo Gallery</a></li><li role="tab" aria-controls="quicktabs-tabpage-media_gallery-1" aria-selected="false" id="quicktabs-tab-media_gallery-1" tabIndex="-1" class="video-gallery"><a href="/hi/quicktabs/nojs/media_gallery/1" class="quicktabs-loaded" data-quicktabs-tab-index="1">Video Gallery</a></li></ul></div><div class="quicktabs-main" id="quicktabs-container-media_gallery"><div id="quicktabs-tabpage-media_gallery-0" class="quicktabs-tabpage" role="tabpanel" aria-labelledby="quicktabs-tab-media_gallery-0" tabindex="0">
+<div class="quicktabs-block-title"></div>
+<div><div class="views-element-container"><div class="view view-photo-gallery view-id-photo_gallery view-display-id-block_1 js-view-dom-id-3b9fcfa4cf23962d0c18f5233f198fe3da28d5bd9921c1be4d353283dc913cb2">
+  
+    
+      
+      <div class="view-content">
+      <div class="item-list item-list--blazy item-list--blazy-column"><ul class="blazy blazy--nojs blazy--view blazy--view--photo-gallery blazy--view--photo-gallery--block-1 blazy--view--photo-gallery-block-block-1 blazy--grid block-column block-count-6 large-block-column-3" data-blazy="" id="blazy-views-photo-gallery-block-block-1-1"><li class="grid"><div class="grid__content"><span><span>  <a href="/hi/node/5157" hreflang="hi"><img loading="lazy" src="/sites/default/files/styles/video_embed_wysiwyg_preview/public/2026-12/WhatsApp%20Image%202026-12-03%20at%2016.41.20%20%281%29.jpeg?itok=1oLzsqqP" width="405" height="270" alt="राजभाषा प्रयोग प्रोत्साहन पखवाड़ा, 2026" typeof="foaf:Image" class="image-style-video-embed-wysiwyg-preview" />
+
+</a>
+</span></span><div class="views-field views-field-nothing"><span class="field-content"><div class="praveen-photo-gallery">राजभाषा प्रयोग प्रोत्साहन पखवाड़ा, 2026</div></span></div></div>
+</li><li class="grid"><div class="grid__content"><span><span>  <a href="/hi/node/5148" hreflang="hi"><img loading="lazy" src="/sites/default/files/styles/video_embed_wysiwyg_preview/public/2026-11/image001_0.jpg?itok=DLQAn1g5" width="405" height="270" alt="जल जीवन मिशन 2.0 के अंतर्गत 1 लाख युवाओं को कौशल प्रशिक्षण प्रदान करने के लिए पेयजल एवं स्वच्छता विभाग और प्रशिक्षण महानिदेशालय के बीच समझौता ज्ञापन (MoU) पर हस्ताक्षर।" typeof="foaf:Image" class="image-style-video-embed-wysiwyg-preview" />
+
+</a>
+</span></span><div class="views-field views-field-nothing"><span class="field-content"><div class="praveen-photo-gallery">जल जीवन मिशन 2.0 के अंतर्गत 1 लाख युवाओं को कौशल प्रशिक्षण प्रदान करने के लिए पेयजल एवं स्वच्छता विभाग और प्रशिक्षण महानिदेशालय के बीच समझौता ज्ञापन (MoU) पर हस्ताक्षर।</div></span></div></div>
+</li><li class="grid"><div class="grid__content"><span><span>  <a href="/hi/node/5146" hreflang="hi"><img loading="lazy" src="/sites/default/files/styles/video_embed_wysiwyg_preview/public/2026-11/DSC02294_social_0.jpg?itok=hakRko-f" width="480" height="270" alt="कौशल दीक्षांत समारोह 2026 – माननीय प्रधानमंत्री जी के साथ एआईटीटी 2026 के शीर्ष स्थान प्राप्त अभ्यर्थियों के व्यक्तिगत छायाचित्र।" typeof="foaf:Image" class="image-style-video-embed-wysiwyg-preview" />
+
+</a>
+</span></span><div class="views-field views-field-nothing"><span class="field-content"><div class="praveen-photo-gallery">कौशल दीक्षांत समारोह 2026 – माननीय प्रधानमंत्री जी के साथ एआईटीटी 2026 के शीर्ष स्थान प्राप्त अभ्यर्थियों के व्यक्तिगत छायाचित्र।</div></span></div></div>
+</li><li class="grid"><div class="grid__content"><span><span>  <a href="/hi/node/5144" hreflang="hi"><img loading="lazy" src="/sites/default/files/styles/video_embed_wysiwyg_preview/public/2026-11/DGT_Kaushal_Dikshant_05_0.jpg?itok=fwfQ3M_H" width="384" height="270" alt="कौशल दीक्षांत समारोह 2026 – माननीय प्रधानमंत्री जी के साथ समूह छायाचित्र" typeof="foaf:Image" class="image-style-video-embed-wysiwyg-preview" />
+
+</a>
+</span></span><div class="views-field views-field-nothing"><span class="field-content"><div class="praveen-photo-gallery">कौशल दीक्षांत समारोह 2026 – माननीय प्रधानमंत्री जी के साथ समूह छायाचित्र</div></span></div></div>
+</li><li class="grid"><div class="grid__content"><span><span>  <a href="/hi/node/5033" hreflang="hi"><img loading="lazy" src="/sites/default/files/styles/video_embed_wysiwyg_preview/public/2026-10/WhatsApp%20Image%202026-10-05%20at%2010.51.01_0.jpeg?itok=M-QWKiXB" width="216" height="270" alt="स्वच्छता ही सेवा (SHS)-2026 के अंतर्गत दिनांक 01.10.2026 को आयोजित “एक दिन, एक घंटा, एक साथ” कार्यक्रम में सहभागिता – संबंधी" typeof="foaf:Image" class="image-style-video-embed-wysiwyg-preview" />
+
+</a>
+</span></span><div class="views-field views-field-nothing"><span class="field-content"><div class="praveen-photo-gallery">स्वच्छता ही सेवा (SHS)-2026 के अंतर्गत दिनांक 01.10.2026 को आयोजित “एक दिन, एक घंटा, एक साथ” कार्यक्रम में सहभागिता – संबंधी</div></span></div></div>
+</li><li class="grid"><div class="grid__content"><span><span>  <a href="/hi/node/5003" hreflang="hi"><img loading="lazy" src="/sites/default/files/styles/video_embed_wysiwyg_preview/public/2026-09/WhatsApp%20Image%202026-09-18%20at%2020.53.27.jpeg?itok=-5LDtPd8" width="480" height="270" alt="हिंदी पखवाड़ा, 2026 के अंतर्गत हिंदी निबंध प्रतियोगिता" typeof="foaf:Image" class="image-style-video-embed-wysiwyg-preview" />
+
+</a>
+</span></span><div class="views-field views-field-nothing"><span class="field-content"><div class="praveen-photo-gallery">हिंदी पखवाड़ा, 2026 के अंतर्गत हिंदी निबंध प्रतियोगिता</div></span></div></div>
+</li></ul></div>
+    </div>
+  
+          <div class="more-link"><a href="/hi/photo-gallery">View more</a></div>
+
+      </div>
+</div>
+</div>
+</div>
+<div id="quicktabs-tabpage-media_gallery-1" class="quicktabs-tabpage quicktabs-hide" role="tabpanel" aria-labelledby="quicktabs-tab-media_gallery-1" tabindex="0">
+<div class="quicktabs-block-title"></div>
+<div><div class="views-element-container"><div class="view view-video-gallery view-id-video_gallery view-display-id-block_1 js-view-dom-id-89cfae30e07fc79908931cd92a56217ed0db61b2c4132487914644d391ff65b4">
+  
+    
+      
+      <div class="view-content">
+      <div class="item-list item-list--blazy item-list--blazy-column"><ul class="blazy blazy--nojs blazy--view blazy--view--video-gallery blazy--view--video-gallery--block-1 blazy--view--video-gallery-block-block-1 blazy--grid block-column block-count-6 small-block-column-3 medium-block-column-3 large-block-column-3" data-blazy="" id="blazy-views-video-gallery-block-block-1-2"><li class="grid"><div class="grid__content"><div class="views-field views-field-field-video-details"><div class="field-content">  <div class="paragraph paragraph--type--video paragraph--view-mode--default">
+          
+            <div class="field field--name-field-video-link field--type-video-embed-field field--label-hidden field__item"><div class="video-embed-field-provider-youtube video-embed-field-responsive-video"><iframe src="https://www.youtube.com/embed/zm14eCNI3YM?autoplay=1&amp;start=0&amp;rel=0" title="video-gallery"></iframe>
+</div>
+</div>
+      
+      </div>
+</div></div><div class="views-field views-field-title"><span class="field-content"><b>एनएसटीआई (डब्ल्यू) हैदराबाद में इंटरनेट ऑफ थिंग्स-स्मार्ट एग्रीकल्चर (IoT-SA) </b></span></div></div>
+</li><li class="grid"><div class="grid__content"><div class="views-field views-field-field-video-details"><div class="field-content">  <div class="paragraph paragraph--type--video paragraph--view-mode--default">
+          
+            <div class="field field--name-field-video-link field--type-video-embed-field field--label-hidden field__item"><div class="video-embed-field-provider-youtube video-embed-field-responsive-video"><iframe src="https://www.youtube.com/embed/GhNfhgi7OYA?autoplay=1&amp;start=0&amp;rel=0" title="video-gallery"></iframe>
+</div>
+</div>
+      
+      </div>
+</div></div><div class="views-field views-field-title"><span class="field-content"><b>जापान इंडिया इंस्टीट्यूट फॉर मैन्युफैक्चरिंग (JIM), ऊंचा माजरा, हरियाणा </b></span></div></div>
+</li><li class="grid"><div class="grid__content"><div class="views-field views-field-field-video-details"><div class="field-content">  <div class="paragraph paragraph--type--video paragraph--view-mode--default">
+          
+            <div class="field field--name-field-video-link field--type-video-embed-field field--label-hidden field__item"><div class="video-embed-field-provider-youtube video-embed-field-responsive-video"><iframe src="https://www.youtube.com/embed/uqGR5M7jnGs?autoplay=1&amp;start=0&amp;rel=0" title="video-gallery"></iframe>
+</div>
+</div>
+      
+      </div>
+</div></div><div class="views-field views-field-title"><span class="field-content"><b>आईटीआई में फिटर ट्रेड </b></span></div></div>
+</li><li class="grid"><div class="grid__content"><div class="views-field views-field-field-video-details"><div class="field-content">  <div class="paragraph paragraph--type--video paragraph--view-mode--default">
+          
+            <div class="field field--name-field-video-link field--type-video-embed-field field--label-hidden field__item"><div class="video-embed-field-provider-youtube video-embed-field-responsive-video"><iframe src="https://www.youtube.com/embed/9sVTFqfaeoA?autoplay=1&amp;start=0&amp;rel=0" title="video-gallery"></iframe>
+</div>
+</div>
+      
+      </div>
+</div></div><div class="views-field views-field-title"><span class="field-content"><b>रोबोटिक वेल्डिंग सेंटर - औद्योगिक मानक 4.0 </b></span></div></div>
+</li><li class="grid"><div class="grid__content"><div class="views-field views-field-field-video-details"><div class="field-content">  <div class="paragraph paragraph--type--video paragraph--view-mode--default">
+          
+            <div class="field field--name-field-video-link field--type-video-embed-field field--label-hidden field__item"><div class="video-embed-field-provider-youtube video-embed-field-responsive-video"><iframe src="https://www.youtube.com/embed/eM1a6erclOk?autoplay=1&amp;start=0&amp;rel=0" title="video-gallery"></iframe>
+</div>
+</div>
+      
+      </div>
+</div></div><div class="views-field views-field-title"><span class="field-content"><b>स्मार्ट लाइट मॉडल </b></span></div></div>
+</li><li class="grid"><div class="grid__content"><div class="views-field views-field-field-video-details"><div class="field-content">  <div class="paragraph paragraph--type--video paragraph--view-mode--default">
+          
+            <div class="field field--name-field-video-link field--type-video-embed-field field--label-hidden field__item"><div class="video-embed-field-provider-youtube video-embed-field-responsive-video"><iframe src="https://www.youtube.com/embed/CLmyVB9n7bw?autoplay=1&amp;start=0&amp;rel=0" title="video-gallery"></iframe>
+</div>
+</div>
+      
+      </div>
+</div></div><div class="views-field views-field-title"><span class="field-content"><b>आईटीआई में टूल एंड डाई मेकर (प्रेस टूल्स और जिग्स एंड फिक्सचर) ट्रेड कोर्स </b></span></div></div>
+</li></ul></div>
+    </div>
+  
+          <div class="more-link"><a href="/hi/video-gallery">और देखें</a></div>
+
+      </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+		</aside>
+      </div>
+
+	  <div class="col-md-3">
+	  <aside class="section">
+         <div class="region region-sec-7">
+    <div id="block-fblikebox" class="block block-fb-likebox block-fb-likebox-block">
+  
+      <h2 tabindex="0">Facebook</h2>
+    
+      <div class="content" tabindex="0">
+      <div id="fb-root"></div>
+<div class="fb-page" data-href="https://www.facebook.com/DGETMSDE" data-width="500" data-height="700" data-tabs="timeline,events,messages" data-hide-cover="0" data-show-facepile="1" data-hide-cta="0" data-small-header="0" data-adapt-container-width="1"><blockquote cite="https://www.facebook.com/DGETMSDE" class="fb-xfbml-parse-ignore"></blockquote></div>
+
+    </div>
+  </div>
+
+  </div>
+
+		</aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+				<div class="row">
+											</div>
+		</div>
+      </div>
+    </div>
+	
+	<footer class="site-footer">
+          <div class="featured-top">
+        <aside class="featured-top__inner layout-container clearfix" >
+            <div class="region region-featured-top">
+    <div class="views-element-container block block-views block-views-blocklogo-carousal-view-block-1" id="block-views-block-logo-carousal-view-block-1">
+  
+    
+      <div class="content" tabindex="0">
+      <div><div class="view view-logo-carousal-view view-id-logo_carousal_view view-display-id-block_1 js-view-dom-id-5b53d65a74592e71110bdf6da09f9a38cb19a5952bb6e1dc5fcf6d981b79d16d">
+  
+    
+      
+      <div class="view-content">
+        <div class="slick blazy blazy--nojs slick--view slick--view--logo-carousal-view slick--view--logo-carousal-view--block-1 slick--view--logo-carousal-view-block-block-1 unslick slick--skin--fullwidth slick--optionset--default slick--less" data-blazy="" id="slick-views-logo-carousal-view-block-block-1-3">
+  
+        <div class="slick__slide slide slide--0">
+    <div class="item-list item-list--blazy item-list--blazy-grid"><ul class="blazy blazy--nojs slick--view slick--view--logo-carousal-view slick--view--logo-carousal-view--block-1 slick--view--logo-carousal-view-block-block-1 blazy--grid block-grid block-count-6 large-block-grid-6 slide__content" data-blazy="" id="slick-views-logo-carousal-view-block-block-1-3-4"><li class="grid slide__grid grid--0"><div class="grid__content">  <div class="slick__slide slide slide--0">
+    <div class="views-field views-field-field-logo-link"><div class="field-content"><a href="https://kheloindia.gov.in/" target="_blank" tabindex="0">  <img loading="lazy" src="/sites/default/files/2026-06/khe.png" width="132" height="60" alt="खेलो इंडिया" title="खेलो इंडिया" typeof="Image" />
+
+  </a></div></div>
+  </div>
+</div>
+</li><li class="grid slide__grid grid--1"><div class="grid__content">  <div class="slick__slide slide slide--1">
+    <div class="views-field views-field-field-logo-link"><div class="field-content"><a href="https://www.mygov.in/" target="_blank" tabindex="0">  <img loading="lazy" src="/sites/default/files/2023-10/mygov.png" width="132" height="60" alt="माईगव" title="माईगव" typeof="Image" />
+
+  </a></div></div>
+  </div>
+</div>
+</li><li class="grid slide__grid grid--2"><div class="grid__content">  <div class="slick__slide slide slide--2">
+    <div class="views-field views-field-field-logo-link"><div class="field-content"><a href="#https://tshebox.tgwdcw.in/" target="_blank" tabindex="0">  <img loading="lazy" src="/sites/default/files/2023-10/shebox.png" width="130" height="60" alt="शी" title="शी" typeof="Image" />
+
+  </a></div></div>
+  </div>
+</div>
+</li><li class="grid slide__grid grid--3"><div class="grid__content">  <div class="slick__slide slide slide--3">
+    <div class="views-field views-field-field-logo-link"><div class="field-content"><a href="#" target="_blank" tabindex="0">  <img loading="lazy" src="/sites/default/files/2023-10/nic_1.png" width="132" height="60" alt="एनआईसी" title="एनआईसी" typeof="Image" />
+
+  </a></div></div>
+  </div>
+</div>
+</li><li class="grid slide__grid grid--4"><div class="grid__content">  <div class="slick__slide slide slide--4">
+    <div class="views-field views-field-field-logo-link"><div class="field-content"><a href="https://bharatskills.gov.in/" target="_blank" tabindex="0">  <img loading="lazy" src="/sites/default/files/2023-10/bharat_0.png" width="132" height="60" alt="भारत स्किल" title="भारत स्किल" typeof="Image" />
+
+  </a></div></div>
+  </div>
+</div>
+</li><li class="grid slide__grid grid--5"><div class="grid__content">  <div class="slick__slide slide slide--5">
+    <div class="views-field views-field-field-logo-link"><div class="field-content"><a href="https://www.apprenticeship.gov.in/" target="_blank" tabindex="0">  <img loading="lazy" src="/sites/default/files/2023-10/apra_0.png" width="200" height="55" alt="logo" title="logo" typeof="Image" />
+
+  </a></div></div>
+  </div>
+</div>
+</li></ul></div>
+  </div>
+
+  
+  </div>
+
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+        </aside>
+      </div>
+    		          <div class="footer-menu">
+		  <div class="layout-container">
+              <div class="region region-footer-menu">
+    <nav role="navigation" aria-labelledby="block-rvs-footer-menu" id="block-rvs-footer" class="block block-menu navigation menu--footer">
+            
+  <h2 class="visually-hidden" id="block-rvs-footer-menu">पादलेख</h2>
+  
+
+      <div class="content" tabindex="0">
+        <div class="menu-toggle-target menu-toggle-target-show" id="show-block-rvs-footer"></div>
+    <div class="menu-toggle-target" id="hide-block-rvs-footer"></div>
+    <a class="menu-toggle" href="#show-block-rvs-footer">पादलेख</a>
+    <a class="menu-toggle menu-toggle--hide" href="#hide-block-rvs-footer">पादलेख</a>
+    
+              <ul class="menu">
+                    <li class="menu-item">
+        <a href="/privacy-policy-0">निजता नीति</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/copyhi" data-drupal-link-system-path="node/452">कॉपीराइट नीति</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/faqs" data-drupal-link-system-path="node/460">एफएक्यूज</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/helphi" data-drupal-link-system-path="node/454">सहायता</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/contacthi-0" data-drupal-link-system-path="node/459">हमसे संपर्क करें</a>
+              </li>
+                <li class="menu-item">
+        <a href="/report-broken-link">टूटी हुई लिंक</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/disclaimerhi-0" data-drupal-link-system-path="node/453">निबंधन और शर्तें</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/node/455" data-drupal-link-system-path="node/455">प्रतिपुष्टि</a>
+              </li>
+                <li class="menu-item">
+        <a href="https://dgt.gov.in/sites/default/files/nomination_of_WIM.pdf">वेब सूचना प्रबंधक</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/node/458" data-drupal-link-system-path="node/458">साइट का नक्‍शा</a>
+              </li>
+                <li class="menu-item">
+        <a href="/hi/node/456" data-drupal-link-system-path="node/456">हाइपरलिंकिंग नीति</a>
+              </li>
+        </ul>
+  
+
+
+  </div>
+</nav>
+
+  </div>
+
+		</div>
+          </div>
+        						<div class="wim-sec">
+			<div class="layout-container">
+				  <div class="region region-footer-wim">
+    <div id="block-wim" class="block block-block-content block-block-content9997a95e-df68-4c5d-b5bb-7ad446979b90">
+  
+    
+      <div class="content" tabindex="0">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><div class="row">
+<div class="col-md-6">
+<p>प्रशिक्षण महानिदेशालय द्वारा प्रशासित साइट।<br />
+ </p>
+</div>
+
+<div class="col-md-3 counter-desc">
+<p><a href="./sites/default/files/2026-02/audit-certificate.pdf"><img alt="NIC" data-entity-type="file" data-entity-uuid="df513c72-e1fe-46a9-a705-0915b9a7d452" height="45" src="/sites/default/files/inline-images/nic.png" width="136" loading="lazy" /></a></p>
+</div>
+
+<div class="col-md-3 counter-desc">
+<p><a href="https://www.hitwebcounter.com" target="_blank"><img alt="Visit counter For Websites" border="0" src="https://hitwebcounter.com/counter/counter.php?page=19472215&amp;style=0006&amp;nbdigits=9&amp;type=page&amp;initCount=897564" title="Counter Widget" /></a></p>
+</div>
+</div>
+</div>
+      
+    </div>
+  </div>
+<div class="views-element-container block block-views block-views-blockpage-last-update-block-1" id="block-views-block-page-last-update-block-1-2">
+  
+    
+      <div class="content" tabindex="0">
+      <div><div class="view view-page-last-update view-id-page_last_update view-display-id-block_1 js-view-dom-id-7bca62aeecd6afb6a7ca6f2aaba33b0df3eb7065f3f9884050cd3869064de401">
+  
+    
+      
+      <div class="view-content">
+          <div><div><span>आखरी अपडेट: 17-12-2026 </span></div></div>
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+  </div>
+
+			</div>
+		</div>
+				    </footer>
+  </div>
+ </div>
+	
+
+
+  </div>
+
+    
+    <script type="application/json" data-drupal-selector="drupal-settings-json">{"path":{"baseUrl":"\/","scriptPath":null,"pathPrefix":"hi\/","currentPath":"node","currentPathIsAdmin":false,"isFront":true,"currentLanguage":"hi"},"pluralDelimiter":"\u0003","suppressDeprecationErrors":true,"ajaxPageState":{"libraries":"blazy\/blazy,blazy\/classlist,blazy\/column,blazy\/compat,blazy\/grid,blazy\/polyfill,blazy\/promise,blazy\/raf,blazy\/ratio,blazy\/webp,ckeditor_accordion\/accordion.frontend,classy\/base,classy\/file,classy\/messages,classy\/node,core\/normalize,extlink\/drupal.extlink,fb_likebox\/drupal.fb_likebox,paragraphs\/drupal.paragraphs.unpublished,password_encrypt\/password_encrypt,quicktabs\/quicktabs,quicktabs\/tabsbar,rvs\/custom-styling,rvs\/global-styling,simple_popup_views\/simple_popup_views,slick\/slick.css,slick\/slick.load,slick\/slick.main.fullwidth,slick\/slick.theme,system\/base,text_resize\/text_resize.resize,video_embed_field\/responsive-video,view_marquee\/marquee-style,views\/views.module","theme":"rvs","theme_token":null},"ajaxTrustedUrl":{"\/hi\/search\/node":true},"data":{"extlink":{"extTarget":true,"extTargetNoOverride":false,"extNofollow":false,"extNoreferrer":false,"extFollowNoOverride":false,"extClass":"0","extLabel":"(link is external)","extImgClass":false,"extSubdomains":false,"extExclude":"","extInclude":"","extCssExclude":"","extCssExplicit":"","extAlert":true,"extAlertText":"This link will take you to an external web site. ","mailtoClass":"0","mailtoLabel":"(link sends email)","extUseFontAwesome":false,"extIconPlacement":"append","extFaLinkClasses":"fa fa-external-link","extFaMailtoClasses":"fa fa-envelope-o","whitelistedDomains":[]}},"ckeditorAccordion":{"accordionStyle":{"collapseAll":1,"keepRowsOpen":1,"animateAccordionOpenAndClose":1,"openTabsWithHash":1,"allowHtmlInTitles":1}},"password_encrypt":{"passkey":"f9536f371011e2f4"},"fbLikeboxAppId":"","fbLikeboxLanguage":"en_EN","text_resize":{"text_resize_scope":"main","text_resize_minimum":12,"text_resize_maximum":25,"text_resize_line_height_allow":false,"text_resize_line_height_min":16,"text_resize_line_height_max":36},"blazy":{"loadInvisible":false,"offset":100,"saveViewportOffsetDelay":50,"validateDelay":25,"container":"","loader":false,"unblazy":false,"compat":true},"blazyIo":{"disconnect":false,"rootMargin":"0px","threshold":[0,0.25,0.5,0.75,1]},"slick":{"accessibility":true,"adaptiveHeight":false,"autoplay":false,"pauseOnHover":true,"pauseOnDotsHover":false,"pauseOnFocus":true,"autoplaySpeed":3000,"arrows":true,"downArrow":false,"downArrowTarget":"","downArrowOffset":0,"centerMode":false,"centerPadding":"50px","dots":false,"dotsClass":"slick-dots","draggable":true,"fade":false,"focusOnSelect":false,"infinite":true,"initialSlide":0,"lazyLoad":"ondemand","mouseWheel":false,"randomize":false,"rtl":false,"rows":1,"slidesPerRow":1,"slide":"","slidesToShow":1,"slidesToScroll":1,"speed":500,"swipe":true,"swipeToSlide":false,"edgeFriction":0.35,"touchMove":true,"touchThreshold":5,"useCSS":true,"cssEase":"ease","cssEaseBezier":"","cssEaseOverride":"","useTransform":true,"easing":"linear","variableWidth":false,"vertical":false,"verticalSwiping":false,"waitForAnimate":true},"quicktabs":{"qt_media_gallery":{"tabs":[{"title":"Photo Gallery","weight":0,"type":"view_content","content":{"block_content":{"options":{"bid":"views_block:photo_gallery-block_1","block_title":"","display_title":false}},"node_content":{"options":{"nid":"","view_mode":"full","hide_title":true}},"qtabs_content":{"options":{"machine_name":"maidaiyaa_gaailarai"}},"view_content":{"options":{"vid":"photo_gallery","display":"block_1","args":""}}},"tab_page":0},{"title":"Video Gallery","weight":0,"type":"view_content","content":{"block_content":{"options":{"bid":"views_block:video_gallery-block_1","block_title":"","display_title":false}},"node_content":{"options":{"nid":"","view_mode":"full","hide_title":true}},"qtabs_content":{"options":{"machine_name":"maidaiyaa_gaailarai"}},"view_content":{"options":{"vid":"video_gallery","display":"block_1","args":""}}},"tab_page":1}]}},"user":{"uid":0,"permissionsHash":"70aea3d413becd0dd7f4497a22e85631baacfb2588aa6b99cba24a12591b38dd"}}</script>
+<script src="/modules/blazy/js/polyfill/blazy.polyfill.min.js?tq0vpv"></script>
+<script src="/core/assets/vendor/jquery/jquery.min.js?v=3.6.3"></script>
+<script src="/core/misc/polyfills/element.matches.js?v=9.5.11"></script>
+<script src="/core/misc/polyfills/object.assign.js?v=9.5.11"></script>
+<script src="/core/misc/polyfills/nodelist.foreach.js?v=9.5.11"></script>
+<script src="/core/assets/vendor/css-escape/css.escape.js?v=1.5.1"></script>
+<script src="/core/assets/vendor/es6-promise/es6-promise.auto.min.js?v=4.2.8"></script>
+<script src="/modules/blazy/js/polyfill/blazy.classlist.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/polyfill/blazy.promise.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/polyfill/blazy.raf.min.js?tq0vpv"></script>
+<script src="/core/assets/vendor/once/once.min.js?v=1.0.1"></script>
+<script src="/core/assets/vendor/jquery-once/jquery.once.min.js?v=2.2.3"></script>
+<script src="/core/misc/drupalSettingsLoader.js?v=9.5.11"></script>
+<script src="/core/misc/drupal.js?v=9.5.11"></script>
+<script src="/core/misc/drupal.init.js?v=9.5.11"></script>
+<script src="/core/misc/debounce.js?v=9.5.11"></script>
+<script src="/modules/blazy/js/dblazy.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/plugin/blazy.dataset.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/plugin/blazy.viewport.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/plugin/blazy.dom.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/polyfill/blazy.webp.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/plugin/blazy.xlazy.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/plugin/blazy.observer.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/base/blazy.base.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/base/blazy.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/base/io/bio.min.js?tq0vpv"></script>
+<script src="/libraries/slick/slick/slick.min.js?v=1.x"></script>
+<script src="/modules/blazy/js/base/io/bio.media.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/base/blazy.drupal.min.js?tq0vpv"></script>
+<script src="/modules/blazy/js/blazy.compat.min.js?tq0vpv"></script>
+<script src="/core/assets/vendor/tabbable/index.umd.min.js?v=5.3.3"></script>
+<script src="/modules/simple_popup_views/js/simple_popup_views.js?v=9.5.11"></script>
+<script src="/themes/rvs/js/bootstrap.min.js?v=9.5.11"></script>
+<script src="/themes/rvs/js/slick.js?v=9.5.11"></script>
+<script src="/themes/rvs/js/custom-pdf-link.js?v=9.5.11"></script>
+<script src="/themes/rvs/js/custom.js?v=9.5.11"></script>
+<script src="/themes/rvs/js/breaking-news-ticker.min.js?v=9.5.11"></script>
+<script src="/themes/rvs/chat-assest/js/swiper.min.js?v=9.5.11"></script>
+<script src="/themes/rvs/chat-assest/js/compromise.min.js?v=9.5.11"></script>
+<script src="/themes/rvs/chat-assest/js/fuse.min.js?v=9.5.11"></script>
+<script src="/themes/rvs/chat-assest/js/purecounter.min.js?v=9.5.11"></script>
+<script src="/themes/rvs/chat-assest/js/replaceme.min.js?v=9.5.11"></script>
+<script src="/themes/rvs/chat-assest/src/flowchat.js?v=9.5.11"></script>
+<script src="/themes/rvs/chat-assest/src/flowchatui.js?v=9.5.11"></script>
+<script src="/modules/extlink/extlink.js?v=9.5.11"></script>
+<script src="/modules/ckeditor_accordion/js/accordion.frontend.min.js?tq0vpv"></script>
+<script src="/core/misc/jquery.once.bc.js?v=9.5.11"></script>
+<script src="/modules/password_encrypt/js/password_encrypt.js?v=9.5.11"></script>
+<script src="/libraries/CryptoJS/aes.js?v=9.5.11"></script>
+<script src="/modules/fb_likebox/fb_likebox.js?v=9.5.11"></script>
+<script src="/modules/slick/js/slick.load.min.js?v=9.5.11"></script>
+<script src="/core/misc/progress.js?v=9.5.11"></script>
+<script src="/core/assets/vendor/loadjs/loadjs.min.js?v=4.2.0"></script>
+<script src="/core/misc/ajax.js?v=9.5.11"></script>
+<script src="/core/assets/vendor/js-cookie/js.cookie.min.js?v=3.0.1"></script>
+<script src="/modules/quicktabs/js/quicktabs.js?v=9.5.11"></script>
+
+  </body>
+</html>
