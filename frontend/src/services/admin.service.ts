@@ -65,28 +65,6 @@ export interface SubscriptionPackageItem {
   updatedAt: string;
 }
 
-export interface AdminCareerCategoryItem {
-  id: string;
-  parentId?: string | null;
-  code: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  isActive: boolean;
-  _count?: { careerRoles: number };
-}
-
-export interface AdminCareerRoleItem {
-  id: string;
-  categoryId: string;
-  code: string;
-  title: string;
-  slug: string;
-  summary?: string | null;
-  isActive: boolean;
-  category?: { id: string; code: string; name: string } | null;
-}
-
 export interface AdminStudentListItem {
   userId: string;
   fullName: string | null;
@@ -1827,70 +1805,5 @@ export const adminService = {
         method: 'DELETE',
       },
     );
-  },
-
-  listCareerCategories() {
-    return apiData<AdminCareerCategoryItem[]>('/admin/careers/categories');
-  },
-
-  createCareerCategory(payload: {
-    code: string;
-    name: string;
-    description?: string;
-    isActive?: boolean;
-  }) {
-    return apiData<AdminCareerCategoryItem>('/admin/careers/categories', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-  },
-
-  updateCareerCategory(
-    id: string,
-    payload: {
-      name?: string;
-      description?: string;
-      isActive?: boolean;
-    },
-  ) {
-    return apiData<AdminCareerCategoryItem>(`/admin/careers/categories/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(payload),
-    });
-  },
-
-  listCareerRoles(categoryId?: string) {
-    const qs = categoryId
-      ? `?categoryId=${encodeURIComponent(categoryId)}`
-      : '';
-    return apiData<AdminCareerRoleItem[]>(`/admin/careers/roles${qs}`);
-  },
-
-  createCareerRole(payload: {
-    categoryId: string;
-    code: string;
-    title: string;
-    summary?: string;
-    isActive?: boolean;
-  }) {
-    return apiData<AdminCareerRoleItem>('/admin/careers/roles', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-  },
-
-  updateCareerRole(
-    id: string,
-    payload: {
-      categoryId?: string;
-      title?: string;
-      summary?: string;
-      isActive?: boolean;
-    },
-  ) {
-    return apiData<AdminCareerRoleItem>(`/admin/careers/roles/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(payload),
-    });
   },
 };

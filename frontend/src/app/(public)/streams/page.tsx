@@ -1,13 +1,16 @@
 'use client';
 
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, Layers } from 'lucide-react';
 import { Badge, Card } from '@/components/ui/card';
+import { paginateItems, PaginationBar } from '@/components/ui/pagination';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
 
 export default function StreamsPage() {
+  const [page, setPage] = useState(1);
   const streamsQuery = useQuery({
     queryKey: ['public-streams'],
     queryFn: () => discoveryService.listStreams(),
@@ -48,8 +51,9 @@ export default function StreamsPage() {
             No active streams are available yet.
           </Card>
         ) : (
+          <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(streamsQuery.data ?? []).map((s) => (
+            {paginateItems(streamsQuery.data ?? [], page, 12).items.map((s) => (
               <Link key={s.id} href={`/streams/${s.slug}`} className="group block">
                 <Card
                   interactive
@@ -82,6 +86,12 @@ export default function StreamsPage() {
               </Link>
             ))}
           </div>
+          <PaginationBar
+            className="mt-6"
+            {...paginateItems(streamsQuery.data ?? [], page, 12)}
+            onPageChange={setPage}
+          />
+          </>
         )}
       </div>
     </div>

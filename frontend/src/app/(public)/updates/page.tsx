@@ -1,9 +1,11 @@
 'use client';
 
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Bell, Calendar, ExternalLink, GraduationCap } from 'lucide-react';
 import { Badge, Card } from '@/components/ui/card';
+import { paginateItems, PaginationBar } from '@/components/ui/pagination';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
 
@@ -19,6 +21,8 @@ function formatDate(iso?: string | null) {
 }
 
 export default function UpdatesPage() {
+  const [examPage, setExamPage] = useState(1);
+  const [admissionPage, setAdmissionPage] = useState(1);
   const updatesQuery = useQuery({
     queryKey: ['public-updates'],
     queryFn: () => discoveryService.listUpdates(),
@@ -66,7 +70,11 @@ export default function UpdatesPage() {
                 </p>
               ) : (
                 <div className="mt-4 space-y-3">
-                  {(updatesQuery.data?.examSchedules ?? []).map((sch) => (
+                  {paginateItems(
+                    updatesQuery.data?.examSchedules ?? [],
+                    examPage,
+                    8,
+                  ).items.map((sch) => (
                     <div
                       key={sch.id}
                       className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm"
@@ -91,6 +99,14 @@ export default function UpdatesPage() {
                       </p>
                     </div>
                   ))}
+                  <PaginationBar
+                    {...paginateItems(
+                      updatesQuery.data?.examSchedules ?? [],
+                      examPage,
+                      8,
+                    )}
+                    onPageChange={setExamPage}
+                  />
                 </div>
               )}
             </Card>
@@ -106,7 +122,11 @@ export default function UpdatesPage() {
                 </p>
               ) : (
                 <div className="mt-4 space-y-3">
-                  {(updatesQuery.data?.admissionCycles ?? []).map((cyc) => (
+                  {paginateItems(
+                    updatesQuery.data?.admissionCycles ?? [],
+                    admissionPage,
+                    8,
+                  ).items.map((cyc) => (
                     <div
                       key={cyc.id}
                       className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm"
@@ -143,6 +163,14 @@ export default function UpdatesPage() {
                       </div>
                     </div>
                   ))}
+                  <PaginationBar
+                    {...paginateItems(
+                      updatesQuery.data?.admissionCycles ?? [],
+                      admissionPage,
+                      8,
+                    )}
+                    onPageChange={setAdmissionPage}
+                  />
                 </div>
               )}
             </Card>

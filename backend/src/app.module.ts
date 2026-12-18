@@ -36,7 +36,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { CareersModule } from './modules/careers/careers.module';
+import { CmsModule } from './modules/cms/cms.module';
 import { ComparisonModule } from './modules/comparison/comparison.module';
 import { ConsentModule } from './modules/consent/consent.module';
 import { CounselorModule } from './modules/counselor/counselor.module';
@@ -86,7 +86,7 @@ import { VerificationModule } from './modules/verification/verification.module';
     ConsentModule,
     AuthModule,
     PublicDiscoveryModule,
-    CareersModule,
+    CmsModule,
     ShortlistModule,
     ComparisonModule,
     StudentsModule,

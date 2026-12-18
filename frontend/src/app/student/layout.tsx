@@ -4,11 +4,9 @@ import React, { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Bookmark,
   BookOpen,
   Building2,
   Calculator,
-  Compass,
   FileCheck2,
   GitCompare,
   LayoutDashboard,
@@ -43,7 +41,6 @@ const STUDENT_NAV: StudentNavGroup[] = [
       { label: 'My Profile', href: '/student/profile', icon: User },
       { label: 'Messages', href: '/student/messages', icon: MessageSquare },
       { label: 'Packages', href: '/student/packages', icon: Package },
-      { label: 'My Shortlist', href: '/student/shortlist', icon: Bookmark },
     ],
   },
   {
@@ -63,11 +60,6 @@ const STUDENT_NAV: StudentNavGroup[] = [
         label: 'Explore Exams',
         href: '/exams',
         icon: FileCheck2,
-      },
-      {
-        label: 'Career Pathways',
-        href: '/careers',
-        icon: Compass,
       },
     ],
   },

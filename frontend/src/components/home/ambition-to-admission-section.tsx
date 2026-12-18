@@ -48,8 +48,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
       { label: 'Focus', value: 'Clinical · Engineering · Management' },
       { label: 'Workflow', value: 'Interest-to-Degree Mapping' },
     ],
-    href: '/careers',
-    ctaLabel: 'Explore Career Paths',
+    href: '/pathways',
+    ctaLabel: 'Explore Education Paths',
     icon: Sparkles,
   },
   {

@@ -4272,3 +4272,208 @@ model PredictorFieldDefinition {
   @@index([isActive, section, sortOrder])
   @@map("predictor_field_definitions")
 }
+
+// ============================================================================
+// DYNAMIC CONTENT MANAGEMENT SYSTEM (CMS)
+// ============================================================================
+
+enum CmsPageCategory {
+  TERMS_AND_CONDITIONS
+  PRIVACY_POLICY
+  CONTACT_US
+  REFUND_CANCELLATION_POLICY
+  ABOUT_US
+}
+
+enum CmsRevisionAction {
+  CREATED
+  DRAFT_SAVED
+  PUBLISHED
+  UNPUBLISHED
+  DELETED
+  RESTORED
+}
+
+enum CmsEnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+}
+
+model CmsPage {
+  id                      String          @id @default(uuid()) @db.Uuid
+  category                CmsPageCategory @unique
+  slug                    String          @unique @db.VarChar(128)
+  hasDraft                Boolean         @default(false) @map("has_draft")
+  draftTitle              String?         @map("draft_title") @db.VarChar(256)
+  draftHeading            String?         @map("draft_heading") @db.VarChar(256)
+  draftContentHtml        String?         @map("draft_content_html") @db.Text
+  draftStructuredData     Json?           @map("draft_structured_data") @db.JsonB
+  draftEffectiveDate      DateTime?       @map("draft_effective_date") @db.Date
+  draftSeoTitle           String?         @map("draft_seo_title") @db.VarChar(256)
+  draftSeoDescription     String?         @map("draft_seo_description") @db.VarChar(512)
+  isPublished             Boolean         @default(false) @map("is_published")
+  publishedVersion        Int             @default(0) @map("published_version")
+  publishedTitle          String?         @map("published_title") @db.VarChar(256)
+  publishedHeading        String?         @map("published_heading") @db.VarChar(256)
+  publishedContentHtml    String?         @map("published_content_html") @db.Text
+  publishedStructuredData Json?           @map("published_structured_data") @db.JsonB
+  publishedEffectiveDate  DateTime?       @map("published_effective_date") @db.Date
+  publishedSeoTitle       String?         @map("published_seo_title") @db.VarChar(256)
+  publishedSeoDescription String?         @map("published_seo_description") @db.VarChar(512)
+  publishedAt             DateTime?       @map("published_at") @db.Timestamptz(6)
+  publishedById           String?         @map("published_by_id") @db.Uuid
+  lastModifiedById        String?         @map("last_modified_by_id") @db.Uuid
+  lastModifiedByName      String?         @map("last_modified_by_name") @db.VarChar(160)
+  deletedAt               DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  createdAt               DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  revisions CmsRevision[]
+
+  @@index([isPublished, deletedAt])
+  @@map("cms_pages")
+}
+
+model CmsBlogCategory {
+  id          String        @id @default(uuid()) @db.Uuid
+  name        String        @db.VarChar(128)
+  slug        String        @unique @db.VarChar(128)
+  description String?       @db.VarChar(512)
+  isActive    Boolean       @default(true) @map("is_active")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  draftPosts     CmsBlogPost[] @relation("BlogDraftCategory")
+  publishedPosts CmsBlogPost[] @relation("BlogPublishedCategory")
+
+  @@index([isActive])
+  @@map("cms_blog_categories")
+}
+
+model CmsBlogPost {
+  id                        String    @id @default(uuid()) @db.Uuid
+  slug                      String    @unique @db.VarChar(200)
+  hasDraft                  Boolean   @default(true) @map("has_draft")
+  draftTitle                String?   @map("draft_title") @db.VarChar(256)
+  draftShortDescription     String?   @map("draft_short_description") @db.VarChar(512)
+  draftContentHtml          String?   @map("draft_content_html") @db.Text
+  draftFeaturedImageUrl     String?   @map("draft_featured_image_url") @db.VarChar(512)
+  draftImages               String[]  @default([]) @map("draft_images")
+  draftAuthorName           String?   @map("draft_author_name") @db.VarChar(160)
+  draftCategoryId           String?   @map("draft_category_id") @db.Uuid
+  draftTags                 String[]  @default([]) @map("draft_tags")
+  draftSeoTitle             String?   @map("draft_seo_title") @db.VarChar(256)
+  draftSeoDescription       String?   @map("draft_seo_description") @db.VarChar(512)
+  isPublished               Boolean   @default(false) @map("is_published")
+  publishedVersion          Int       @default(0) @map("published_version")
+  publishedTitle            String?   @map("published_title") @db.VarChar(256)
+  publishedShortDescription String?   @map("published_short_description") @db.VarChar(512)
+  publishedContentHtml      String?   @map("published_content_html") @db.Text
+  publishedFeaturedImageUrl String?   @map("published_featured_image_url") @db.VarChar(512)
+  publishedImages           String[]  @default([]) @map("published_images")
+  publishedAuthorName       String?   @map("published_author_name") @db.VarChar(160)
+  publishedCategoryId       String?   @map("published_category_id") @db.Uuid
+  publishedTags             String[]  @default([]) @map("published_tags")
+  publishedSeoTitle         String?   @map("published_seo_title") @db.VarChar(256)
+  publishedSeoDescription   String?   @map("published_seo_description") @db.VarChar(512)
+  publishedAt               DateTime? @map("published_at") @db.Timestamptz(6)
+  publishedById             String?   @map("published_by_id") @db.Uuid
+  lastModifiedById          String?   @map("last_modified_by_id") @db.Uuid
+  lastModifiedByName        String?   @map("last_modified_by_name") @db.VarChar(160)
+  deletedAt                 DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  draftCategory     CmsBlogCategory? @relation("BlogDraftCategory", fields: [draftCategoryId], references: [id], onDelete: SetNull)
+  publishedCategory CmsBlogCategory? @relation("BlogPublishedCategory", fields: [publishedCategoryId], references: [id], onDelete: SetNull)
+  revisions         CmsRevision[]
+
+  @@index([isPublished, deletedAt, publishedAt])
+  @@index([draftCategoryId])
+  @@index([publishedCategoryId])
+  @@map("cms_blog_posts")
+}
+
+model CmsFaq {
+  id                    String    @id @default(uuid()) @db.Uuid
+  hasDraft              Boolean   @default(true) @map("has_draft")
+  draftQuestion         String?   @map("draft_question") @db.VarChar(512)
+  draftAnswerHtml       String?   @map("draft_answer_html") @db.Text
+  draftCategory         String?   @map("draft_category") @db.VarChar(128)
+  draftDisplayOrder     Int       @default(0) @map("draft_display_order")
+  isPublished           Boolean   @default(false) @map("is_published")
+  publishedVersion      Int       @default(0) @map("published_version")
+  publishedQuestion     String?   @map("published_question") @db.VarChar(512)
+  publishedAnswerHtml   String?   @map("published_answer_html") @db.Text
+  publishedCategory     String?   @map("published_category") @db.VarChar(128)
+  publishedDisplayOrder Int       @default(0) @map("published_display_order")
+  publishedAt           DateTime? @map("published_at") @db.Timestamptz(6)
+  publishedById         String?   @map("published_by_id") @db.Uuid
+  lastModifiedById      String?   @map("last_modified_by_id") @db.Uuid
+  lastModifiedByName    String?   @map("last_modified_by_name") @db.VarChar(160)
+  deletedAt             DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([isPublished, deletedAt, publishedDisplayOrder])
+  @@map("cms_faqs")
+}
+
+model CmsRevision {
+  id            String            @id @default(uuid()) @db.Uuid
+  entityType    String            @map("entity_type") @db.VarChar(32)
+  entityId      String            @map("entity_id") @db.Uuid
+  pageId        String?           @map("page_id") @db.Uuid
+  blogPostId    String?           @map("blog_post_id") @db.Uuid
+  action        CmsRevisionAction
+  versionNumber Int               @default(1) @map("version_number")
+  title         String?           @db.VarChar(256)
+  snapshot      Json              @db.JsonB
+  actorId       String            @map("actor_id") @db.Uuid
+  actorName     String?           @map("actor_name") @db.VarChar(160)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  page     CmsPage?     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  blogPost CmsBlogPost? @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([pageId])
+  @@index([blogPostId])
+  @@map("cms_revisions")
+}
+
+model CmsContactEnquiry {
+  id           String           @id @default(uuid()) @db.Uuid
+  fullName     String           @map("full_name") @db.VarChar(160)
+  email        String           @db.VarChar(255)
+  mobileNumber String           @map("mobile_number") @db.VarChar(24)
+  subject      String           @db.VarChar(256)
+  message      String           @db.Text
+  status       CmsEnquiryStatus @default(NEW)
+  adminNotes   String?          @map("admin_notes") @db.Text
+  ipAddress    String?          @map("ip_address") @db.VarChar(64)
+  userAgent    String?          @map("user_agent") @db.VarChar(512)
+  resolvedAt   DateTime?        @map("resolved_at") @db.Timestamptz(6)
+  resolvedById String?          @map("resolved_by_id") @db.Uuid
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("cms_contact_enquiries")
+}
+
+model CmsMediaAsset {
+  id           String   @id @default(uuid()) @db.Uuid
+  fileName     String   @map("file_name") @db.VarChar(255)
+  mimeType     String   @map("mime_type") @db.VarChar(96)
+  sizeBytes    Int      @map("size_bytes")
+  storagePath  String   @map("storage_path") @db.VarChar(512)
+  publicUrl    String   @map("public_url") @db.VarChar(512)
+  uploadedById String   @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([uploadedById, createdAt])
+  @@map("cms_media_assets")
+}

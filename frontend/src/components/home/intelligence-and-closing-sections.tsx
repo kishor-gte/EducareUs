@@ -536,10 +536,10 @@ export function WorkspaceUpdatesGuidanceSection() {
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
-                  href="/careers"
+                  href="/pathways"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
                 >
-                  Explore Career Guidance
+                  Explore Education Pathways
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
