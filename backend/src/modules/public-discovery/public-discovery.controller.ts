@@ -238,7 +238,8 @@ export class PublicDiscoveryController {
 
   @Get('updates')
   @ApiOperation({
-    summary: 'List recent published examination schedules and active admission cycles',
+    summary:
+      'List recent published examination schedules and active admission cycles',
   })
   async listUpdates() {
     return this.discoveryService.listUpdates();

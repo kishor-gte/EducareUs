@@ -358,7 +358,9 @@ export class PublicDiscoveryService {
         boardAffiliations: {
           where: { isCurrent: true },
           include: {
-            board: { select: { id: true, code: true, name: true, shortName: true } },
+            board: {
+              select: { id: true, code: true, name: true, shortName: true },
+            },
           },
         },
         placementStats: {
@@ -1328,10 +1330,7 @@ export class PublicDiscoveryService {
     const stream = await this.prisma.stream.findFirst({
       where: {
         isActive: true,
-        OR: [
-          { slug },
-          { code: slug.toUpperCase() },
-        ],
+        OR: [{ slug }, { code: slug.toUpperCase() }],
       },
       select: {
         id: true,
@@ -1424,7 +1423,9 @@ export class PublicDiscoveryService {
           cycleName: true,
           updatedAt: true,
           academicSession: { select: { name: true } },
-          authority: { select: { name: true, shortName: true, websiteUrl: true } },
+          authority: {
+            select: { name: true, shortName: true, websiteUrl: true },
+          },
           state: { select: { name: true } },
         },
       }),
