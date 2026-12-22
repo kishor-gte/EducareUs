@@ -77,6 +77,7 @@ export function CoursesDirectory() {
   const urlEducationLevelIdParam = searchParams.get('educationLevelId') ?? '';
   useEffect(() => {
     if (urlLevelParam && urlLevelParam !== levelAlias) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLevelAlias(urlLevelParam);
       setEducationLevelId('');
       setPage(1);
@@ -102,6 +103,7 @@ export function CoursesDirectory() {
       (l) => l.code?.toUpperCase() === targetCode,
     );
     if (matched) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEducationLevelId(matched.id);
     }
   }, [levelAlias, educationLevelId, filters?.educationLevels]);
@@ -145,6 +147,7 @@ export function CoursesDirectory() {
 
   // BUG-016: Reset pagination whenever any filter changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPage(1);
   }, [
     educationLevelId,

@@ -31,6 +31,11 @@ CREATE TABLE IF NOT EXISTS "payment_orders" (
     CONSTRAINT "payment_orders_pkey" PRIMARY KEY ("id")
 );
 
+-- Ensure columns exist if payment_orders was created by an earlier migration
+ALTER TABLE "payment_orders" ADD COLUMN IF NOT EXISTS "razorpay_order_id" VARCHAR(80);
+ALTER TABLE "payment_orders" ADD COLUMN IF NOT EXISTS "razorpay_payment_id" VARCHAR(80);
+ALTER TABLE "payment_orders" ADD COLUMN IF NOT EXISTS "razorpay_signature" VARCHAR(160);
+
 -- CreateIndex
 CREATE UNIQUE INDEX IF NOT EXISTS "payment_orders_razorpay_order_id_key" ON "payment_orders"("razorpay_order_id");
 CREATE UNIQUE INDEX IF NOT EXISTS "payment_orders_razorpay_payment_id_key" ON "payment_orders"("razorpay_payment_id");

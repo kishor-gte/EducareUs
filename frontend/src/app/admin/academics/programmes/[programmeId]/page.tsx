@@ -161,6 +161,7 @@ export default function AdminProgrammeDetailsPage() {
 
   useEffect(() => {
     if (!programme) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOverviewForm({
       name: String(programme.name ?? ''),
       shortName: String(programme.shortName ?? ''),

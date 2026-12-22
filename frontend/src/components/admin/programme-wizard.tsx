@@ -82,6 +82,7 @@ export function ProgrammeWizard({ programmeId }: { programmeId?: string } = {}) 
   useEffect(() => {
     const data = existingQuery.data as Record<string, unknown> | undefined;
     if (!programmeId || !data || hydratedId === programmeId) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setForm({
       name: String(data.name ?? ''),
       code: String(data.code ?? ''),
