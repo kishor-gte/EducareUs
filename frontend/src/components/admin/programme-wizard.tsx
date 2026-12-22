@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -45,7 +45,8 @@ const STEPS = [
   },
 ] as const;
 
-export function ProgrammeWizard() {
+export function ProgrammeWizard({ programmeId }: { programmeId?: string } = {}) {
+  const isEdit = Boolean(programmeId);
   const router = useRouter();
   const qc = useQueryClient();
   const [step, setStep] = useState(1);
@@ -70,6 +71,29 @@ export function ProgrammeWizard() {
     disciplineId: '',
     description: '',
   });
+  const [hydratedId, setHydratedId] = useState<string | null>(null);
+
+  const existingQuery = useQuery({
+    queryKey: ['admin-programme-details', programmeId],
+    queryFn: () => adminService.getProgrammeAiDetails(programmeId!),
+    enabled: Boolean(programmeId),
+  });
+
+  useEffect(() => {
+    const data = existingQuery.data as Record<string, unknown> | undefined;
+    if (!programmeId || !data || hydratedId === programmeId) return;
+    setForm({
+      name: String(data.name ?? ''),
+      code: String(data.code ?? ''),
+      shortName: String(data.shortName ?? ''),
+      educationLevelId: String(data.educationLevelId ?? ''),
+      qualificationId: String(data.qualificationId ?? ''),
+      streamId: String(data.streamId ?? ''),
+      disciplineId: String(data.disciplineId ?? ''),
+      description: String(data.description ?? ''),
+    });
+    setHydratedId(programmeId);
+  }, [programmeId, existingQuery.data, hydratedId]);
 
   const filteredQuals = useMemo(() => {
     const all = lookups?.qualifications ?? [];
@@ -144,15 +168,17 @@ export function ProgrammeWizard() {
 
     setSaving(true);
     try {
+      const rawSlug = form.name
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 64);
       const generatedCode =
         form.code.trim() ||
-        form.name
-          .trim()
-          .toUpperCase()
-          .replace(/[^A-Z0-9]+/g, '_')
-          .replace(/^_+|_+$/g, '')
-          .slice(0, 64);
-      const created = await adminService.createAcademicItem('programmes', {
+        rawSlug ||
+        `PROG_${Date.now().toString(36).toUpperCase()}`;
+      const payload = {
         name: form.name.trim(),
         code: generatedCode,
         shortName: form.shortName.trim() || undefined,
@@ -161,22 +187,53 @@ export function ProgrammeWizard() {
         streamId: form.streamId || undefined,
         disciplineId: form.disciplineId || undefined,
         description: form.description.trim() || undefined,
-      });
-      const newId = String(created.id);
+      };
+      const saved = isEdit && programmeId
+        ? await adminService.updateAcademicItem('programmes', programmeId, payload)
+        : await adminService.createAcademicItem('programmes', payload);
+      const targetId = isEdit && programmeId ? programmeId : String(saved.id);
       if (publishNow) {
-        await adminService.publishProgramme(newId);
+        await adminService.publishProgramme(targetId);
       }
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['admin-academics'] }),
+        qc.invalidateQueries({ queryKey: ['admin-programme-details', targetId] }),
         qc.invalidateQueries({ queryKey: ['public-programmes'] }),
+        qc.invalidateQueries({ queryKey: ['public-programme-detail'] }),
       ]);
       toast.success(
-        publishNow
-          ? 'Canonical programme created & published!'
-          : 'Canonical programme saved as draft!',
+        isEdit
+          ? publishNow
+            ? 'Canonical programme updated & published!'
+            : 'Canonical programme updated!'
+          : publishNow
+            ? 'Canonical programme created & published!'
+            : 'Canonical programme saved as draft!',
       );
-      router.push(`/admin/academics/programmes/${newId}`);
+      if (!isEdit) {
+        router.push(`/admin/academics/programmes/${targetId}`);
+      }
     } catch (err) {
+      const apiErr = err as {
+        message?: string;
+        details?: Array<{ field?: string; message?: string }> | Record<string, string>;
+      };
+      if (Array.isArray(apiErr?.details) && apiErr.details.length > 0) {
+        const fieldErrs: Record<string, string> = {};
+        for (const d of apiErr.details) {
+          if (d.field && d.message) fieldErrs[d.field] = d.message;
+        }
+        if (Object.keys(fieldErrs).length > 0) {
+          setErrors((prev) => ({ ...prev, ...fieldErrs }));
+          const firstKey = Object.keys(fieldErrs)[0];
+          if (['name', 'code', 'educationLevelId', 'qualificationId'].includes(firstKey)) {
+            setStep(1);
+          }
+          focusField(firstKey);
+          toast.error(fieldErrs[firstKey]);
+          return;
+        }
+      }
       toast.error(
         err instanceof Error ? err.message : 'Failed to create programme',
       );

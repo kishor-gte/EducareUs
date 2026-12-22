@@ -237,21 +237,21 @@ export function HeroBranchingSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/60 border-b border-slate-200"
+      className="relative overflow-hidden bg-gradient-to-br from-[#EFF6FF] via-white to-[#F8FAFC] border-b border-slate-200"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
         {/* Left: Editorial Copy & Search */}
         <div className="lg:col-span-6 space-y-6 relative z-20">
-          <div className="hero-copy-line inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1 text-xs font-semibold text-indigo-700">
-            <Sparkles className="h-3.5 w-3.5" />
+          <div className="hero-copy-line inline-flex items-center gap-2 rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-3.5 py-1 text-xs font-semibold text-[#142B4A]">
+            <Sparkles className="h-3.5 w-3.5 text-[#0D9488]" />
             All-India Education Discovery &amp; Admission Intelligence
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.07] text-slate-900">
+          <h1 className="font-[family-name:var(--font-heading)] text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.07] text-[#172033]">
             <span className="hero-copy-line block">
               Your future is not one path.
             </span>
-            <span className="hero-copy-line block text-indigo-600 mt-1">
+            <span className="hero-copy-line block text-[#2563EB] mt-1">
               It&apos;s a world of{' '}
               <span data-thread-anchor="hero-headline-end" className="inline-block">
                 possibilities.

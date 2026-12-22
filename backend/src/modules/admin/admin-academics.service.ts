@@ -428,6 +428,7 @@ export class AdminAcademicsService {
         qualificationId: dto.qualificationId,
         streamId: dto.streamId ?? null,
         disciplineId: dto.disciplineId ?? null,
+        description: dto.description?.trim() || null,
       },
       include: {
         educationLevel: { select: { id: true, code: true, name: true } },

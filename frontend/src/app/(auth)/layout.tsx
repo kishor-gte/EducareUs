@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ArrowLeft, GraduationCap, ShieldCheck } from 'lucide-react';
 
 export default function AuthLayout({
@@ -7,6 +10,13 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const isSplitAuth = pathname === '/login' || pathname === '/register';
+
+  if (isSplitAuth) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="edu-enhanced min-h-screen flex flex-col bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/70">
       <header className="sticky top-0 z-20 h-15 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-8 flex items-center justify-between">

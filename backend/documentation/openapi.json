@@ -5576,6 +5576,46 @@
         ]
       }
     },
+    "/api/v1/admin/districts": {
+      "post": {
+        "operationId": "AdminInstitutionsController_createDistrict_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create or return a district by stateId and name",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/institution-types": {
+      "post": {
+        "operationId": "AdminInstitutionsController_createInstitutionType_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create or return an institution type by name",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
     "/api/v1/admin/institutions/lookups": {
       "get": {
         "operationId": "AdminInstitutionsController_getLookups_v1",
@@ -7337,6 +7377,14 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "description",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7523,6 +7571,14 @@
             "in": "query",
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "description",
+            "required": false,
+            "in": "query",
+            "schema": {
               "type": "string"
             }
           }
@@ -7713,6 +7769,14 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "description",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7901,6 +7965,14 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "description",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -8087,6 +8159,14 @@
             "in": "query",
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "description",
+            "required": false,
+            "in": "query",
+            "schema": {
               "type": "string"
             }
           }
@@ -17384,6 +17464,9 @@
           "streamId": {
             "type": "string",
             "format": "uuid"
+          },
+          "description": {
+            "type": "string"
           },
           "disciplineId": {
             "type": "string",

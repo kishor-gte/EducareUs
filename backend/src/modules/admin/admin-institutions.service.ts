@@ -51,6 +51,44 @@ export class AdminInstitutionsService {
     private readonly auditLogsService: AuditLogsService,
   ) {}
 
+  async createOrGetDistrict(stateId: string, rawName: string) {
+    const name = rawName.trim().slice(0, 120);
+    const existing = await this.prisma.district.findFirst({
+      where: {
+        stateId,
+        name: { equals: name, mode: 'insensitive' },
+      },
+      select: { id: true, stateId: true, name: true },
+    });
+    if (existing) return existing;
+
+    return this.prisma.district.create({
+      data: { stateId, name, isActive: true },
+      select: { id: true, stateId: true, name: true },
+    });
+  }
+
+  async createOrGetInstitutionType(rawName: string) {
+    const name = rawName.trim().slice(0, 120);
+    const existing = await this.prisma.institutionType.findFirst({
+      where: { name: { equals: name, mode: 'insensitive' } },
+      select: { id: true, code: true, name: true },
+    });
+    if (existing) return existing;
+
+    const baseCode = name
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 40);
+    const code = `${baseCode || 'CUSTOM'}_${Date.now().toString(36).toUpperCase()}`;
+
+    return this.prisma.institutionType.create({
+      data: { code, name, isActive: true },
+      select: { id: true, code: true, name: true },
+    });
+  }
+
   async getLookups() {
     const [
       institutionTypes,

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import React, { Suspense, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -158,9 +158,25 @@ export default function StudentLayout({
       <div className="min-h-screen p-6 bg-[var(--color-bg)] space-y-4">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-40 w-full" />
+        <div className="hidden" aria-hidden="true">
+          <Suspense fallback={null}>{children}</Suspense>
+        </div>
       </div>
     );
   }
 
-  return <StudentShell groups={navGroups}>{children}</StudentShell>;
+  return (
+    <StudentShell groups={navGroups}>
+      <Suspense
+        fallback={
+          <div className="space-y-4 p-2">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-40 w-full" />
+          </div>
+        }
+      >
+        {children}
+      </Suspense>
+    </StudentShell>
+  );
 }

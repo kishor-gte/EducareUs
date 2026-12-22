@@ -26,7 +26,7 @@ export function ComparisonTray() {
   } = useComparison();
 
   if (!isHydrated) return null;
-  if (pathname === '/compare') return null;
+  if (pathname === '/compare' || pathname === '/login' || pathname === '/register') return null;
   if (items.length === 0 && !pendingSwitch) return null;
 
   const compareHref =

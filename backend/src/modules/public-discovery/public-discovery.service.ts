@@ -605,7 +605,10 @@ export class PublicDiscoveryService {
     qualificationId?: string;
     studyModeId?: string;
   }) {
-    const where: Record<string, unknown> = { isActive: true };
+    const where: Record<string, unknown> = {
+      isActive: true,
+      publicationStatus: 'PUBLISHED',
+    };
     if (query.search?.trim()) {
       const q = query.search.trim();
       where.OR = [
@@ -675,6 +678,7 @@ export class PublicDiscoveryService {
     const programme = await this.prisma.programme.findFirst({
       where: {
         isActive: true,
+        publicationStatus: 'PUBLISHED',
         OR: [{ slug }, { code: slug }],
       },
       include: {

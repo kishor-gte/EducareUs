@@ -5,12 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from '@tanstack/react-query';
-import { Check, Circle } from 'lucide-react';
+import { Check, Circle, Lock, Mail, Phone, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { AuthSplitShell } from '@/components/auth/auth-split-shell';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Input, PasswordInput } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api-client';
 import {
@@ -18,7 +17,6 @@ import {
   sanitizeIndianMobileInput,
 } from '@/lib/validation/mobile';
 import { authService } from '@/services/auth.service';
-import { consentService } from '@/services/consent.service';
 
 const registerSchema = z
   .object({
@@ -49,7 +47,6 @@ const registerSchema = z
     privacyAccepted: z.boolean().refine((v) => v === true, {
       message: 'You must accept the Privacy Policy',
     }),
-    marketingOptIn: z.boolean().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     path: ['confirmPassword'],
@@ -61,11 +58,6 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 export default function StudentRegisterPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
-
-  const { data: policies } = useQuery({
-    queryKey: ['consent-policies'],
-    queryFn: () => consentService.listPolicies(),
-  });
 
   const {
     register,
@@ -83,7 +75,6 @@ export default function StudentRegisterPage() {
       confirmPassword: '',
       termsAccepted: false,
       privacyAccepted: false,
-      marketingOptIn: false,
     },
   });
 
@@ -103,7 +94,7 @@ export default function StudentRegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     setServerError(null);
     try {
-      const res = await authService.registerStudent({
+      await authService.registerStudent({
         fullName: values.fullName,
         mobileNumber: values.mobileNumber,
         email: values.email ? values.email : undefined,
@@ -111,211 +102,237 @@ export default function StudentRegisterPage() {
         confirmPassword: values.confirmPassword,
         termsAccepted: values.termsAccepted,
         privacyAccepted: values.privacyAccepted,
-        marketingOptIn: Boolean(values.marketingOptIn),
+        marketingOptIn: false,
       });
 
-      toast.success('Verification OTP sent to your email.');
+      toast.success('Verification OTP sent.');
       const params = new URLSearchParams({
         mobile: values.mobileNumber,
         purpose: 'registration',
-        masked: res.maskedMobileNumber,
       });
-      if (values.email) {
-        params.set('email', values.email);
-      }
       router.push(`/verify-otp?${params.toString()}`);
     } catch (err) {
-      const message =
-        err instanceof ApiClientError
-          ? err.message
-          : 'Registration failed. Please try again.';
-      setServerError(message);
-      toast.error(message);
+      if (err instanceof ApiClientError) {
+        setServerError(err.message);
+      } else {
+        setServerError('Unable to create account. Please try again.');
+      }
     }
   };
 
   return (
-    <Card className="w-full max-w-md p-6 sm:p-8 shadow-lg">
-      <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 mb-2.5">
-          Student Onboarding
-        </span>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
-          Create your Student Account
-        </h1>
-        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Register to build your academic profile and explore pathways across
-          India.
+    <AuthSplitShell activeTab="register">
+      <div className="mb-5">
+        <h2 className="font-[family-name:var(--font-home-heading)] text-2xl font-extrabold tracking-tight text-[#17213C]">
+          Create Your Student Account
+        </h2>
+        <p className="mt-1 text-xs sm:text-sm text-[#64748B]">
+          Register to build your academic profile and explore colleges, courses, exams and admission pathways across India.
         </p>
       </div>
 
       {serverError && (
         <div
           role="alert"
-          className="mb-4 p-3 rounded-md bg-[var(--color-error-soft)] border border-red-200 text-xs text-[var(--color-error)]"
+          className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700"
         >
           {serverError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <Input
-          label="Full Name"
-          placeholder="e.g. Aarav Sharma"
-          autoComplete="name"
-          error={errors.fullName?.message}
-          {...register('fullName')}
-        />
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
+        {/* Field 1: Full Name */}
+        <div className="space-y-1">
+          <label
+            htmlFor="reg-fullname"
+            className="block text-xs font-semibold text-[#17213C]"
+          >
+            Full Name <span className="text-red-500">*</span>
+          </label>
+          <div className="relative">
+            <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+            <Input
+              id="reg-fullname"
+              type="text"
+              placeholder="e.g. Aarav Sharma"
+              autoComplete="name"
+              error={errors.fullName?.message}
+              className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+              {...register('fullName')}
+            />
+          </div>
+        </div>
 
-        <Input
-          label="Indian Mobile Number"
-          type="tel"
-          placeholder="10-digit mobile (e.g. 9876543210)"
-          inputMode="numeric"
-          maxLength={10}
-          autoComplete="tel"
-          error={errors.mobileNumber?.message}
-          {...register('mobileNumber', {
-            onChange: (e) => {
-              const sanitized = sanitizeIndianMobileInput(e.target.value);
-              if (sanitized !== e.target.value) {
-                e.target.value = sanitized;
-                setValue('mobileNumber', sanitized, { shouldValidate: true });
-              }
-            },
-          })}
-        />
+        {/* Field 2: Indian Mobile Number */}
+        <div className="space-y-1">
+          <label
+            htmlFor="reg-mobile"
+            className="block text-xs font-semibold text-[#17213C]"
+          >
+            Indian Mobile Number <span className="text-red-500">*</span>
+          </label>
+          <div className="relative flex items-center w-full">
+            <Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] z-10" />
+            <span className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#64748B] border-r border-[#E2E8F0] pr-2 z-10">
+              +91
+            </span>
+            <Input
+              id="reg-mobile"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="9876543210"
+              autoComplete="tel-national"
+              error={errors.mobileNumber?.message}
+              className="w-full h-11 pl-20 rounded-xl border-[#E2E8F0]"
+              {...register('mobileNumber', {
+                onChange: (e) => {
+                  const cleaned = sanitizeIndianMobileInput(e.target.value);
+                  setValue('mobileNumber', cleaned, { shouldValidate: true });
+                },
+              })}
+            />
+          </div>
+        </div>
 
-        <Input
-          label="Email Address (Optional)"
-          type="email"
-          placeholder="student@example.com"
-          autoComplete="email"
-          error={errors.email?.message}
-          {...register('email')}
-        />
+        {/* Field 3: Email Address (Optional) */}
+        <div className="space-y-1">
+          <label
+            htmlFor="reg-email"
+            className="block text-xs font-semibold text-[#17213C]"
+          >
+            Email Address <span className="text-[#64748B] font-normal">(Optional)</span>
+          </label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+            <Input
+              id="reg-email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              error={errors.email?.message}
+              className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+              {...register('email')}
+            />
+          </div>
+        </div>
 
-        <div className="space-y-2">
-          <PasswordInput
-            label="Password"
-            placeholder="Create a strong password"
-            autoComplete="new-password"
-            error={errors.password?.message}
-            {...register('password')}
-          />
-          <div className="flex flex-wrap gap-3 text-[11px]">
-            {passwordChecks.map((rule) => (
+        {/* Field 4: Password */}
+        <div className="space-y-1">
+          <label
+            htmlFor="reg-password"
+            className="block text-xs font-semibold text-[#17213C]"
+          >
+            Password <span className="text-red-500">*</span>
+          </label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] z-10" />
+            <PasswordInput
+              id="reg-password"
+              placeholder="Create a strong password"
+              autoComplete="new-password"
+              error={errors.password?.message}
+              className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+              {...register('password')}
+            />
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+            {passwordChecks.map((chk) => (
               <span
-                key={rule.label}
-                className={`inline-flex items-center gap-1 ${
-                  rule.ok
-                    ? 'text-[var(--color-success)]'
-                    : 'text-[var(--color-text-muted)]'
+                key={chk.label}
+                className={`inline-flex items-center gap-1 text-[11px] font-medium ${
+                  chk.ok ? 'text-[#0D9488]' : 'text-[#64748B]'
                 }`}
               >
-                {rule.ok ? (
+                {chk.ok ? (
                   <Check className="h-3 w-3" />
                 ) : (
                   <Circle className="h-2.5 w-2.5" />
                 )}
-                {rule.label}
+                {chk.label}
               </span>
             ))}
           </div>
         </div>
 
-        <PasswordInput
-          label="Confirm Password"
-          placeholder="Re-enter your password"
-          autoComplete="new-password"
-          error={errors.confirmPassword?.message}
-          {...register('confirmPassword')}
-        />
+        {/* Field 5: Confirm Password */}
+        <div className="space-y-1">
+          <label
+            htmlFor="reg-confirm-password"
+            className="block text-xs font-semibold text-[#17213C]"
+          >
+            Confirm Password <span className="text-red-500">*</span>
+          </label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] z-10" />
+            <PasswordInput
+              id="reg-confirm-password"
+              placeholder="Re-enter your password"
+              autoComplete="new-password"
+              error={errors.confirmPassword?.message}
+              className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+              {...register('confirmPassword')}
+            />
+          </div>
+        </div>
 
-        <div className="space-y-2 pt-1 border-t border-[var(--color-border)]">
-          <label className="flex items-start gap-2 text-xs text-[var(--color-text-secondary)] cursor-pointer">
+        {/* Mandatory Consents (No version numbers, no marketing checkbox) */}
+        <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
+          <label className="flex items-start gap-2 text-xs text-[#64748B] cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 rounded border-[var(--color-border-strong)] accent-[var(--color-primary)]"
+              className="mt-0.5 rounded border-[#E2E8F0] accent-[#4338CA]"
               {...register('termsAccepted')}
             />
             <span>
-              I accept the{' '}
-              <Link
-                href="/terms"
-                className="text-[var(--color-primary)] hover:underline"
-              >
+              I agree to the{' '}
+              <Link href="/terms" className="font-semibold text-[#4338CA] hover:underline">
                 Terms of Service
               </Link>
-              {policies?.find((p) => p.consentType === 'TERMS_OF_SERVICE')
-                ? ` (v${policies.find((p) => p.consentType === 'TERMS_OF_SERVICE')?.version})`
-                : ''}
               .
             </span>
           </label>
           {errors.termsAccepted && (
-            <p className="text-xs text-[var(--color-error)]">
-              {errors.termsAccepted.message}
-            </p>
+            <p className="text-xs text-red-600">{errors.termsAccepted.message}</p>
           )}
 
-          <label className="flex items-start gap-2 text-xs text-[var(--color-text-secondary)] cursor-pointer">
+          <label className="flex items-start gap-2 text-xs text-[#64748B] cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 rounded border-[var(--color-border-strong)] accent-[var(--color-primary)]"
+              className="mt-0.5 rounded border-[#E2E8F0] accent-[#4338CA]"
               {...register('privacyAccepted')}
             />
             <span>
-              I accept the{' '}
+              I agree to the{' '}
               <Link
                 href="/privacy-policy"
-                className="text-[var(--color-primary)] hover:underline"
+                className="font-semibold text-[#4338CA] hover:underline"
               >
                 Privacy Policy
               </Link>
-              {policies?.find((p) => p.consentType === 'PRIVACY_POLICY')
-                ? ` (v${policies.find((p) => p.consentType === 'PRIVACY_POLICY')?.version})`
-                : ''}
               .
             </span>
           </label>
           {errors.privacyAccepted && (
-            <p className="text-xs text-[var(--color-error)]">
-              {errors.privacyAccepted.message}
-            </p>
+            <p className="text-xs text-red-600">{errors.privacyAccepted.message}</p>
           )}
-
-          <label className="flex items-start gap-2 text-xs text-[var(--color-text-secondary)] cursor-pointer">
-            <input
-              type="checkbox"
-              className="mt-0.5 rounded border-[var(--color-border-strong)] accent-[var(--color-primary)]"
-              {...register('marketingOptIn')}
-            />
-            <span>
-              Send optional admission &amp; exam updates (optional).
-            </span>
-          </label>
         </div>
 
         <Button
           type="submit"
-          size="lg"
-          loading={isSubmitting}
-          className="w-full"
+          disabled={isSubmitting}
+          className="w-full h-11 rounded-xl bg-[#4338CA] hover:bg-[#3730A3] text-white font-semibold"
         >
-          Create Account &amp; Send OTP
+          {isSubmitting ? 'Creating Account...' : 'Create Account & Send OTP'}
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-[var(--color-text-secondary)]">
+      <p className="mt-5 text-center text-xs text-[#64748B]">
         Already have an account?{' '}
-        <Link
-          href="/login"
-          className="font-medium text-[var(--color-primary)] hover:underline"
-        >
-          Sign in
+        <Link href="/login" className="font-semibold text-[#4338CA] hover:underline">
+          Sign In
         </Link>
       </p>
-    </Card>
+    </AuthSplitShell>
   );
 }

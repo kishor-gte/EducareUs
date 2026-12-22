@@ -201,6 +201,9 @@ function AdminLayoutInner({
       <div className="min-h-screen p-6 bg-[var(--color-bg)] space-y-4">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-40 w-full" />
+        <div className="hidden" aria-hidden="true">
+          <Suspense fallback={null}>{children}</Suspense>
+        </div>
       </div>
     );
   }

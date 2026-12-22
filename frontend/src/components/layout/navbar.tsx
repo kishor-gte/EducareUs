@@ -5,48 +5,55 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ChevronDown,
+  Compass,
   GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
   Search,
   Settings,
+  Sparkles,
   User,
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  INFORMATION_LINKS,
-  InformationDropdown,
-} from '@/components/layout/information-dropdown';
 import { useAuth } from '@/providers/auth-provider';
 
-const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/colleges', label: 'Colleges' },
-  { href: '/universities', label: 'Universities' },
+const PRIMARY_NAV_LINKS = [
   { href: '/courses', label: 'Courses' },
+  { href: '/colleges', label: 'Colleges' },
   { href: '/exams', label: 'Exams' },
-  { href: '/cutoffs', label: 'Cutoffs' },
+  { href: '/admissions', label: 'Admissions' },
+  { href: '/compare', label: 'Compare' },
+  { href: '/updates', label: 'Updates' },
 ];
 
-const EXPLORE_GROUPS = [
+const EXPLORE_MEGA_GROUPS = [
   {
-    title: 'Programmes & Exams',
+    title: 'Programmes & Pathways',
     items: [
-      { label: 'Undergraduate Programmes', href: '/courses?level=ug' },
-      { label: 'Postgraduate Programmes', href: '/courses?level=pg' },
-      { label: 'Professional Qualifications', href: '/courses?level=prof' },
-      { label: 'Competitive Examinations', href: '/exams/competitive' },
-      { label: 'Exam Calendar', href: '/exam-calendar' },
+      { label: 'All Academic Streams', href: '/streams', desc: 'Medicine, Engineering, AYUSH & more' },
+      { label: 'Undergraduate Programmes', href: '/courses?level=ug', desc: 'MBBS, B.Tech, BBA, B.Sc & more' },
+      { label: 'Postgraduate Programmes', href: '/courses?level=pg', desc: 'MD, M.Tech, MBA, MCA & more' },
+      { label: 'Universities Directory', href: '/universities', desc: 'Central, State, Deemed & Private' },
     ],
   },
   {
-    title: 'Tools & Resources',
+    title: 'Exams & Intelligence',
     items: [
-      { label: 'College Comparison', href: '/compare' },
-      { label: 'Admission Predictors', href: '/predictors' },
-      { label: 'Education Updates', href: '/updates' },
+      { label: 'Competitive Examinations', href: '/exams/competitive', desc: 'National & state entrance tests' },
+      { label: 'Exam Calendar', href: '/exam-calendar', desc: 'Confirmed & tentative schedules' },
+      { label: 'Cutoffs & Ranks', href: '/cutoffs', desc: 'Round, quota & category records' },
+      { label: 'Admission Predictors', href: '/predictors', desc: 'Rank-based college intelligence' },
+    ],
+  },
+  {
+    title: 'Guides & Resources',
+    items: [
+      { label: 'Education Blogs', href: '/blogs', desc: 'Counselling & career guides' },
+      { label: 'FAQs', href: '/faqs', desc: 'Common admission questions' },
+      { label: 'About EducareUs', href: '/about-us', desc: 'Our mission & data standards' },
+      { label: 'Contact Support', href: '/contact-us', desc: 'Reach our counselling team' },
     ],
   },
 ];
@@ -54,377 +61,311 @@ const EXPLORE_GROUPS = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, logout, isLoading } = useAuth();
 
-  const [exploreOpen, setExploreOpen] = useState(false);
-  const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const megaRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
-  const exploreRef = useRef<HTMLDivElement>(null);
-  const profileRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (
-        exploreRef.current &&
-        !exploreRef.current.contains(e.target as Node)
-      ) {
-        setExploreOpen(false);
+      if (megaRef.current && !megaRef.current.contains(e.target as Node)) {
+        setMegaOpen(false);
       }
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(e.target as Node)
-      ) {
-        setProfileOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setExploreOpen(false);
-        setProfileOpen(false);
-        setMobileOpen(false);
-        setSearchOpen(false);
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKey);
-    };
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    if (!q) return;
-    setSearchOpen(false);
-    setMobileOpen(false);
-    router.push(`/colleges?q=${encodeURIComponent(q)}`);
-  };
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+
+  const workspaceHref =
+    user?.role === 'ADMIN'
+      ? '/admin/dashboard'
+      : user?.role === 'COUNSELOR'
+        ? '/counselor/dashboard'
+        : '/student/dashboard';
 
   const handleLogout = async () => {
-    setProfileOpen(false);
-    setMobileOpen(false);
     await logout();
     router.push('/');
   };
 
-  const dashboardHref =
-    user?.role === 'ADMIN' ? '/admin/dashboard' : '/student/dashboard';
-  const displayName =
-    user?.adminSummary?.displayName ??
-    user?.profile?.fullName ??
-    user?.email ??
-    'Account';
-
   return (
-    <header className="sticky top-0 z-40 w-full bg-white border-b border-[var(--color-border)]">
-      <div className="mx-auto max-w-[1440px] px-4 lg:px-8 h-14 flex items-center justify-between gap-4">
-        {/* Left: Brand */}
-        <Link
-          href="/"
-          className="flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] rounded-md"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--color-primary)] text-white">
-            <GraduationCap className="h-4 w-4" />
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-200 ${
+        scrolled
+          ? 'bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-[0_4px_20px_-6px_rgba(20,43,74,0.12)]'
+          : 'bg-white border-b border-slate-200/70'
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 lg:px-8">
+        {/* Brand */}
+        <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#142B4A] text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+            <GraduationCap className="h-5 w-5" />
           </span>
-          <span className="text-base font-bold tracking-tight text-[var(--color-text)]">
-            Educare<span className="text-[var(--color-primary)]">Us</span>
+          <span className="font-[family-name:var(--font-heading)] text-lg font-extrabold tracking-tight text-[#172033]">
+            Educare<span className="text-[#2563EB]">Us</span>
           </span>
         </Link>
 
-        {/* Centre: Navigation */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-1"
-        >
-          {NAV_LINKS.map((item) => {
-            const active =
-              item.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                  active
-                    ? 'text-[var(--color-primary)] bg-[var(--color-primary-soft)]'
-                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-
-          {/* Explore Mega Menu */}
-          <div ref={exploreRef} className="relative">
+        {/* Desktop Navigation */}
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+          {/* Explore Mega Menu Trigger */}
+          <div className="relative" ref={megaRef}>
             <button
               type="button"
-              aria-expanded={exploreOpen}
-              aria-haspopup="true"
-              onClick={() => setExploreOpen((o) => !o)}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium rounded-md transition-colors cursor-pointer ${
-                exploreOpen
-                  ? 'text-[var(--color-primary)] bg-[var(--color-primary-soft)]'
-                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]'
+              onClick={() => setMegaOpen((prev) => !prev)}
+              aria-expanded={megaOpen}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                megaOpen
+                  ? 'bg-[#EFF6FF] text-[#2563EB]'
+                  : 'text-[#172033] hover:bg-slate-100 hover:text-[#2563EB]'
               }`}
             >
-              Explore
+              <Compass className="h-4 w-4 text-[#0D9488]" />
+              <span>Explore</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${exploreOpen ? 'rotate-180' : ''}`}
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  megaOpen ? 'rotate-180' : ''
+                }`}
               />
             </button>
 
-            {exploreOpen && (
-              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[440px] bg-white border border-[var(--color-border)] rounded-lg p-4 shadow-lg grid grid-cols-2 gap-4 z-50">
-                {EXPLORE_GROUPS.map((group) => (
-                  <div key={group.title}>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
-                      {group.title}
-                    </p>
-                    <ul className="space-y-1">
-                      {group.items.map((link) => (
-                        <li key={link.label}>
-                          <Link
-                            href={link.href}
-                            onClick={() => setExploreOpen(false)}
-                            className="block px-2 py-1 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] rounded"
-                          >
-                            {link.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+            {megaOpen && (
+              <div className="absolute left-0 top-full mt-2 w-[680px] rounded-2xl border border-slate-200 bg-white p-6 shadow-xl ring-1 ring-slate-900/5">
+                <div className="grid grid-cols-3 gap-6">
+                  {EXPLORE_MEGA_GROUPS.map((group) => (
+                    <div key={group.title}>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-3">
+                        {group.title}
+                      </p>
+                      <ul className="space-y-2.5">
+                        {group.items.map((item) => (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              className="block rounded-lg p-2 -mx-2 transition-colors hover:bg-[#EFF6FF] group"
+                            >
+                              <p className="text-sm font-semibold text-[#172033] group-hover:text-[#2563EB]">
+                                {item.label}
+                              </p>
+                              <p className="text-xs text-[#64748B] mt-0.5">{item.desc}</p>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
-          <InformationDropdown />
+          {PRIMARY_NAV_LINKS.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-[#EFF6FF] text-[#2563EB] font-semibold'
+                    : 'text-[#64748B] hover:bg-slate-100 hover:text-[#172033]'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Right: Search & Auth */}
-        <div className="flex items-center gap-2 shrink-0">
-          {searchOpen ? (
-            <form
-              onSubmit={handleSearch}
-              className="hidden md:flex items-center gap-1"
-            >
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search colleges, courses..."
-                aria-label="Search EducareUs"
-                autoFocus
-                className="h-8 w-52 px-2.5 text-sm border border-[var(--color-border-strong)] rounded-md focus:outline-none focus:border-[var(--color-primary)]"
-              />
-              <Button
+        {/* Right Actions */}
+        <div className="hidden lg:flex items-center gap-3">
+          <Link
+            href="/colleges"
+            aria-label="Search institutions"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-[#64748B] hover:border-[#2563EB]/40 hover:text-[#2563EB] transition-colors"
+          >
+            <Search className="h-4 w-4" />
+          </Link>
+
+          <Link
+            href={user ? workspaceHref : '/student/dashboard'}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all ${
+              pathname.startsWith('/student')
+                ? 'bg-[#142B4A] text-white'
+                : 'bg-[#EFF6FF] text-[#2563EB] hover:bg-[#2563EB] hover:text-white'
+            }`}
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>Student Workspace</span>
+          </Link>
+
+          {!isLoading && user ? (
+            <div className="relative" ref={userMenuRef}>
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setSearchOpen(false)}
-                aria-label="Close search"
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-[#172033] hover:bg-slate-50"
               >
-                <X className="h-4 w-4" />
-              </Button>
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Open search"
-              className="hidden md:inline-flex items-center justify-center h-8 w-8 rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)] hover:text-[var(--color-text)] cursor-pointer"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-          )}
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#142B4A] text-xs font-bold text-white">
+                  {user.email?.[0]?.toUpperCase() || 'U'}
+                </span>
+                <span className="max-w-[100px] truncate">
+                  {user.email?.split('@')[0] || 'Account'}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" />
+              </button>
 
-          {isAuthenticated && user ? (
-            <div className="hidden lg:flex items-center gap-2" ref={profileRef}>
-              <Link href={dashboardHref}>
-                <Button variant="secondary" size="sm">
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  {user.role === 'ADMIN' ? 'Admin Dashboard' : 'My Dashboard'}
-                </Button>
-              </Link>
-              <div className="relative">
-                <button
-                  type="button"
-                  aria-expanded={profileOpen}
-                  onClick={() => setProfileOpen((p) => !p)}
-                  className="inline-flex items-center gap-1.5 h-8 px-2.5 text-sm font-medium border border-[var(--color-border)] rounded-md hover:bg-[var(--color-surface-secondary)] cursor-pointer"
-                >
-                  <User className="h-3.5 w-3.5 text-[var(--color-primary)]" />
-                  <span className="max-w-[120px] truncate">{displayName}</span>
-                  <ChevronDown className="h-3.5 w-3.5 text-[var(--color-text-secondary)]" />
-                </button>
-
-                {profileOpen && (
-                  <div className="absolute right-0 top-full mt-1.5 w-48 bg-white border border-[var(--color-border)] rounded-md py-1 shadow-md z-50">
-                    {user.role === 'STUDENT' && (
-                      <>
-                        <Link
-                          href="/student/profile"
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2 px-3 py-1.5 text-sm text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
-                        >
-                          <User className="h-3.5 w-3.5" />
-                          My Profile
-                        </Link>
-                        <Link
-                          href="/student/security"
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2 px-3 py-1.5 text-sm text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
-                        >
-                          <Settings className="h-3.5 w-3.5" />
-                          Account Settings
-                        </Link>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => void handleLogout()}
-                      className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-[var(--color-error)] hover:bg-[var(--color-error-soft)] cursor-pointer"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Logout
-                    </button>
-                  </div>
-                )}
-              </div>
+              {userMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                  <Link
+                    href={workspaceHref}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#172033] hover:bg-slate-100"
+                  >
+                    <LayoutDashboard className="h-4 w-4 text-[#2563EB]" />
+                    Dashboard
+                  </Link>
+                  <Link
+                    href="/student/profile"
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#172033] hover:bg-slate-100"
+                  >
+                    <User className="h-4 w-4 text-[#64748B]" />
+                    Profile
+                  </Link>
+                  <Link
+                    href="/student/preferences"
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#172033] hover:bg-slate-100"
+                  >
+                    <Settings className="h-4 w-4 text-[#64748B]" />
+                    Preferences
+                  </Link>
+                  <hr className="my-1 border-slate-100" />
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Link href="/login">
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" className="text-[#172033]">
                   Sign In
                 </Button>
               </Link>
               <Link href="/register">
-                <Button variant="primary" size="sm">
+                <Button size="sm" className="bg-[#142B4A] hover:bg-[#1e3a5f] text-white">
                   Get Started
                 </Button>
               </Link>
             </div>
           )}
-
-          {/* Mobile Menu Trigger */}
-          <button
-            type="button"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((m) => !m)}
-            className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-md border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)] cursor-pointer"
-          >
-            {mobileOpen ? (
-              <X className="h-4 w-4" />
-            ) : (
-              <Menu className="h-4 w-4" />
-            )}
-          </button>
         </div>
+
+        {/* Mobile Menu Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
+          className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-[#172033]"
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[var(--color-border)] bg-white px-4 py-4 space-y-4">
-          <form onSubmit={handleSearch} className="flex gap-2">
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search colleges, courses, exams..."
-              aria-label="Mobile search"
-              className="flex-1 h-9 px-3 text-sm border border-[var(--color-border-strong)] rounded-md"
-            />
-            <Button type="submit" size="sm">
-              Search
-            </Button>
-          </form>
-
-          <div className="grid grid-cols-2 gap-1">
-            {NAV_LINKS.map((item) => (
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4 shadow-lg">
+          <div className="grid grid-cols-2 gap-2">
+            {PRIMARY_NAV_LINKS.map((link) => (
               <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="px-2.5 py-2 text-sm font-medium rounded-md text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]"
+                key={link.href}
+                href={link.href}
+                className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
+                  isActive(link.href)
+                    ? 'bg-[#EFF6FF] text-[#2563EB] font-semibold'
+                    : 'bg-slate-50 text-[#172033]'
+                }`}
               >
-                {item.label}
+                {link.label}
               </Link>
             ))}
           </div>
 
-          <div className="border-t border-[var(--color-border)] pt-2">
-            <button
-              type="button"
-              onClick={() => setMobileInfoOpen((o) => !o)}
-              aria-expanded={mobileInfoOpen}
-              className="w-full flex items-center justify-between px-2.5 py-2 text-sm font-semibold text-[var(--color-text)] rounded-md hover:bg-[var(--color-surface-secondary)] cursor-pointer"
-            >
-              <span>Information</span>
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${
-                  mobileInfoOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-            {mobileInfoOpen && (
-              <div className="mt-1 grid grid-cols-1 gap-0.5 pl-3">
-                {INFORMATION_LINKS.map((infoItem) => (
-                  <Link
-                    key={infoItem.href}
-                    href={infoItem.href}
-                    onClick={() => {
-                      setMobileInfoOpen(false);
-                      setMobileOpen(false);
-                    }}
-                    className="px-2.5 py-1.5 text-sm text-[var(--color-text-secondary)] rounded-md hover:bg-[var(--color-surface-secondary)] hover:text-[var(--color-primary)]"
-                  >
-                    {infoItem.label}
-                  </Link>
-                ))}
-              </div>
-            )}
+          <div className="border-t border-slate-100 pt-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2">
+              Explore Pathways
+            </p>
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <Link href="/streams" className="text-[#172033] py-1 hover:text-[#2563EB]">
+                Academic Streams
+              </Link>
+              <Link href="/universities" className="text-[#172033] py-1 hover:text-[#2563EB]">
+                Universities
+              </Link>
+              <Link href="/cutoffs" className="text-[#172033] py-1 hover:text-[#2563EB]">
+                Cutoffs
+              </Link>
+              <Link href="/predictors" className="text-[#172033] py-1 hover:text-[#2563EB]">
+                Predictors
+              </Link>
+            </div>
           </div>
 
-          <div className="pt-3 border-t border-[var(--color-border)] flex flex-col gap-2">
-            {isAuthenticated && user ? (
-              <>
-                <Link href={dashboardHref} onClick={() => setMobileOpen(false)}>
-                  <Button variant="primary" className="w-full">
-                    {user.role === 'ADMIN' ? 'Admin Dashboard' : 'My Dashboard'}
-                  </Button>
-                </Link>
-                <Button
-                  variant="outline"
-                  onClick={() => void handleLogout()}
-                  className="w-full"
+          <div className="border-t border-slate-100 pt-3 flex flex-col gap-2">
+            <Link
+              href={user ? workspaceHref : '/student/dashboard'}
+              className="flex items-center justify-center gap-2 rounded-lg bg-[#EFF6FF] px-4 py-2.5 text-sm font-semibold text-[#2563EB]"
+            >
+              <Sparkles className="h-4 w-4" />
+              Student Workspace
+            </Link>
+            {!user ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  className="rounded-lg border border-slate-200 py-2.5 text-center text-sm font-semibold text-[#172033]"
                 >
-                  Logout
-                </Button>
-              </>
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-lg bg-[#142B4A] py-2.5 text-center text-sm font-semibold text-white"
+                >
+                  Get Started
+                </Link>
+              </div>
             ) : (
-              <>
-                <Link href="/login" onClick={() => setMobileOpen(false)}>
-                  <Button variant="outline" className="w-full">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href="/register" onClick={() => setMobileOpen(false)}>
-                  <Button variant="primary" className="w-full">
-                    Get Started
-                  </Button>
-                </Link>
-              </>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-lg border border-red-200 py-2.5 text-sm font-semibold text-red-600"
+              >
+                Sign Out
+              </button>
             )}
           </div>
         </div>

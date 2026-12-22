@@ -61,6 +61,49 @@ export class AdminInstitutionsController {
     private readonly adminInstitutionsService: AdminInstitutionsService,
   ) {}
 
+  @Post('districts')
+  @ApiOperation({ summary: 'Create or return a district by stateId and name' })
+  async createDistrict(@Body() body: { stateId?: string; name?: string }) {
+    const stateId = (body?.stateId ?? '').trim();
+    const rawName = (body?.name ?? '').trim();
+    if (!stateId || !rawName) {
+      return {
+        success: false,
+        message: 'stateId and district name are required',
+        data: null,
+      };
+    }
+    const created = await this.adminInstitutionsService.createOrGetDistrict(
+      stateId,
+      rawName,
+    );
+    return {
+      success: true,
+      message: 'District saved successfully',
+      data: created,
+    };
+  }
+
+  @Post('institution-types')
+  @ApiOperation({ summary: 'Create or return an institution type by name' })
+  async createInstitutionType(@Body() body: { name?: string }) {
+    const rawName = (body?.name ?? '').trim();
+    if (!rawName) {
+      return {
+        success: false,
+        message: 'Institution type name is required',
+        data: null,
+      };
+    }
+    const created =
+      await this.adminInstitutionsService.createOrGetInstitutionType(rawName);
+    return {
+      success: true,
+      message: 'Institution type saved successfully',
+      data: created,
+    };
+  }
+
   @Get('institutions/lookups')
   @ApiOperation({
     summary: 'Get institution types, ownerships, countries, and states',

@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { LocationAutocomplete } from '@/components/ui/location-autocomplete';
 import { ErrorState } from '@/components/ui/states';
 import { adminService } from '@/services/admin.service';
 
@@ -659,29 +660,25 @@ export function UniversityWizard({
                     <label className="block text-xs font-medium text-slate-700 mb-1">
                       State / Union Territory *
                     </label>
-                    <select
+                    <LocationAutocomplete
                       id="stateId"
+                      level="state"
                       value={form.stateId}
-                      onChange={(e) => {
+                      options={lookups?.states ?? []}
+                      countryCode="IN"
+                      parentContext="India"
+                      placeholder="Search state (e.g. Karnataka)..."
+                      ariaInvalid={Boolean(errors.stateId)}
+                      onChange={(nextId) => {
                         setForm((f) => ({
                           ...f,
-                          stateId: e.target.value,
+                          stateId: nextId,
                           districtId: '',
                         }));
                         if (errors.stateId)
                           setErrors((p) => ({ ...p, stateId: '' }));
                       }}
-                      className={`w-full h-9 rounded-lg border px-2.5 text-xs ${
-                        errors.stateId ? 'border-rose-500' : 'border-slate-200'
-                      }`}
-                    >
-                      <option value="">Select State</option>
-                      {lookups?.states.map((st) => (
-                        <option key={st.id} value={st.id}>
-                          {st.name}
-                        </option>
-                      ))}
-                    </select>
+                    />
                     {errors.stateId && (
                       <p className="mt-1 text-xs text-rose-600">
                         {errors.stateId}
@@ -692,20 +689,27 @@ export function UniversityWizard({
                     <label className="block text-xs font-medium text-slate-700 mb-1">
                       District
                     </label>
-                    <select
+                    <LocationAutocomplete
+                      id="districtId"
+                      level="district"
                       value={form.districtId}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, districtId: e.target.value }))
+                      displayText={form.districtId}
+                      allowManualEntry
+                      options={filteredDistricts}
+                      disabled={!form.stateId}
+                      countryCode="IN"
+                      parentContext={
+                        lookups?.states.find((s) => s.id === form.stateId)?.name
                       }
-                      className="w-full h-9 rounded-lg border border-slate-200 px-2.5 text-xs"
-                    >
-                      <option value="">Select District</option>
-                      {filteredDistricts.map((dist) => (
-                        <option key={dist.id} value={dist.id}>
-                          {dist.name}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder={
+                        form.stateId
+                          ? 'Search district...'
+                          : 'Select state first'
+                      }
+                      onChange={(nextId) =>
+                        setForm((f) => ({ ...f, districtId: nextId }))
+                      }
+                    />
                   </div>
                   <div className="sm:col-span-2" data-field="websiteUrl">
                     <Input

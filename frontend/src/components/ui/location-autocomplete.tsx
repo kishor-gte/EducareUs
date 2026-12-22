@@ -31,6 +31,8 @@ interface LocationAutocompleteProps {
   countryCode?: string;
   parentContext?: string;
   displayText?: string;
+  allowManualEntry?: boolean;
+  onCreateManual?: (name: string) => Promise<void> | void;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
 }
@@ -49,6 +51,8 @@ export function LocationAutocomplete({
   countryCode,
   parentContext,
   displayText,
+  allowManualEntry = false,
+  onCreateManual,
   ariaInvalid,
   ariaDescribedBy,
 }: LocationAutocompleteProps) {
@@ -326,44 +330,69 @@ export function LocationAutocomplete({
             <div className="px-3 py-2.5 text-xs text-[var(--color-text-secondary)]">
               Loading locations...
             </div>
-          ) : matchedOptions.length === 0 ? (
+          ) : matchedOptions.length === 0 &&
+            !(allowManualEntry && query.trim()) ? (
             <div className="px-3 py-2.5 text-xs text-[var(--color-text-secondary)]">
               No matching locations found.
             </div>
           ) : (
-            matchedOptions.map((item, idx) => {
-              const isSelected = item.option.id === value;
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={item.option.id}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    selectOption(item.option);
-                  }}
-                  className={`flex w-full items-start gap-2.5 px-3 py-2 text-left text-sm transition-colors ${
-                    isActive || isSelected
-                      ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
-                      : 'text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]'
-                  }`}
-                >
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70" />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">
-                      {item.option.name}
-                    </div>
-                    {item.secondaryText && (
-                      <div className="truncate text-[11px] text-[var(--color-text-secondary)]">
-                        {item.secondaryText}
+            <>
+              {matchedOptions.map((item, idx) => {
+                const isSelected = item.option.id === value;
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={item.option.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      selectOption(item.option);
+                    }}
+                    className={`flex w-full items-start gap-2.5 px-3 py-2 text-left text-sm transition-colors ${
+                      isActive || isSelected
+                        ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
+                        : 'text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]'
+                    }`}
+                  >
+                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-medium">
+                        {item.option.name}
                       </div>
-                    )}
-                  </div>
-                </button>
-              );
-            })
+                      {item.secondaryText && (
+                        <div className="truncate text-[11px] text-[var(--color-text-secondary)]">
+                          {item.secondaryText}
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+              {allowManualEntry &&
+                query.trim() &&
+                !matchedOptions.some(
+                  (m) =>
+                    m.option.name.toLowerCase() === query.trim().toLowerCase(),
+                ) && (
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      const manualName = query.trim();
+                      if (onCreateManual) {
+                        void onCreateManual(manualName);
+                      } else {
+                        selectOption({ id: manualName, name: manualName });
+                      }
+                    }}
+                    className="flex w-full items-center gap-1.5 border-t border-[var(--color-border)] px-3 py-2 text-left text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
+                  >
+                    + Add &ldquo;{query.trim()}&rdquo; manually
+                  </button>
+                )}
+            </>
           )}
 
           {googleError && (

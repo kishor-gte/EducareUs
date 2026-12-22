@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Award, BookOpen, CheckCircle2, Layers, Plus, Search, Sparkles } from 'lucide-react';
+import { Award, BookOpen, CheckCircle2, Eye, Layers, Plus, Search, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -325,6 +325,12 @@ export default function AdminAcademicsPage() {
                       <td className="px-4 py-3 text-right space-x-2">
                         {tab === 'programmes' && (
                           <>
+                            <Link href={`/admin/academics/programmes/${id}`}>
+                              <Button size="sm" variant="outline">
+                                <Eye className="w-3.5 h-3.5 mr-1" />
+                                View
+                              </Button>
+                            </Link>
                             <Button
                               size="sm"
                               variant="outline"

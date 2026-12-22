@@ -1364,7 +1364,7 @@ export const adminService = {
 
   getProgrammeAiDetails(id: string) {
     return apiData<Record<string, unknown>>(
-      `/admin/academics/ai/programmes/${id}/details`,
+      `/admin/academics/programmes/${id}/details`,
     );
   },
 

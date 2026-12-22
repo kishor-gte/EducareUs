@@ -1,67 +1,40 @@
 import type { Metadata } from 'next';
-import { LivingThreadOverlay } from '@/components/home/living-thread-overlay';
-import { HeroBranchingSection } from '@/components/home/hero-branching-section';
-import { LivingCompassSection } from '@/components/home/living-compass-section';
 import {
-  AmbitionToAdmissionSection,
-  EcosystemTransitionStrip,
-} from '@/components/home/ambition-to-admission-section';
-import {
-  ExploreIndiaSection,
-  InstitutionDiscoverySection,
-  PopularCoursesSection,
-} from '@/components/home/discovery-showcase-sections';
-import {
-  ClosingCtaSection,
-  DarkComparisonShowcaseSection,
-  HomeFaqSection,
-  WorkspaceUpdatesGuidanceSection,
-} from '@/components/home/intelligence-and-closing-sections';
+  homeBodyFont,
+  homeHeadingFont,
+} from '@/components/home/redesign/home-fonts';
+import { HomeHero } from '@/components/home/redesign/home-hero';
+import { HomeQuickTools } from '@/components/home/redesign/home-quick-tools';
+import { HomeStudyStreams } from '@/components/home/redesign/home-study-streams';
+import { HomeFeaturedInstitutions } from '@/components/home/redesign/home-featured-institutions';
+import { HomePopularCourses } from '@/components/home/redesign/home-popular-courses';
+import { HomeUpcomingExams } from '@/components/home/redesign/home-upcoming-exams';
+import { HomePredictorCompare } from '@/components/home/redesign/home-predictor-compare';
+import { HomeCounselling } from '@/components/home/redesign/home-counselling';
+import { HomeHowItWorks } from '@/components/home/redesign/home-how-it-works';
+import { HomeUpdatesAndFaq } from '@/components/home/redesign/home-updates-faq';
 
 export const metadata: Metadata = {
-  title: 'EducareUs — All-India Education Discovery & Admission Intelligence',
+  title: 'EducareUs — Discover the Right Education. Build the Right Future.',
   description:
-    'Explore verified Indian colleges, universities, canonical courses, academic pathways, entrance examinations, cutoffs, and side-by-side comparisons across every state and union territory.',
+    'Explore colleges, universities, courses, entrance exams and personalized admission guidance across India.',
 };
 
 export default function HomePage() {
   return (
-    <div className="bg-[var(--color-bg)]">
-      <LivingThreadOverlay>
-        <div data-pathway-anchor="hero">
-          <HeroBranchingSection />
-        </div>
-        <div data-pathway-anchor="ecosystem">
-          <EcosystemTransitionStrip />
-        </div>
-        <div data-pathway-anchor="compass">
-          <LivingCompassSection />
-        </div>
-        <div data-pathway-anchor="journey">
-          <AmbitionToAdmissionSection />
-        </div>
-        <div data-pathway-anchor="courses">
-          <PopularCoursesSection />
-        </div>
-        <div data-pathway-anchor="institutions">
-          <InstitutionDiscoverySection />
-        </div>
-        <div data-pathway-anchor="india">
-          <ExploreIndiaSection />
-        </div>
-        <div data-pathway-anchor="dark-compare">
-          <DarkComparisonShowcaseSection />
-        </div>
-        <div data-pathway-anchor="workspace">
-          <WorkspaceUpdatesGuidanceSection />
-        </div>
-        <div data-pathway-anchor="faq">
-          <HomeFaqSection />
-        </div>
-        <div data-pathway-anchor="closing">
-          <ClosingCtaSection />
-        </div>
-      </LivingThreadOverlay>
+    <div
+      className={`${homeHeadingFont.variable} ${homeBodyFont.variable} font-[family-name:var(--font-home-body)] bg-[#F5F7FC] text-[#17213C]`}
+    >
+      <HomeHero />
+      <HomeQuickTools />
+      <HomeStudyStreams />
+      <HomeFeaturedInstitutions />
+      <HomePopularCourses />
+      <HomeUpcomingExams />
+      <HomePredictorCompare />
+      <HomeCounselling />
+      <HomeHowItWorks />
+      <HomeUpdatesAndFaq />
     </div>
   );
 }

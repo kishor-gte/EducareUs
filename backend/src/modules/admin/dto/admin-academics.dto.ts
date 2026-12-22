@@ -33,6 +33,12 @@ export class AdminListAcademicsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   streamId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  description?: string;
 }
 
 export class CreateEducationLevelDto {
@@ -208,6 +214,12 @@ export class CreateProgrammeDto {
   @IsOptional()
   @IsUUID()
   streamId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  description?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()

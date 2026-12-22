@@ -437,8 +437,8 @@ export function LivingCompassSection() {
                 const rad =
                   ((idx / COMPASS_BRANCHES.length) * 360 - 90) *
                   (Math.PI / 180);
-                const x = Math.cos(rad) * RING_RADIUS;
-                const y = Math.sin(rad) * RING_RADIUS;
+                const x = Number((Math.cos(rad) * RING_RADIUS).toFixed(3));
+                const y = Number((Math.sin(rad) * RING_RADIUS).toFixed(3));
                 const isSelected = activeId === b.id;
                 return (
                   <button
