@@ -38,6 +38,7 @@ export default function AdminContentDashboardPage() {
     title: string;
     contentHtml: string;
     isDraftPreview: boolean;
+    structuredData?: Record<string, unknown> | null;
   } | null>(null);
 
   const overviewQuery = useQuery({
@@ -64,6 +65,10 @@ export default function AdminContentDashboardPage() {
         title: data.title,
         contentHtml: data.contentHtml,
         isDraftPreview: data.isDraftPreview,
+        structuredData: (data.structuredData ?? null) as Record<
+          string,
+          unknown
+        > | null,
       });
     } catch (err) {
       toast.error(
@@ -273,6 +278,37 @@ export default function AdminContentDashboardPage() {
           {previewModal?.isDraftPreview && (
             <Badge variant="warning">Admin Draft Preview</Badge>
           )}
+          {previewModal?.structuredData &&
+            Object.keys(previewModal.structuredData).length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs text-slate-700">
+                <p className="font-semibold uppercase tracking-wide text-slate-500">
+                  Structured Details
+                </p>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {Object.entries(previewModal.structuredData)
+                    .filter(([, v]) => {
+                      if (v === null || v === undefined) return false;
+                      if (typeof v === 'string') return v.trim().length > 0;
+                      if (Array.isArray(v)) return v.length > 0;
+                      return true;
+                    })
+                    .map(([k, v]) => (
+                      <div key={k} className="space-y-0.5">
+                        <dt className="font-medium text-slate-500 capitalize">
+                          {k.replace(/([A-Z])/g, ' $1').trim()}
+                        </dt>
+                        <dd className="text-slate-900 break-words">
+                          {Array.isArray(v)
+                            ? v.join(', ')
+                            : typeof v === 'object'
+                              ? JSON.stringify(v)
+                              : String(v)}
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
+              </div>
+            )}
           <div
             className="prose prose-sm sm:prose max-w-none text-slate-700"
             dangerouslySetInnerHTML={{

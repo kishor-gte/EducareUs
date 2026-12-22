@@ -72,6 +72,18 @@ const ROUTE_META: Array<{
     subtitle: 'Set target streams, budgets, and preferred states',
   },
   {
+    match: '/student/shortlist',
+    group: 'My Education',
+    title: 'Saved & Shortlist',
+    subtitle: 'Review your bookmarked colleges, programmes, exams, and cutoffs',
+  },
+  {
+    match: '/student/saved',
+    group: 'My Education',
+    title: 'Saved & Shortlist',
+    subtitle: 'Review your bookmarked colleges, programmes, exams, and cutoffs',
+  },
+  {
     match: '/student/messages',
     group: 'Guidance',
     title: 'Counselor Messages',

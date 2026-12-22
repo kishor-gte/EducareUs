@@ -375,7 +375,18 @@ export class CommunicationQuotaService {
       );
     }
 
-    const amountPaise = Math.max(100, pkg.priceInRupees * 100);
+    if (pkg.priceInRupees <= 0) {
+      throw new AppException(
+        'Free packages do not require a Razorpay order. Use free package activation instead.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.BAD_REQUEST,
+        },
+      );
+    }
+
+    const amountPaise = pkg.priceInRupees * 100;
+    const currency = 'INR';
     const basicAuth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
     const response = await fetch('https://api.razorpay.com/v1/orders', {
@@ -386,7 +397,7 @@ export class CommunicationQuotaService {
       },
       body: JSON.stringify({
         amount: amountPaise,
-        currency: 'INR',
+        currency,
         receipt: `edu_${studentUserId.slice(0, 8)}_${Date.now()}`,
         notes: {
           studentUserId,
@@ -413,6 +424,30 @@ export class CommunicationQuotaService {
       currency: string;
     };
 
+    if (order.amount !== amountPaise || order.currency !== currency) {
+      throw new AppException(
+        'Razorpay returned an unexpected order amount or currency.',
+        {
+          statusCode: HttpStatus.BAD_GATEWAY,
+          code: ErrorCode.PROVIDER_UNAVAILABLE,
+        },
+      );
+    }
+
+    await this.prisma.paymentOrder.create({
+      data: {
+        studentUserId,
+        packageId: pkg.id,
+        packageName: pkg.name,
+        durationMinutes: pkg.durationMinutes,
+        priceInRupees: pkg.priceInRupees,
+        amountPaise: order.amount,
+        currency: order.currency,
+        razorpayOrderId: order.id,
+        status: 'CREATED',
+      },
+    });
+
     return {
       orderId: order.id,
       amount: order.amount,
@@ -432,16 +467,163 @@ export class CommunicationQuotaService {
     };
   }
 
+  private async fetchRazorpayPaymentDetails(
+    razorpayPaymentId: string,
+    keyId: string,
+    keySecret: string,
+  ): Promise<{
+    id: string;
+    order_id?: string | null;
+    amount: number;
+    currency: string;
+    status: string;
+    error_description?: string | null;
+  }> {
+    const basicAuth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const response = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpayPaymentId)}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Basic ${basicAuth}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new AppException(
+        'Unable to confirm payment status with Razorpay. Please try again.',
+        {
+          statusCode: HttpStatus.BAD_GATEWAY,
+          code: ErrorCode.PROVIDER_UNAVAILABLE,
+        },
+      );
+    }
+
+    return (await response.json()) as {
+      id: string;
+      order_id?: string | null;
+      amount: number;
+      currency: string;
+      status: string;
+      error_description?: string | null;
+    };
+  }
+
+  async markPaymentOrderStatus(params: {
+    studentUserId: string;
+    razorpayOrderId: string;
+    status: 'FAILED' | 'CANCELLED';
+    reason?: string;
+    correlationId?: string;
+  }) {
+    const order = await this.prisma.paymentOrder.findUnique({
+      where: { razorpayOrderId: params.razorpayOrderId },
+    });
+
+    if (!order) {
+      throw new AppException('Payment order not found.', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    if (order.studentUserId !== params.studentUserId) {
+      throw new AppException(
+        'You are not authorized to modify this payment order.',
+        {
+          statusCode: HttpStatus.FORBIDDEN,
+          code: ErrorCode.FORBIDDEN,
+        },
+      );
+    }
+
+    if (order.status === 'VERIFIED') {
+      throw new AppException(
+        'Cannot cancel or mark failed an already verified payment order.',
+        {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        },
+      );
+    }
+
+    const updated = await this.prisma.paymentOrder.updateMany({
+      where: { id: order.id, status: 'CREATED' },
+      data: {
+        status: params.status,
+        failureReason: params.reason?.slice(0, 255) ?? null,
+      },
+    });
+
+    if (updated.count > 0) {
+      await this.auditLogsService.recordAudit({
+        actorId: params.studentUserId,
+        actorRole: 'STUDENT',
+        action:
+          params.status === 'FAILED'
+            ? 'STUDENT_PAYMENT_FAILED'
+            : 'STUDENT_PAYMENT_CANCELLED',
+        targetEntity: 'PaymentOrder',
+        targetRecordId: order.id,
+        correlationId: params.correlationId,
+        metadata: {
+          razorpayOrderId: order.razorpayOrderId,
+          packageId: order.packageId,
+          reason: params.reason ?? null,
+        },
+      });
+    }
+
+    return {
+      orderId: order.razorpayOrderId,
+      status: updated.count > 0 ? params.status : order.status,
+    };
+  }
+
   async verifyRazorpayPaymentAndActivate(params: {
     studentUserId: string;
-    packageId: string;
+    packageId?: string;
     razorpayOrderId: string;
     razorpayPaymentId: string;
     razorpaySignature: string;
     correlationId?: string;
   }) {
-    const { keySecret } = this.getRazorpayCredentials();
+    const { keyId, keySecret } = this.getRazorpayCredentials();
 
+    // 1. Load trusted server-side payment order bound to student, package, amount & currency
+    const paymentOrder = await this.prisma.paymentOrder.findUnique({
+      where: { razorpayOrderId: params.razorpayOrderId },
+    });
+
+    if (!paymentOrder) {
+      throw new AppException('Payment order not found.', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    if (paymentOrder.studentUserId !== params.studentUserId) {
+      throw new AppException(
+        'Payment order does not belong to the authenticated student.',
+        {
+          statusCode: HttpStatus.FORBIDDEN,
+          code: ErrorCode.FORBIDDEN,
+        },
+      );
+    }
+
+    if (params.packageId && params.packageId !== paymentOrder.packageId) {
+      throw new AppException(
+        'Payment order does not match the requested subscription package.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+
+    // 2. Verify HMAC-SHA256 signature before any state check/transition
     const expectedSig = createHmac('sha256', keySecret)
       .update(`${params.razorpayOrderId}|${params.razorpayPaymentId}`)
       .digest('hex');
@@ -458,11 +640,53 @@ export class CommunicationQuotaService {
       });
     }
 
-    // Idempotency check if payment was already verified
-    const existing = await this.prisma.studentSubscription.findUnique({
+    // 3. Idempotency / duplicate handling on already-processed orders or payments
+    if (paymentOrder.status === 'VERIFIED') {
+      if (paymentOrder.razorpayPaymentId === params.razorpayPaymentId) {
+        const existingSub = await this.prisma.studentSubscription.findUnique({
+          where: { razorpayPaymentId: params.razorpayPaymentId },
+          select: {
+            id: true,
+            packageId: true,
+            packageName: true,
+            grantedSeconds: true,
+            priceInRupees: true,
+            status: true,
+            purchasedAt: true,
+          },
+        });
+        if (existingSub) {
+          const quota = await this.getQuotaForStudent(params.studentUserId);
+          return { subscription: existingSub, quota: quota!, alreadyProcessed: true };
+        }
+      }
+      throw new AppException(
+        'This payment order has already been processed.',
+        {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        },
+      );
+    }
+
+    if (
+      paymentOrder.status === 'FAILED' ||
+      paymentOrder.status === 'CANCELLED'
+    ) {
+      throw new AppException(
+        `Payment order is ${paymentOrder.status.toLowerCase()} and cannot be verified.`,
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+
+    const existingPaymentSub = await this.prisma.studentSubscription.findUnique({
       where: { razorpayPaymentId: params.razorpayPaymentId },
       select: {
         id: true,
+        studentUserId: true,
         packageId: true,
         packageName: true,
         grantedSeconds: true,
@@ -471,58 +695,151 @@ export class CommunicationQuotaService {
         purchasedAt: true,
       },
     });
-    if (existing) {
+    if (existingPaymentSub) {
+      if (existingPaymentSub.studentUserId !== params.studentUserId) {
+        throw new AppException('Payment ID is already associated with another account.', {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        });
+      }
       const quota = await this.getQuotaForStudent(params.studentUserId);
-      return { subscription: existing, quota: quota! };
+      return {
+        subscription: {
+          id: existingPaymentSub.id,
+          packageId: existingPaymentSub.packageId,
+          packageName: existingPaymentSub.packageName,
+          grantedSeconds: existingPaymentSub.grantedSeconds,
+          priceInRupees: existingPaymentSub.priceInRupees,
+          status: existingPaymentSub.status,
+          purchasedAt: existingPaymentSub.purchasedAt,
+        },
+        quota: quota!,
+        alreadyProcessed: true,
+      };
     }
 
-    return this.subscribeStudentToPackage(
-      params.studentUserId,
-      params.packageId,
-      params.correlationId,
-      {
-        razorpayOrderId: params.razorpayOrderId,
-        razorpayPaymentId: params.razorpayPaymentId,
-        razorpaySignature: params.razorpaySignature,
-      },
+    // 4. Confirm payment details directly with Razorpay server-side API
+    const paymentDetails = await this.fetchRazorpayPaymentDetails(
+      params.razorpayPaymentId,
+      keyId,
+      keySecret,
     );
-  }
 
-  async subscribeStudentToPackage(
-    studentUserId: string,
-    packageId: string,
-    correlationId?: string,
-    paymentMeta?: {
-      razorpayOrderId?: string;
-      razorpayPaymentId?: string;
-      razorpaySignature?: string;
-    },
-  ) {
-    const pkg = await this.prisma.subscriptionPackage.findUnique({
-      where: { id: packageId },
-    });
-
-    if (!pkg || !pkg.isActive) {
+    if (paymentDetails.order_id !== paymentOrder.razorpayOrderId) {
       throw new AppException(
-        'Selected subscription package is not available.',
+        'Razorpay payment does not belong to this order.',
         {
-          statusCode: HttpStatus.NOT_FOUND,
-          code: ErrorCode.NOT_FOUND,
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
         },
       );
     }
 
-    const grantedSeconds = Math.max(60, pkg.durationMinutes * 60);
+    if (
+      paymentDetails.amount !== paymentOrder.amountPaise ||
+      paymentDetails.currency !== paymentOrder.currency
+    ) {
+      throw new AppException(
+        'Razorpay payment amount or currency does not match the order.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
 
-    const result = await this.prisma.runInTransaction(async (tx) => {
+    if (paymentDetails.status === 'failed') {
+      await this.prisma.paymentOrder.updateMany({
+        where: { id: paymentOrder.id, status: 'CREATED' },
+        data: {
+          status: 'FAILED',
+          razorpayPaymentId: params.razorpayPaymentId,
+          failureReason:
+            paymentDetails.error_description?.slice(0, 255) ?? 'Payment failed',
+        },
+      });
+      throw new AppException('Payment failed at Razorpay. Please try again.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+
+    if (
+      paymentDetails.status !== 'captured' &&
+      paymentDetails.status !== 'authorized'
+    ) {
+      throw new AppException(
+        `Payment is not completed (current status: ${paymentDetails.status}).`,
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+
+    // 5. Atomically mark PaymentOrder VERIFIED, create StudentSubscription, and credit quota
+    const grantedSeconds = Math.max(60, paymentOrder.durationMinutes * 60);
+
+    const txResult = await this.prisma.runInTransaction(async (tx) => {
+      const transitioned = await tx.paymentOrder.updateMany({
+        where: { id: paymentOrder.id, status: 'CREATED' },
+        data: {
+          status: 'VERIFIED',
+          razorpayPaymentId: params.razorpayPaymentId,
+          razorpaySignature: params.razorpaySignature,
+          verifiedAt: new Date(),
+        },
+      });
+
+      if (transitioned.count === 0) {
+        const already = await tx.studentSubscription.findUnique({
+          where: { razorpayPaymentId: params.razorpayPaymentId },
+          select: {
+            id: true,
+            packageId: true,
+            packageName: true,
+            grantedSeconds: true,
+            priceInRupees: true,
+            status: true,
+            purchasedAt: true,
+          },
+        });
+        if (already) {
+          const assignment = await tx.counselorAssignment.findUnique({
+            where: { studentUserId: params.studentUserId },
+            select: {
+              id: true,
+              studentUserId: true,
+              counselorUserId: true,
+              freeQuotaSeconds: true,
+              freeUsedSeconds: true,
+              paidQuotaSeconds: true,
+              paidUsedSeconds: true,
+            },
+          });
+          return {
+            subscription: already,
+            quota: this.toSnapshot(assignment!, already),
+            alreadyProcessed: true,
+          };
+        }
+        throw new AppException(
+          'This payment order has already been processed.',
+          {
+            statusCode: HttpStatus.CONFLICT,
+            code: ErrorCode.CONFLICT,
+          },
+        );
+      }
+
       const assignment = await tx.counselorAssignment.findUnique({
-        where: { studentUserId },
-        select: { id: true, paidQuotaSeconds: true },
+        where: { studentUserId: params.studentUserId },
+        select: { id: true },
       });
 
       if (!assignment) {
         throw new AppException(
-          'No counselor assigned yet. Please wait for counselor assignment before subscribing.',
+          'No counselor assigned yet. Please contact support to assign a counselor and activate your paid plan.',
           {
             statusCode: HttpStatus.BAD_REQUEST,
             code: ErrorCode.BAD_REQUEST,
@@ -532,15 +849,16 @@ export class CommunicationQuotaService {
 
       const subscription = await tx.studentSubscription.create({
         data: {
-          studentUserId,
-          packageId: pkg.id,
-          packageName: pkg.name,
+          studentUserId: params.studentUserId,
+          packageId: paymentOrder.packageId,
+          paymentOrderId: paymentOrder.id,
+          packageName: paymentOrder.packageName,
           grantedSeconds,
-          priceInRupees: pkg.priceInRupees,
+          priceInRupees: paymentOrder.priceInRupees,
           status: 'ACTIVE',
-          razorpayOrderId: paymentMeta?.razorpayOrderId,
-          razorpayPaymentId: paymentMeta?.razorpayPaymentId,
-          razorpaySignature: paymentMeta?.razorpaySignature,
+          razorpayOrderId: paymentOrder.razorpayOrderId,
+          razorpayPaymentId: params.razorpayPaymentId,
+          razorpaySignature: params.razorpaySignature,
         },
         select: {
           id: true,
@@ -556,7 +874,146 @@ export class CommunicationQuotaService {
       const updatedAssignment = await tx.counselorAssignment.update({
         where: { id: assignment.id },
         data: {
-          paidQuotaSeconds: assignment.paidQuotaSeconds + grantedSeconds,
+          paidQuotaSeconds: { increment: grantedSeconds },
+        },
+        select: {
+          id: true,
+          studentUserId: true,
+          counselorUserId: true,
+          freeQuotaSeconds: true,
+          freeUsedSeconds: true,
+          paidQuotaSeconds: true,
+          paidUsedSeconds: true,
+        },
+      });
+
+      return {
+        subscription,
+        quota: this.toSnapshot(updatedAssignment, subscription),
+        alreadyProcessed: false,
+      };
+    });
+
+    if (!txResult.alreadyProcessed) {
+      await this.auditLogsService.recordAudit({
+        actorId: params.studentUserId,
+        actorRole: 'STUDENT',
+        action: 'STUDENT_SUBSCRIPTION_PAID',
+        targetEntity: 'StudentSubscription',
+        targetRecordId: txResult.subscription.id,
+        correlationId: params.correlationId,
+        metadata: {
+          paymentOrderId: paymentOrder.id,
+          packageId: paymentOrder.packageId,
+          packageName: paymentOrder.packageName,
+          durationMinutes: paymentOrder.durationMinutes,
+          priceInRupees: paymentOrder.priceInRupees,
+          amountPaise: paymentOrder.amountPaise,
+          currency: paymentOrder.currency,
+          razorpayOrderId: paymentOrder.razorpayOrderId,
+          razorpayPaymentId: params.razorpayPaymentId,
+        },
+      });
+    }
+
+    return txResult;
+  }
+
+  /**
+   * Free package activation ONLY.
+   * Paid packages MUST go through createRazorpayOrder -> verifyRazorpayPaymentAndActivate.
+   */
+  async subscribeStudentToPackage(
+    studentUserId: string,
+    packageId: string,
+    correlationId?: string,
+  ) {
+    const pkg = await this.prisma.subscriptionPackage.findUnique({
+      where: { id: packageId },
+    });
+
+    if (!pkg || !pkg.isActive) {
+      throw new AppException(
+        'Selected subscription package is not available.',
+        {
+          statusCode: HttpStatus.NOT_FOUND,
+          code: ErrorCode.NOT_FOUND,
+        },
+      );
+    }
+
+    if (pkg.priceInRupees > 0) {
+      throw new AppException(
+        'Paid subscription packages require verified Razorpay payment.',
+        {
+          statusCode: HttpStatus.FORBIDDEN,
+          code: ErrorCode.FORBIDDEN,
+        },
+      );
+    }
+
+    const grantedSeconds = Math.max(60, pkg.durationMinutes * 60);
+
+    const result = await this.prisma.runInTransaction(async (tx) => {
+      const assignment = await tx.counselorAssignment.findUnique({
+        where: { studentUserId },
+        select: { id: true },
+      });
+
+      if (!assignment) {
+        throw new AppException(
+          'No counselor assigned yet. Please wait for counselor assignment before subscribing.',
+          {
+            statusCode: HttpStatus.BAD_REQUEST,
+            code: ErrorCode.BAD_REQUEST,
+          },
+        );
+      }
+
+      const duplicateFree = await tx.studentSubscription.findFirst({
+        where: {
+          studentUserId,
+          packageId: pkg.id,
+          priceInRupees: 0,
+          status: 'ACTIVE',
+        },
+        select: { id: true },
+      });
+
+      if (duplicateFree) {
+        throw new AppException(
+          'You already have this free package active.',
+          {
+            statusCode: HttpStatus.CONFLICT,
+            code: ErrorCode.CONFLICT,
+          },
+        );
+      }
+
+      const subscription = await tx.studentSubscription.create({
+        data: {
+          studentUserId,
+          packageId: pkg.id,
+          packageName: pkg.name,
+          grantedSeconds,
+          priceInRupees: 0,
+          status: 'ACTIVE',
+        },
+        select: {
+          id: true,
+          packageId: true,
+          packageName: true,
+          grantedSeconds: true,
+          priceInRupees: true,
+          status: true,
+          purchasedAt: true,
+        },
+      });
+
+      const updatedAssignment = await tx.counselorAssignment.update({
+        where: { id: assignment.id },
+        data: {
+          paidQuotaSeconds: { increment: grantedSeconds },
         },
         select: {
           id: true,
@@ -578,9 +1035,7 @@ export class CommunicationQuotaService {
     await this.auditLogsService.recordAudit({
       actorId: studentUserId,
       actorRole: 'STUDENT',
-      action: paymentMeta?.razorpayPaymentId
-        ? 'STUDENT_SUBSCRIPTION_PAID'
-        : 'STUDENT_SUBSCRIPTION_ACTIVATED',
+      action: 'STUDENT_SUBSCRIPTION_ACTIVATED',
       targetEntity: 'StudentSubscription',
       targetRecordId: result.subscription.id,
       correlationId,
@@ -588,9 +1043,7 @@ export class CommunicationQuotaService {
         packageId: pkg.id,
         packageName: pkg.name,
         durationMinutes: pkg.durationMinutes,
-        priceInRupees: pkg.priceInRupees,
-        razorpayOrderId: paymentMeta?.razorpayOrderId,
-        razorpayPaymentId: paymentMeta?.razorpayPaymentId,
+        priceInRupees: 0,
       },
     });
 

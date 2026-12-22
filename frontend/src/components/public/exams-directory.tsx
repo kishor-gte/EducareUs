@@ -27,7 +27,11 @@ import {
 } from '@/services/discovery.service';
 import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 
-export function ExamsDirectory() {
+export function ExamsDirectory({
+  competitiveOnly = false,
+}: {
+  competitiveOnly?: boolean;
+} = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -107,6 +111,7 @@ export function ExamsDirectory() {
       authorityId,
       scopeLevel,
       stateId,
+      competitiveOnly,
       sort,
       page,
     ],
@@ -117,6 +122,7 @@ export function ExamsDirectory() {
         authorityId: authorityId || undefined,
         scopeLevel: scopeLevel || undefined,
         stateId: stateId || undefined,
+        competitiveOnly: competitiveOnly || undefined,
         sort,
         page,
         limit: 12,

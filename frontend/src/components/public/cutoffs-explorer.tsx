@@ -114,13 +114,13 @@ export function CutoffsExplorer() {
 
   const examsQuery = useQuery({
     queryKey: ['public-examinations-all'],
-    queryFn: () => discoveryService.listExaminations({ limit: 50 }),
+    queryFn: () => discoveryService.listExaminations({ limit: 100 }),
     staleTime: 5 * 60 * 1000,
   });
 
   const institutionsQuery = useQuery({
     queryKey: ['public-institutions-cutoff-filter'],
-    queryFn: () => discoveryService.listInstitutions({ limit: 50 }),
+    queryFn: () => discoveryService.listInstitutions({ limit: 100 }),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -252,8 +252,8 @@ export function CutoffsExplorer() {
         });
       }
     }
-    if (programmeId && programmesQuery.data) {
-      const prog = programmesQuery.data.find((x) => x.id === programmeId);
+    if (programmeId && programmesQuery.data?.items) {
+      const prog = programmesQuery.data.items.find((x) => x.id === programmeId);
       if (prog) {
         chips.push({
           key: 'programme',
@@ -414,7 +414,7 @@ export function CutoffsExplorer() {
           className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
         >
           <option value="">All Programmes</option>
-          {programmesQuery.data?.map((prog) => (
+          {programmesQuery.data?.items?.map((prog) => (
             <option key={prog.id} value={prog.id}>
               {prog.shortName ? `${prog.shortName} — ${prog.name}` : prog.name}
             </option>

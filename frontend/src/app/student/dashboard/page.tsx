@@ -851,7 +851,7 @@ export default function StudentDashboardPage() {
             {
               title: 'Explore Courses',
               href: '/courses',
-              count: programmesPreviewQuery.data?.length ?? 0,
+              count: programmesPreviewQuery.data?.total ?? 0,
               label: 'Active programmes',
               icon: BookOpen,
               accent: 'bg-sky-50 text-sky-600 border-sky-100',

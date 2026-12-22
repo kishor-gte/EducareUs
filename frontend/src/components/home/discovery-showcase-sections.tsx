@@ -84,7 +84,7 @@ export function PopularCoursesSection() {
   });
 
   const filteredProgrammes = useMemo(() => {
-    const all = programmesQuery.data ?? [];
+    const all = programmesQuery.data?.items ?? [];
     const filterMeta =
       COURSE_FILTERS.find((f) => f.id === courseFilter) ?? COURSE_FILTERS[0];
 

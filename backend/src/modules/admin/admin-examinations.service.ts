@@ -175,6 +175,14 @@ export class AdminExaminationsService {
         ...(dto.shortName !== undefined
           ? { shortName: dto.shortName.trim() || null }
           : {}),
+        ...(dto.examPurpose !== undefined
+          ? { examPurpose: dto.examPurpose.trim().toUpperCase() }
+          : {}),
+        ...(dto.scopeLevel !== undefined
+          ? { scopeLevel: dto.scopeLevel.trim().toUpperCase() }
+          : {}),
+        ...(dto.countryId !== undefined ? { countryId: dto.countryId } : {}),
+        ...(dto.stateId !== undefined ? { stateId: dto.stateId } : {}),
         ...(dto.officialUrl !== undefined
           ? { officialUrl: dto.officialUrl.trim() || null }
           : {}),
@@ -299,6 +307,11 @@ export class AdminExaminationsService {
         ...(dto.shortName !== undefined
           ? { shortName: dto.shortName.trim() || null }
           : {}),
+        ...(dto.scope !== undefined
+          ? { scope: dto.scope.trim().toUpperCase() }
+          : {}),
+        ...(dto.countryId !== undefined ? { countryId: dto.countryId } : {}),
+        ...(dto.stateId !== undefined ? { stateId: dto.stateId } : {}),
         ...(dto.websiteUrl !== undefined
           ? { websiteUrl: dto.websiteUrl.trim() || null }
           : {}),

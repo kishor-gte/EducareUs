@@ -229,6 +229,36 @@
         ]
       }
     },
+    "/api/v1/subscriptions/razorpay/status": {
+      "post": {
+        "operationId": "SubscriptionsController_updateRazorpayOrderStatus_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRazorpayOrderStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Record a failed or cancelled Razorpay payment order",
+        "tags": [
+          "Subscriptions & Communication Quota"
+        ]
+      }
+    },
     "/api/v1/subscriptions/subscribe": {
       "post": {
         "operationId": "SubscriptionsController_subscribe_v1",
@@ -253,7 +283,7 @@
             "JWT-auth": []
           }
         ],
-        "summary": "Activate a subscription package for communication",
+        "summary": "Activate a free subscription package (paid packages require verified Razorpay payment)",
         "tags": [
           "Subscriptions & Communication Quota"
         ]
@@ -1073,6 +1103,14 @@
             }
           },
           {
+            "name": "level",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "streamId",
             "required": true,
             "in": "query",
@@ -1103,6 +1141,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1110,7 +1164,7 @@
             "description": ""
           }
         },
-        "summary": "List active programmes with taxonomy filters",
+        "summary": "List verified and published programmes with taxonomy filters and pagination",
         "tags": [
           "Public Discovery"
         ]
@@ -1134,7 +1188,7 @@
             "description": ""
           }
         },
-        "summary": "Get active programme details by slug or code",
+        "summary": "Get verified and published programme details by slug or code",
         "tags": [
           "Public Discovery"
         ]
@@ -1178,6 +1232,14 @@
           },
           {
             "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "competitiveOnly",
             "required": true,
             "in": "query",
             "schema": {
@@ -1558,6 +1620,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1565,7 +1643,7 @@
             "description": ""
           }
         },
-        "summary": "Get active stream details with programmes",
+        "summary": "Get active stream details with paginated programmes",
         "tags": [
           "Public Discovery"
         ]
@@ -10997,7 +11075,7 @@
             "JWT-auth": []
           }
         ],
-        "summary": "Delete a counselor account",
+        "summary": "Delete a counselor account (blocked if dependent student assignments, messages, or calls exist)",
         "tags": [
           "Administrator - Counselors"
         ]
@@ -11154,6 +11232,84 @@
           }
         ],
         "summary": "Revoke all active sessions for a counselor",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      }
+    },
+    "/api/v1/admin/counselors/{id}/deactivate": {
+      "post": {
+        "operationId": "AdminCounselorsController_deactivateCounselor_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounselorActionReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Safely deactivate a counselor account while preserving student entitlements and history",
+        "tags": [
+          "Administrator - Counselors"
+        ]
+      }
+    },
+    "/api/v1/admin/counselors/{id}/reassign-students": {
+      "post": {
+        "operationId": "AdminCounselorsController_reassignStudents_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignCounselorStudentsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Reassign all students from this counselor to another active counselor while preserving quota and history",
         "tags": [
           "Administrator - Counselors"
         ]
@@ -15073,6 +15229,10 @@
         "type": "object",
         "properties": {}
       },
+      "UpdateRazorpayOrderStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
       "UpdateConsentDto": {
         "type": "object",
         "properties": {
@@ -16699,11 +16859,18 @@
           "aisheCode": {
             "type": "string"
           },
+          "ugcId": {
+            "type": "string"
+          },
           "countryId": {
             "type": "string",
             "format": "uuid"
           },
           "stateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "districtId": {
             "type": "string",
             "format": "uuid"
           },
@@ -17276,6 +17443,12 @@
           "name": {
             "type": "string"
           },
+          "hierarchyOrder": {
+            "type": "number"
+          },
+          "isPostClass10": {
+            "type": "boolean"
+          },
           "isActive": {
             "type": "boolean"
           },
@@ -17312,6 +17485,9 @@
         "properties": {
           "name": {
             "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
           },
           "isActive": {
             "type": "boolean"
@@ -17350,6 +17526,9 @@
           "name": {
             "type": "string"
           },
+          "isInterdisciplinary": {
+            "type": "boolean"
+          },
           "isActive": {
             "type": "boolean"
           },
@@ -17373,6 +17552,9 @@
             "type": "string",
             "example": "MBBS"
           },
+          "description": {
+            "type": "string"
+          },
           "educationLevelId": {
             "type": "string",
             "format": "uuid"
@@ -17386,6 +17568,30 @@
             "format": "uuid"
           },
           "disciplineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "specialisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "defaultDurationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "defaultStudyModeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "defaultLearningModeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "creditSystemId": {
             "type": "string",
             "format": "uuid"
           }
@@ -17404,7 +17610,60 @@
             "type": "string"
           },
           "shortName": {
-            "type": "string"
+            "type": "object",
+            "nullable": true
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "educationLevelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qualificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "streamId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "disciplineId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "branchId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "specialisationId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "defaultDurationId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "defaultStudyModeId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "defaultLearningModeId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "creditSystemId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
           },
           "verificationStatus": {
             "type": "string",
@@ -17473,6 +17732,17 @@
           "shortName": {
             "type": "string"
           },
+          "qualificationCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "educationLevelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
           "isActive": {
             "type": "boolean"
           }
@@ -17524,6 +17794,19 @@
           },
           "shortName": {
             "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "example": "NATIONAL"
+          },
+          "countryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
           },
           "websiteUrl": {
             "type": "string"
@@ -17598,6 +17881,23 @@
           },
           "shortName": {
             "type": "string"
+          },
+          "examPurpose": {
+            "type": "string",
+            "example": "ADMISSION_ENTRANCE"
+          },
+          "scopeLevel": {
+            "type": "string",
+            "example": "NATIONAL"
+          },
+          "countryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
           },
           "officialUrl": {
             "type": "string"
@@ -17707,8 +18007,26 @@
           "name": {
             "type": "string"
           },
+          "shortName": {
+            "type": "object",
+            "nullable": true
+          },
+          "authorityScope": {
+            "type": "string",
+            "example": "CENTRAL"
+          },
+          "countryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
           "websiteUrl": {
-            "type": "string"
+            "type": "object",
+            "nullable": true
           },
           "isActive": {
             "type": "boolean"
@@ -17752,6 +18070,19 @@
           "cycleName": {
             "type": "string"
           },
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authorityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
           "isActive": {
             "type": "boolean"
           }
@@ -17786,12 +18117,27 @@
           },
           "cutoffType": {
             "type": "string",
+            "enum": [
+              "ALL_INDIA_RANK",
+              "STATE_RANK",
+              "SCORE",
+              "PERCENTAGE"
+            ],
             "example": "ALL_INDIA_RANK"
           },
           "openingRank": {
             "type": "number"
           },
           "closingRank": {
+            "type": "number"
+          },
+          "openingScore": {
+            "type": "number"
+          },
+          "closingScore": {
+            "type": "number"
+          },
+          "cutoffPercentage": {
             "type": "number"
           },
           "sourceUrl": {
@@ -17839,14 +18185,56 @@
       "UpdateCutoffDto": {
         "type": "object",
         "properties": {
+          "examinationId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "counsellingRoundId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "quotaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reservationCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cutoffType": {
+            "type": "string",
+            "enum": [
+              "ALL_INDIA_RANK",
+              "STATE_RANK",
+              "SCORE",
+              "PERCENTAGE"
+            ]
+          },
           "openingRank": {
-            "type": "number"
+            "type": "object",
+            "nullable": true
           },
           "closingRank": {
-            "type": "number"
+            "type": "object",
+            "nullable": true
+          },
+          "openingScore": {
+            "type": "object",
+            "nullable": true
+          },
+          "closingScore": {
+            "type": "object",
+            "nullable": true
+          },
+          "cutoffPercentage": {
+            "type": "object",
+            "nullable": true
           },
           "sourceUrl": {
-            "type": "string"
+            "type": "object",
+            "nullable": true
           }
         }
       },
@@ -18125,6 +18513,23 @@
             "maxLength": 512
           }
         }
+      },
+      "ReassignCounselorStudentsDto": {
+        "type": "object",
+        "properties": {
+          "targetCounselorUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the active target counselor receiving the students"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "targetCounselorUserId"
+        ]
       },
       "CreateSubscriptionPackageDto": {
         "type": "object",

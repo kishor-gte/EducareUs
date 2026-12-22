@@ -234,7 +234,7 @@ export function LivingCompassSection() {
   }, [filtersQuery.data?.streams, activeBranch.streamMatch]);
 
   const matchingProgrammes = useMemo(() => {
-    const all = programmesQuery.data ?? [];
+    const all = programmesQuery.data?.items ?? [];
     const matched = all.filter((p) => {
       const hay = `${p.name} ${p.shortName ?? ''} ${p.stream?.name ?? ''}`.toLowerCase();
       return (

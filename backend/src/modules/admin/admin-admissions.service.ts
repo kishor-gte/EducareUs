@@ -71,7 +71,7 @@ export class AdminAdmissionsService {
       }),
       this.prisma.programmeOffering.findMany({
         where: { isActive: true },
-        take: 100,
+        take: 500,
         orderBy: { updatedAt: 'desc' },
         select: {
           id: true,
@@ -206,11 +206,20 @@ export class AdminAdmissionsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.shortName !== undefined
+          ? { shortName: dto.shortName?.trim() || null }
+          : {}),
+        ...(dto.authorityScope !== undefined
+          ? { authorityScope: dto.authorityScope.trim().toUpperCase() }
+          : {}),
+        ...(dto.countryId !== undefined ? { countryId: dto.countryId } : {}),
+        ...(dto.stateId !== undefined ? { stateId: dto.stateId } : {}),
         ...(dto.websiteUrl !== undefined
-          ? { websiteUrl: dto.websiteUrl.trim() || null }
+          ? { websiteUrl: dto.websiteUrl?.trim() || null }
           : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
+      include: { state: { select: { id: true, code: true, name: true } } },
     });
 
     await this.auditLogsService.recordAudit({
@@ -320,7 +329,21 @@ export class AdminAdmissionsService {
         ...(dto.cycleName !== undefined
           ? { cycleName: dto.cycleName.trim() }
           : {}),
+        ...(dto.academicSessionId !== undefined
+          ? { academicSessionId: dto.academicSessionId }
+          : {}),
+        ...(dto.authorityId !== undefined
+          ? { authorityId: dto.authorityId }
+          : {}),
+        ...(dto.stateId !== undefined ? { stateId: dto.stateId } : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+      },
+      include: {
+        academicSession: { select: { id: true, code: true, name: true } },
+        authority: {
+          select: { id: true, code: true, name: true, shortName: true },
+        },
+        state: { select: { id: true, code: true, name: true } },
       },
     });
 
@@ -413,6 +436,20 @@ export class AdminAdmissionsService {
     actorId: string,
     correlationId?: string,
   ) {
+    if (
+      dto.openingRank !== undefined &&
+      dto.closingRank !== undefined &&
+      dto.openingRank > dto.closingRank
+    ) {
+      throw new AppException(
+        'Opening rank must be less than or equal to closing rank.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+
     const created = await this.prisma.historicalCutoff.create({
       data: {
         offeringId: dto.offeringId,
@@ -424,6 +461,9 @@ export class AdminAdmissionsService {
         cutoffType: dto.cutoffType.trim().toUpperCase(),
         openingRank: dto.openingRank ?? null,
         closingRank: dto.closingRank ?? null,
+        openingScore: dto.openingScore ?? null,
+        closingScore: dto.closingScore ?? null,
+        cutoffPercentage: dto.cutoffPercentage ?? null,
         sourceUrl: dto.sourceUrl?.trim() || null,
       },
     });
@@ -522,14 +562,52 @@ export class AdminAdmissionsService {
     actorId: string,
     correlationId?: string,
   ) {
+    if (
+      dto.openingRank !== undefined &&
+      dto.openingRank !== null &&
+      dto.closingRank !== undefined &&
+      dto.closingRank !== null &&
+      dto.openingRank > dto.closingRank
+    ) {
+      throw new AppException(
+        'Opening rank must be less than or equal to closing rank.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
+    }
+
     const updated = await this.prisma.historicalCutoff.update({
       where: { id },
       data: {
+        ...(dto.examinationId !== undefined
+          ? { examinationId: dto.examinationId }
+          : {}),
+        ...(dto.counsellingRoundId !== undefined
+          ? { counsellingRoundId: dto.counsellingRoundId }
+          : {}),
+        ...(dto.quotaId !== undefined ? { quotaId: dto.quotaId } : {}),
+        ...(dto.reservationCategoryId !== undefined
+          ? { reservationCategoryId: dto.reservationCategoryId }
+          : {}),
+        ...(dto.cutoffType !== undefined
+          ? { cutoffType: dto.cutoffType.trim().toUpperCase() }
+          : {}),
         ...(dto.openingRank !== undefined
           ? { openingRank: dto.openingRank }
           : {}),
         ...(dto.closingRank !== undefined
           ? { closingRank: dto.closingRank }
+          : {}),
+        ...(dto.openingScore !== undefined
+          ? { openingScore: dto.openingScore }
+          : {}),
+        ...(dto.closingScore !== undefined
+          ? { closingScore: dto.closingScore }
+          : {}),
+        ...(dto.cutoffPercentage !== undefined
+          ? { cutoffPercentage: dto.cutoffPercentage }
           : {}),
         ...(dto.sourceUrl !== undefined
           ? { sourceUrl: dto.sourceUrl?.trim() || null }

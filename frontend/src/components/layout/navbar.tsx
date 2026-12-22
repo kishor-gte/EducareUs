@@ -114,7 +114,11 @@ export function Navbar() {
   };
 
   const dashboardHref =
-    user?.role === 'ADMIN' ? '/admin/dashboard' : '/student/dashboard';
+    user?.role === 'ADMIN'
+      ? '/admin/dashboard'
+      : user?.role === 'COUNSELOR'
+        ? '/counselor/dashboard'
+        : '/student/dashboard';
   const displayName =
     user?.adminSummary?.displayName ??
     user?.profile?.fullName ??

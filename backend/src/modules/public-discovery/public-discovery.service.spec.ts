@@ -7,11 +7,12 @@ describe('PublicDiscoveryService', () => {
     stateUnionTerritory: { findMany: jest.Mock };
     institutionType: { findMany: jest.Mock };
     institutionOwnership: { findMany: jest.Mock };
-    stream: { findMany: jest.Mock };
+    stream: { findMany: jest.Mock; findFirst: jest.Mock };
     studyMode: { findMany: jest.Mock };
     educationLevel: { findMany: jest.Mock };
     regulatoryAuthority: { findMany: jest.Mock };
     university: { findMany: jest.Mock };
+    educationBoard: { findMany: jest.Mock };
     discipline: { findMany: jest.Mock };
     qualification: { findMany: jest.Mock };
     district: { findMany: jest.Mock };
@@ -23,6 +24,7 @@ describe('PublicDiscoveryService', () => {
     programme: {
       findMany: jest.Mock;
       findFirst: jest.Mock;
+      count: jest.Mock;
     };
     examinationCategory: { findMany: jest.Mock };
     examinationAuthority: { findMany: jest.Mock };
@@ -45,11 +47,15 @@ describe('PublicDiscoveryService', () => {
       stateUnionTerritory: { findMany: jest.fn().mockResolvedValue([]) },
       institutionType: { findMany: jest.fn().mockResolvedValue([]) },
       institutionOwnership: { findMany: jest.fn().mockResolvedValue([]) },
-      stream: { findMany: jest.fn().mockResolvedValue([]) },
+      stream: {
+        findMany: jest.fn().mockResolvedValue([]),
+        findFirst: jest.fn().mockResolvedValue(null),
+      },
       studyMode: { findMany: jest.fn().mockResolvedValue([]) },
       educationLevel: { findMany: jest.fn().mockResolvedValue([]) },
       regulatoryAuthority: { findMany: jest.fn().mockResolvedValue([]) },
       university: { findMany: jest.fn().mockResolvedValue([]) },
+      educationBoard: { findMany: jest.fn().mockResolvedValue([]) },
       discipline: { findMany: jest.fn().mockResolvedValue([]) },
       qualification: { findMany: jest.fn().mockResolvedValue([]) },
       district: { findMany: jest.fn().mockResolvedValue([]) },
@@ -61,6 +67,7 @@ describe('PublicDiscoveryService', () => {
       programme: {
         findMany: jest.fn().mockResolvedValue([]),
         findFirst: jest.fn().mockResolvedValue(null),
+        count: jest.fn().mockResolvedValue(0),
       },
       examinationCategory: { findMany: jest.fn().mockResolvedValue([]) },
       examinationAuthority: { findMany: jest.fn().mockResolvedValue([]) },
@@ -147,7 +154,7 @@ describe('PublicDiscoveryService', () => {
     prisma.educationalInstitution.count.mockResolvedValue(25);
     const res = await service.listInstitutions({ page: '-5', limit: '999' });
     expect(res.page).toBe(1);
-    expect(res.limit).toBe(50);
+    expect(res.limit).toBe(100);
     expect(res.totalPages).toBe(1);
   });
 
@@ -158,10 +165,11 @@ describe('PublicDiscoveryService', () => {
     );
   });
 
-  it('filters active programmes by search, taxonomy, and studyModeId', async () => {
+  it('filters active programmes by search, taxonomy, and studyModeId with server-side pagination', async () => {
     prisma.programme.findMany.mockResolvedValue([
       { id: 'prog-1', name: 'B.Tech' },
     ]);
+    prisma.programme.count.mockResolvedValue(1);
     const res = await service.listProgrammes({
       search: 'Tech',
       educationLevelId: 'lvl-1',
@@ -169,19 +177,107 @@ describe('PublicDiscoveryService', () => {
       disciplineId: 'disc-1',
       qualificationId: 'qual-1',
       studyModeId: 'mode-1',
+      page: 2,
+      limit: 12,
     });
 
-    expect(res).toHaveLength(1);
+    expect(res.items).toHaveLength(1);
+    expect(res.total).toBe(1);
+    expect(res.page).toBe(2);
+    expect(res.limit).toBe(12);
+    expect(res.totalPages).toBe(1);
     const calls = prisma.programme.findMany.mock.calls as Array<
-      [{ where: Record<string, unknown> }]
+      [{ where: Record<string, unknown>; skip: number; take: number }]
     >;
     const where = calls[0][0].where;
+    expect(calls[0][0].skip).toBe(12);
+    expect(calls[0][0].take).toBe(12);
     expect(where.isActive).toBe(true);
+    expect(where.publicationStatus).toBe('PUBLISHED');
+    expect(where.verificationStatus).toBe('VERIFIED');
     expect(where.educationLevelId).toBe('lvl-1');
     expect(where.streamId).toBe('str-1');
     expect(where.disciplineId).toBe('disc-1');
     expect(where.qualificationId).toBe('qual-1');
     expect(where.offerings).toBeDefined();
+  });
+
+  it('BUG-003: resolves level=ug, level=pg, and level=prof to corresponding education level codes', async () => {
+    await service.listProgrammes({ level: 'ug' });
+    await service.listProgrammes({ level: 'pg' });
+    await service.listProgrammes({ level: 'prof' });
+
+    const calls = prisma.programme.findMany.mock.calls as Array<
+      [{ where: Record<string, unknown> }]
+    >;
+    expect(calls[0][0].where.educationLevel).toEqual({
+      code: { in: ['UNDERGRADUATE'] },
+    });
+    expect(calls[1][0].where.educationLevel).toEqual({
+      code: { in: ['POSTGRADUATE'] },
+    });
+    expect(calls[2][0].where.educationLevel).toEqual({
+      code: { in: ['PROFESSIONAL_QUALIFICATION'] },
+    });
+  });
+
+  it('BUG-004/005/006/007/008: enforces published+verified on getProgrammeBySlug, listStreams, and getStreamBySlug and includes academic fields', async () => {
+    prisma.programme.findFirst.mockResolvedValue({
+      id: 'prog-1',
+      slug: 'btech-cs',
+      offerings: [{ id: 'off-1', totalIntake: 120 }],
+    });
+    await service.getProgrammeBySlug('btech-cs');
+    const progCall = prisma.programme.findFirst.mock.calls[0][0] as {
+      where: Record<string, unknown>;
+      include: Record<string, unknown>;
+    };
+    expect(progCall.where.isActive).toBe(true);
+    expect(progCall.where.publicationStatus).toBe('PUBLISHED');
+    expect(progCall.where.verificationStatus).toBe('VERIFIED');
+    expect(progCall.include.defaultDuration).toBeDefined();
+    expect(progCall.include.defaultStudyMode).toBeDefined();
+    expect(progCall.include.defaultLearningMode).toBeDefined();
+    expect(progCall.include.creditSystem).toBeDefined();
+
+    await service.listStreams();
+    const listStreamsCall = prisma.stream.findMany.mock.calls[0][0] as {
+      select: { _count: { select: { programmes: { where: Record<string, unknown> } } } };
+    };
+    expect(listStreamsCall.select._count.select.programmes.where).toEqual({
+      isActive: true,
+      publicationStatus: 'PUBLISHED',
+      verificationStatus: 'VERIFIED',
+    });
+
+    prisma.stream.findFirst.mockResolvedValue({
+      id: 'str-1',
+      name: 'Engineering',
+      disciplines: [],
+    });
+    prisma.programme.findMany.mockClear();
+    prisma.programme.findMany.mockResolvedValue([{ id: 'prog-1' }]);
+    prisma.programme.count.mockResolvedValue(65);
+    const streamRes = await service.getStreamBySlug('engineering', {
+      page: 2,
+      limit: 24,
+    });
+    expect(streamRes.programmesTotal).toBe(65);
+    expect(streamRes.programmesPage).toBe(2);
+    expect(streamRes.programmesTotalPages).toBe(3);
+    const streamProgCall = prisma.programme.findMany.mock.calls[0][0] as {
+      where: Record<string, unknown>;
+      skip: number;
+      take: number;
+    };
+    expect(streamProgCall.skip).toBe(24);
+    expect(streamProgCall.take).toBe(24);
+    expect(streamProgCall.where).toMatchObject({
+      streamId: 'str-1',
+      isActive: true,
+      publicationStatus: 'PUBLISHED',
+      verificationStatus: 'VERIFIED',
+    });
   });
 
   it('queries getProgrammeBySlug by slug or code without UUID parsing', async () => {
@@ -205,6 +301,19 @@ describe('PublicDiscoveryService', () => {
     await expect(service.getProgrammeBySlug('unknown-course')).rejects.toThrow(
       'Programme not found.',
     );
+  });
+
+  it('BUG-024: listEducationBoards selects boardScope instead of nonexistent boardType', async () => {
+    prisma.educationBoard.findMany.mockResolvedValue([
+      { id: 'b-1', code: 'CBSE', name: 'CBSE', boardScope: 'NATIONAL' },
+    ]);
+    const boards = await service.listEducationBoards();
+    expect(boards).toHaveLength(1);
+    const call = prisma.educationBoard.findMany.mock.calls[0][0] as {
+      select: Record<string, unknown>;
+    };
+    expect(call.select.boardScope).toBe(true);
+    expect(call.select.boardType).toBeUndefined();
   });
 
   it('enforces published & verified visibility and filters in listExaminations', async () => {
@@ -249,8 +358,23 @@ describe('PublicDiscoveryService', () => {
       [{ where: Record<string, unknown> }]
     >;
     const where = calls[0][0].where;
-    expect(where.eventType).toBe('EXAMINATION');
+    expect(where.eventType).toEqual({ in: ['EXAMINATION', 'EXAM_DATE'] });
     expect(Array.isArray(where.OR)).toBe(true);
+  });
+
+  it('BUG-049: filters listExaminations by competitive classifications when competitiveOnly=true', async () => {
+    prisma.examination.findMany.mockResolvedValue([{ id: 'comp-1' }]);
+    prisma.examination.count.mockResolvedValue(1);
+    await service.listExaminations({ competitiveOnly: 'true' });
+    const where = (
+      prisma.examination.findMany.mock.calls[0][0] as {
+        where: Record<string, unknown>;
+      }
+    ).where;
+    expect(where.isActive).toBe(true);
+    expect(where.publicationStatus).toBe('PUBLISHED');
+    expect(where.verificationStatus).toBe('VERIFIED');
+    expect(Array.isArray(where.AND)).toBe(true);
   });
 
   it('lists active admission cycles with session, authority, and state filters', async () => {

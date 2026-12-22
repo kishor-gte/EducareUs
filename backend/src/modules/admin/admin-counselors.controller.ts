@@ -25,6 +25,7 @@ import {
   AdminListCounselorsQueryDto,
   CounselorActionReasonDto,
   CreateCounselorDto,
+  ReassignCounselorStudentsDto,
   ResetCounselorPasswordDto,
   SuspendCounselorDto,
   UpdateCounselorDto,
@@ -177,9 +178,62 @@ export class AdminCounselorsController {
     };
   }
 
+  @Post(':id/deactivate')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('users.suspend')
+  @ApiOperation({
+    summary:
+      'Safely deactivate a counselor account while preserving student entitlements and history',
+  })
+  async deactivateCounselor(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CounselorActionReasonDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Counselor deactivated successfully',
+      data: await this.adminCounselorsService.deactivateCounselor(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
+  @Post(':id/reassign-students')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('users.update')
+  @ApiOperation({
+    summary:
+      'Reassign all students from this counselor to another active counselor while preserving quota and history',
+  })
+  async reassignStudents(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReassignCounselorStudentsDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @CorrelationId() correlationId?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Assigned students reassigned successfully',
+      data: await this.adminCounselorsService.reassignStudents(
+        id,
+        dto,
+        user.userId,
+        correlationId,
+      ),
+    };
+  }
+
   @Delete(':id')
   @RequirePermissions('users.update')
-  @ApiOperation({ summary: 'Delete a counselor account' })
+  @ApiOperation({
+    summary:
+      'Delete a counselor account (blocked if dependent student assignments, messages, or calls exist)',
+  })
   async deleteCounselor(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthenticatedUser,

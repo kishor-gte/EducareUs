@@ -23,13 +23,15 @@ import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button'
 
 interface NamedEntity {
   id?: string;
+  code?: string;
   name?: string;
   slug?: string;
+  displayLabel?: string;
 }
 
 interface CourseOfferingItem {
   id: string;
-  intakeCapacity?: number | null;
+  totalIntake?: number | null;
   institution?: {
     id: string;
     canonicalName: string;
@@ -94,6 +96,10 @@ export default function CourseDetailsPage({
   const discipline = prog.discipline as NamedEntity | null;
   const branch = prog.branch as NamedEntity | null;
   const specialisation = prog.specialisation as NamedEntity | null;
+  const defaultDuration = prog.defaultDuration as NamedEntity | null;
+  const defaultStudyMode = prog.defaultStudyMode as NamedEntity | null;
+  const defaultLearningMode = prog.defaultLearningMode as NamedEntity | null;
+  const creditSystem = prog.creditSystem as NamedEntity | null;
   const eligibilities =
     (prog.eligibilities as Array<{
       id: string;
@@ -352,6 +358,12 @@ export default function CourseDetailsPage({
                               {o.studyMode.name}
                             </span>
                           )}
+                          {o.totalIntake !== null &&
+                            o.totalIntake !== undefined && (
+                              <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-medium text-indigo-700">
+                                {o.totalIntake} seats
+                              </span>
+                            )}
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -408,6 +420,30 @@ export default function CourseDetailsPage({
                 <dt className="text-slate-500">Stream</dt>
                 <dd className="font-medium text-slate-900">
                   {stream?.name ?? '—'}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
+                <dt className="text-slate-500">Duration</dt>
+                <dd className="font-medium text-slate-900">
+                  {defaultDuration?.displayLabel ?? '—'}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
+                <dt className="text-slate-500">Study Mode</dt>
+                <dd className="font-medium text-slate-900">
+                  {defaultStudyMode?.name ?? '—'}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
+                <dt className="text-slate-500">Learning Mode</dt>
+                <dd className="font-medium text-slate-900">
+                  {defaultLearningMode?.name ?? '—'}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
+                <dt className="text-slate-500">Credit System</dt>
+                <dd className="font-medium text-slate-900">
+                  {creditSystem?.name ?? '—'}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">

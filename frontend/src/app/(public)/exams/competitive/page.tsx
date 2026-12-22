@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function CompetitiveExamsPage() {
-  return <ExamsDirectory />;
+  return <ExamsDirectory competitiveOnly />;
 }

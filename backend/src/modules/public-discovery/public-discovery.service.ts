@@ -161,7 +161,7 @@ export class PublicDiscoveryService {
 
   async listInstitutions(query: ListInstitutionsQuery) {
     const page = Math.max(1, Number(query.page) || 1);
-    const limit = Math.min(50, Math.max(1, Number(query.limit) || 12));
+    const limit = Math.min(100, Math.max(1, Number(query.limit) || 12));
     const skip = (page - 1) * limit;
 
     const ownershipIdList = query.ownershipIds
@@ -590,22 +590,47 @@ export class PublicDiscoveryService {
         code: true,
         name: true,
         shortName: true,
-        boardType: true,
+        boardScope: true,
         websiteUrl: true,
         state: { select: { id: true, name: true } },
       },
     });
   }
 
+  private static readonly LEVEL_ALIAS_MAP: Record<string, string[]> = {
+    ug: ['UNDERGRADUATE'],
+    undergraduate: ['UNDERGRADUATE'],
+    pg: ['POSTGRADUATE'],
+    postgraduate: ['POSTGRADUATE'],
+    prof: ['PROFESSIONAL_QUALIFICATION'],
+    professional: ['PROFESSIONAL_QUALIFICATION'],
+    'professional-qualification': ['PROFESSIONAL_QUALIFICATION'],
+  };
+
   async listProgrammes(query: {
     search?: string;
     educationLevelId?: string;
+    level?: string;
     streamId?: string;
     disciplineId?: string;
     qualificationId?: string;
     studyModeId?: string;
+    page?: string | number;
+    limit?: string | number;
   }) {
-    const where: Record<string, unknown> = { isActive: true };
+    const page = Math.max(1, Number.parseInt(String(query.page ?? '1'), 10) || 1);
+    const limit = Math.min(
+      100,
+      Math.max(1, Number.parseInt(String(query.limit ?? '12'), 10) || 12),
+    );
+    const skip = (page - 1) * limit;
+
+    // BUG-004 & BUG-005: only expose active, published, verified programmes publicly
+    const where: Record<string, unknown> = {
+      isActive: true,
+      publicationStatus: 'PUBLISHED',
+      verificationStatus: 'VERIFIED',
+    };
     if (query.search?.trim()) {
       const q = query.search.trim();
       where.OR = [
@@ -619,6 +644,21 @@ export class PublicDiscoveryService {
     }
     if (query.educationLevelId) {
       where.educationLevelId = query.educationLevelId;
+    } else if (query.level?.trim()) {
+      const normalized = query.level.trim().toLowerCase();
+      const mappedCodes = PublicDiscoveryService.LEVEL_ALIAS_MAP[normalized];
+      if (mappedCodes && mappedCodes.length > 0) {
+        where.educationLevel = {
+          code: { in: mappedCodes },
+        };
+      } else {
+        where.educationLevel = {
+          OR: [
+            { code: { equals: normalized.toUpperCase() } },
+            { slug: { equals: normalized } },
+          ],
+        };
+      }
     }
     if (query.streamId) where.streamId = query.streamId;
     if (query.disciplineId) where.disciplineId = query.disciplineId;
@@ -637,53 +677,81 @@ export class PublicDiscoveryService {
       };
     }
 
-    return this.prisma.programme.findMany({
-      where,
-      orderBy: { name: 'asc' },
-      select: {
-        id: true,
-        code: true,
-        slug: true,
-        name: true,
-        shortName: true,
-        description: true,
-        educationLevel: { select: { id: true, name: true } },
-        qualification: { select: { id: true, name: true } },
-        stream: { select: { id: true, name: true } },
-        discipline: { select: { id: true, name: true } },
-        branch: { select: { id: true, name: true } },
-        specialisation: { select: { id: true, name: true } },
-        _count: {
-          select: {
-            offerings: {
-              where: {
-                isActive: true,
-                institution: {
+    const [items, total] = await Promise.all([
+      this.prisma.programme.findMany({
+        where,
+        orderBy: { name: 'asc' },
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          code: true,
+          slug: true,
+          name: true,
+          shortName: true,
+          description: true,
+          educationLevel: { select: { id: true, code: true, name: true } },
+          qualification: { select: { id: true, name: true } },
+          stream: { select: { id: true, name: true } },
+          discipline: { select: { id: true, name: true } },
+          branch: { select: { id: true, name: true } },
+          specialisation: { select: { id: true, name: true } },
+          _count: {
+            select: {
+              offerings: {
+                where: {
                   isActive: true,
-                  publicationStatus: 'PUBLISHED',
-                  verificationStatus: 'VERIFIED',
+                  institution: {
+                    isActive: true,
+                    publicationStatus: 'PUBLISHED',
+                    verificationStatus: 'VERIFIED',
+                  },
                 },
               },
             },
           },
         },
-      },
-    });
+      }),
+      this.prisma.programme.count({ where }),
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
   }
 
   async getProgrammeBySlug(slug: string) {
     const programme = await this.prisma.programme.findFirst({
       where: {
         isActive: true,
+        publicationStatus: 'PUBLISHED',
+        verificationStatus: 'VERIFIED',
         OR: [{ slug }, { code: slug }],
       },
       include: {
-        educationLevel: { select: { id: true, name: true } },
+        educationLevel: { select: { id: true, code: true, name: true } },
         qualification: { select: { id: true, name: true } },
         stream: { select: { id: true, name: true } },
         discipline: { select: { id: true, name: true } },
         branch: { select: { id: true, name: true } },
         specialisation: { select: { id: true, name: true } },
+        defaultDuration: {
+          select: {
+            id: true,
+            code: true,
+            displayLabel: true,
+            years: true,
+            months: true,
+            semesters: true,
+          },
+        },
+        defaultStudyMode: { select: { id: true, code: true, name: true } },
+        defaultLearningMode: { select: { id: true, code: true, name: true } },
+        creditSystem: { select: { id: true, code: true, name: true } },
         eligibilities: {
           include: {
             entryQualificationLevel: { select: { id: true, name: true } },
@@ -737,12 +805,13 @@ export class PublicDiscoveryService {
     authorityId?: string;
     scopeLevel?: string;
     stateId?: string;
+    competitiveOnly?: string;
     sort?: 'name_asc' | 'name_desc';
     page?: string;
     limit?: string;
   }) {
     const page = Math.max(1, Number(query.page) || 1);
-    const limit = Math.min(50, Math.max(1, Number(query.limit) || 12));
+    const limit = Math.min(100, Math.max(1, Number(query.limit) || 12));
     const skip = (page - 1) * limit;
 
     const where: Record<string, unknown> = {
@@ -750,15 +819,44 @@ export class PublicDiscoveryService {
       publicationStatus: 'PUBLISHED',
       verificationStatus: 'VERIFIED',
     };
+    const andConditions: Array<Record<string, unknown>> = [];
     if (query.search?.trim()) {
       const q = query.search.trim();
-      where.OR = [
-        { name: { contains: q, mode: 'insensitive' } },
-        { shortName: { contains: q, mode: 'insensitive' } },
-        { code: { contains: q, mode: 'insensitive' } },
-        { authority: { name: { contains: q, mode: 'insensitive' } } },
-        { category: { name: { contains: q, mode: 'insensitive' } } },
-      ];
+      andConditions.push({
+        OR: [
+          { name: { contains: q, mode: 'insensitive' } },
+          { shortName: { contains: q, mode: 'insensitive' } },
+          { code: { contains: q, mode: 'insensitive' } },
+          { authority: { name: { contains: q, mode: 'insensitive' } } },
+          { category: { name: { contains: q, mode: 'insensitive' } } },
+        ],
+      });
+    }
+    if (query.competitiveOnly === 'true' || query.competitiveOnly === '1') {
+      andConditions.push({
+        OR: [
+          {
+            examPurpose: {
+              in: [
+                'COMPETITIVE',
+                'GOVERNMENT_COMPETITIVE',
+                'RECRUITMENT',
+                'GOVERNMENT_RECRUITMENT',
+                'CIVIL_SERVICES',
+              ],
+            },
+          },
+          { category: { code: { contains: 'COMPETITIVE', mode: 'insensitive' } } },
+          { category: { code: { contains: 'RECRUITMENT', mode: 'insensitive' } } },
+          { category: { code: { contains: 'RAILWAY', mode: 'insensitive' } } },
+          { category: { code: { contains: 'BANKING', mode: 'insensitive' } } },
+          { category: { code: { contains: 'DEFENCE', mode: 'insensitive' } } },
+          { category: { code: { contains: 'CIVIL', mode: 'insensitive' } } },
+        ],
+      });
+    }
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
     }
     if (query.categoryId) where.categoryId = query.categoryId;
     if (query.authorityId) where.authorityId = query.authorityId;
@@ -950,7 +1048,17 @@ export class PublicDiscoveryService {
       },
     };
 
-    if (query.eventType) where.eventType = query.eventType;
+    if (query.eventType) {
+      // BUG-033 & BUG-034: keep compatibility between legacy EXAM_DATE and canonical EXAMINATION
+      if (
+        query.eventType === 'EXAMINATION' ||
+        query.eventType === 'EXAM_DATE'
+      ) {
+        where.eventType = { in: ['EXAMINATION', 'EXAM_DATE'] };
+      } else {
+        where.eventType = query.eventType;
+      }
+    }
 
     if (query.month && /^\d{4}-\d{2}$/.test(query.month)) {
       const [y, m] = query.month.split('-').map(Number);
@@ -1008,7 +1116,7 @@ export class PublicDiscoveryService {
     limit?: string;
   }) {
     const page = Math.max(1, Number(query.page) || 1);
-    const limit = Math.min(50, Math.max(1, Number(query.limit) || 12));
+    const limit = Math.min(100, Math.max(1, Number(query.limit) || 12));
     const skip = (page - 1) * limit;
 
     const where: Record<string, unknown> = {
@@ -1318,7 +1426,13 @@ export class PublicDiscoveryService {
         description: true,
         _count: {
           select: {
-            programmes: { where: { isActive: true } },
+            programmes: {
+              where: {
+                isActive: true,
+                publicationStatus: 'PUBLISHED',
+                verificationStatus: 'VERIFIED',
+              },
+            },
             disciplines: true,
           },
         },
@@ -1326,7 +1440,20 @@ export class PublicDiscoveryService {
     });
   }
 
-  async getStreamBySlug(slug: string) {
+  async getStreamBySlug(
+    slug: string,
+    query?: { page?: string | number; limit?: string | number },
+  ) {
+    const page = Math.max(
+      1,
+      Number.parseInt(String(query?.page ?? '1'), 10) || 1,
+    );
+    const limit = Math.min(
+      100,
+      Math.max(1, Number.parseInt(String(query?.limit ?? '24'), 10) || 24),
+    );
+    const skip = (page - 1) * limit;
+
     const stream = await this.prisma.stream.findFirst({
       where: {
         isActive: true,
@@ -1338,21 +1465,6 @@ export class PublicDiscoveryService {
         name: true,
         slug: true,
         description: true,
-        programmes: {
-          where: { isActive: true },
-          orderBy: { name: 'asc' },
-          take: 50,
-          select: {
-            id: true,
-            code: true,
-            slug: true,
-            name: true,
-            shortName: true,
-            educationLevel: { select: { id: true, name: true } },
-            qualification: { select: { id: true, name: true } },
-            discipline: { select: { id: true, name: true } },
-          },
-        },
         disciplines: {
           select: {
             discipline: {
@@ -1370,7 +1482,41 @@ export class PublicDiscoveryService {
       });
     }
 
-    return stream;
+    const progWhere = {
+      streamId: stream.id,
+      isActive: true,
+      publicationStatus: 'PUBLISHED' as const,
+      verificationStatus: 'VERIFIED' as const,
+    };
+
+    const [programmes, programmesTotal] = await Promise.all([
+      this.prisma.programme.findMany({
+        where: progWhere,
+        orderBy: { name: 'asc' },
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          code: true,
+          slug: true,
+          name: true,
+          shortName: true,
+          educationLevel: { select: { id: true, name: true } },
+          qualification: { select: { id: true, name: true } },
+          discipline: { select: { id: true, name: true } },
+        },
+      }),
+      this.prisma.programme.count({ where: progWhere }),
+    ]);
+
+    return {
+      ...stream,
+      programmes,
+      programmesTotal,
+      programmesPage: page,
+      programmesLimit: limit,
+      programmesTotalPages: Math.max(1, Math.ceil(programmesTotal / limit)),
+    };
   }
 
   async listUpdates() {

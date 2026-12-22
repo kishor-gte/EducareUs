@@ -69,27 +69,38 @@ export class PublicDiscoveryController {
   }
 
   @Get('programmes')
-  @ApiOperation({ summary: 'List active programmes with taxonomy filters' })
+  @ApiOperation({
+    summary:
+      'List verified and published programmes with taxonomy filters and pagination',
+  })
   async listProgrammes(
     @Query('search') search?: string,
     @Query('educationLevelId') educationLevelId?: string,
+    @Query('level') level?: string,
     @Query('streamId') streamId?: string,
     @Query('disciplineId') disciplineId?: string,
     @Query('qualificationId') qualificationId?: string,
     @Query('studyModeId') studyModeId?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ) {
     return this.discoveryService.listProgrammes({
       search,
       educationLevelId,
+      level,
       streamId,
       disciplineId,
       qualificationId,
       studyModeId,
+      page,
+      limit,
     });
   }
 
   @Get('programmes/:slug')
-  @ApiOperation({ summary: 'Get active programme details by slug or code' })
+  @ApiOperation({
+    summary: 'Get verified and published programme details by slug or code',
+  })
   async getProgrammeBySlug(@Param('slug') slug: string) {
     return this.discoveryService.getProgrammeBySlug(slug);
   }
@@ -104,6 +115,7 @@ export class PublicDiscoveryController {
     @Query('authorityId') authorityId?: string,
     @Query('scopeLevel') scopeLevel?: string,
     @Query('stateId') stateId?: string,
+    @Query('competitiveOnly') competitiveOnly?: string,
     @Query('sort') sort?: 'name_asc' | 'name_desc',
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -114,6 +126,7 @@ export class PublicDiscoveryController {
       authorityId,
       scopeLevel,
       stateId,
+      competitiveOnly,
       sort,
       page,
       limit,
@@ -231,9 +244,15 @@ export class PublicDiscoveryController {
   }
 
   @Get('streams/:slug')
-  @ApiOperation({ summary: 'Get active stream details with programmes' })
-  async getStreamBySlug(@Param('slug') slug: string) {
-    return this.discoveryService.getStreamBySlug(slug);
+  @ApiOperation({
+    summary: 'Get active stream details with paginated programmes',
+  })
+  async getStreamBySlug(
+    @Param('slug') slug: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.discoveryService.getStreamBySlug(slug, { page, limit });
   }
 
   @Get('updates')

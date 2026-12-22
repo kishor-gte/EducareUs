@@ -62,6 +62,29 @@ export default function AdminPredictorsPage() {
     queryFn: () => predictorsService.adminGetMonitoring(),
   });
 
+  const reviewsQuery = useQuery({
+    queryKey: ['admin-predictor-reviews'],
+    queryFn: () => predictorsService.adminGetReviews(),
+  });
+
+  const reviewSourceMutation = useMutation({
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: 'VERIFIED_BY_ADMIN' | 'REJECTED';
+    }) => predictorsService.adminReviewSource(id, { status }),
+    onSuccess: () => {
+      toast.success('Predictor source review updated.');
+      void qc.invalidateQueries({
+        queryKey: ['admin-predictor-reviews'],
+      });
+    },
+    onError: (err: Error) =>
+      toast.error(err.message || 'Unable to update source review.'),
+  });
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [label, setLabel] = useState('');
   const [fieldKey, setFieldKey] = useState('');
@@ -74,6 +97,7 @@ export default function AdminPredictorsPage() {
   const [selectedProgrammes, setSelectedProgrammes] = useState<
     SupportedProgrammeCode[]
   >([]);
+  const [examinationCodesInput, setExaminationCodesInput] = useState('');
   const [placeholder, setPlaceholder] = useState('');
   const [helpText, setHelpText] = useState('');
   const [optionsText, setOptionsText] = useState('');
@@ -90,6 +114,7 @@ export default function AdminPredictorsPage() {
     setFieldType('TEXT');
     setSection('ACADEMIC_EXAM');
     setSelectedProgrammes([]);
+    setExaminationCodesInput('');
     setPlaceholder('');
     setHelpText('');
     setOptionsText('');
@@ -153,12 +178,22 @@ export default function AdminPredictorsPage() {
       throw new Error('Sort Order must be between 0 and 10000.');
     }
 
+    const parsedExamCodes = Array.from(
+      new Set(
+        examinationCodesInput
+          .split(',')
+          .map((c) => c.trim().toUpperCase())
+          .filter(Boolean),
+      ),
+    );
+
     return {
       fieldKey: normalizedKey,
       label: trimmedLabel,
       fieldType,
       section,
       programmeCodes: selectedProgrammes,
+      examinationCodes: parsedExamCodes,
       placeholder: placeholder.trim() || undefined,
       helpText: helpText.trim() || undefined,
       options: parsedOptions,
@@ -518,6 +553,22 @@ export default function AdminPredictorsPage() {
             </div>
           </div>
 
+          {/* Target Examination Codes (BUG-063) */}
+          <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 space-y-1.5">
+            <label className="text-xs font-semibold text-[var(--color-text)] block">
+              Examination Codes (optional, comma-separated)
+            </label>
+            <Input
+              placeholder="e.g., JEE_MAIN, NEET_UG, KCET"
+              value={examinationCodesInput}
+              onChange={(e) => setExaminationCodesInput(e.target.value)}
+            />
+            <p className="text-[11px] text-[var(--color-text-secondary)]">
+              Leave blank to show this field for all examinations under the
+              selected programmes.
+            </p>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex items-center gap-2 text-xs font-medium text-[var(--color-text)] cursor-pointer">
               <input
@@ -704,6 +755,81 @@ export default function AdminPredictorsPage() {
               </tbody>
             </table>
             </div>
+          </div>
+        )}
+      </Card>
+
+      {/* BUG-062: Admin Predictor Source Reviews */}
+      <Card className="p-5 space-y-3">
+        <div>
+          <h2 className="text-base font-bold text-[var(--color-text)]">
+            Predictor Source Reviews
+          </h2>
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            Approve or reject AI-discovered predictor data sources before they
+            are trusted in predictions.
+          </p>
+        </div>
+        {reviewsQuery.isLoading ? (
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            Loading pending reviews...
+          </p>
+        ) : (reviewsQuery.data?.pendingSources?.length ?? 0) === 0 ? (
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            No predictor sources pending review.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {reviewsQuery.data!.pendingSources.map((src) => (
+              <div
+                key={src.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border)] p-3 text-xs"
+              >
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-[var(--color-text)]">
+                    {src.sourceName || src.sourceUrl || src.id}
+                  </p>
+                  {src.sourceUrl && (
+                    <a
+                      href={src.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[var(--color-primary)] hover:underline"
+                    >
+                      {src.sourceUrl}
+                    </a>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={reviewSourceMutation.isPending}
+                    onClick={() =>
+                      reviewSourceMutation.mutate({
+                        id: src.id,
+                        status: 'VERIFIED_BY_ADMIN',
+                      })
+                    }
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    disabled={reviewSourceMutation.isPending}
+                    onClick={() =>
+                      reviewSourceMutation.mutate({
+                        id: src.id,
+                        status: 'REJECTED',
+                      })
+                    }
+                  >
+                    Reject
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </Card>

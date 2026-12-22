@@ -10,7 +10,16 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import {
   type AuthenticatedUser,
   CorrelationId,
@@ -35,8 +44,9 @@ class CreateRazorpayOrderDto {
 }
 
 class VerifyRazorpayPaymentDto {
+  @IsOptional()
   @IsUUID()
-  packageId!: string;
+  packageId?: string;
 
   @IsString()
   razorpayOrderId!: string;
@@ -46,6 +56,19 @@ class VerifyRazorpayPaymentDto {
 
   @IsString()
   razorpaySignature!: string;
+}
+
+class UpdateRazorpayOrderStatusDto {
+  @IsString()
+  razorpayOrderId!: string;
+
+  @IsIn(['FAILED', 'CANCELLED'])
+  status!: 'FAILED' | 'CANCELLED';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  reason?: string;
 }
 
 @ApiTags('Subscriptions & Communication Quota')
@@ -162,11 +185,32 @@ export class SubscriptionsController {
     return result;
   }
 
+  @Post('razorpay/status')
+  @HttpCode(HttpStatus.OK)
+  @RequireRoles('STUDENT')
+  @ApiOperation({
+    summary: 'Record a failed or cancelled Razorpay payment order',
+  })
+  async updateRazorpayOrderStatus(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: UpdateRazorpayOrderStatusDto,
+    @CorrelationId() correlationId: string,
+  ) {
+    return this.quotaService.markPaymentOrderStatus({
+      studentUserId: user.userId,
+      razorpayOrderId: dto.razorpayOrderId,
+      status: dto.status,
+      reason: dto.reason,
+      correlationId,
+    });
+  }
+
   @Post('subscribe')
   @HttpCode(HttpStatus.OK)
   @RequireRoles('STUDENT')
   @ApiOperation({
-    summary: 'Activate a subscription package for communication',
+    summary:
+      'Activate a free subscription package (paid packages require verified Razorpay payment)',
   })
   async subscribe(
     @CurrentUser() user: AuthenticatedUser,

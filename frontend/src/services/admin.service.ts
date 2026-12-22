@@ -50,6 +50,7 @@ export interface AdminCounselorItem {
   suspendedAt: string | null;
   suspensionReason: string | null;
   activeSessionsCount: number;
+  assignedStudentsCount: number;
 }
 
 export interface SubscriptionPackageItem {
@@ -1364,7 +1365,7 @@ export const adminService = {
 
   getProgrammeAiDetails(id: string) {
     return apiData<Record<string, unknown>>(
-      `/admin/academics/ai/programmes/${id}/details`,
+      `/admin/academics/programmes/${id}/details`,
     );
   },
 
@@ -1740,6 +1741,31 @@ export const adminService = {
         body: JSON.stringify({ reason }),
       },
     );
+  },
+
+  deactivateCounselor(id: string, reason?: string) {
+    return apiData<{
+      userId: string;
+      accountStatus: AccountStatus;
+      revokedSessions: number;
+    }>(`/admin/counselors/${id}/deactivate`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  reassignCounselorStudents(
+    id: string,
+    payload: { targetCounselorUserId: string; reason?: string },
+  ) {
+    return apiData<{
+      sourceCounselorUserId: string;
+      targetCounselorUserId: string;
+      reassignedCount: number;
+    }>(`/admin/counselors/${id}/reassign-students`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   },
 
   revokeCounselorSessions(id: string, reason?: string) {
