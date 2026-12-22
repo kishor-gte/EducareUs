@@ -26,7 +26,12 @@ describe('AdminInstitutionsService (Phase 04: BUG-029 & BUG-032)', () => {
       regulatoryAuthority: { findMany: jest.fn().mockResolvedValue([]) },
       university: {
         findMany: jest.fn().mockResolvedValue([
-          { id: 'u1', name: 'QA Sample University', shortName: 'QSU', stateId: STATE_ID },
+          {
+            id: 'u1',
+            name: 'QA Sample University',
+            shortName: 'QSU',
+            stateId: STATE_ID,
+          },
         ]),
         create: jest.fn(({ data }: { data: Record<string, unknown> }) =>
           Promise.resolve({ id: 'u-new', ...data }),
@@ -104,7 +109,9 @@ describe('AdminInstitutionsService (Phase 04: BUG-029 & BUG-032)', () => {
         },
         'admin-1',
       ),
-    ).rejects.toThrow('Selected district does not belong to the selected state.');
+    ).rejects.toThrow(
+      'Selected district does not belong to the selected state.',
+    );
   });
 
   it('BUG-032: getLookups does not exclude QA or Test University records by name', async () => {

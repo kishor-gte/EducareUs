@@ -16,7 +16,11 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
     jest.restoreAllMocks();
   });
 
-  function sign(orderId: string, paymentId: string, secret = 'rzp_secret_test_abc') {
+  function sign(
+    orderId: string,
+    paymentId: string,
+    secret = 'rzp_secret_test_abc',
+  ) {
     return createHmac('sha256', secret)
       .update(`${orderId}|${paymentId}`)
       .digest('hex');
@@ -39,18 +43,20 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
 
     const tx = {
       counselorAssignment: {
-        findUnique: jest.fn((args: { where: { id?: string; studentUserId?: string } }) => {
-          if (args.where.id && args.where.id !== assignment.id) {
-            return Promise.resolve(null);
-          }
-          if (
-            args.where.studentUserId &&
-            args.where.studentUserId !== assignment.studentUserId
-          ) {
-            return Promise.resolve(null);
-          }
-          return Promise.resolve({ ...assignment });
-        }),
+        findUnique: jest.fn(
+          (args: { where: { id?: string; studentUserId?: string } }) => {
+            if (args.where.id && args.where.id !== assignment.id) {
+              return Promise.resolve(null);
+            }
+            if (
+              args.where.studentUserId &&
+              args.where.studentUserId !== assignment.studentUserId
+            ) {
+              return Promise.resolve(null);
+            }
+            return Promise.resolve({ ...assignment });
+          },
+        ),
         update: jest.fn(
           (args: {
             data: {
@@ -69,7 +75,8 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
             if (typeof args.data.paidQuotaSeconds === 'number') {
               assignment.paidQuotaSeconds = args.data.paidQuotaSeconds;
             } else if (args.data.paidQuotaSeconds?.increment !== undefined) {
-              assignment.paidQuotaSeconds += args.data.paidQuotaSeconds.increment;
+              assignment.paidQuotaSeconds +=
+                args.data.paidQuotaSeconds.increment;
             }
             if (args.data.lastChatTickAt !== undefined) {
               assignment.lastChatTickAt = args.data.lastChatTickAt;
@@ -101,7 +108,10 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
           }) => {
             let count = 0;
             for (const row of paymentOrders.values()) {
-              if (row.id === args.where.id && row.status === args.where.status) {
+              if (
+                row.id === args.where.id &&
+                row.status === args.where.status
+              ) {
                 Object.assign(row, args.data);
                 count += 1;
               }
@@ -111,15 +121,13 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
         ),
       },
       studentSubscription: {
-        findFirst: jest.fn(
-          (args?: { where?: Record<string, unknown> }) => {
-            const match = subscriptions.find((s) => {
-              if (!args?.where) return true;
-              return Object.entries(args.where).every(([k, v]) => s[k] === v);
-            });
-            return Promise.resolve(match ? { ...match } : null);
-          },
-        ),
+        findFirst: jest.fn((args?: { where?: Record<string, unknown> }) => {
+          const match = subscriptions.find((s) => {
+            if (!args?.where) return true;
+            return Object.entries(args.where).every(([k, v]) => s[k] === v);
+          });
+          return Promise.resolve(match ? { ...match } : null);
+        }),
         findUnique: jest.fn(
           (args: { where: { razorpayPaymentId?: string } }) => {
             const match = subscriptions.find(
@@ -216,7 +224,9 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
 
     await expect(
       service.subscribeStudentToPackage('student-1', 'pkg-paid'),
-    ).rejects.toThrow('Paid subscription packages require verified Razorpay payment.');
+    ).rejects.toThrow(
+      'Paid subscription packages require verified Razorpay payment.',
+    );
 
     expect(subscriptions).toHaveLength(0);
     expect(assignment.paidQuotaSeconds).toBe(0);
@@ -234,7 +244,10 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
       isActive: true,
     });
 
-    const first = await service.subscribeStudentToPackage('student-1', 'pkg-free');
+    const first = await service.subscribeStudentToPackage(
+      'student-1',
+      'pkg-free',
+    );
     expect(first.quota.paidQuotaSeconds).toBe(600);
     expect(first.subscription.priceInRupees).toBe(0);
 
@@ -351,7 +364,9 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
         razorpayPaymentId: 'pay_1',
         razorpaySignature: sign('order_abc', 'pay_1'),
       }),
-    ).rejects.toThrow('Payment order does not belong to the authenticated student.');
+    ).rejects.toThrow(
+      'Payment order does not belong to the authenticated student.',
+    );
 
     await expect(
       service.verifyRazorpayPaymentAndActivate({
@@ -361,7 +376,9 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
         razorpayPaymentId: 'pay_1',
         razorpaySignature: sign('order_abc', 'pay_1'),
       }),
-    ).rejects.toThrow('Payment order does not match the requested subscription package.');
+    ).rejects.toThrow(
+      'Payment order does not match the requested subscription package.',
+    );
 
     await expect(
       service.verifyRazorpayPaymentAndActivate({
@@ -407,7 +424,9 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
         razorpayPaymentId: 'pay_wrong_amt',
         razorpaySignature: sign('order_amt', 'pay_wrong_amt'),
       }),
-    ).rejects.toThrow('Razorpay payment amount or currency does not match the order.');
+    ).rejects.toThrow(
+      'Razorpay payment amount or currency does not match the order.',
+    );
 
     mockRazorpayFetch([
       {
@@ -496,6 +515,8 @@ describe('CommunicationQuotaService (Phase 01: BUG-021 & BUG-022)', () => {
         razorpayOrderId: 'order_v',
         status: 'CANCELLED',
       }),
-    ).rejects.toThrow('Cannot cancel or mark failed an already verified payment order.');
+    ).rejects.toThrow(
+      'Cannot cancel or mark failed an already verified payment order.',
+    );
   });
 });

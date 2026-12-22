@@ -28,8 +28,14 @@ describe('AdminCounselorsService (Phase 01: BUG-023)', () => {
             _count: { sessions: 1 },
           }),
         ),
-        update: jest.fn(({ where, data }: { where: { id: string }; data: Record<string, unknown> }) =>
-          Promise.resolve({ id: where.id, ...data }),
+        update: jest.fn(
+          ({
+            where,
+            data,
+          }: {
+            where: { id: string };
+            data: Record<string, unknown>;
+          }) => Promise.resolve({ id: where.id, ...data }),
         ),
         delete: jest.fn().mockResolvedValue({ id: 'counselor-1' }),
       },
@@ -89,7 +95,11 @@ describe('AdminCounselorsService (Phase 01: BUG-023)', () => {
   it('allows permanent deletion when counselor has zero dependent records', async () => {
     const { service, prisma, sessionsService } = createHarness();
 
-    const result = await service.deleteCounselor('counselor-1', 'admin-1', 'corr-2');
+    const result = await service.deleteCounselor(
+      'counselor-1',
+      'admin-1',
+      'corr-2',
+    );
     expect(result).toEqual({ userId: 'counselor-1', deleted: true });
     expect(sessionsService.revokeAllUserSessions).toHaveBeenCalled();
     expect(prisma.user.delete).toHaveBeenCalledWith({
@@ -145,6 +155,8 @@ describe('AdminCounselorsService (Phase 01: BUG-023)', () => {
         { targetCounselorUserId: 'counselor-1' },
         'admin-1',
       ),
-    ).rejects.toThrow('Target counselor must be different from the source counselor.');
+    ).rejects.toThrow(
+      'Target counselor must be different from the source counselor.',
+    );
   });
 });

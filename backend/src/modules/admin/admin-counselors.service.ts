@@ -627,8 +627,7 @@ export class AdminCounselorsService {
         statusAfter: updated.accountStatus,
         correlationId,
         metadata: {
-          reason:
-            dto.reason?.trim() ?? 'Deactivated by platform administrator',
+          reason: dto.reason?.trim() ?? 'Deactivated by platform administrator',
           revokedSessions,
         },
       }),
@@ -726,10 +725,7 @@ export class AdminCounselorsService {
       }),
       this.prisma.adminCounselorMessage.count({
         where: {
-          OR: [
-            { counselorUserId },
-            { senderUserId: counselorUserId },
-          ],
+          OR: [{ counselorUserId }, { senderUserId: counselorUserId }],
         },
       }),
       this.prisma.callSession.count({

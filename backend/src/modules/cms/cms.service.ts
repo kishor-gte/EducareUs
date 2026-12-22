@@ -1522,7 +1522,9 @@ export class CmsService {
       ? rawPosts.filter(
           (p) =>
             (p.publishedTitle ?? '').toLowerCase().includes(qLower) ||
-            (p.publishedShortDescription ?? '').toLowerCase().includes(qLower) ||
+            (p.publishedShortDescription ?? '')
+              .toLowerCase()
+              .includes(qLower) ||
             p.publishedTags.some((t) => t.toLowerCase().includes(qLower)),
         )
       : rawPosts;

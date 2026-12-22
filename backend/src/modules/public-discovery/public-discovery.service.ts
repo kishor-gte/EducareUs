@@ -618,7 +618,10 @@ export class PublicDiscoveryService {
     page?: string | number;
     limit?: string | number;
   }) {
-    const page = Math.max(1, Number.parseInt(String(query.page ?? '1'), 10) || 1);
+    const page = Math.max(
+      1,
+      Number.parseInt(String(query.page ?? '1'), 10) || 1,
+    );
     const limit = Math.min(
       100,
       Math.max(1, Number.parseInt(String(query.limit ?? '12'), 10) || 12),
@@ -846,8 +849,16 @@ export class PublicDiscoveryService {
               ],
             },
           },
-          { category: { code: { contains: 'COMPETITIVE', mode: 'insensitive' } } },
-          { category: { code: { contains: 'RECRUITMENT', mode: 'insensitive' } } },
+          {
+            category: {
+              code: { contains: 'COMPETITIVE', mode: 'insensitive' },
+            },
+          },
+          {
+            category: {
+              code: { contains: 'RECRUITMENT', mode: 'insensitive' },
+            },
+          },
           { category: { code: { contains: 'RAILWAY', mode: 'insensitive' } } },
           { category: { code: { contains: 'BANKING', mode: 'insensitive' } } },
           { category: { code: { contains: 'DEFENCE', mode: 'insensitive' } } },

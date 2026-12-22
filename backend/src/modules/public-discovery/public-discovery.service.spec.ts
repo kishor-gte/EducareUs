@@ -242,7 +242,9 @@ describe('PublicDiscoveryService', () => {
 
     await service.listStreams();
     const listStreamsCall = prisma.stream.findMany.mock.calls[0][0] as {
-      select: { _count: { select: { programmes: { where: Record<string, unknown> } } } };
+      select: {
+        _count: { select: { programmes: { where: Record<string, unknown> } } };
+      };
     };
     expect(listStreamsCall.select._count.select.programmes.where).toEqual({
       isActive: true,

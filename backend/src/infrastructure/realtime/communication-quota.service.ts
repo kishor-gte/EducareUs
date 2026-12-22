@@ -657,16 +657,17 @@ export class CommunicationQuotaService {
         });
         if (existingSub) {
           const quota = await this.getQuotaForStudent(params.studentUserId);
-          return { subscription: existingSub, quota: quota!, alreadyProcessed: true };
+          return {
+            subscription: existingSub,
+            quota: quota!,
+            alreadyProcessed: true,
+          };
         }
       }
-      throw new AppException(
-        'This payment order has already been processed.',
-        {
-          statusCode: HttpStatus.CONFLICT,
-          code: ErrorCode.CONFLICT,
-        },
-      );
+      throw new AppException('This payment order has already been processed.', {
+        statusCode: HttpStatus.CONFLICT,
+        code: ErrorCode.CONFLICT,
+      });
     }
 
     if (
@@ -682,25 +683,30 @@ export class CommunicationQuotaService {
       );
     }
 
-    const existingPaymentSub = await this.prisma.studentSubscription.findUnique({
-      where: { razorpayPaymentId: params.razorpayPaymentId },
-      select: {
-        id: true,
-        studentUserId: true,
-        packageId: true,
-        packageName: true,
-        grantedSeconds: true,
-        priceInRupees: true,
-        status: true,
-        purchasedAt: true,
+    const existingPaymentSub = await this.prisma.studentSubscription.findUnique(
+      {
+        where: { razorpayPaymentId: params.razorpayPaymentId },
+        select: {
+          id: true,
+          studentUserId: true,
+          packageId: true,
+          packageName: true,
+          grantedSeconds: true,
+          priceInRupees: true,
+          status: true,
+          purchasedAt: true,
+        },
       },
-    });
+    );
     if (existingPaymentSub) {
       if (existingPaymentSub.studentUserId !== params.studentUserId) {
-        throw new AppException('Payment ID is already associated with another account.', {
-          statusCode: HttpStatus.CONFLICT,
-          code: ErrorCode.CONFLICT,
-        });
+        throw new AppException(
+          'Payment ID is already associated with another account.',
+          {
+            statusCode: HttpStatus.CONFLICT,
+            code: ErrorCode.CONFLICT,
+          },
+        );
       }
       const quota = await this.getQuotaForStudent(params.studentUserId);
       return {
@@ -981,13 +987,10 @@ export class CommunicationQuotaService {
       });
 
       if (duplicateFree) {
-        throw new AppException(
-          'You already have this free package active.',
-          {
-            statusCode: HttpStatus.CONFLICT,
-            code: ErrorCode.CONFLICT,
-          },
-        );
+        throw new AppException('You already have this free package active.', {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        });
       }
 
       const subscription = await tx.studentSubscription.create({

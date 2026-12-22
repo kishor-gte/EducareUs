@@ -346,74 +346,71 @@ export class AcademicIntelligenceService {
       throw new NotFoundException('Programme not found.');
     }
 
-    const [
-      offerings,
-      subjects,
-      relatedProgrammes,
-      specialisations,
-      history,
-    ] = await Promise.all([
-      this.prisma.programmeOffering.findMany({
-        where: { programmeId: id, isActive: true },
-        include: {
-          institution: { select: { id: true, canonicalName: true, slug: true } },
-          studyMode: { select: { id: true, name: true } },
-          duration: { select: { id: true, displayLabel: true } },
-        },
-        take: 50,
-      }),
-      this.prisma.programmeSubject.findMany({
-        where: { programmeId: id },
-        include: {
-          subject: { select: { id: true, code: true, name: true } },
-        },
-        take: 50,
-      }),
-      this.prisma.programme.findMany({
-        where: {
-          id: { not: id },
-          isActive: true,
-          OR: [
-            ...(programme.streamId ? [{ streamId: programme.streamId }] : []),
-            ...(programme.disciplineId
-              ? [{ disciplineId: programme.disciplineId }]
-              : []),
-          ],
-        },
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          slug: true,
-          publicationStatus: true,
-          verificationStatus: true,
-          educationLevel: { select: { id: true, name: true } },
-        },
-        orderBy: { name: 'asc' },
-        take: 20,
-      }),
-      this.prisma.specialisation.findMany({
-        where: {
-          isActive: true,
-          ...(programme.branchId ? { branchId: programme.branchId } : {}),
-        },
-        select: { id: true, code: true, name: true, description: true },
-        orderBy: { name: 'asc' },
-        take: 30,
-      }),
-      this.prisma.auditLog.findMany({
-        where: { targetEntity: 'Programme', targetRecordId: id },
-        orderBy: { createdAt: 'desc' },
-        take: 30,
-        select: {
-          id: true,
-          action: true,
-          outcome: true,
-          createdAt: true,
-          metadata: true,
-        },
-      }),
-    ]);
+    const [offerings, subjects, relatedProgrammes, specialisations, history] =
+      await Promise.all([
+        this.prisma.programmeOffering.findMany({
+          where: { programmeId: id, isActive: true },
+          include: {
+            institution: {
+              select: { id: true, canonicalName: true, slug: true },
+            },
+            studyMode: { select: { id: true, name: true } },
+            duration: { select: { id: true, displayLabel: true } },
+          },
+          take: 50,
+        }),
+        this.prisma.programmeSubject.findMany({
+          where: { programmeId: id },
+          include: {
+            subject: { select: { id: true, code: true, name: true } },
+          },
+          take: 50,
+        }),
+        this.prisma.programme.findMany({
+          where: {
+            id: { not: id },
+            isActive: true,
+            OR: [
+              ...(programme.streamId ? [{ streamId: programme.streamId }] : []),
+              ...(programme.disciplineId
+                ? [{ disciplineId: programme.disciplineId }]
+                : []),
+            ],
+          },
+          select: {
+            id: true,
+            code: true,
+            name: true,
+            slug: true,
+            publicationStatus: true,
+            verificationStatus: true,
+            educationLevel: { select: { id: true, name: true } },
+          },
+          orderBy: { name: 'asc' },
+          take: 20,
+        }),
+        this.prisma.specialisation.findMany({
+          where: {
+            isActive: true,
+            ...(programme.branchId ? { branchId: programme.branchId } : {}),
+          },
+          select: { id: true, code: true, name: true, description: true },
+          orderBy: { name: 'asc' },
+          take: 30,
+        }),
+        this.prisma.auditLog.findMany({
+          where: { targetEntity: 'Programme', targetRecordId: id },
+          orderBy: { createdAt: 'desc' },
+          take: 30,
+          select: {
+            id: true,
+            action: true,
+            outcome: true,
+            createdAt: true,
+            metadata: true,
+          },
+        }),
+      ]);
 
     return {
       programme,

@@ -17647,9 +17647,6 @@
             "type": "string",
             "format": "uuid"
           },
-          "description": {
-            "type": "string"
-          },
           "disciplineId": {
             "type": "string",
             "format": "uuid"

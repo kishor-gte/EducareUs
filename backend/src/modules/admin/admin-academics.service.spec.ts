@@ -4,7 +4,10 @@ import { AuditOutcome } from '../../generated/prisma/client';
 import type { PrismaService } from '../../infrastructure/database/prisma.service';
 import type { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { AdminAcademicsService } from './admin-academics.service';
-import { CreateProgrammeDto, UpdateProgrammeDto } from './dto/admin-academics.dto';
+import {
+  CreateProgrammeDto,
+  UpdateProgrammeDto,
+} from './dto/admin-academics.dto';
 
 describe('AdminAcademicsService & Programme DTOs (Phase 02: BUG-001 & BUG-002)', () => {
   const UUID_1 = '11111111-1111-4111-8111-111111111111';
