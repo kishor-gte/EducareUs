@@ -24,6 +24,7 @@ import type {
   AdminListCounselorsQueryDto,
   CounselorActionReasonDto,
   CreateCounselorDto,
+  ReassignCounselorStudentsDto,
   ResetCounselorPasswordDto,
   SuspendCounselorDto,
   UpdateCounselorDto,
@@ -42,6 +43,7 @@ export interface AdminCounselorItem {
   suspendedAt: Date | null;
   suspensionReason: string | null;
   activeSessionsCount: number;
+  assignedStudentsCount: number;
 }
 
 @Injectable()
@@ -110,7 +112,7 @@ export class AdminCounselorsService {
     suspendedAt: Date | null;
     suspensionReason: string | null;
     userProfile: { fullName: string } | null;
-    _count?: { sessions: number };
+    _count?: { sessions: number; assignedStudents?: number };
   }): AdminCounselorItem {
     return {
       userId: user.id,
@@ -125,6 +127,7 @@ export class AdminCounselorsService {
       suspendedAt: user.suspendedAt,
       suspensionReason: user.suspensionReason,
       activeSessionsCount: user._count?.sessions ?? 0,
+      assignedStudentsCount: user._count?.assignedStudents ?? 0,
     };
   }
 
@@ -176,6 +179,7 @@ export class AdminCounselorsService {
           userProfile: { select: { fullName: true } },
           _count: {
             select: {
+              assignedStudents: true,
               sessions: {
                 where: {
                   status: SessionStatus.ACTIVE,
@@ -586,12 +590,186 @@ export class AdminCounselorsService {
     };
   }
 
+  async deactivateCounselor(
+    counselorUserId: string,
+    dto: CounselorActionReasonDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    const existing = await this.ensureTargetCounselor(counselorUserId);
+
+    const updated = await this.prisma.user.update({
+      where: { id: counselorUserId },
+      data: {
+        accountStatus: AccountStatus.DEACTIVATED,
+        deactivatedAt: new Date(),
+      },
+    });
+
+    const revokedSessions = await this.sessionsService.revokeAllUserSessions({
+      userId: counselorUserId,
+      actorId,
+      actorRole: 'ADMIN',
+      reason:
+        dto.reason?.trim() ??
+        'Counselor account deactivated by platform administrator',
+      correlationId,
+    });
+
+    await Promise.all([
+      this.auditLogsService.recordAudit({
+        actorId,
+        actorRole: 'ADMIN',
+        action: 'ADMIN_COUNSELOR_DEACTIVATED',
+        targetEntity: 'User',
+        targetRecordId: counselorUserId,
+        statusBefore: existing.accountStatus,
+        statusAfter: updated.accountStatus,
+        correlationId,
+        metadata: {
+          reason:
+            dto.reason?.trim() ?? 'Deactivated by platform administrator',
+          revokedSessions,
+        },
+      }),
+      this.auditLogsService.recordSecurityEvent({
+        userId: counselorUserId,
+        eventType: 'ADMIN_ACCOUNT_DEACTIVATED',
+        severity: 'MEDIUM',
+        description: `Counselor account deactivated by administrator while preserving student entitlements and history.`,
+        correlationId,
+      }),
+    ]);
+
+    return {
+      userId: counselorUserId,
+      accountStatus: updated.accountStatus,
+      revokedSessions,
+    };
+  }
+
+  async reassignStudents(
+    sourceCounselorUserId: string,
+    dto: ReassignCounselorStudentsDto,
+    actorId: string,
+    correlationId?: string,
+  ) {
+    if (sourceCounselorUserId === dto.targetCounselorUserId) {
+      throw new AppException(
+        'Target counselor must be different from the source counselor.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.BAD_REQUEST,
+        },
+      );
+    }
+
+    await this.ensureTargetCounselor(sourceCounselorUserId);
+    const target = await this.ensureTargetCounselor(dto.targetCounselorUserId);
+
+    if (target.accountStatus !== AccountStatus.ACTIVE) {
+      throw new AppException(
+        'Target counselor must have an ACTIVE account to receive reassigned students.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.BAD_REQUEST,
+        },
+      );
+    }
+
+    const result = await this.prisma.counselorAssignment.updateMany({
+      where: { counselorUserId: sourceCounselorUserId },
+      data: { counselorUserId: dto.targetCounselorUserId },
+    });
+
+    await this.auditLogsService.recordAudit({
+      actorId,
+      actorRole: 'ADMIN',
+      action: 'ADMIN_COUNSELOR_STUDENTS_REASSIGNED',
+      targetEntity: 'CounselorAssignment',
+      targetRecordId: sourceCounselorUserId,
+      correlationId,
+      metadata: {
+        sourceCounselorUserId,
+        targetCounselorUserId: dto.targetCounselorUserId,
+        reassignedCount: result.count,
+        reason: dto.reason?.trim() ?? null,
+      },
+    });
+
+    return {
+      sourceCounselorUserId,
+      targetCounselorUserId: dto.targetCounselorUserId,
+      reassignedCount: result.count,
+    };
+  }
+
   async deleteCounselor(
     counselorUserId: string,
     actorId: string,
     correlationId?: string,
   ) {
     const existing = await this.ensureTargetCounselor(counselorUserId);
+
+    const [
+      assignedStudentsCount,
+      counselorMessagesCount,
+      adminMessagesCount,
+      callsAsCallerCount,
+      callsAsReceiverCount,
+    ] = await Promise.all([
+      this.prisma.counselorAssignment.count({
+        where: { counselorUserId },
+      }),
+      this.prisma.counselorMessage.count({
+        where: { senderUserId: counselorUserId },
+      }),
+      this.prisma.adminCounselorMessage.count({
+        where: {
+          OR: [
+            { counselorUserId },
+            { senderUserId: counselorUserId },
+          ],
+        },
+      }),
+      this.prisma.callSession.count({
+        where: { callerUserId: counselorUserId },
+      }),
+      this.prisma.callSession.count({
+        where: { receiverUserId: counselorUserId },
+      }),
+    ]);
+
+    const callHistoryCount = callsAsCallerCount + callsAsReceiverCount;
+    const hasDependencies =
+      assignedStudentsCount > 0 ||
+      counselorMessagesCount > 0 ||
+      adminMessagesCount > 0 ||
+      callHistoryCount > 0;
+
+    if (hasDependencies) {
+      const reasons: string[] = [];
+      if (assignedStudentsCount > 0) {
+        reasons.push(`${assignedStudentsCount} assigned student(s)`);
+      }
+      if (counselorMessagesCount > 0) {
+        reasons.push(`${counselorMessagesCount} student message(s)`);
+      }
+      if (adminMessagesCount > 0) {
+        reasons.push(`${adminMessagesCount} admin message(s)`);
+      }
+      if (callHistoryCount > 0) {
+        reasons.push(`${callHistoryCount} call record(s)`);
+      }
+
+      throw new AppException(
+        `Cannot permanently delete this counselor because they have ${reasons.join(', ')}. Deactivate the counselor (and reassign assigned students if needed) to preserve student subscriptions, remaining quota, and communication history.`,
+        {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        },
+      );
+    }
 
     await this.sessionsService.revokeAllUserSessions({
       userId: counselorUserId,

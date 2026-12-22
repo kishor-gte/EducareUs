@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bookmark,
@@ -31,7 +32,17 @@ const EVENT_TYPE_BADGES: Record<
     color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
     pill: 'bg-indigo-600',
   },
+  APPLICATION_DEADLINE: {
+    label: 'Application Deadline',
+    color: 'bg-rose-100 text-rose-800 border-rose-200',
+    pill: 'bg-rose-600',
+  },
   EXAMINATION: {
+    label: 'Examination',
+    color: 'bg-purple-100 text-purple-800 border-purple-200',
+    pill: 'bg-purple-600',
+  },
+  EXAM_DATE: {
     label: 'Examination',
     color: 'bg-purple-100 text-purple-800 border-purple-200',
     pill: 'bg-purple-600',
@@ -84,13 +95,20 @@ function toISTDateKey(iso: string): string {
 }
 
 export function ExamCalendarClient() {
+  const searchParams = useSearchParams();
   const now = useMemo(() => new Date(), []);
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth()); // 0-indexed
   const [viewMode, setViewMode] = useState<'month' | 'agenda'>('month');
-  const [eventType, setEventType] = useState('');
-  const [categoryId, setCategoryId] = useState('');
-  const [examinationId, setExaminationId] = useState('');
+  const [eventType, setEventType] = useState(
+    () => searchParams.get('eventType') ?? '',
+  );
+  const [categoryId, setCategoryId] = useState(
+    () => searchParams.get('categoryId') ?? '',
+  );
+  const [examinationId, setExaminationId] = useState(
+    () => searchParams.get('examinationId') ?? '',
+  );
   const [savedOnly, setSavedOnly] = useState(false);
   const [selectedEvent, setSelectedEvent] =
     useState<PublicExamCalendarEvent | null>(null);
@@ -110,7 +128,7 @@ export function ExamCalendarClient() {
 
   const examsListQuery = useQuery({
     queryKey: ['public-examinations-all'],
-    queryFn: () => discoveryService.listExaminations({ limit: 50 }),
+    queryFn: () => discoveryService.listExaminations({ limit: 100 }),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -275,8 +293,9 @@ export function ExamCalendarClient() {
               >
                 <option value="">All Event Types</option>
                 <option value="REGISTRATION">Registration</option>
-                <option value="EXAMINATION">Examination</option>
+                <option value="APPLICATION_DEADLINE">Application Deadline</option>
                 <option value="ADMIT_CARD">Admit Card</option>
+                <option value="EXAMINATION">Examination</option>
                 <option value="RESULT">Result</option>
                 <option value="COUNSELLING">Counselling</option>
               </select>
@@ -374,7 +393,9 @@ export function ExamCalendarClient() {
 
           {/* Legend */}
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-600">
-            {Object.entries(EVENT_TYPE_BADGES).map(([k, v]) => (
+            {Object.entries(EVENT_TYPE_BADGES)
+              .filter(([k]) => k !== 'EXAM_DATE')
+              .map(([k, v]) => (
               <span key={k} className="inline-flex items-center gap-1.5">
                 <span className={`h-2.5 w-2.5 rounded-full ${v.pill}`} />
                 {v.label}

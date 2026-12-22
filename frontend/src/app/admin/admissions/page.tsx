@@ -28,27 +28,48 @@ export default function AdminAdmissionsPage() {
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<{
-    resource: 'cutoffs' | 'seat-matrices' | 'fee-structures';
+    resource: 'cutoffs' | 'seat-matrices' | 'fee-structures' | 'cycles' | 'authorities';
     id: string;
+    examinationId?: string;
+    counsellingRoundId?: string;
+    quotaId?: string;
+    reservationCategoryId?: string;
+    cutoffType?: string;
     openingRank?: string;
     closingRank?: string;
+    openingScore?: string;
+    closingScore?: string;
+    cutoffPercentage?: string;
     sourceUrl?: string;
     totalApprovedSeats?: string;
     intakeNotes?: string;
     totalAnnualAmount?: string;
     totalProgrammeAmount?: string;
     notes?: string;
+    cycleName?: string;
+    academicSessionId?: string;
+    authorityId?: string;
+    stateId?: string;
+    name?: string;
+    shortName?: string;
+    authorityScope?: string;
+    countryId?: string;
+    websiteUrl?: string;
   } | null>(null);
 
   const [cutoffForm, setCutoffForm] = useState({
     offeringId: '',
     academicSessionId: '',
     examinationId: '',
+    counsellingRoundId: '',
     quotaId: '',
     reservationCategoryId: '',
     cutoffType: 'ALL_INDIA_RANK',
     openingRank: '',
     closingRank: '',
+    openingScore: '',
+    closingScore: '',
+    cutoffPercentage: '',
     sourceUrl: '',
   });
   const [seatForm, setSeatForm] = useState({
@@ -106,15 +127,39 @@ export default function AdminAdmissionsPage() {
   const createMutation = useMutation({
     mutationFn: () => {
       if (tab === 'cutoffs') {
+        const isRank =
+          cutoffForm.cutoffType === 'ALL_INDIA_RANK' ||
+          cutoffForm.cutoffType === 'STATE_RANK';
+        const isScore = cutoffForm.cutoffType === 'SCORE';
+        const isPct = cutoffForm.cutoffType === 'PERCENTAGE';
         return adminService.createAdmissionItem('cutoffs', {
           offeringId: cutoffForm.offeringId,
           academicSessionId: cutoffForm.academicSessionId,
           examinationId: cutoffForm.examinationId || undefined,
+          counsellingRoundId: cutoffForm.counsellingRoundId || undefined,
           quotaId: cutoffForm.quotaId,
           reservationCategoryId: cutoffForm.reservationCategoryId,
           cutoffType: cutoffForm.cutoffType,
-          openingRank: cutoffForm.openingRank ? Number(cutoffForm.openingRank) : undefined,
-          closingRank: cutoffForm.closingRank ? Number(cutoffForm.closingRank) : undefined,
+          openingRank:
+            isRank && cutoffForm.openingRank
+              ? Number(cutoffForm.openingRank)
+              : undefined,
+          closingRank:
+            isRank && cutoffForm.closingRank
+              ? Number(cutoffForm.closingRank)
+              : undefined,
+          openingScore:
+            isScore && cutoffForm.openingScore
+              ? Number(cutoffForm.openingScore)
+              : undefined,
+          closingScore:
+            isScore && cutoffForm.closingScore
+              ? Number(cutoffForm.closingScore)
+              : undefined,
+          cutoffPercentage:
+            isPct && cutoffForm.cutoffPercentage
+              ? Number(cutoffForm.cutoffPercentage)
+              : undefined,
           sourceUrl: cutoffForm.sourceUrl || undefined,
         });
       }
@@ -172,10 +217,43 @@ export default function AdminAdmissionsPage() {
     mutationFn: () => {
       if (!editTarget) return Promise.resolve({});
       if (editTarget.resource === 'cutoffs') {
+        const ct = editTarget.cutoffType || 'ALL_INDIA_RANK';
+        const isRank = ct === 'ALL_INDIA_RANK' || ct === 'STATE_RANK';
+        const isScore = ct === 'SCORE';
+        const isPct = ct === 'PERCENTAGE';
         return adminService.updateAdmissionItem('cutoffs', editTarget.id, {
-          openingRank: editTarget.openingRank ? Number(editTarget.openingRank) : undefined,
-          closingRank: editTarget.closingRank ? Number(editTarget.closingRank) : undefined,
-          sourceUrl: editTarget.sourceUrl || undefined,
+          examinationId: editTarget.examinationId || null,
+          counsellingRoundId: editTarget.counsellingRoundId || null,
+          quotaId: editTarget.quotaId || undefined,
+          reservationCategoryId: editTarget.reservationCategoryId || undefined,
+          cutoffType: ct,
+          openingRank: isRank && editTarget.openingRank ? Number(editTarget.openingRank) : null,
+          closingRank: isRank && editTarget.closingRank ? Number(editTarget.closingRank) : null,
+          openingScore: isScore && editTarget.openingScore ? Number(editTarget.openingScore) : null,
+          closingScore: isScore && editTarget.closingScore ? Number(editTarget.closingScore) : null,
+          cutoffPercentage:
+            isPct && editTarget.cutoffPercentage
+              ? Number(editTarget.cutoffPercentage)
+              : null,
+          sourceUrl: editTarget.sourceUrl || null,
+        });
+      }
+      if (editTarget.resource === 'cycles') {
+        return adminService.updateAdmissionItem('cycles', editTarget.id, {
+          cycleName: editTarget.cycleName?.trim() || undefined,
+          academicSessionId: editTarget.academicSessionId || undefined,
+          authorityId: editTarget.authorityId || undefined,
+          stateId: editTarget.stateId || null,
+        });
+      }
+      if (editTarget.resource === 'authorities') {
+        return adminService.updateAdmissionItem('authorities', editTarget.id, {
+          name: editTarget.name?.trim() || undefined,
+          shortName: editTarget.shortName?.trim() || null,
+          authorityScope: editTarget.authorityScope || undefined,
+          countryId: editTarget.countryId || defaultCountryId || undefined,
+          stateId: editTarget.stateId || null,
+          websiteUrl: editTarget.websiteUrl?.trim() || null,
         });
       }
       if (editTarget.resource === 'seat-matrices') {
@@ -422,7 +500,14 @@ export default function AdminAdmissionsPage() {
                           <div className="text-xs text-[var(--color-text-muted)]">{quota?.name ?? '—'} · {cat?.code ?? '—'}</div>
                         </td>
                         <td className="px-4 py-3 font-medium text-[var(--color-text)]">
-                          {String(item.openingRank ?? '—')} – {String(item.closingRank ?? '—')}
+                          {String(item.cutoffType) === 'PERCENTAGE'
+                            ? `${String(item.cutoffPercentage ?? '—')}%`
+                            : String(item.cutoffType) === 'SCORE'
+                              ? `${String(item.openingScore ?? '—')} – ${String(item.closingScore ?? '—')}`
+                              : `${String(item.openingRank ?? '—')} – ${String(item.closingRank ?? '—')}`}
+                          <div className="text-[11px] font-normal text-[var(--color-text-muted)]">
+                            {String(item.cutoffType ?? 'ALL_INDIA_RANK').replace(/_/g, ' ')}
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-xs text-[var(--color-text-muted)]">
                           {item.sourceUrl ? (
@@ -439,8 +524,32 @@ export default function AdminAdmissionsPage() {
                               setEditTarget({
                                 resource: 'cutoffs',
                                 id,
+                                examinationId: String(
+                                  item.examinationId ??
+                                    (item.examination as { id?: string } | undefined)?.id ??
+                                    '',
+                                ),
+                                counsellingRoundId: String(
+                                  item.counsellingRoundId ??
+                                    (item.counsellingRound as { id?: string } | undefined)?.id ??
+                                    '',
+                                ),
+                                quotaId: String(
+                                  item.quotaId ??
+                                    (item.quota as { id?: string } | undefined)?.id ??
+                                    '',
+                                ),
+                                reservationCategoryId: String(
+                                  item.reservationCategoryId ??
+                                    (item.reservationCategory as { id?: string } | undefined)?.id ??
+                                    '',
+                                ),
+                                cutoffType: String(item.cutoffType ?? 'ALL_INDIA_RANK'),
                                 openingRank: String(item.openingRank ?? ''),
                                 closingRank: String(item.closingRank ?? ''),
+                                openingScore: String(item.openingScore ?? ''),
+                                closingScore: String(item.closingScore ?? ''),
+                                cutoffPercentage: String(item.cutoffPercentage ?? ''),
                                 sourceUrl: String(item.sourceUrl ?? ''),
                               })
                             }
@@ -606,6 +715,50 @@ export default function AdminAdmissionsPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right space-x-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            tab === 'cycles'
+                              ? setEditTarget({
+                                  resource: 'cycles',
+                                  id,
+                                  cycleName: String(item.cycleName ?? ''),
+                                  academicSessionId: String(
+                                    item.academicSessionId ??
+                                      (item.academicSession as { id?: string } | undefined)?.id ??
+                                      '',
+                                  ),
+                                  authorityId: String(
+                                    item.authorityId ??
+                                      (item.authority as { id?: string } | undefined)?.id ??
+                                      '',
+                                  ),
+                                  stateId: String(
+                                    item.stateId ??
+                                      (item.state as { id?: string } | undefined)?.id ??
+                                      '',
+                                  ),
+                                })
+                              : setEditTarget({
+                                  resource: 'authorities',
+                                  id,
+                                  name: String(item.name ?? ''),
+                                  shortName: String(item.shortName ?? ''),
+                                  authorityScope: String(item.authorityScope ?? 'CENTRAL'),
+                                  countryId: String(item.countryId ?? defaultCountryId),
+                                  stateId: String(
+                                    item.stateId ??
+                                      (item.state as { id?: string } | undefined)?.id ??
+                                      '',
+                                  ),
+                                  websiteUrl: String(item.websiteUrl ?? ''),
+                                })
+                          }
+                        >
+                          <Pencil className="w-3.5 h-3.5 mr-1" />
+                          Edit
+                        </Button>
                         <Button size="sm" variant="outline" onClick={() => toggleMutation.mutate({ id, isActive: !isActive })}>
                           {isActive ? 'Deactivate' : 'Activate'}
                         </Button>
@@ -666,6 +819,14 @@ export default function AdminAdmissionsPage() {
               <option value="">Select Examination (optional)</option>
               {lookups?.examinations?.map((ex) => <option key={ex.id} value={ex.id}>{ex.shortName ?? ex.name}</option>)}
             </Select>
+            <Select value={cutoffForm.counsellingRoundId} onChange={(e) => setCutoffForm({ ...cutoffForm, counsellingRoundId: e.target.value })}>
+              <option value="">Select Counselling Round (optional)</option>
+              {lookups?.counsellingRounds?.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Round {r.roundNumber}: {r.roundName}
+                </option>
+              ))}
+            </Select>
             <Select value={cutoffForm.quotaId} onChange={(e) => setCutoffForm({ ...cutoffForm, quotaId: e.target.value })}>
               <option value="">Select Quota *</option>
               {lookups?.quotas?.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
@@ -674,10 +835,27 @@ export default function AdminAdmissionsPage() {
               <option value="">Select Category *</option>
               {lookups?.categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </Select>
-            <div className="grid grid-cols-2 gap-2">
-              <Input type="number" placeholder="Opening Rank" value={cutoffForm.openingRank} onChange={(e) => setCutoffForm({ ...cutoffForm, openingRank: e.target.value })} />
-              <Input type="number" placeholder="Closing Rank" value={cutoffForm.closingRank} onChange={(e) => setCutoffForm({ ...cutoffForm, closingRank: e.target.value })} />
-            </div>
+            <Select value={cutoffForm.cutoffType} onChange={(e) => setCutoffForm({ ...cutoffForm, cutoffType: e.target.value })}>
+              <option value="ALL_INDIA_RANK">All India Rank</option>
+              <option value="STATE_RANK">State Rank</option>
+              <option value="SCORE">Score</option>
+              <option value="PERCENTAGE">Percentage</option>
+            </Select>
+            {(cutoffForm.cutoffType === 'ALL_INDIA_RANK' || cutoffForm.cutoffType === 'STATE_RANK') && (
+              <div className="grid grid-cols-2 gap-2">
+                <Input type="number" min={1} placeholder="Opening Rank" value={cutoffForm.openingRank} onChange={(e) => setCutoffForm({ ...cutoffForm, openingRank: e.target.value })} />
+                <Input type="number" min={1} placeholder="Closing Rank" value={cutoffForm.closingRank} onChange={(e) => setCutoffForm({ ...cutoffForm, closingRank: e.target.value })} />
+              </div>
+            )}
+            {cutoffForm.cutoffType === 'SCORE' && (
+              <div className="grid grid-cols-2 gap-2">
+                <Input type="number" min={0} step="0.01" placeholder="Opening Score" value={cutoffForm.openingScore} onChange={(e) => setCutoffForm({ ...cutoffForm, openingScore: e.target.value })} />
+                <Input type="number" min={0} step="0.01" placeholder="Closing Score" value={cutoffForm.closingScore} onChange={(e) => setCutoffForm({ ...cutoffForm, closingScore: e.target.value })} />
+              </div>
+            )}
+            {cutoffForm.cutoffType === 'PERCENTAGE' && (
+              <Input type="number" min={0} max={100} step="0.01" placeholder="Cutoff Percentage (0–100)" value={cutoffForm.cutoffPercentage} onChange={(e) => setCutoffForm({ ...cutoffForm, cutoffPercentage: e.target.value })} />
+            )}
             <Input placeholder="Official Source URL" value={cutoffForm.sourceUrl} onChange={(e) => setCutoffForm({ ...cutoffForm, sourceUrl: e.target.value })} />
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
@@ -710,6 +888,7 @@ export default function AdminAdmissionsPage() {
               {lookups?.academicSessions?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </Select>
             <Input type="number" placeholder="Total Approved Seats *" value={seatForm.totalApprovedSeats} onChange={(e) => setSeatForm({ ...seatForm, totalApprovedSeats: e.target.value })} />
+            <Input placeholder="Intake Notes (optional)" value={seatForm.intakeNotes} onChange={(e) => setSeatForm({ ...seatForm, intakeNotes: e.target.value })} />
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
               <Button
@@ -773,6 +952,10 @@ export default function AdminAdmissionsPage() {
               <option value="">Select Authority *</option>
               {lookups?.authorities?.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
             </Select>
+            <Select value={cycleForm.stateId} onChange={(e) => setCycleForm({ ...cycleForm, stateId: e.target.value })}>
+              <option value="">All India / Central (optional state)</option>
+              {lookups?.states?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
               <Button
@@ -789,9 +972,14 @@ export default function AdminAdmissionsPage() {
           <div className="space-y-3">
             <Input placeholder="Code * (e.g., MCC)" value={authForm.code} onChange={(e) => setAuthForm({ ...authForm, code: e.target.value })} />
             <Input placeholder="Name *" value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} />
+            <Input placeholder="Short Name (e.g., MCC)" value={authForm.shortName} onChange={(e) => setAuthForm({ ...authForm, shortName: e.target.value })} />
             <Select value={authForm.authorityScope} onChange={(e) => setAuthForm({ ...authForm, authorityScope: e.target.value })}>
               <option value="CENTRAL">Central</option>
               <option value="STATE">State</option>
+            </Select>
+            <Select value={authForm.stateId} onChange={(e) => setAuthForm({ ...authForm, stateId: e.target.value })}>
+              <option value="">All India / No State</option>
+              {lookups?.states?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </Select>
             <Input placeholder="Website URL" value={authForm.websiteUrl} onChange={(e) => setAuthForm({ ...authForm, websiteUrl: e.target.value })} />
             <div className="flex justify-end gap-2 pt-2">
@@ -810,18 +998,101 @@ export default function AdminAdmissionsPage() {
       <Modal
         open={Boolean(editTarget)}
         onClose={() => setEditTarget(null)}
-        title={`Edit ${editTarget?.resource === 'cutoffs' ? 'Historical Cutoff' : editTarget?.resource === 'seat-matrices' ? 'Seat Matrix' : 'Fee Structure'}`}
+        title={`Edit ${editTarget?.resource === 'cutoffs' ? 'Historical Cutoff' : editTarget?.resource === 'seat-matrices' ? 'Seat Matrix' : editTarget?.resource === 'fee-structures' ? 'Fee Structure' : editTarget?.resource === 'cycles' ? 'Admission Cycle' : 'Admission Authority'}`}
       >
         {editTarget?.resource === 'cutoffs' && (
           <div className="space-y-3">
+            <Select value={editTarget.cutoffType ?? 'ALL_INDIA_RANK'} onChange={(e) => setEditTarget({ ...editTarget, cutoffType: e.target.value })}>
+              <option value="ALL_INDIA_RANK">All India Rank</option>
+              <option value="STATE_RANK">State Rank</option>
+              <option value="SCORE">Score</option>
+              <option value="PERCENTAGE">Percentage</option>
+            </Select>
+            <Select value={editTarget.examinationId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, examinationId: e.target.value })}>
+              <option value="">No Examination</option>
+              {lookups?.examinations?.map((ex) => <option key={ex.id} value={ex.id}>{ex.shortName ?? ex.name}</option>)}
+            </Select>
+            <Select value={editTarget.counsellingRoundId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, counsellingRoundId: e.target.value })}>
+              <option value="">No Counselling Round</option>
+              {lookups?.counsellingRounds?.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Round {r.roundNumber}: {r.roundName}
+                </option>
+              ))}
+            </Select>
             <div className="grid grid-cols-2 gap-2">
-              <Input type="number" placeholder="Opening Rank" value={editTarget.openingRank ?? ''} onChange={(e) => setEditTarget({ ...editTarget, openingRank: e.target.value })} />
-              <Input type="number" placeholder="Closing Rank" value={editTarget.closingRank ?? ''} onChange={(e) => setEditTarget({ ...editTarget, closingRank: e.target.value })} />
+              <Select value={editTarget.quotaId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, quotaId: e.target.value })}>
+                <option value="">Quota</option>
+                {lookups?.quotas?.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
+              </Select>
+              <Select value={editTarget.reservationCategoryId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, reservationCategoryId: e.target.value })}>
+                <option value="">Category</option>
+                {lookups?.categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
             </div>
+            {(editTarget.cutoffType === 'ALL_INDIA_RANK' || editTarget.cutoffType === 'STATE_RANK' || !editTarget.cutoffType) && (
+              <div className="grid grid-cols-2 gap-2">
+                <Input type="number" min={1} placeholder="Opening Rank" value={editTarget.openingRank ?? ''} onChange={(e) => setEditTarget({ ...editTarget, openingRank: e.target.value })} />
+                <Input type="number" min={1} placeholder="Closing Rank" value={editTarget.closingRank ?? ''} onChange={(e) => setEditTarget({ ...editTarget, closingRank: e.target.value })} />
+              </div>
+            )}
+            {editTarget.cutoffType === 'SCORE' && (
+              <div className="grid grid-cols-2 gap-2">
+                <Input type="number" min={0} step="0.01" placeholder="Opening Score" value={editTarget.openingScore ?? ''} onChange={(e) => setEditTarget({ ...editTarget, openingScore: e.target.value })} />
+                <Input type="number" min={0} step="0.01" placeholder="Closing Score" value={editTarget.closingScore ?? ''} onChange={(e) => setEditTarget({ ...editTarget, closingScore: e.target.value })} />
+              </div>
+            )}
+            {editTarget.cutoffType === 'PERCENTAGE' && (
+              <Input type="number" min={0} max={100} step="0.01" placeholder="Cutoff Percentage (0–100)" value={editTarget.cutoffPercentage ?? ''} onChange={(e) => setEditTarget({ ...editTarget, cutoffPercentage: e.target.value })} />
+            )}
             <Input placeholder="Official Source URL" value={editTarget.sourceUrl ?? ''} onChange={(e) => setEditTarget({ ...editTarget, sourceUrl: e.target.value })} />
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
               <Button disabled={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
+                Update
+              </Button>
+            </div>
+          </div>
+        )}
+        {editTarget?.resource === 'cycles' && (
+          <div className="space-y-3">
+            <Input placeholder="Cycle Name *" value={editTarget.cycleName ?? ''} onChange={(e) => setEditTarget({ ...editTarget, cycleName: e.target.value })} />
+            <Select value={editTarget.academicSessionId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, academicSessionId: e.target.value })}>
+              <option value="">Select Academic Session *</option>
+              {lookups?.academicSessions?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+            <Select value={editTarget.authorityId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, authorityId: e.target.value })}>
+              <option value="">Select Authority *</option>
+              {lookups?.authorities?.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </Select>
+            <Select value={editTarget.stateId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, stateId: e.target.value })}>
+              <option value="">All India / Central (optional state)</option>
+              {lookups?.states?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
+              <Button disabled={!editTarget.cycleName?.trim() || updateMutation.isPending} onClick={() => updateMutation.mutate()}>
+                Update
+              </Button>
+            </div>
+          </div>
+        )}
+        {editTarget?.resource === 'authorities' && (
+          <div className="space-y-3">
+            <Input placeholder="Authority Name *" value={editTarget.name ?? ''} onChange={(e) => setEditTarget({ ...editTarget, name: e.target.value })} />
+            <Input placeholder="Short Name" value={editTarget.shortName ?? ''} onChange={(e) => setEditTarget({ ...editTarget, shortName: e.target.value })} />
+            <Select value={editTarget.authorityScope ?? 'CENTRAL'} onChange={(e) => setEditTarget({ ...editTarget, authorityScope: e.target.value })}>
+              <option value="CENTRAL">Central</option>
+              <option value="STATE">State</option>
+            </Select>
+            <Select value={editTarget.stateId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, stateId: e.target.value })}>
+              <option value="">All India / No State</option>
+              {lookups?.states?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+            <Input placeholder="Website URL" value={editTarget.websiteUrl ?? ''} onChange={(e) => setEditTarget({ ...editTarget, websiteUrl: e.target.value })} />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
+              <Button disabled={!editTarget.name?.trim() || updateMutation.isPending} onClick={() => updateMutation.mutate()}>
                 Update
               </Button>
             </div>

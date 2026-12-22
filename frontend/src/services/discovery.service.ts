@@ -325,38 +325,48 @@ export const discoveryService = {
   listProgrammes(params: {
     search?: string;
     educationLevelId?: string;
+    level?: string;
     streamId?: string;
     disciplineId?: string;
     qualificationId?: string;
     studyModeId?: string;
+    page?: number;
+    limit?: number;
   }) {
     const sp = new URLSearchParams();
     if (params.search) sp.set('search', params.search);
     if (params.educationLevelId)
       sp.set('educationLevelId', params.educationLevelId);
+    if (params.level) sp.set('level', params.level);
     if (params.streamId) sp.set('streamId', params.streamId);
     if (params.disciplineId) sp.set('disciplineId', params.disciplineId);
     if (params.qualificationId)
       sp.set('qualificationId', params.qualificationId);
     if (params.studyModeId) sp.set('studyModeId', params.studyModeId);
+    if (params.page) sp.set('page', String(params.page));
+    if (params.limit) sp.set('limit', String(params.limit));
     const qs = sp.toString();
-    return apiData<
-      Array<{
+    return apiData<{
+      items: Array<{
         id: string;
         code: string;
         slug?: string | null;
         name: string;
         shortName?: string | null;
         description?: string | null;
-        educationLevel?: { id: string; name: string } | null;
+        educationLevel?: { id: string; code?: string; name: string } | null;
         qualification?: { id: string; name: string } | null;
         stream?: { id: string; name: string } | null;
         discipline?: { id: string; name: string } | null;
         branch?: { id: string; name: string } | null;
         specialisation?: { id: string; name: string } | null;
         _count?: { offerings: number };
-      }>
-    >(`/public/programmes${qs ? `?${qs}` : ''}`);
+      }>;
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>(`/public/programmes${qs ? `?${qs}` : ''}`);
   },
 
   getProgrammeBySlug(slug: string) {
@@ -371,6 +381,7 @@ export const discoveryService = {
     authorityId?: string;
     scopeLevel?: string;
     stateId?: string;
+    competitiveOnly?: boolean;
     sort?: string;
     page?: number;
     limit?: number;
@@ -492,7 +503,11 @@ export const discoveryService = {
     >('/public/streams');
   },
 
-  getStreamBySlug(slug: string) {
+  getStreamBySlug(slug: string, params?: { page?: number; limit?: number }) {
+    const sp = new URLSearchParams();
+    if (params?.page) sp.set('page', String(params.page));
+    if (params?.limit) sp.set('limit', String(params.limit));
+    const qs = sp.toString();
     return apiData<{
       id: string;
       code: string;
@@ -509,10 +524,14 @@ export const discoveryService = {
         qualification?: { id: string; name: string } | null;
         discipline?: { id: string; name: string } | null;
       }>;
+      programmesTotal: number;
+      programmesPage: number;
+      programmesLimit: number;
+      programmesTotalPages: number;
       disciplines: Array<{
         discipline: { id: string; code: string; name: string; slug: string };
       }>;
-    }>(`/public/streams/${encodeURIComponent(slug)}`);
+    }>(`/public/streams/${encodeURIComponent(slug)}${qs ? `?${qs}` : ''}`);
   },
 
   listUpdates() {

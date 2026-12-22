@@ -2769,6 +2769,7 @@ model User {
   receivedCalls         CallSession[]            @relation("CallSessionReceiver")
   endedCalls            CallSession[]            @relation("CallSessionEndedBy")
   studentSubscriptions  StudentSubscription[]
+  paymentOrders         PaymentOrder[]
   predictorRequests     PredictorRequest[]
 
   @@index([accountStatus, roleId])
@@ -2790,7 +2791,7 @@ model CounselorAssignment {
   lastChatTickAt   DateTime? @map("last_chat_tick_at") @db.Timestamptz(6)
 
   student      User               @relation("StudentCounselorAssignment", fields: [studentUserId], references: [id], onDelete: Cascade)
-  counselor    User               @relation("CounselorAssignedStudents", fields: [counselorUserId], references: [id], onDelete: Cascade)
+  counselor    User               @relation("CounselorAssignedStudents", fields: [counselorUserId], references: [id], onDelete: Restrict)
   messages     CounselorMessage[]
   callSessions CallSession[]
 
@@ -2815,8 +2816,8 @@ model CounselorMessage {
   readAt               DateTime? @map("read_at") @db.Timestamptz(6)
   createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  assignment     CounselorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  sender         User                @relation("SentCounselorMessages", fields: [senderUserId], references: [id], onDelete: Cascade)
+  assignment     CounselorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  sender         User                @relation("SentCounselorMessages", fields: [senderUserId], references: [id], onDelete: Restrict)
   replyToMessage CounselorMessage?   @relation("MessageReply", fields: [replyToMessageId], references: [id], onDelete: SetNull)
   replies        CounselorMessage[]  @relation("MessageReply")
 
@@ -2845,8 +2846,8 @@ model AdminCounselorMessage {
   createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   admin          User                    @relation("AdminCounselorMessagesAsAdmin", fields: [adminUserId], references: [id], onDelete: Cascade)
-  counselor      User                    @relation("AdminCounselorMessagesAsCounselor", fields: [counselorUserId], references: [id], onDelete: Cascade)
-  sender         User                    @relation("SentAdminCounselorMessages", fields: [senderUserId], references: [id], onDelete: Cascade)
+  counselor      User                    @relation("AdminCounselorMessagesAsCounselor", fields: [counselorUserId], references: [id], onDelete: Restrict)
+  sender         User                    @relation("SentAdminCounselorMessages", fields: [senderUserId], references: [id], onDelete: Restrict)
   replyToMessage AdminCounselorMessage?  @relation("AdminCounselorMessageReply", fields: [replyToMessageId], references: [id], onDelete: SetNull)
   replies        AdminCounselorMessage[] @relation("AdminCounselorMessageReply")
 
@@ -2896,9 +2897,9 @@ model CallSession {
   createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  assignment CounselorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  caller     User                @relation("CallSessionCaller", fields: [callerUserId], references: [id], onDelete: Cascade)
-  receiver   User                @relation("CallSessionReceiver", fields: [receiverUserId], references: [id], onDelete: Cascade)
+  assignment CounselorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  caller     User                @relation("CallSessionCaller", fields: [callerUserId], references: [id], onDelete: Restrict)
+  receiver   User                @relation("CallSessionReceiver", fields: [receiverUserId], references: [id], onDelete: Restrict)
   endedBy    User?               @relation("CallSessionEndedBy", fields: [endedByUserId], references: [id], onDelete: SetNull)
 
   @@index([assignmentId, initiatedAt])
@@ -3763,9 +3764,44 @@ model SubscriptionPackage {
   createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
   studentSubscriptions StudentSubscription[]
+  paymentOrders        PaymentOrder[]
 
   @@index([isActive, isPopular])
   @@map("subscription_packages")
+}
+
+enum PaymentOrderStatus {
+  CREATED
+  VERIFIED
+  FAILED
+  CANCELLED
+}
+
+model PaymentOrder {
+  id                String             @id @default(uuid()) @db.Uuid
+  studentUserId     String             @map("student_user_id") @db.Uuid
+  packageId         String             @map("package_id") @db.Uuid
+  packageName       String             @map("package_name") @db.VarChar(160)
+  durationMinutes   Int                @map("duration_minutes")
+  priceInRupees     Int                @map("price_in_rupees")
+  amountPaise       Int                @map("amount_paise")
+  currency          String             @default("INR") @db.VarChar(10)
+  razorpayOrderId   String             @unique @map("razorpay_order_id") @db.VarChar(80)
+  razorpayPaymentId String?            @unique @map("razorpay_payment_id") @db.VarChar(80)
+  razorpaySignature String?            @map("razorpay_signature") @db.VarChar(160)
+  status            PaymentOrderStatus @default(CREATED)
+  failureReason     String?            @map("failure_reason") @db.VarChar(255)
+  verifiedAt        DateTime?          @map("verified_at") @db.Timestamptz(6)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student      User                 @relation(fields: [studentUserId], references: [id], onDelete: Restrict)
+  package      SubscriptionPackage  @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  subscription StudentSubscription?
+
+  @@index([studentUserId, createdAt])
+  @@index([status])
+  @@map("payment_orders")
 }
 
 enum StudentSubscriptionStatus {
@@ -3778,6 +3814,7 @@ model StudentSubscription {
   id                String                    @id @default(uuid()) @db.Uuid
   studentUserId     String                    @map("student_user_id") @db.Uuid
   packageId         String                    @map("package_id") @db.Uuid
+  paymentOrderId    String?                   @unique @map("payment_order_id") @db.Uuid
   packageName       String                    @map("package_name") @db.VarChar(160)
   grantedSeconds    Int                       @map("granted_seconds")
   priceInRupees     Int                       @map("price_in_rupees")
@@ -3787,8 +3824,9 @@ model StudentSubscription {
   status            StudentSubscriptionStatus @default(ACTIVE)
   purchasedAt       DateTime                  @default(now()) @map("purchased_at") @db.Timestamptz(6)
 
-  student User                @relation(fields: [studentUserId], references: [id], onDelete: Cascade)
-  package SubscriptionPackage @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  student      User                @relation(fields: [studentUserId], references: [id], onDelete: Cascade)
+  package      SubscriptionPackage @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  paymentOrder PaymentOrder?       @relation(fields: [paymentOrderId], references: [id], onDelete: Restrict)
 
   @@index([studentUserId, purchasedAt])
   @@map("student_subscriptions")

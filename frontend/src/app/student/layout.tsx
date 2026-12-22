@@ -78,7 +78,6 @@ const STUDENT_NAV: StudentNavGroup[] = [
         label: 'College Predictor',
         href: '/predictors',
         icon: Calculator,
-        upcoming: true,
       },
     ],
   },

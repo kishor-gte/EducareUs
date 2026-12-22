@@ -14,7 +14,11 @@ export function HomePopularCourses() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const programmes = (programmesQuery.data ?? []).slice(0, 8);
+  const programmes = (
+    Array.isArray(programmesQuery.data)
+      ? programmesQuery.data
+      : programmesQuery.data?.items ?? []
+  ).slice(0, 8);
 
   return (
     <section className="py-12 bg-[#F5F7FC]">

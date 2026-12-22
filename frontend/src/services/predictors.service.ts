@@ -449,6 +449,7 @@ export const predictorsService = {
       fieldType: 'TEXT' | 'NUMBER' | 'SELECT' | 'BOOLEAN';
       section: 'ACADEMIC_EXAM' | 'PREFERENCES';
       programmeCodes: SupportedProgrammeCode[];
+      examinationCodes?: string[];
       placeholder: string | null;
       helpText: string | null;
       options: Array<{ value: string; label: string }>;
@@ -483,5 +484,36 @@ export const predictorsService = {
       geminiRequests: number;
       fallbackRequests: number;
     }>('/admin/admissions/predictor-monitoring');
+  },
+
+  adminGetReviews() {
+    return apiData<{
+      pendingSources: Array<{
+        id: string;
+        sourceName?: string | null;
+        sourceUrl?: string | null;
+        status?: string;
+        notes?: string | null;
+        createdAt?: string;
+      }>;
+      unverifiedInstitutions?: Array<{
+        id: string;
+        canonicalName: string;
+        verificationStatus?: string;
+      }>;
+    }>('/admin/admissions/predictor-reviews');
+  },
+
+  adminReviewSource(
+    id: string,
+    payload: { status: 'VERIFIED_BY_ADMIN' | 'REJECTED'; notes?: string },
+  ) {
+    return apiData<Record<string, unknown>>(
+      `/admin/admissions/predictor-sources/${id}/review`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+    );
   },
 };

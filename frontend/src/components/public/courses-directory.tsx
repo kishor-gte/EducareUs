@@ -22,6 +22,16 @@ import { discoveryService } from '@/services/discovery.service';
 import { CompareToggleButton } from '@/components/compare/compare-toggle-button';
 import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
 
+const LEVEL_ALIAS_TO_CODE: Record<string, string> = {
+  ug: 'UNDERGRADUATE',
+  undergraduate: 'UNDERGRADUATE',
+  pg: 'POSTGRADUATE',
+  postgraduate: 'POSTGRADUATE',
+  prof: 'PROFESSIONAL_QUALIFICATION',
+  professional: 'PROFESSIONAL_QUALIFICATION',
+  'professional-qualification': 'PROFESSIONAL_QUALIFICATION',
+};
+
 export function CoursesDirectory() {
   const router = useRouter();
   const pathname = usePathname();
@@ -35,6 +45,9 @@ export function CoursesDirectory() {
   );
   const [educationLevelId, setEducationLevelId] = useState(
     () => searchParams.get('educationLevelId') ?? '',
+  );
+  const [levelAlias, setLevelAlias] = useState(
+    () => searchParams.get('level')?.trim().toLowerCase() ?? '',
   );
   const [streamId, setStreamId] = useState(
     () => searchParams.get('streamId') ?? '',
@@ -51,10 +64,56 @@ export function CoursesDirectory() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
 
+  const filtersQuery = useQuery({
+    queryKey: ['public-filters'],
+    queryFn: () => discoveryService.getFilterOptions(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const filters = filtersQuery.data;
+
+  // Sync incoming URL changes (e.g. clicking Explore -> Undergraduate/PG/Professional while already on /courses)
+  const urlLevelParam = searchParams.get('level')?.trim().toLowerCase() ?? '';
+  const urlEducationLevelIdParam = searchParams.get('educationLevelId') ?? '';
+  useEffect(() => {
+    if (urlLevelParam && urlLevelParam !== levelAlias) {
+      setLevelAlias(urlLevelParam);
+      setEducationLevelId('');
+      setPage(1);
+    } else if (
+      urlEducationLevelIdParam &&
+      urlEducationLevelIdParam !== educationLevelId
+    ) {
+      setEducationLevelId(urlEducationLevelIdParam);
+      setLevelAlias('');
+      setPage(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlLevelParam, urlEducationLevelIdParam]);
+
+  // Resolve level=ug|pg|prof alias to the matching EducationLevel UUID once filter options arrive
+  useEffect(() => {
+    if (!levelAlias || educationLevelId || !filters?.educationLevels?.length) {
+      return;
+    }
+    const targetCode =
+      LEVEL_ALIAS_TO_CODE[levelAlias] ?? levelAlias.toUpperCase();
+    const matched = filters.educationLevels.find(
+      (l) => l.code?.toUpperCase() === targetCode,
+    );
+    if (matched) {
+      setEducationLevelId(matched.id);
+    }
+  }, [levelAlias, educationLevelId, filters?.educationLevels]);
+
   useEffect(() => {
     const params = new URLSearchParams();
     if (debouncedSearch) params.set('search', debouncedSearch);
-    if (educationLevelId) params.set('educationLevelId', educationLevelId);
+    if (educationLevelId) {
+      params.set('educationLevelId', educationLevelId);
+    } else if (levelAlias) {
+      params.set('level', levelAlias);
+    }
     if (streamId) params.set('streamId', streamId);
     if (disciplineId) params.set('disciplineId', disciplineId);
     if (qualificationId) params.set('qualificationId', qualificationId);
@@ -64,6 +123,7 @@ export function CoursesDirectory() {
   }, [
     debouncedSearch,
     educationLevelId,
+    levelAlias,
     streamId,
     disciplineId,
     qualificationId,
@@ -77,35 +137,47 @@ export function CoursesDirectory() {
       const trimmed = searchInput.trim();
       if (trimmed !== debouncedSearch) {
         setDebouncedSearch(trimmed);
+        setPage(1);
       }
     }, 300);
     return () => clearTimeout(t);
   }, [searchInput, debouncedSearch]);
 
-  const filtersQuery = useQuery({
-    queryKey: ['public-filters'],
-    queryFn: () => discoveryService.getFilterOptions(),
-    staleTime: 5 * 60 * 1000,
-  });
+  // BUG-016: Reset pagination whenever any filter changes
+  useEffect(() => {
+    setPage(1);
+  }, [
+    educationLevelId,
+    levelAlias,
+    streamId,
+    disciplineId,
+    qualificationId,
+    studyModeId,
+  ]);
 
   const programmesQuery = useQuery({
     queryKey: [
       'public-programmes',
       debouncedSearch,
       educationLevelId,
+      levelAlias,
       streamId,
       disciplineId,
       qualificationId,
       studyModeId,
+      page,
     ],
     queryFn: () =>
       discoveryService.listProgrammes({
         search: debouncedSearch || undefined,
         educationLevelId: educationLevelId || undefined,
+        level: !educationLevelId && levelAlias ? levelAlias : undefined,
         streamId: streamId || undefined,
         disciplineId: disciplineId || undefined,
         qualificationId: qualificationId || undefined,
         studyModeId: studyModeId || undefined,
+        page,
+        limit: 12,
       }),
   });
 
@@ -113,14 +185,17 @@ export function CoursesDirectory() {
     setSearchInput('');
     setDebouncedSearch('');
     setEducationLevelId('');
+    setLevelAlias('');
     setStreamId('');
     setDisciplineId('');
     setQualificationId('');
     setStudyModeId('');
+    setPage(1);
   }, []);
 
-  const filters = filtersQuery.data;
-  const programmes = programmesQuery.data ?? [];
+  const programmes = programmesQuery.data?.items ?? [];
+  const totalProgrammes = programmesQuery.data?.total ?? programmes.length;
+  const totalPages = programmesQuery.data?.totalPages ?? 1;
 
   const activeChips = useMemo(() => {
     const chips: Array<{ key: string; label: string; onRemove: () => void }> =
@@ -141,9 +216,18 @@ export function CoursesDirectory() {
         chips.push({
           key: 'level',
           label: `Level: ${l.name}`,
-          onRemove: () => setEducationLevelId(''),
+          onRemove: () => {
+            setEducationLevelId('');
+            setLevelAlias('');
+          },
         });
       }
+    } else if (levelAlias) {
+      chips.push({
+        key: 'level-alias',
+        label: `Level: ${levelAlias.toUpperCase()}`,
+        onRemove: () => setLevelAlias(''),
+      });
     }
     if (streamId && filters?.streams) {
       const s = filters.streams.find((x) => x.id === streamId);
@@ -489,7 +573,7 @@ export function CoursesDirectory() {
               programmes.length > 0 && (
                 <>
                 <div className="edu-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {paginateItems(programmes, page, 12).items.map((p) => {
+                  {programmes.map((p) => {
                     const slugOrCode = p.slug || p.code || p.id;
                     const offeringCount = p._count?.offerings ?? 0;
                     return (
@@ -523,6 +607,12 @@ export function CoursesDirectory() {
                               </span>
                             )}
                           </Link>
+
+                          {p.description && (
+                            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                              {p.description}
+                            </p>
+                          )}
 
                           <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-slate-600">
                             {p.stream?.name && (
@@ -578,7 +668,9 @@ export function CoursesDirectory() {
                 </div>
                 <PaginationBar
                   className="mt-6"
-                  {...paginateItems(programmes, page, 12)}
+                  page={page}
+                  totalPages={totalPages}
+                  totalItems={totalProgrammes}
                   onPageChange={setPage}
                 />
                 </>

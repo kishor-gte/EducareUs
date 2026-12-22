@@ -1,12 +1,16 @@
 'use client';
 
-import { use } from 'react';
+import { use, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, BookOpen, ChevronRight, GraduationCap } from 'lucide-react';
 import { Badge, Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { PaginationBar } from '@/components/ui/pagination';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
+
+const PAGE_SIZE = 24;
 
 export default function StreamDetailPage({
   params,
@@ -14,10 +18,12 @@ export default function StreamDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
+  const [page, setPage] = useState(1);
 
   const detailQuery = useQuery({
-    queryKey: ['public-stream-detail', slug],
-    queryFn: () => discoveryService.getStreamBySlug(slug),
+    queryKey: ['public-stream-detail', slug, page],
+    queryFn: () =>
+      discoveryService.getStreamBySlug(slug, { page, limit: PAGE_SIZE }),
   });
 
   if (detailQuery.isLoading) {
@@ -50,6 +56,8 @@ export default function StreamDetailPage({
   }
 
   const stream = detailQuery.data;
+  const totalProgrammes = stream.programmesTotal ?? stream.programmes.length;
+  const totalPages = stream.programmesTotalPages ?? 1;
 
   return (
     <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60 pb-16">
@@ -72,9 +80,7 @@ export default function StreamDetailPage({
 
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="info">{stream.code}</Badge>
-            <Badge variant="primary">
-              {stream.programmes.length} Programmes
-            </Badge>
+            <Badge variant="primary">{totalProgrammes} Programmes</Badge>
           </div>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             {stream.name}
@@ -95,52 +101,80 @@ export default function StreamDetailPage({
             </h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {stream.disciplines.map((d) => (
-                <Badge key={d.discipline.id} variant="info">
-                  {d.discipline.name}
-                </Badge>
+                <Link
+                  key={d.discipline.id}
+                  href={`/courses?disciplineId=${encodeURIComponent(d.discipline.id)}`}
+                  className="inline-flex transition hover:opacity-85"
+                >
+                  <Badge variant="info">{d.discipline.name}</Badge>
+                </Link>
               ))}
             </div>
           </Card>
         )}
 
         <Card className="p-6">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-            <GraduationCap className="h-5 w-5 text-indigo-600" />
-            Programmes in {stream.name} ({stream.programmes.length})
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+              <GraduationCap className="h-5 w-5 text-indigo-600" />
+              Programmes in {stream.name} ({totalProgrammes})
+            </h2>
+            {totalProgrammes > 0 && (
+              <Link
+                href={`/courses?streamId=${encodeURIComponent(stream.id)}`}
+              >
+                <Button variant="outline" size="sm">
+                  View All in Courses
+                </Button>
+              </Link>
+            )}
+          </div>
           {stream.programmes.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">
-              No active programmes linked to this stream yet.
+              No verified and published programmes linked to this stream yet.
             </p>
           ) : (
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {stream.programmes.map((prog) => (
-                <Link
-                  key={prog.id}
-                  href={`/courses/${prog.slug}`}
-                  className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600">
-                      <BookOpen className="h-3.5 w-3.5" />
-                      {prog.code}
-                    </span>
-                    {prog.educationLevel?.name && (
-                      <Badge variant="info">{prog.educationLevel.name}</Badge>
-                    )}
-                  </div>
-                  <p className="mt-1.5 text-sm font-semibold text-slate-900">
-                    {prog.name}
-                  </p>
-                  {prog.qualification?.name && (
-                    <p className="mt-1 text-xs text-slate-500">
-                      {prog.qualification.name}
-                      {prog.discipline?.name ? ` · ${prog.discipline.name}` : ''}
+            <>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {stream.programmes.map((prog) => (
+                  <Link
+                    key={prog.id}
+                    href={`/courses/${prog.slug}`}
+                    className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600">
+                        <BookOpen className="h-3.5 w-3.5" />
+                        {prog.code}
+                      </span>
+                      {prog.educationLevel?.name && (
+                        <Badge variant="info">{prog.educationLevel.name}</Badge>
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-sm font-semibold text-slate-900">
+                      {prog.name}
                     </p>
-                  )}
-                </Link>
-              ))}
-            </div>
+                    {prog.qualification?.name && (
+                      <p className="mt-1 text-xs text-slate-500">
+                        {prog.qualification.name}
+                        {prog.discipline?.name
+                          ? ` · ${prog.discipline.name}`
+                          : ''}
+                      </p>
+                    )}
+                  </Link>
+                ))}
+              </div>
+              {totalPages > 1 && (
+                <PaginationBar
+                  className="mt-6"
+                  page={page}
+                  totalPages={totalPages}
+                  totalItems={totalProgrammes}
+                  onPageChange={setPage}
+                />
+              )}
+            </>
           )}
         </Card>
       </div>

@@ -127,6 +127,21 @@ export class AdminSubscriptionsService {
       });
     }
 
+    const [subscriptionCount, paymentOrderCount] = await Promise.all([
+      this.prisma.studentSubscription.count({ where: { packageId: id } }),
+      this.prisma.paymentOrder.count({ where: { packageId: id } }),
+    ]);
+
+    if (subscriptionCount > 0 || paymentOrderCount > 0) {
+      throw new AppException(
+        'This package has existing student subscriptions or payment records and cannot be deleted. Deactivate it instead to hide it from new purchases.',
+        {
+          statusCode: HttpStatus.CONFLICT,
+          code: ErrorCode.CONFLICT,
+        },
+      );
+    }
+
     await this.prisma.subscriptionPackage.delete({
       where: { id },
     });

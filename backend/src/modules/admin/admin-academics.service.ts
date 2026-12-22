@@ -167,6 +167,12 @@ export class AdminAcademicsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.hierarchyOrder !== undefined
+          ? { hierarchyOrder: dto.hierarchyOrder }
+          : {}),
+        ...(dto.isPostClass10 !== undefined
+          ? { isPostClass10: dto.isPostClass10 }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
         ...(dto.description !== undefined
           ? { description: dto.description.trim() || null }
@@ -260,6 +266,7 @@ export class AdminAcademicsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.sortOrder !== undefined ? { sortOrder: dto.sortOrder } : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
         ...(dto.description !== undefined
           ? { description: dto.description.trim() || null }
@@ -353,6 +360,9 @@ export class AdminAcademicsService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.isInterdisciplinary !== undefined
+          ? { isInterdisciplinary: dto.isInterdisciplinary }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
         ...(dto.description !== undefined
           ? { description: dto.description.trim() || null }
@@ -423,17 +433,32 @@ export class AdminAcademicsService {
         code,
         name: dto.name.trim(),
         shortName: dto.shortName?.trim() || null,
+        description: dto.description?.trim() || null,
         slug: `${toSlug(code)}-${Date.now().toString(36)}`,
         educationLevelId: dto.educationLevelId,
         qualificationId: dto.qualificationId,
         streamId: dto.streamId ?? null,
         disciplineId: dto.disciplineId ?? null,
-        description: dto.description?.trim() || null,
+        branchId: dto.branchId ?? null,
+        specialisationId: dto.specialisationId ?? null,
+        defaultDurationId: dto.defaultDurationId ?? null,
+        defaultStudyModeId: dto.defaultStudyModeId ?? null,
+        defaultLearningModeId: dto.defaultLearningModeId ?? null,
+        creditSystemId: dto.creditSystemId ?? null,
       },
       include: {
         educationLevel: { select: { id: true, code: true, name: true } },
         qualification: { select: { id: true, code: true, name: true } },
         stream: { select: { id: true, code: true, name: true } },
+        discipline: { select: { id: true, code: true, name: true } },
+        branch: { select: { id: true, code: true, name: true } },
+        specialisation: { select: { id: true, code: true, name: true } },
+        defaultDuration: {
+          select: { id: true, code: true, displayLabel: true },
+        },
+        defaultStudyMode: { select: { id: true, code: true, name: true } },
+        defaultLearningMode: { select: { id: true, code: true, name: true } },
+        creditSystem: { select: { id: true, code: true, name: true } },
       },
     });
 
@@ -469,7 +494,36 @@ export class AdminAcademicsService {
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
         ...(dto.shortName !== undefined
-          ? { shortName: dto.shortName.trim() || null }
+          ? { shortName: dto.shortName?.trim() || null }
+          : {}),
+        ...(dto.description !== undefined
+          ? { description: dto.description?.trim() || null }
+          : {}),
+        ...(dto.educationLevelId !== undefined
+          ? { educationLevelId: dto.educationLevelId }
+          : {}),
+        ...(dto.qualificationId !== undefined
+          ? { qualificationId: dto.qualificationId }
+          : {}),
+        ...(dto.streamId !== undefined ? { streamId: dto.streamId } : {}),
+        ...(dto.disciplineId !== undefined
+          ? { disciplineId: dto.disciplineId }
+          : {}),
+        ...(dto.branchId !== undefined ? { branchId: dto.branchId } : {}),
+        ...(dto.specialisationId !== undefined
+          ? { specialisationId: dto.specialisationId }
+          : {}),
+        ...(dto.defaultDurationId !== undefined
+          ? { defaultDurationId: dto.defaultDurationId }
+          : {}),
+        ...(dto.defaultStudyModeId !== undefined
+          ? { defaultStudyModeId: dto.defaultStudyModeId }
+          : {}),
+        ...(dto.defaultLearningModeId !== undefined
+          ? { defaultLearningModeId: dto.defaultLearningModeId }
+          : {}),
+        ...(dto.creditSystemId !== undefined
+          ? { creditSystemId: dto.creditSystemId }
           : {}),
         ...(dto.verificationStatus !== undefined
           ? {
@@ -489,6 +543,15 @@ export class AdminAcademicsService {
         educationLevel: { select: { id: true, code: true, name: true } },
         qualification: { select: { id: true, code: true, name: true } },
         stream: { select: { id: true, code: true, name: true } },
+        discipline: { select: { id: true, code: true, name: true } },
+        branch: { select: { id: true, code: true, name: true } },
+        specialisation: { select: { id: true, code: true, name: true } },
+        defaultDuration: {
+          select: { id: true, code: true, displayLabel: true },
+        },
+        defaultStudyMode: { select: { id: true, code: true, name: true } },
+        defaultLearningMode: { select: { id: true, code: true, name: true } },
+        creditSystem: { select: { id: true, code: true, name: true } },
       },
     });
 
@@ -595,7 +658,20 @@ export class AdminAcademicsService {
         ...(dto.shortName !== undefined
           ? { shortName: dto.shortName.trim() || null }
           : {}),
+        ...(dto.qualificationCategoryId !== undefined
+          ? { qualificationCategoryId: dto.qualificationCategoryId }
+          : {}),
+        ...(dto.educationLevelId !== undefined
+          ? { educationLevelId: dto.educationLevelId }
+          : {}),
+        ...(dto.description !== undefined
+          ? { description: dto.description.trim() || null }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+      },
+      include: {
+        category: { select: { id: true, code: true, name: true } },
+        educationLevel: { select: { id: true, code: true, name: true } },
       },
     });
 

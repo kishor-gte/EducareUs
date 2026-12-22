@@ -61,6 +61,8 @@ export default function AdminCounselorsPage() {
   const [suspendReason, setSuspendReason] = useState('');
   const [reactivateTarget, setReactivateTarget] =
     useState<AdminCounselorItem | null>(null);
+  const [deactivateTarget, setDeactivateTarget] =
+    useState<AdminCounselorItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminCounselorItem | null>(
     null,
   );
@@ -266,6 +268,30 @@ export default function AdminCounselorsPage() {
     }
   };
 
+  const handleDeactivate = async () => {
+    if (!deactivateTarget) return;
+    setActionLoading(true);
+    try {
+      await adminService.deactivateCounselor(
+        deactivateTarget.userId,
+        'Deactivated by administrator',
+      );
+      toast.success(
+        'Counselor deactivated. Active sessions revoked and student entitlements/history preserved.',
+      );
+      setDeactivateTarget(null);
+      await refreshList();
+    } catch (err) {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Failed to deactivate counselor.',
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setActionLoading(true);
@@ -452,6 +478,12 @@ export default function AdminCounselorsPage() {
                         </span>
                       </p>
                       <p>
+                        Assigned students:{' '}
+                        <span className="font-medium text-[var(--color-text)]">
+                          {counselor.assignedStudentsCount ?? 0}
+                        </span>
+                      </p>
+                      <p>
                         Added:{' '}
                         {new Date(counselor.createdAt).toLocaleDateString()}
                       </p>
@@ -489,7 +521,8 @@ export default function AdminCounselorsPage() {
                           <LogOut className="h-3.5 w-3.5" />
                           Revoke
                         </Button>
-                        {counselor.accountStatus === 'SUSPENDED' ? (
+                        {counselor.accountStatus === 'SUSPENDED' ||
+                        counselor.accountStatus === 'DEACTIVATED' ? (
                           <Button
                             size="sm"
                             variant="outline"
@@ -499,17 +532,27 @@ export default function AdminCounselorsPage() {
                             Reactivate
                           </Button>
                         ) : (
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() => {
-                              setSuspendTarget(counselor);
-                              setSuspendReason('');
-                            }}
-                          >
-                            <ShieldAlert className="h-3.5 w-3.5" />
-                            Suspend
-                          </Button>
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setDeactivateTarget(counselor)}
+                              title="Safely deactivate counselor while preserving student data"
+                            >
+                              Deactivate
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="danger"
+                              onClick={() => {
+                                setSuspendTarget(counselor);
+                                setSuspendReason('');
+                              }}
+                            >
+                              <ShieldAlert className="h-3.5 w-3.5" />
+                              Suspend
+                            </Button>
+                          </>
                         )}
                         <Button
                           size="sm"
@@ -758,13 +801,24 @@ export default function AdminCounselorsPage() {
         loading={actionLoading}
       />
 
+      {/* Deactivate Confirm */}
+      <ConfirmDialog
+        open={Boolean(deactivateTarget)}
+        onClose={() => setDeactivateTarget(null)}
+        onConfirm={() => void handleDeactivate()}
+        title="Deactivate Counselor Account"
+        description={`Deactivate ${deactivateTarget?.fullName || deactivateTarget?.email || 'this counselor'}? Active sessions will be revoked immediately. All assigned students, subscriptions, remaining quota, messages, and call history will be preserved.`}
+        confirmLabel="Deactivate Counselor"
+        loading={actionLoading}
+      />
+
       {/* Delete Confirm */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void handleDelete()}
         title="Delete Counselor Account"
-        description={`Permanently delete ${deleteTarget?.fullName || deleteTarget?.email || 'this counselor'}? This action cannot be undone.`}
+        description={`Permanently delete ${deleteTarget?.fullName || deleteTarget?.email || 'this counselor'}? Deletion is blocked if the counselor has assigned students, messages, or call history—use Deactivate or reassign students to preserve student entitlements and history.`}
         confirmLabel="Delete Counselor"
         danger
         loading={actionLoading}

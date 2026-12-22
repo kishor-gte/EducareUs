@@ -295,7 +295,13 @@ export default function ExamDetailsPage({
                   </Button>
                 </a>
               )}
-              <Link href="/exam-calendar">
+              <Link
+                href={
+                  exam.id
+                    ? `/exam-calendar?examinationId=${encodeURIComponent(String(exam.id))}`
+                    : '/exam-calendar'
+                }
+              >
                 <Button variant="outline" size="sm" className="gap-1.5">
                   <Calendar className="h-4 w-4" />
                   Exam Calendar

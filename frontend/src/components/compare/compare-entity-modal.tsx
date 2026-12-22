@@ -135,16 +135,15 @@ function CompareEntityModalInner({
       }
 
       if (mode === 'PROGRAMME') {
-        const all = await discoveryService.listProgrammes({
+        const res = await discoveryService.listProgrammes({
           search: debouncedSearch || undefined,
           educationLevelId: educationLevelId || undefined,
           streamId: streamId || undefined,
+          page,
+          limit: PAGE_SIZE,
         });
-        const total = all.length;
-        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-        const slice = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
         return {
-          items: slice.map((p) => ({
+          items: res.items.map((p) => ({
             id: p.id,
             label: p.shortName ? `${p.shortName} — ${p.name}` : p.name,
             sublabel:
@@ -156,8 +155,8 @@ function CompareEntityModalInner({
                 .filter(Boolean)
                 .join(' • ') || null,
           })),
-          total,
-          totalPages,
+          total: res.total,
+          totalPages: res.totalPages,
         };
       }
 

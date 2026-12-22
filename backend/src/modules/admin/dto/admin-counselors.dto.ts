@@ -7,6 +7,7 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -131,4 +132,19 @@ export class SuspendCounselorDto {
   @MinLength(5)
   @MaxLength(512)
   reason!: string;
+}
+
+export class ReassignCounselorStudentsDto {
+  @ApiProperty({
+    format: 'uuid',
+    description: 'ID of the active target counselor receiving the students',
+  })
+  @IsUUID()
+  targetCounselorUserId!: string;
+
+  @ApiPropertyOptional({ maxLength: 512 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  reason?: string;
 }

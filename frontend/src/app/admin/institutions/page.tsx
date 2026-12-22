@@ -541,8 +541,8 @@ export default function AdminInstitutionsPage() {
     tab === 'institutions'
       ? '/admin/institutions'
       : tab === 'universities'
-        ? '/admin/institutions/universities'
-        : '/admin/institutions/boards';
+        ? '/admin/universities'
+        : '/admin/boards';
   const visibleIds = items.map((item) => String(item.id));
   const selection = useRowSelection(visibleIds);
 
@@ -775,6 +775,13 @@ export default function AdminInstitutionsPage() {
                             {tab === 'institutions' ? (
                               <Link
                                 href={`/admin/institutions/${id}`}
+                                className="font-medium text-[var(--color-primary)] hover:underline"
+                              >
+                                {name}
+                              </Link>
+                            ) : tab === 'universities' ? (
+                              <Link
+                                href={`/admin/institutions/universities/${id}`}
                                 className="font-medium text-[var(--color-primary)] hover:underline"
                               >
                                 {name}

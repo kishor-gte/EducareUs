@@ -484,11 +484,9 @@ export class CmsService {
           structuredToPublish !== null && structuredToPublish !== undefined
             ? (structuredToPublish as Prisma.InputJsonValue)
             : Prisma.JsonNull,
-        publishedEffectiveDate:
-          existing.draftEffectiveDate ?? existing.publishedEffectiveDate,
-        publishedSeoTitle: existing.draftSeoTitle ?? existing.publishedSeoTitle,
-        publishedSeoDescription:
-          existing.draftSeoDescription ?? existing.publishedSeoDescription,
+        publishedEffectiveDate: existing.draftEffectiveDate,
+        publishedSeoTitle: existing.draftSeoTitle,
+        publishedSeoDescription: existing.draftSeoDescription,
         publishedAt: now,
         publishedById: actorId,
         lastModifiedById: actorId,
@@ -904,7 +902,7 @@ export class CmsService {
         ? existing.draftImages
         : existing.draftFeaturedImageUrl
           ? [existing.draftFeaturedImageUrl]
-          : existing.publishedImages;
+          : [];
 
     const published = await this.prisma.cmsBlogPost.update({
       where: { id: existing.id },
@@ -913,25 +911,16 @@ export class CmsService {
         hasDraft: false,
         publishedVersion: nextVersion,
         publishedTitle: title,
-        publishedShortDescription:
-          existing.draftShortDescription ?? existing.publishedShortDescription,
+        publishedShortDescription: existing.draftShortDescription,
         publishedContentHtml: html,
         publishedFeaturedImageUrl:
-          imagesToPublish[0] ??
-          existing.draftFeaturedImageUrl ??
-          existing.publishedFeaturedImageUrl,
+          imagesToPublish[0] ?? existing.draftFeaturedImageUrl ?? null,
         publishedImages: imagesToPublish,
-        publishedAuthorName:
-          existing.draftAuthorName ?? existing.publishedAuthorName,
-        publishedCategoryId:
-          existing.draftCategoryId ?? existing.publishedCategoryId,
-        publishedTags:
-          existing.draftTags.length > 0
-            ? existing.draftTags
-            : existing.publishedTags,
-        publishedSeoTitle: existing.draftSeoTitle ?? existing.publishedSeoTitle,
-        publishedSeoDescription:
-          existing.draftSeoDescription ?? existing.publishedSeoDescription,
+        publishedAuthorName: existing.draftAuthorName,
+        publishedCategoryId: existing.draftCategoryId,
+        publishedTags: existing.draftTags,
+        publishedSeoTitle: existing.draftSeoTitle,
+        publishedSeoDescription: existing.draftSeoDescription,
         publishedAt: existing.publishedAt ?? new Date(),
         publishedById: actorId,
         lastModifiedById: actorId,
@@ -1502,16 +1491,10 @@ export class CmsService {
     if (categorySlug?.trim()) {
       where.publishedCategory = { slug: categorySlug.trim() };
     }
-    if (search?.trim()) {
-      const q = search.trim();
-      where.OR = [
-        { publishedTitle: { contains: q, mode: 'insensitive' } },
-        { publishedShortDescription: { contains: q, mode: 'insensitive' } },
-        { publishedTags: { has: q } },
-      ];
-    }
+    // BUG-067: fetch published blogs in category, then filter search with case-insensitive partial tag match
+    const qLower = search?.trim().toLowerCase() ?? '';
 
-    const [posts, categories] = await Promise.all([
+    const [rawPosts, categories] = await Promise.all([
       this.prisma.cmsBlogPost.findMany({
         where,
         orderBy: { publishedAt: 'desc' },
@@ -1534,6 +1517,15 @@ export class CmsService {
         select: { id: true, name: true, slug: true },
       }),
     ]);
+
+    const posts = qLower
+      ? rawPosts.filter(
+          (p) =>
+            (p.publishedTitle ?? '').toLowerCase().includes(qLower) ||
+            (p.publishedShortDescription ?? '').toLowerCase().includes(qLower) ||
+            p.publishedTags.some((t) => t.toLowerCase().includes(qLower)),
+        )
+      : rawPosts;
 
     return {
       posts: posts.map((p) => ({

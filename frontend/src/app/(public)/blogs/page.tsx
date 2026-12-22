@@ -91,7 +91,10 @@ export default function BlogsListPage() {
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <Input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search articles..."
               className="pl-9"
             />
@@ -159,7 +162,17 @@ export default function BlogsListPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold text-indigo-600">
                       {post.publishedAt && (
-                        <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                        <span className="inline-flex items-center gap-1 font-normal text-slate-500 mr-2">
+                          <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                          {new Date(post.publishedAt).toLocaleDateString(
+                            'en-IN',
+                            {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            },
+                          )}
+                        </span>
                       )}
                       Read <ArrowRight className="h-3.5 w-3.5" />
                     </span>

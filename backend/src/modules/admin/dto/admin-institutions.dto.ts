@@ -799,6 +799,12 @@ export class CreateUniversityDto {
   @MaxLength(64)
   aisheCode?: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  ugcId?: string;
+
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   countryId!: string;
@@ -807,6 +813,11 @@ export class CreateUniversityDto {
   @IsOptional()
   @IsUUID()
   stateId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  districtId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

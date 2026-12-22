@@ -70,7 +70,7 @@ export function DarkComparisonShowcaseSection() {
     )
     .slice(0, 3);
 
-  const quickProgrammes = [...(programmesQuery.data ?? [])]
+  const quickProgrammes = [...(programmesQuery.data?.items ?? [])]
     .sort(
       (a, b) =>
         (a.name.toUpperCase().startsWith('QAP') ? 1 : 0) -

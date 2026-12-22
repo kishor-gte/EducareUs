@@ -23,6 +23,27 @@ export function PublicCmsPageView({
     retry: false,
   });
 
+  // BUG-053: apply published SEO title & description to HTML <head>
+  React.useEffect(() => {
+    const p = pageQuery.data;
+    if (!p) return;
+    const nextTitle = p.seoTitle || p.title || fallbackTitle;
+    if (nextTitle) {
+      document.title = nextTitle;
+    }
+    if (p.seoDescription) {
+      let meta = document.querySelector<HTMLMetaElement>(
+        'meta[name="description"]',
+      );
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.name = 'description';
+        document.head.appendChild(meta);
+      }
+      meta.content = p.seoDescription;
+    }
+  }, [pageQuery.data, fallbackTitle]);
+
   if (pageQuery.isLoading) {
     return (
       <div className="mx-auto max-w-4xl space-y-4 px-4 py-10 sm:px-6 lg:px-8">

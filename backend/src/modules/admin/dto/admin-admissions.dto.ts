@@ -2,13 +2,17 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
+  IsIn,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common';
 
@@ -89,11 +93,40 @@ export class UpdateAdmissionAuthorityDto {
   @MaxLength(255)
   name?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(64)
+  shortName?: string | null;
+
+  @ApiPropertyOptional({ example: 'CENTRAL' })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  authorityScope?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  countryId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID()
+  stateId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
   @MaxLength(512)
-  websiteUrl?: string;
+  websiteUrl?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -136,11 +169,35 @@ export class UpdateAdmissionCycleDto {
   @MaxLength(192)
   cycleName?: string;
 
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  academicSessionId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  authorityId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID()
+  stateId?: string | null;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
 }
+
+export const SUPPORTED_CUTOFF_TYPES = [
+  'ALL_INDIA_RANK',
+  'STATE_RANK',
+  'SCORE',
+  'PERCENTAGE',
+] as const;
 
 export class CreateCutoffDto {
   @ApiProperty({ format: 'uuid' })
@@ -153,11 +210,13 @@ export class CreateCutoffDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? undefined : value))
   @IsUUID()
   examinationId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? undefined : value))
   @IsUUID()
   counsellingRoundId?: string;
 
@@ -169,10 +228,9 @@ export class CreateCutoffDto {
   @IsUUID()
   reservationCategoryId!: string;
 
-  @ApiProperty({ example: 'ALL_INDIA_RANK' })
+  @ApiProperty({ enum: SUPPORTED_CUTOFF_TYPES, example: 'ALL_INDIA_RANK' })
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(64)
+  @IsIn(SUPPORTED_CUTOFF_TYPES)
   cutoffType!: string;
 
   @ApiPropertyOptional()
@@ -192,6 +250,34 @@ export class CreateCutoffDto {
   @IsInt()
   @Min(1)
   closingRank?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsNumber()
+  @Min(0)
+  openingScore?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsNumber()
+  @Min(0)
+  closingScore?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value !== undefined && value !== '' ? Number(value) : undefined,
+  )
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  cutoffPercentage?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -226,29 +312,94 @@ export class CreateSeatMatrixDto {
 }
 
 export class UpdateCutoffDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
-  @Transform(({ value }) =>
-    value !== undefined && value !== '' ? Number(value) : undefined,
-  )
-  @IsInt()
-  @Min(1)
-  openingRank?: number;
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID()
+  examinationId?: string | null;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
-  @Transform(({ value }) =>
-    value !== undefined && value !== '' ? Number(value) : undefined,
-  )
-  @IsInt()
-  @Min(1)
-  closingRank?: number;
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID()
+  counsellingRoundId?: string | null;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  quotaId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  reservationCategoryId?: string;
+
+  @ApiPropertyOptional({ enum: SUPPORTED_CUTOFF_TYPES })
   @IsOptional()
   @IsString()
+  @IsIn(SUPPORTED_CUTOFF_TYPES)
+  cutoffType?: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === '' || value === null ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null)
+  @IsInt()
+  @Min(1)
+  openingRank?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === '' || value === null ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null)
+  @IsInt()
+  @Min(1)
+  closingRank?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === '' || value === null ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null)
+  @IsNumber()
+  @Min(0)
+  openingScore?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === '' || value === null ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null)
+  @IsNumber()
+  @Min(0)
+  closingScore?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === '' || value === null ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null)
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  cutoffPercentage?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
   @MaxLength(512)
-  sourceUrl?: string;
+  sourceUrl?: string | null;
 }
 
 export class UpdateSeatMatrixDto {

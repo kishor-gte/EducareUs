@@ -136,14 +136,7 @@ export class AdminInstitutionsService {
         select: { id: true, code: true, name: true, shortName: true },
       }),
       this.prisma.university.findMany({
-        where: {
-          isActive: true,
-          NOT: [
-            { name: { startsWith: 'QA ', mode: 'insensitive' } },
-            { name: { contains: 'QA Phase', mode: 'insensitive' } },
-            { name: { contains: 'Test University', mode: 'insensitive' } },
-          ],
-        },
+        where: { isActive: true },
         orderBy: { name: 'asc' },
         select: { id: true, name: true, shortName: true, stateId: true },
       }),
@@ -659,6 +652,28 @@ export class AdminInstitutionsService {
     const slug = dto.slug
       ? toSlug(dto.slug)
       : `${toSlug(dto.name)}-${Date.now().toString(36)}`;
+    if (dto.districtId) {
+      const district = await this.prisma.district.findUnique({
+        where: { id: dto.districtId },
+        select: { id: true, stateId: true },
+      });
+      if (!district) {
+        throw new AppException('Selected district was not found.', {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        });
+      }
+      if (dto.stateId && district.stateId !== dto.stateId) {
+        throw new AppException(
+          'Selected district does not belong to the selected state.',
+          {
+            statusCode: HttpStatus.BAD_REQUEST,
+            code: ErrorCode.VALIDATION_ERROR,
+          },
+        );
+      }
+    }
+
     const created = await this.prisma.university.create({
       data: {
         name: dto.name.trim(),
@@ -666,8 +681,10 @@ export class AdminInstitutionsService {
         slug,
         universityCategory: dto.universityCategory.trim(),
         aisheCode: dto.aisheCode?.trim() || null,
+        ugcId: dto.ugcId?.trim() || null,
         countryId: dto.countryId,
         stateId: dto.stateId ?? null,
+        districtId: dto.districtId ?? null,
         establishedYear: dto.establishedYear ?? null,
         websiteUrl: dto.websiteUrl?.trim() || null,
       },

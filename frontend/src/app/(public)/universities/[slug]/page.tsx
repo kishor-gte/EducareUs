@@ -100,7 +100,12 @@ export default function UniversityDetailsPage({
                   Verified &amp; Published
                 </Badge>
                 {uni.universityCategory && (
-                  <Badge variant="info">{uni.universityCategory}</Badge>
+                  <Badge variant="info">
+                    {uni.universityCategory
+                      .replace(/_/g, ' ')
+                      .toLowerCase()
+                      .replace(/\b\w/g, (ch) => ch.toUpperCase())}
+                  </Badge>
                 )}
                 {uni.establishedYear && (
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">

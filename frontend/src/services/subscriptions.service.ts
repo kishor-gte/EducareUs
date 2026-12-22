@@ -91,7 +91,7 @@ export const subscriptionsService = {
   },
 
   verifyRazorpayPayment(payload: {
-    packageId: string;
+    packageId?: string;
     razorpayOrderId: string;
     razorpayPaymentId: string;
     razorpaySignature: string;
@@ -99,12 +99,28 @@ export const subscriptionsService = {
     return apiData<{
       subscription: StudentSubscriptionItem;
       quota: CommunicationQuota;
+      alreadyProcessed?: boolean;
     }>('/subscriptions/razorpay/verify', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   },
 
+  updateRazorpayOrderStatus(payload: {
+    razorpayOrderId: string;
+    status: 'FAILED' | 'CANCELLED';
+    reason?: string;
+  }) {
+    return apiData<{
+      orderId: string;
+      status: 'CREATED' | 'VERIFIED' | 'FAILED' | 'CANCELLED';
+    }>('/subscriptions/razorpay/status', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  /** Free packages only (priceInRupees === 0). Paid packages require Razorpay verification. */
   subscribe(packageId: string) {
     return apiData<{
       subscription: StudentSubscriptionItem;

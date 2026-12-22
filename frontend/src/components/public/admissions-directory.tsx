@@ -554,7 +554,13 @@ export function AdmissionsDirectory() {
 
                           <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
                             <div className="flex items-center gap-1.5">
-                              <Link href="/cutoffs">
+                              <Link
+                                href={
+                                  cycle.academicSession?.id
+                                    ? `/cutoffs?academicSessionId=${encodeURIComponent(cycle.academicSession.id)}`
+                                    : '/cutoffs'
+                                }
+                              >
                                 <Button variant="outline" size="sm">
                                   View Cutoffs
                                 </Button>

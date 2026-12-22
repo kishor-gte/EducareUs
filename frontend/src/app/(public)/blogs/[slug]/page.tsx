@@ -1,6 +1,6 @@
 'use client';
 
-import React, { use } from 'react';
+import React, { use, useEffect } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Calendar, ChevronRight, Tag, User } from 'lucide-react';
@@ -21,6 +21,28 @@ export default function BlogDetailPage({
     queryFn: () => cmsPublicService.getBlog(slug),
     retry: false,
   });
+
+  // BUG-054: apply published blog SEO title & description to HTML <head>
+  useEffect(() => {
+    const p = blogQuery.data;
+    if (!p) return;
+    const nextTitle = p.seoTitle || p.title;
+    if (nextTitle) {
+      document.title = nextTitle;
+    }
+    const nextDesc = p.seoDescription || p.shortDescription;
+    if (nextDesc) {
+      let meta = document.querySelector<HTMLMetaElement>(
+        'meta[name="description"]',
+      );
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.name = 'description';
+        document.head.appendChild(meta);
+      }
+      meta.content = nextDesc;
+    }
+  }, [blogQuery.data]);
 
   if (blogQuery.isLoading) {
     return (

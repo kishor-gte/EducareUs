@@ -80,7 +80,10 @@ export default function FaqsPage() {
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search FAQs..."
             className="pl-9"
           />
@@ -91,7 +94,10 @@ export default function FaqsPage() {
             <Button
               size="sm"
               variant={selectedCategory === '' ? 'primary' : 'secondary'}
-              onClick={() => setSelectedCategory('')}
+              onClick={() => {
+                setSelectedCategory('');
+                setPage(1);
+              }}
             >
               All Categories
             </Button>
@@ -100,7 +106,10 @@ export default function FaqsPage() {
                 key={cat}
                 size="sm"
                 variant={selectedCategory === cat ? 'primary' : 'secondary'}
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  setPage(1);
+                }}
               >
                 {cat}
               </Button>

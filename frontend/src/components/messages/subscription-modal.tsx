@@ -77,8 +77,38 @@ export function SubscriptionModal({
 
   if (!open) return null;
 
-  const handleTakeSubscription = async (packageId: string) => {
+  const handleTakeSubscription = async (pkg: {
+    id: string;
+    priceInRupees: number;
+  }) => {
+    const packageId = pkg.id;
     setSubscribingId(packageId);
+
+    // Free packages follow the dedicated server-validated free activation path
+    if (pkg.priceInRupees <= 0) {
+      try {
+        const activated = await subscriptionsService.subscribe(packageId);
+        toast.success(
+          `${activated.subscription.packageName} activated! +${Math.round(activated.subscription.grantedSeconds / 60)} minutes added.`,
+        );
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['student-messages'] }),
+          queryClient.invalidateQueries({ queryKey: ['my-quota'] }),
+        ]);
+        onSubscribed?.(activated.quota);
+        onClose();
+      } catch (err) {
+        toast.error(
+          err instanceof ApiClientError
+            ? err.message
+            : 'Unable to activate free package. Please try again.',
+        );
+      } finally {
+        setSubscribingId(null);
+      }
+      return;
+    }
+
     try {
       const [loaded, order] = await Promise.all([
         loadRazorpayCheckoutScript(),
@@ -86,6 +116,13 @@ export function SubscriptionModal({
       ]);
 
       if (!loaded || !window.Razorpay) {
+        void subscriptionsService
+          .updateRazorpayOrderStatus({
+            razorpayOrderId: order.orderId,
+            status: 'FAILED',
+            reason: 'Unable to load Razorpay checkout script',
+          })
+          .catch(() => undefined);
         toast.error(
           'Unable to load Razorpay payment gateway. Please check your connection and try again.',
         );
@@ -104,6 +141,13 @@ export function SubscriptionModal({
         theme: { color: '#4f46e5' },
         modal: {
           ondismiss: () => {
+            void subscriptionsService
+              .updateRazorpayOrderStatus({
+                razorpayOrderId: order.orderId,
+                status: 'CANCELLED',
+                reason: 'Checkout dismissed by student',
+              })
+              .catch(() => undefined);
             setSubscribingId(null);
           },
         },
@@ -141,10 +185,17 @@ export function SubscriptionModal({
       });
 
       rzp.on('payment.failed', (resp) => {
-        toast.error(
+        const failureDesc =
           resp?.error?.description ||
-            'Payment was not completed. Please try again.',
-        );
+          'Payment was not completed. Please try again.';
+        void subscriptionsService
+          .updateRazorpayOrderStatus({
+            razorpayOrderId: order.orderId,
+            status: 'FAILED',
+            reason: failureDesc,
+          })
+          .catch(() => undefined);
+        toast.error(failureDesc);
         setSubscribingId(null);
       });
 
@@ -296,10 +347,14 @@ export function SubscriptionModal({
                       }
                       loading={subscribingId === pkg.id}
                       disabled={subscribingId !== null || isCurrentPlan}
-                      onClick={() => void handleTakeSubscription(pkg.id)}
+                      onClick={() => void handleTakeSubscription(pkg)}
                       className="w-full"
                     >
-                      {isCurrentPlan ? 'Current Plan' : 'Take Subscription'}
+                      {isCurrentPlan
+                        ? 'Current Plan'
+                        : pkg.priceInRupees <= 0
+                          ? 'Activate Free Plan'
+                          : 'Take Subscription'}
                     </Button>
                   </div>
                 );

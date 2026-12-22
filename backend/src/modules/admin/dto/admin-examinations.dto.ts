@@ -1,13 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
   IsEnum,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
   MaxLength,
+  ValidateIf,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common';
 import {
@@ -112,6 +115,32 @@ export class UpdateExaminationDto {
   @MaxLength(64)
   shortName?: string;
 
+  @ApiPropertyOptional({ example: 'ADMISSION_ENTRANCE' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  examPurpose?: string;
+
+  @ApiPropertyOptional({ example: 'NATIONAL' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  scopeLevel?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  countryId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID()
+  stateId?: string | null;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -194,6 +223,25 @@ export class UpdateExamAuthorityDto {
   @MaxLength(64)
   shortName?: string;
 
+  @ApiPropertyOptional({ example: 'NATIONAL' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  scope?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  countryId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID()
+  stateId?: string | null;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -214,7 +262,15 @@ export class CreateExamScheduleDto {
   @ApiProperty({ example: 'REGISTRATION' })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(64)
+  @IsIn([
+    'REGISTRATION',
+    'APPLICATION_DEADLINE',
+    'ADMIT_CARD',
+    'EXAMINATION',
+    'EXAM_DATE',
+    'RESULT',
+    'COUNSELLING',
+  ])
   eventType!: string;
 
   @ApiProperty({ example: 'Online Application Window' })
