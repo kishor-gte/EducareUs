@@ -204,15 +204,16 @@ export default function StudentDashboardPage() {
   return (
     <div className="w-full max-w-[1440px] space-y-6">
       {/* 1. Personalised Welcome Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 p-6 sm:p-7 text-white shadow-sm">
-        <div
+      <section className="relative overflow-hidden rounded-2xl bg-[#17213C] p-6 sm:p-7 text-white shadow-sm border border-[#17213C]">
+        <svg
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-28 -bottom-20 h-52 w-52 rounded-full bg-violet-400/20 blur-2xl"
-        />
+          viewBox="0 0 220 120"
+          className="pointer-events-none absolute right-6 bottom-0 h-28 w-auto opacity-10 text-[#EDE9FE]"
+          fill="currentColor"
+        >
+          <path d="M110 10L20 50L110 90L200 50L110 10Z" />
+          <path d="M50 68V96C50 108 77 118 110 118C143 118 170 108 170 96V68L110 95L50 68Z" />
+        </svg>
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">

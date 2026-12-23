@@ -406,7 +406,7 @@ export default function StudentMessagesPage() {
 
   if (messagesQuery.isLoading) {
     return (
-      <div className="max-w-4xl space-y-4">
+      <div className="w-full min-w-0 space-y-4">
         <Skeleton className="h-16 w-full rounded-xl" />
         <Skeleton className="h-96 w-full rounded-xl" />
       </div>
@@ -437,27 +437,29 @@ export default function StudentMessagesPage() {
   };
 
   return (
-    <div className="max-w-4xl space-y-4">
-      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 px-5 py-4 shadow-xs">
-        <h1 className="text-xl font-extrabold tracking-tight text-[var(--color-text)]">Messages</h1>
-        <p className="text-sm text-[var(--color-text-secondary)]">
+    <div className="w-full min-w-0 space-y-4">
+      <div className="rounded-2xl border border-[#D3DEF0] bg-gradient-to-r from-[#E8F0FF] via-[#F8FAFF] to-white px-5 py-4 shadow-xs">
+        <h1 className="text-xl font-bold tracking-tight text-[#14254C]">
+          Counselor <span className="text-[#2455D6]">Messages</span>
+        </h1>
+        <p className="text-sm text-[#475569]">
           Chat and connect directly with your permanently assigned counselor.
         </p>
       </div>
 
       {!counselor ? (
-        <Card className="p-6">
+        <Card className="p-6 border-[#D3DEF0]">
           <EmptyState
             title="No counselor assigned yet"
             description="Once an active counselor is assigned to your account, you can message and call them here."
           />
         </Card>
       ) : (
-        <Card className="overflow-hidden flex flex-col h-[calc(100vh-220px)] min-h-[460px]">
+        <Card className="overflow-hidden flex flex-col h-[calc(100dvh-210px)] min-h-[500px] border-[#D3DEF0] shadow-sm">
           {/* Conversation Header */}
-          <div className="px-4 py-3 border-b border-[var(--color-border)] bg-white flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-[#1942B5] bg-[#2455D6] text-white flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] overflow-hidden">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white border border-white/25 overflow-hidden">
                 {avatarUrl ? (
                   <Image
                     src={avatarUrl}
@@ -472,24 +474,26 @@ export default function StudentMessagesPage() {
                 )}
                 <span
                   aria-label={isCounselorOnline ? 'Online' : 'Offline'}
-                  className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
-                    isCounselorOnline ? 'bg-emerald-500' : 'bg-slate-400'
+                  className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[#2455D6] ${
+                    isCounselorOnline ? 'bg-emerald-400' : 'bg-slate-300'
                   }`}
                 />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-semibold text-[var(--color-text)] truncate">
+                  <p className="text-sm font-bold text-white truncate">
                     {counselor.fullName}
                   </p>
-                  <Badge variant="primary">Counselor</Badge>
+                  <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-semibold">
+                    Counselor
+                  </span>
                 </div>
-                <p className="text-xs text-[var(--color-text-secondary)] flex items-center gap-1.5 truncate">
+                <p className="text-xs text-[#E8F0FF] flex items-center gap-1.5 truncate">
                   <span
-                    className={`font-medium ${
+                    className={`font-semibold ${
                       isCounselorOnline
-                        ? 'text-emerald-600'
-                        : 'text-slate-500'
+                        ? 'text-emerald-300'
+                        : 'text-white/75'
                     }`}
                   >
                     {isCounselorOnline ? 'Online' : 'Offline'}
@@ -517,8 +521,9 @@ export default function StudentMessagesPage() {
                 }
                 aria-label="Start voice call"
                 onClick={() => triggerCall('VOICE')}
+                className="bg-[#FFFBEB] text-[#92400E] border-[#FDE68A] hover:bg-[#FEF3C7] active:bg-[#FDE68A] focus-visible:ring-2 focus-visible:ring-[#D97706]/40 disabled:bg-[#FFFBEB]/60 disabled:text-[#92400E]/50"
               >
-                <Phone className="h-3.5 w-3.5" />
+                <Phone className="h-3.5 w-3.5 text-[#D97706]" />
                 <span className="hidden sm:inline">Voice Call</span>
               </Button>
               <Button
@@ -535,8 +540,9 @@ export default function StudentMessagesPage() {
                 }
                 aria-label="Start video call"
                 onClick={() => triggerCall('VIDEO')}
+                className="bg-[#FFFBEB] text-[#92400E] border-[#FDE68A] hover:bg-[#FEF3C7] active:bg-[#FDE68A] focus-visible:ring-2 focus-visible:ring-[#D97706]/40 disabled:bg-[#FFFBEB]/60 disabled:text-[#92400E]/50"
               >
-                <Video className="h-3.5 w-3.5" />
+                <Video className="h-3.5 w-3.5 text-[#D97706]" />
                 <span className="hidden sm:inline">Video Call</span>
               </Button>
             </div>
@@ -592,11 +598,11 @@ export default function StudentMessagesPage() {
               <Button
                 type="button"
                 size="sm"
-                variant={isQuotaExhausted ? 'primary' : 'outline'}
+                variant="outline"
                 onClick={openSubscriptionModal}
-                className="h-7 px-2.5 text-xs"
+                className="h-7 px-2.5 text-xs bg-[#FFFBEB] text-[#92400E] border-[#FDE68A] hover:bg-[#FEF3C7] active:bg-[#FDE68A] focus-visible:ring-2 focus-visible:ring-[#D97706]/40"
               >
-                <Sparkles className="h-3 w-3" />
+                <Sparkles className="h-3 w-3 text-[#D97706]" />
                 {isQuotaExhausted ? 'Take Subscription' : 'Plans'}
               </Button>
             </div>
@@ -723,7 +729,7 @@ export default function StudentMessagesPage() {
               title="Upload any file"
               disabled={isQuotaExhausted || sending}
               onClick={() => fileInputRef.current?.click()}
-              className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)] disabled:opacity-60 cursor-pointer"
+              className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-md border border-[#FDE68A] bg-[#FFFBEB] text-[#D97706] hover:bg-[#FEF3C7] active:bg-[#FDE68A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]/40 disabled:opacity-50 cursor-pointer"
             >
               <Paperclip className="h-4 w-4" />
             </button>
@@ -742,10 +748,12 @@ export default function StudentMessagesPage() {
             <Button
               type="submit"
               size="sm"
+              variant="outline"
               loading={sending}
               disabled={isQuotaExhausted || (!text.trim() && !selectedFile)}
+              className="bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] hover:bg-[#FDE68A] active:bg-[#FCD34D] focus-visible:ring-2 focus-visible:ring-[#D97706]/40 disabled:bg-[#FFFBEB]/60 disabled:text-[#92400E]/50"
             >
-              <Send className="h-3.5 w-3.5" />
+              <Send className="h-3.5 w-3.5 text-[#D97706]" />
               Send
             </Button>
           </form>

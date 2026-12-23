@@ -1259,15 +1259,21 @@ export function StudentProfileWizard() {
       className="w-full max-w-[1440px] space-y-6"
       ref={formContainerRef}
     >
-      {/* 1. Premium Profile Overview Header */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 p-5 sm:p-6 text-white shadow-lg">
-        <div
+      {/* 1. Premium Dark Navy Profile Overview Header */}
+      <section className="relative overflow-hidden rounded-3xl bg-[#17213C] p-5 sm:p-6 text-white shadow-md border border-[#17213C]">
+        {/* Subtle Academic SVG Decorative Element */}
+        <svg
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"
-        />
+          viewBox="0 0 220 120"
+          className="pointer-events-none absolute right-4 bottom-0 h-28 w-auto opacity-10 text-[#EDE9FE]"
+          fill="currentColor"
+        >
+          <path d="M110 10L20 50L110 90L200 50L110 10Z" />
+          <path d="M50 68V96C50 108 77 118 110 118C143 118 170 108 170 96V68L110 95L50 68Z" />
+        </svg>
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="h-14 w-14 rounded-2xl overflow-hidden bg-white/15 border border-white/25 flex items-center justify-center text-lg font-bold shrink-0 shadow-xs">
+            <div className="h-14 w-14 rounded-2xl overflow-hidden bg-white/10 border border-white/20 text-[#EDE9FE] flex items-center justify-center text-lg font-bold shrink-0">
               {displayPhotoUrl ? (
                 <Image
                   src={displayPhotoUrl}
@@ -1283,37 +1289,43 @@ export function StudentProfileWizard() {
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight truncate">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white truncate">
                   {fullName || 'Student Profile'}
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/15 border border-white/20">
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                    user?.mobileVerified
+                      ? 'bg-[#0D9488]/20 text-[#5EEAD4] border-[#0D9488]/40'
+                      : 'bg-[#F59E0B]/20 text-[#FCD34D] border-[#F59E0B]/40'
+                  }`}
+                >
                   {user?.mobileVerified ? (
-                    <ShieldCheck className="h-3 w-3 text-emerald-300" />
+                    <ShieldCheck className="h-3 w-3" />
                   ) : (
-                    <Sparkles className="h-3 w-3 text-amber-300" />
+                    <Sparkles className="h-3 w-3" />
                   )}
                   {user?.mobileVerified ? 'Verified' : 'Pending'}
                 </span>
                 {hasUnsavedChanges && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-100 border border-amber-300/30">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F59E0B]/20 text-[#FCD34D] border border-[#F59E0B]/40">
                     Changes not yet saved
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs sm:text-sm text-indigo-100/90">
+              <p className="mt-1 text-xs sm:text-sm text-[#EDE9FE]/90">
                 {percentage === 100
                   ? 'Your student profile is ready.'
                   : 'Complete your profile to unlock a more personalised education experience.'}
               </p>
               {lastSavedAt && (
-                <p className="mt-1 text-[11px] text-indigo-200/80">
+                <p className="mt-1 text-[11px] text-[#EDE9FE]/70">
                   Last saved {new Date(lastSavedAt).toLocaleString()}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-4 rounded-xl bg-white/12 backdrop-blur-sm border border-white/20 px-4 py-3 shrink-0 self-start md:self-center">
+          <div className="flex items-center gap-4 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 shrink-0 self-start md:self-center">
             <div className="relative h-16 w-16 flex items-center justify-center">
               <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
                 <circle
@@ -1321,7 +1333,7 @@ export function StudentProfileWizard() {
                   cy="32"
                   r={ringRadius}
                   fill="none"
-                  stroke="rgba(255,255,255,0.22)"
+                  stroke="rgba(255,255,255,0.2)"
                   strokeWidth="6"
                 />
                 <circle
@@ -1329,7 +1341,7 @@ export function StudentProfileWizard() {
                   cy="32"
                   r={ringRadius}
                   fill="none"
-                  stroke={percentage === 100 ? '#34D399' : '#FFFFFF'}
+                  stroke={percentage === 100 ? '#0D9488' : '#EDE9FE'}
                   strokeWidth="6"
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
@@ -1342,13 +1354,13 @@ export function StudentProfileWizard() {
               </span>
             </div>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-100">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#EDE9FE]">
                 {percentage}% Complete
               </p>
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-bold text-white">
                 {completion?.completionStatus ?? 'INCOMPLETE'}
               </p>
-              <p className="text-[11px] text-indigo-100/90">
+              <p className="text-[11px] text-[#EDE9FE]/80">
                 {completedStepsCount} of 6 sections ready
               </p>
             </div>
@@ -1440,12 +1452,21 @@ export function StudentProfileWizard() {
                 Step {step}/7
               </span>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {STEPS.map((s, idx) => {
                 const Icon = s.icon;
                 const isActive = step === s.id;
                 const isDone =
                   s.id < 7 ? completedSet.has(s.key) : percentage === 100;
+                const stepAccent = [
+                  'bg-[#EDE9FE]/70 text-[#4338CA]',
+                  'bg-[#E0F5EF]/80 text-[#0D9488]',
+                  'bg-[#E5F3FA]/80 text-[#2563EB]',
+                  'bg-[#FFF3DB]/80 text-[#D97706]',
+                  'bg-[#EDE9FE]/70 text-[#4338CA]',
+                  'bg-[#E0F5EF]/80 text-[#0D9488]',
+                  'bg-[#ECFDF5]/80 text-[#059669]',
+                ][idx % 7];
                 return (
                   <button
                     key={s.id}
@@ -1456,23 +1477,15 @@ export function StudentProfileWizard() {
                     }}
                     className={`group relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        ? 'bg-[#4338CA] text-white shadow-sm'
+                        : 'text-[#17213C] hover:bg-[#F5F7FC]'
                     }`}
                   >
-                    {idx < STEPS.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-[27px] top-10 h-3 w-px bg-slate-200"
-                      />
-                    )}
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
                         isActive
-                          ? 'bg-indigo-600 text-white shadow-xs'
-                          : isDone
-                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-                            : 'bg-slate-100 text-slate-500 group-hover:bg-white'
+                          ? 'bg-white/20 text-white'
+                          : stepAccent
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -1480,17 +1493,25 @@ export function StudentProfileWizard() {
                     <div className="min-w-0 flex-1">
                       <p
                         className={`text-xs truncate ${
-                          isActive ? 'font-bold' : 'font-semibold'
+                          isActive ? 'font-bold text-white' : 'font-semibold text-[#17213C]'
                         }`}
                       >
                         {s.id}. {s.title}
                       </p>
-                      <p className="text-[11px] text-slate-400 truncate">
+                      <p
+                        className={`text-[11px] truncate ${
+                          isActive ? 'text-[#EDE9FE]' : 'text-[#64748B]'
+                        }`}
+                      >
                         {s.subtitle}
                       </p>
                     </div>
                     {isDone ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      <CheckCircle2
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive ? 'text-[#5EEAD4]' : 'text-[#0D9488]'
+                        }`}
+                      />
                     ) : (
                       <span
                         className={`h-2 w-2 rounded-full shrink-0 ${

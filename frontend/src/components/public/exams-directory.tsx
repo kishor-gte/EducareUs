@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Award,
   Calendar,
   ChevronLeft,
   ChevronRight,
@@ -12,13 +13,14 @@ import {
   FileCheck2,
   Globe,
   Landmark,
+  Loader2,
   MapPin,
+  RotateCcw,
   Search,
   SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
-import { Badge, Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import {
@@ -26,6 +28,120 @@ import {
   type PublicExaminationItem,
 } from '@/services/discovery.service';
 import { SaveBookmarkButton } from '@/components/shortlist/save-bookmark-button';
+
+interface ScopeTheme {
+  headerBg: string;
+  accentBar: string;
+  iconBg: string;
+  iconText: string;
+  badgeBg: string;
+  badgeText: string;
+  label: string;
+}
+
+function getExamScopeTheme(scopeLevel?: string | null): ScopeTheme {
+  const scope = (scopeLevel ?? '').toUpperCase();
+  if (scope === 'NATIONAL') {
+    return {
+      headerBg: 'bg-[#EEEDFF]/75',
+      accentBar: 'bg-[#4338CA]',
+      iconBg: 'bg-[#EEEDFF]',
+      iconText: 'text-[#4338CA]',
+      badgeBg: 'bg-[#EEEDFF]',
+      badgeText: 'text-[#4338CA]',
+      label: 'National',
+    };
+  }
+  if (scope === 'STATE') {
+    return {
+      headerBg: 'bg-[#E8F7F2]/80',
+      accentBar: 'bg-[#0D9488]',
+      iconBg: 'bg-[#E8F7F2]',
+      iconText: 'text-[#0D9488]',
+      badgeBg: 'bg-[#E8F7F2]',
+      badgeText: 'text-[#0D9488]',
+      label: 'State',
+    };
+  }
+  if (scope === 'UNIVERSITY') {
+    return {
+      headerBg: 'bg-[#EAF2FF]/85',
+      accentBar: 'bg-[#2563EB]',
+      iconBg: 'bg-[#EAF2FF]',
+      iconText: 'text-[#2563EB]',
+      badgeBg: 'bg-[#EAF2FF]',
+      badgeText: 'text-[#2563EB]',
+      label: 'University',
+    };
+  }
+  return {
+    headerBg: 'bg-[#F7F8FC]',
+    accentBar: 'bg-[#14213D]',
+    iconBg: 'bg-[#EEEDFF]',
+    iconText: 'text-[#4338CA]',
+    badgeBg: 'bg-[#F1F5F9]',
+    badgeText: 'text-[#14213D]',
+    label: scopeLevel || 'Examination',
+  };
+}
+
+function ExamsHeroIllustration() {
+  return (
+    <svg
+      viewBox="0 0 280 185"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="w-full h-auto max-w-[250px] select-none"
+      aria-hidden="true"
+    >
+      <circle cx="140" cy="94" r="74" fill="#EEEDFF" />
+      <circle cx="220" cy="52" r="24" fill="#E8F7F2" />
+      <circle cx="56" cy="130" r="20" fill="#FFF4DC" />
+
+      {/* Exam Paper / Checklist */}
+      <rect
+        x="72"
+        y="38"
+        width="120"
+        height="108"
+        rx="10"
+        fill="#FFFFFF"
+        stroke="#CBD5E1"
+        strokeWidth="2"
+      />
+      <rect x="88" y="54" width="60" height="8" rx="4" fill="#4338CA" />
+      {/* Checklist rows */}
+      <rect x="88" y="74" width="12" height="12" rx="3" fill="#E8F7F2" stroke="#0D9488" strokeWidth="1.5" />
+      <path d="M91 80L93.5 82.5L97 78" stroke="#0D9488" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="108" y="77" width="68" height="6" rx="3" fill="#CBD5E1" />
+
+      <rect x="88" y="96" width="12" height="12" rx="3" fill="#E8F7F2" stroke="#0D9488" strokeWidth="1.5" />
+      <path d="M91 102L93.5 104.5L97 100" stroke="#0D9488" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="108" y="99" width="56" height="6" rx="3" fill="#E2E8F0" />
+
+      <rect x="88" y="118" width="12" height="12" rx="3" fill="#FFF4DC" stroke="#F4B740" strokeWidth="1.5" />
+      <rect x="108" y="121" width="62" height="6" rx="3" fill="#E2E8F0" />
+
+      {/* Calendar Badge */}
+      <g transform="translate(174, 86)">
+        <rect x="0" y="0" width="62" height="58" rx="10" fill="#FFFFFF" stroke="#4338CA" strokeWidth="2" />
+        <path d="M0 10C0 4.47715 4.47715 0 10 0H52C57.5228 0 62 4.47715 62 10V18H0V10Z" fill="#4338CA" />
+        <circle cx="18" cy="36" r="4" fill="#0D9488" />
+        <circle cx="31" cy="36" r="4" fill="#F4B740" />
+        <circle cx="44" cy="36" r="4" fill="#EEEDFF" />
+      </g>
+
+      {/* Sparkles */}
+      <path d="M52 46L55 53L62 56L55 59L52 66L49 59L42 56L49 53L52 46Z" fill="#F4B740" />
+      <path d="M234 42L236 47L241 49L236 51L234 56L232 51L227 49L232 47L234 42Z" fill="#0D9488" />
+    </svg>
+  );
+}
+
+const SELECT_CLASS =
+  'w-full h-10 px-3 rounded-xl border border-[#E2E8F0] bg-white text-[13px] text-[#14213D] ' +
+  'focus:outline-none focus:ring-2 focus:ring-[#4338CA]/20 focus:border-[#4338CA] ' +
+  'hover:border-[#CBD5E1] disabled:bg-slate-50 disabled:text-slate-400 transition-colors';
 
 export function ExamsDirectory({
   competitiveOnly = false,
@@ -140,477 +256,537 @@ export function ExamsDirectory({
     setPage(1);
   }, []);
 
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (debouncedSearch) count++;
+    if (categoryId) count++;
+    if (authorityId) count++;
+    if (scopeLevel) count++;
+    if (stateId) count++;
+    return count;
+  }, [debouncedSearch, categoryId, authorityId, scopeLevel, stateId]);
+
   const filters = filtersQuery.data;
+  const examsData = examsQuery.data;
+  const exams = examsData?.items ?? [];
+  const totalCount = examsData?.total ?? exams.length;
+  const currentPage = examsData?.page ?? page;
+  const totalPages = examsData?.totalPages ?? 1;
 
-  const activeChips = useMemo(() => {
-    const chips: Array<{ key: string; label: string; onRemove: () => void }> =
-      [];
-    if (debouncedSearch) {
-      chips.push({
-        key: 'search',
-        label: `Search: "${debouncedSearch}"`,
-        onRemove: () => {
-          setSearchInput('');
-          setDebouncedSearch('');
-          setPage(1);
-        },
-      });
-    }
-    if (categoryId && filters?.examinationCategories) {
-      const c = filters.examinationCategories.find((x) => x.id === categoryId);
-      if (c) {
-        chips.push({
-          key: 'category',
-          label: `Category: ${c.name}`,
-          onRemove: () => {
-            setCategoryId('');
-            setPage(1);
-          },
-        });
-      }
-    }
-    if (authorityId && filters?.examinationAuthorities) {
-      const a = filters.examinationAuthorities.find(
-        (x) => x.id === authorityId,
-      );
-      if (a) {
-        chips.push({
-          key: 'authority',
-          label: `Authority: ${a.shortName || a.name}`,
-          onRemove: () => {
-            setAuthorityId('');
-            setPage(1);
-          },
-        });
-      }
-    }
-    if (scopeLevel) {
-      chips.push({
-        key: 'scope',
-        label: `Scope: ${scopeLevel}`,
-        onRemove: () => {
-          setScopeLevel('');
-          setPage(1);
-        },
-      });
-    }
-    if (stateId && filters?.states) {
-      const s = filters.states.find((x) => x.id === stateId);
-      if (s) {
-        chips.push({
-          key: 'state',
-          label: `State: ${s.name}`,
-          onRemove: () => {
-            setStateId('');
-            setPage(1);
-          },
-        });
-      }
-    }
-    return chips;
-  }, [debouncedSearch, categoryId, authorityId, scopeLevel, stateId, filters]);
-
-  const filterPanel = (
+  const filterPanelContent = (
     <div className="space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 className="text-sm font-semibold text-slate-900">
-          Filter Examinations
-        </h2>
-        {activeChips.length > 0 && (
-          <button
-            type="button"
-            onClick={clearAll}
-            className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+      <div className="rounded-xl bg-[#F7F8FC] border border-[#E2E8F0]/80 p-3.5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4338CA]">
+          <Award className="h-3.5 w-3.5" />
+          <span>Classification</span>
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="exam-filter-category"
+            className="block text-xs font-medium text-[#14213D]"
           >
-            Reset all
-          </button>
-        )}
+            Examination Category
+          </label>
+          <select
+            id="exam-filter-category"
+            value={categoryId}
+            onChange={(e) => {
+              setCategoryId(e.target.value);
+              setPage(1);
+            }}
+            className={SELECT_CLASS}
+          >
+            <option value="">All Categories</option>
+            {filters?.examinationCategories?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="exam-filter-authority"
+            className="block text-xs font-medium text-[#14213D]"
+          >
+            Conducting Authority
+          </label>
+          <select
+            id="exam-filter-authority"
+            value={authorityId}
+            onChange={(e) => {
+              setAuthorityId(e.target.value);
+              setPage(1);
+            }}
+            className={SELECT_CLASS}
+          >
+            <option value="">All Authorities</option>
+            {filters?.examinationAuthorities?.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.shortName ? `${a.shortName} — ${a.name}` : a.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      <div>
-        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Examination Category
-        </label>
-        <select
-          value={categoryId}
-          onChange={(e) => {
-            setCategoryId(e.target.value);
-            setPage(1);
-          }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-        >
-          <option value="">All Categories</option>
-          {filters?.examinationCategories?.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <div className="rounded-xl bg-[#F7F8FC] border border-[#E2E8F0]/80 p-3.5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0D9488]">
+          <Globe className="h-3.5 w-3.5" />
+          <span>Scope &amp; Region</span>
+        </div>
 
-      <div>
-        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Conducting Authority
-        </label>
-        <select
-          value={authorityId}
-          onChange={(e) => {
-            setAuthorityId(e.target.value);
-            setPage(1);
-          }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-        >
-          <option value="">All Authorities</option>
-          {filters?.examinationAuthorities?.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.shortName ? `${a.shortName} — ${a.name}` : a.name}
-            </option>
-          ))}
-        </select>
-      </div>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="exam-filter-scope"
+            className="block text-xs font-medium text-[#14213D]"
+          >
+            Scope Level
+          </label>
+          <select
+            id="exam-filter-scope"
+            value={scopeLevel}
+            onChange={(e) => {
+              setScopeLevel(e.target.value);
+              setPage(1);
+            }}
+            className={SELECT_CLASS}
+          >
+            <option value="">All Scopes</option>
+            <option value="NATIONAL">National</option>
+            <option value="STATE">State</option>
+            <option value="UNIVERSITY">University</option>
+          </select>
+        </div>
 
-      <div>
-        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Scope Level
-        </label>
-        <select
-          value={scopeLevel}
-          onChange={(e) => {
-            setScopeLevel(e.target.value);
-            setPage(1);
-          }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-        >
-          <option value="">All Scopes</option>
-          <option value="NATIONAL">National</option>
-          <option value="STATE">State</option>
-          <option value="UNIVERSITY">University</option>
-          <option value="INSTITUTION">Institution</option>
-        </select>
-      </div>
-
-      <div>
-        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-          State / Union Territory
-        </label>
-        <select
-          value={stateId}
-          onChange={(e) => {
-            setStateId(e.target.value);
-            setPage(1);
-          }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-        >
-          <option value="">All States &amp; UTs</option>
-          {filters?.states.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="exam-filter-state"
+            className="block text-xs font-medium text-[#14213D]"
+          >
+            State / Union Territory
+          </label>
+          <select
+            id="exam-filter-state"
+            value={stateId}
+            onChange={(e) => {
+              setStateId(e.target.value);
+              setPage(1);
+            }}
+            className={SELECT_CLASS}
+          >
+            <option value="">All States &amp; UTs</option>
+            {filters?.states?.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60">
-      {/* Premium Header Band */}
-      <div className="edu-hero-band">
-        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
-                <Sparkles className="h-3.5 w-3.5" />
-                All-India Examination Intelligence
+    <div className="w-full min-w-0 bg-[#F7F8FC]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Premium Examination Discovery Hero */}
+        <section
+          className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-xs"
+          style={{
+            background:
+              'linear-gradient(135deg, #EEEDFF 0%, #EAF2FF 55%, #FFFFFF 100%)',
+          }}
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="flex-1 min-w-0 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-[#4338CA]/20 shadow-xs">
+                <Sparkles className="h-3.5 w-3.5 text-[#4338CA]" />
+                <span className="text-[11px] font-semibold tracking-wide uppercase text-[#4338CA]">
+                  {competitiveOnly
+                    ? 'Competitive & Government Examinations'
+                    : 'Entrance & Competitive Examinations'}
+                </span>
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                Entrance &amp; Competitive <span className="text-[var(--color-primary)]">Examinations</span>
-              </h1>
-              <p className="max-w-2xl text-sm text-slate-600 leading-relaxed">
-                Discover verified national, state, and university entrance exams
-                across Engineering, Medical, Management, Law, and Vocational
-                pathways.
-              </p>
-            </div>
 
-            <Link href="/exam-calendar">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Calendar className="h-4 w-4 text-indigo-600" />
-                Exam Calendar
-              </Button>
-            </Link>
-          </div>
+              <div className="space-y-2">
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#14213D]">
+                  Your Next Exam.{' '}
+                  <span className="text-[#4338CA]">Your Next Opportunity.</span>
+                </h1>
+                <p className="text-sm sm:text-base text-[#64748B] max-w-2xl leading-relaxed">
+                  Discover national, state and university entrance examinations
+                  across India and plan your academic journey with confidence.
+                </p>
+              </div>
 
-          {/* Search & Sort Bar */}
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search by examination name, short name, code, or conducting authority..."
-                aria-label="Search examinations"
-                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput('');
-                    setDebouncedSearch('');
-                    setPage(1);
-                  }}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-600"
+              {/* Search, Sort & Exam Calendar Bar */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 max-w-3xl">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+                  <input
+                    type="text"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Search by exam name, short name, code, or authority..."
+                    aria-label="Search examinations"
+                    className="w-full h-11 pl-10 pr-10 rounded-xl border border-[#E2E8F0] bg-white text-sm text-[#14213D] placeholder:text-[#94A3B8] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#4338CA]/25 focus:border-[#4338CA] transition-all"
+                  />
+                  {examsQuery.isFetching && debouncedSearch ? (
+                    <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4338CA] animate-spin" />
+                  ) : (
+                    searchInput && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchInput('');
+                          setDebouncedSearch('');
+                          setPage(1);
+                        }}
+                        aria-label="Clear search"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )
+                  )}
+                </div>
+
+                <Link
+                  href="/exam-calendar"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-[#4338CA] hover:bg-[#3730A3] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors shrink-0"
                 >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+                  <Calendar className="h-4 w-4" />
+                  <span>Exam Calendar</span>
+                </Link>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setMobileFiltersOpen(true)}
-                className="h-11 gap-1.5 px-3.5 lg:hidden"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                Filters
-                {activeChips.length > 0 && (
-                  <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-xs font-semibold text-white">
-                    {activeChips.length}
+            <div className="hidden md:flex items-center justify-center shrink-0 lg:pr-2">
+              <ExamsHeroIllustration />
+            </div>
+          </div>
+        </section>
+
+        {/* Main Workspace: Filter Sidebar + Results */}
+        <div className="flex flex-col lg:flex-row items-start gap-6 w-full min-w-0">
+          {/* Desktop Filter Panel */}
+          <aside className="hidden lg:block w-[270px] shrink-0 rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-xs">
+            <div className="flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#E2E8F0]">
+              <div className="flex items-center gap-2">
+                <span className="h-7 w-7 rounded-lg bg-[#EEEDFF] text-[#4338CA] flex items-center justify-center">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                </span>
+                <h2 className="text-sm font-bold text-[#14213D]">Filters</h2>
+                {activeFilterCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#4338CA] text-white text-[10px] font-semibold tabular-nums">
+                    {activeFilterCount}
                   </span>
                 )}
-              </Button>
+              </div>
 
-              <select
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value);
-                  setPage(1);
-                }}
-                aria-label="Sort examinations"
-                className="edu-select h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
-              >
-                <option value="name_asc">Name (A–Z)</option>
-                <option value="name_desc">Name (Z–A)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:h-[calc(100vh-5.5rem)] lg:overflow-hidden">
-          <aside className="hidden w-72 shrink-0 lg:block lg:h-full lg:overflow-y-auto edu-scroll-panel pr-1">
-            <Card className="p-4 transition-all duration-300 ease-out">
-              {filterPanel}
-            </Card>
-          </aside>
-
-          <div className="min-w-0 flex-1 space-y-4 lg:h-full lg:overflow-y-auto edu-scroll-panel lg:pr-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-slate-600">
-                {examsQuery.isLoading ? (
-                  <span>Searching verified examinations...</span>
-                ) : (
-                  <>
-                    Showing{' '}
-                    <span className="font-semibold text-slate-900">
-                      {examsQuery.data?.total ?? 0}
-                    </span>{' '}
-                    verified examination
-                    {(examsQuery.data?.total ?? 0) === 1 ? '' : 's'}
-                  </>
-                )}
-              </p>
-
-              {activeChips.length > 0 && (
+              {activeFilterCount > 0 && (
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#4338CA] hover:text-[#3730A3] cursor-pointer"
                 >
-                  Clear all filters
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Reset</span>
                 </button>
               )}
             </div>
 
-            {activeChips.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {activeChips.map((chip) => (
-                  <span
-                    key={chip.key}
-                    className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-xs font-medium text-indigo-800"
+            {filterPanelContent}
+          </aside>
+
+          {/* Results Area */}
+          <div className="flex-1 min-w-0 w-full space-y-4">
+            {/* Results Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white border border-[#E2E8F0] px-4 py-3 shadow-xs">
+              <div className="flex flex-wrap items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(true)}
+                  className="lg:hidden inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-[#E2E8F0] bg-[#F7F8FC] text-xs font-semibold text-[#14213D] hover:bg-[#EEEDFF] hover:text-[#4338CA] transition-colors"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>Filters</span>
+                  {activeFilterCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-[#4338CA] text-white text-[10px] tabular-nums">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </button>
+
+                <div className="text-sm text-[#64748B]">
+                  {examsQuery.isLoading ? (
+                    <span>Loading examinations...</span>
+                  ) : (
+                    <span>
+                      Showing{' '}
+                      <strong className="font-semibold text-[#14213D] tabular-nums">
+                        {totalCount}
+                      </strong>{' '}
+                      {totalCount === 1 ? 'examination' : 'examinations'}
+                    </span>
+                  )}
+                </div>
+
+                {activeFilterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEEDFF] text-[#4338CA] text-xs font-medium hover:bg-[#E0DEFF] transition-colors cursor-pointer"
                   >
-                    {chip.label}
-                    <button
-                      type="button"
-                      onClick={chip.onRemove}
-                      aria-label={`Remove ${chip.label}`}
-                      className="rounded-full p-0.5 hover:bg-indigo-200/60"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                ))}
+                    <span>Clear {activeFilterCount} active</span>
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
               </div>
-            )}
 
+              <div className="flex items-center gap-2.5">
+                <label
+                  htmlFor="exam-sort-select"
+                  className="text-xs font-medium text-[#64748B] whitespace-nowrap"
+                >
+                  Sort by:
+                </label>
+                <select
+                  id="exam-sort-select"
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value);
+                    setPage(1);
+                  }}
+                  className="h-9 px-3 rounded-lg border border-[#E2E8F0] bg-[#F7F8FC] text-xs font-medium text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#4338CA]/20 focus:border-[#4338CA]"
+                >
+                  <option value="name_asc">Name (A–Z)</option>
+                  <option value="name_desc">Name (Z–A)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Loading State */}
             {examsQuery.isLoading && (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <Card key={i} className="p-5">
-                    <Skeleton className="h-5 w-3/4" />
-                    <Skeleton className="mt-2 h-4 w-1/2" />
-                    <Skeleton className="mt-4 h-8 w-32" />
-                  </Card>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-2xl bg-white border border-[#E2E8F0] p-5 space-y-4"
+                  >
+                    <div className="flex items-start gap-3">
+                      <Skeleton className="h-11 w-11 rounded-xl shrink-0" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Skeleton className="h-6 w-20 rounded-full" />
+                      <Skeleton className="h-6 w-24 rounded-full" />
+                    </div>
+                    <div className="pt-3 border-t border-[#E2E8F0] flex justify-between">
+                      <Skeleton className="h-8 w-8 rounded-lg" />
+                      <Skeleton className="h-8 w-28 rounded-lg" />
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
 
+            {/* Error State */}
             {examsQuery.isError && !examsQuery.isLoading && (
               <ErrorState
                 title="Unable to load examinations"
-                message="We could not fetch the examinations directory right now. Please try again."
+                message="We encountered an issue fetching the examination directory. Please try again."
                 onRetry={() => void examsQuery.refetch()}
               />
             )}
 
+            {/* Empty State */}
             {!examsQuery.isLoading &&
               !examsQuery.isError &&
-              examsQuery.data?.items.length === 0 && (
-                <Card className="p-10 text-center">
-                  <FileCheck2 className="mx-auto h-10 w-10 text-slate-300" />
-                  <h3 className="mt-3 text-base font-semibold text-slate-900">
+              exams.length === 0 && (
+                <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8 sm:p-12 text-center space-y-3">
+                  <div className="mx-auto h-12 w-12 rounded-2xl bg-[#EEEDFF] text-[#4338CA] flex items-center justify-center">
+                    <FileCheck2 className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#14213D]">
                     No matching examinations found
                   </h3>
-                  <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-                    Try adjusting your search keywords or clearing filters.
+                  <p className="text-sm text-[#64748B] max-w-md mx-auto">
+                    {activeFilterCount > 0
+                      ? 'Try adjusting or resetting your search and filter criteria to see more examinations.'
+                      : 'No examinations are currently available.'}
                   </p>
-                  {activeChips.length > 0 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={clearAll}
-                      className="mt-4"
-                    >
-                      Clear all filters
-                    </Button>
+                  {activeFilterCount > 0 && (
+                    <div className="pt-2">
+                      <Button
+                        type="button"
+                        onClick={clearAll}
+                        className="bg-[#4338CA] hover:bg-[#3730A3] text-white"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+                        Reset All Filters
+                      </Button>
+                    </div>
                   )}
-                </Card>
+                </div>
               )}
 
+            {/* Examination Cards Grid */}
             {!examsQuery.isLoading &&
               !examsQuery.isError &&
-              examsQuery.data &&
-              examsQuery.data.items.length > 0 && (
-                <div className="edu-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {examsQuery.data.items.map((ex: PublicExaminationItem) => {
-                    const latestSession = ex.sessions?.[0];
-                    const nextSchedule = latestSession?.schedules?.[0];
+              exams.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                  {exams.map((exam: PublicExaminationItem) => {
+                    const theme = getExamScopeTheme(exam.scopeLevel);
+                    const detailHref = `/exams/${exam.slug || exam.id}`;
+                    const nextSession = exam.sessions?.[0];
 
                     return (
-                      <Card
-                        key={ex.id}
-                        interactive
-                        className="group flex flex-col justify-between p-5"
+                      <article
+                        key={exam.id}
+                        className="group relative flex flex-col justify-between rounded-2xl bg-white border border-[#E2E8F0] overflow-hidden shadow-xs hover:shadow-md hover:border-[#4338CA]/35 hover:-translate-y-0.5 transition-all duration-200"
                       >
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {ex.category?.name && (
-                              <Badge variant="info" className="text-[11px]">
-                                {ex.category.name}
-                              </Badge>
-                            )}
-                            {ex.scopeLevel && (
-                              <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                                <Globe className="h-3 w-3 text-slate-500" />
-                                {ex.scopeLevel}
-                              </span>
-                            )}
+                        {/* Top Accent */}
+                        <div className={`h-1 w-full ${theme.accentBar}`} />
+
+                        {/* Coloured Card Header */}
+                        <div
+                          className={`px-4 sm:px-5 py-3.5 border-b border-[#E2E8F0]/70 flex items-start justify-between gap-3 ${theme.headerBg}`}
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div
+                              className={`h-10 w-10 rounded-xl ${theme.iconBg} ${theme.iconText} border border-white/80 shadow-xs flex items-center justify-center shrink-0`}
+                            >
+                              <FileCheck2 className="h-5 w-5" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${theme.badgeBg} ${theme.badgeText} border border-white/60`}
+                                >
+                                  {theme.label}
+                                </span>
+                                {exam.code && (
+                                  <span className="px-1.5 py-0.5 rounded bg-white/80 border border-[#E2E8F0] text-[10px] font-mono text-[#64748B]">
+                                    {exam.code}
+                                  </span>
+                                )}
+                              </div>
+                              {exam.shortName && (
+                                <p className="mt-1 text-xs font-bold text-[#4338CA] truncate">
+                                  {exam.shortName}
+                                </p>
+                              )}
+                            </div>
                           </div>
 
+                          <SaveBookmarkButton
+                            entityType="EXAMINATION"
+                            entityId={exam.id}
+                            label={exam.shortName || exam.name}
+                            variant="icon"
+                          />
+                        </div>
+
+                        {/* Card Body */}
+                        <div className="p-4 sm:p-5 space-y-3.5 flex-1">
                           <Link
-                            href={`/exams/${encodeURIComponent(ex.slug || ex.code)}`}
-                            className="mt-2 block text-base font-semibold leading-snug text-slate-900 group-hover:text-indigo-700"
+                            href={detailHref}
+                            className="block text-[15px] sm:text-base font-bold text-[#14213D] hover:text-[#4338CA] transition-colors line-clamp-2 leading-snug"
                           >
-                            {ex.shortName
-                              ? `${ex.shortName} — ${ex.name}`
-                              : ex.name}
+                            {exam.name}
                           </Link>
 
-                          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-                            {ex.authority?.name && (
-                              <span className="inline-flex items-center gap-1">
-                                <Landmark className="h-3.5 w-3.5 text-slate-400" />
-                                {ex.authority.shortName || ex.authority.name}
-                              </span>
+                          <div className="space-y-1.5 text-xs text-[#64748B]">
+                            {exam.authority?.name && (
+                              <p className="flex items-center gap-1.5 truncate">
+                                <Landmark className="h-3.5 w-3.5 text-[#4338CA] shrink-0" />
+                                <span className="truncate">
+                                  {exam.authority.shortName
+                                    ? `${exam.authority.shortName} — ${exam.authority.name}`
+                                    : exam.authority.name}
+                                </span>
+                              </p>
                             )}
-                            {ex.state?.name && (
-                              <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                                {ex.state.name}
-                              </span>
+                            {exam.state?.name && (
+                              <p className="flex items-center gap-1.5 truncate">
+                                <MapPin className="h-3.5 w-3.5 text-[#0D9488] shrink-0" />
+                                <span className="truncate">
+                                  {exam.state.name}
+                                </span>
+                              </p>
                             )}
                           </div>
 
-                          {nextSchedule && (
-                            <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs text-slate-700">
-                              <span className="font-semibold text-indigo-700">
-                                {latestSession.sessionLabel}:
-                              </span>{' '}
-                              {nextSchedule.eventName}
-                              {nextSchedule.startDate
-                                ? ` (${new Date(nextSchedule.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })})`
-                                : ' (Dates TBA)'}
+                          {exam.category?.name && (
+                            <div className="flex flex-wrap gap-1.5">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F8FC] border border-[#E2E8F0] text-[#14213D] text-[11px] font-medium">
+                                <Award className="h-3 w-3 text-[#4338CA]" />
+                                {exam.category.name}
+                              </span>
+                            </div>
+                          )}
+
+                          {nextSession && (
+                            <div className="rounded-xl bg-[#F7F8FC] border border-[#E2E8F0] px-3 py-2 flex items-center gap-2 text-xs">
+                              <Calendar className="h-3.5 w-3.5 text-[#0D9488] shrink-0" />
+                              <div className="min-w-0 flex-1">
+                                <span className="font-semibold text-[#14213D] truncate block">
+                                  {nextSession.sessionLabel || 'Upcoming Session'}
+                                </span>
+                                {nextSession.schedules?.[0]?.startDate && (
+                                  <span className="text-[11px] text-[#64748B]">
+                                    {new Date(
+                                      nextSession.schedules[0].startDate,
+                                    ).toLocaleDateString('en-IN', {
+                                      day: 'numeric',
+                                      month: 'short',
+                                      year: 'numeric',
+                                    })}
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           )}
                         </div>
 
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                          <div className="flex items-center gap-1.5">
-                            <Link
-                              href={`/exams/${encodeURIComponent(ex.slug || ex.code)}`}
-                            >
-                              <Button size="sm">View Exam Details</Button>
-                            </Link>
-                            <SaveBookmarkButton
-                              entityType="EXAMINATION"
-                              entityId={ex.id}
-                              label={ex.shortName || ex.name}
-                              variant="icon"
-                            />
-                          </div>
+                        {/* Card Footer Actions */}
+                        <div className="px-4 sm:px-5 py-3 bg-[#F7F8FC]/80 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
 
-                          {ex.officialUrl && (
-                            <a
-                              href={ex.officialUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
-                            >
-                              Official Website
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          )}
+                          <Link
+                            href={detailHref}
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#4338CA] hover:bg-[#3730A3] text-white text-xs font-semibold shadow-xs transition-colors"
+                          >
+                            <span>View Exam Details</span>
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </Link>
                         </div>
-                      </Card>
+                      </article>
                     );
                   })}
                 </div>
               )}
 
-            {examsQuery.data && examsQuery.data.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-                <p className="text-xs text-slate-500">
-                  Page {examsQuery.data.page} of {examsQuery.data.totalPages}
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between gap-4 rounded-xl bg-white border border-[#E2E8F0] px-4 py-3 shadow-xs">
+                <p className="text-xs text-[#64748B]">
+                  Page{' '}
+                  <strong className="font-semibold text-[#14213D]">
+                    {currentPage}
+                  </strong>{' '}
+                  of{' '}
+                  <strong className="font-semibold text-[#14213D]">
+                    {totalPages}
+                  </strong>
                 </p>
+
                 <div className="flex items-center gap-2">
                   <Button
                     type="button"
@@ -618,21 +794,23 @@ export function ExamsDirectory({
                     size="sm"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="gap-1"
+                    className="h-8 px-3 text-xs border-[#E2E8F0]"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-3.5 w-3.5 mr-1" />
                     Previous
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={page >= examsQuery.data.totalPages}
-                    onClick={() => setPage((p) => p + 1)}
-                    className="gap-1"
+                    disabled={page >= totalPages}
+                    onClick={() =>
+                      setPage((p) => Math.min(totalPages, p + 1))
+                    }
+                    className="h-8 px-3 text-xs border-[#E2E8F0]"
                   >
                     Next
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-3.5 w-3.5 ml-1" />
                   </Button>
                 </div>
               </div>
@@ -641,41 +819,60 @@ export function ExamsDirectory({
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
+      {/* Mobile / Tablet Filter Drawer */}
       {mobileFiltersOpen && (
-        <div className="edu-modal-backdrop fixed inset-0 z-50 flex lg:hidden">
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter examinations"
+        >
           <div
-            className="fixed inset-0 bg-slate-900/45"
+            className="fixed inset-0 bg-[#14213D]/40 backdrop-blur-xs"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="edu-drawer relative ml-auto flex h-full w-full max-w-sm flex-col bg-white">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <span className="text-sm font-semibold text-slate-900">
-                Filters
-              </span>
+          <div className="relative z-10 w-[300px] max-w-[85vw] h-full bg-white border-r border-[#E2E8F0] flex flex-col shadow-xl">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E2E8F0]">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="h-4 w-4 text-[#4338CA]" />
+                <span className="text-sm font-bold text-[#14213D]">
+                  Filter Examinations
+                </span>
+                {activeFilterCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#4338CA] text-white text-[10px] font-semibold tabular-nums">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Close filters"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4">{filterPanel}</div>
-            <div className="flex items-center gap-2 border-t border-slate-200 p-4">
+
+            <div className="flex-1 overflow-y-auto p-4">
+              {filterPanelContent}
+            </div>
+
+            <div className="p-4 border-t border-[#E2E8F0] flex items-center gap-2 bg-[#F7F8FC]">
+              {activeFilterCount > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={clearAll}
+                  className="flex-1 h-9 text-xs border-[#E2E8F0]"
+                >
+                  Reset
+                </Button>
+              )}
               <Button
                 type="button"
-                variant="outline"
-                className="flex-1"
-                onClick={clearAll}
-              >
-                Reset
-              </Button>
-              <Button
-                type="button"
-                className="flex-1"
                 onClick={() => setMobileFiltersOpen(false)}
+                className="flex-1 h-9 text-xs bg-[#4338CA] hover:bg-[#3730A3] text-white"
               >
                 Apply Filters
               </Button>

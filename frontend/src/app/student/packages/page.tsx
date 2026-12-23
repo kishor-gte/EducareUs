@@ -36,14 +36,31 @@ export default function StudentPackagesPage() {
 
   const activeQuota = studentQuota ?? myQuotaQuery.data?.quota ?? null;
   const subscriptions = myQuotaQuery.data?.subscriptions ?? [];
+  const activeSub = subscriptions.find((s) => s.status === 'ACTIVE') ?? null;
   const hasAssignedCounselor = Boolean(activeQuota);
+
+  const handleShowAllPackages = () => {
+    if (!hasAssignedCounselor) return;
+    if (activeQuota) seedQuota(activeQuota);
+    openSubscriptionModal();
+  };
+
+  const trialFormatted =
+    activeQuota && activeQuota.remainingSeconds > 0
+      ? `${String(Math.floor(activeQuota.remainingSeconds / 60)).padStart(2, '0')}:${String(
+          activeQuota.remainingSeconds % 60,
+        ).padStart(2, '0')}`
+      : '00:00';
 
   if (myQuotaQuery.isLoading) {
     return (
-      <div className="max-w-4xl space-y-4">
-        <Skeleton className="h-14 w-64 rounded-xl" />
-        <Skeleton className="h-44 w-full rounded-xl" />
-        <Skeleton className="h-52 w-full rounded-xl" />
+      <div className="w-full space-y-5">
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <Skeleton className="h-44 lg:col-span-8 rounded-2xl" />
+          <Skeleton className="h-44 lg:col-span-4 rounded-2xl" />
+        </div>
+        <Skeleton className="h-56 w-full rounded-2xl" />
       </div>
     );
   }
@@ -58,170 +75,248 @@ export default function StudentPackagesPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs">
-        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-            <Package className="h-4.5 w-4.5" />
-          </span>
-          My Guidance Package
-        </h1>
-        <p className="text-sm text-[var(--color-text-secondary)] mt-1.5">
-          View your current counseling communication package, browse available
-          packages, or check your purchase history.
-        </p>
-      </div>
+    <div className="w-full space-y-6">
+      {/* 1. Premium Dark Navy Guidance Banner */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#17213C] p-6 sm:p-7 text-white shadow-sm border border-[#17213C]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 220 120"
+          className="pointer-events-none absolute right-6 bottom-0 h-28 w-auto opacity-10 text-[#EEEDFF]"
+          fill="currentColor"
+        >
+          <path d="M110 10L20 50L110 90L200 50L110 10Z" />
+          <path d="M50 68V96C50 108 77 118 110 118C143 118 170 108 170 96V68L110 95L50 68Z" />
+        </svg>
 
-      {/* BUG-057: Validate counselor assignment before checkout */}
-      {!hasAssignedCounselor && (
-        <Card className="p-5 border-amber-200 bg-amber-50/70">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-            <div className="space-y-1.5">
-              <p className="text-sm font-semibold text-amber-900">
-                No counselor assigned yet
-              </p>
-              <p className="text-xs text-amber-800 leading-relaxed">
-                A counselor must be assigned to your account before you can
-                activate a free plan or purchase a paid subscription package.
-                Please wait for assignment or visit your messages page for
-                updates.
-              </p>
-              <Link
-                href="/student/messages"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 underline pt-0.5"
-              >
-                <MessageSquare className="h-3.5 w-3.5" />
-                Go to Messages
-              </Link>
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-[#EEEDFF]">
+              <Package className="h-3.5 w-3.5 text-[#0D9488]" />
+              <span>My Guidance Package</span>
             </div>
-          </div>
-        </Card>
-      )}
-
-      <Card className="p-6 space-y-4">
-        {activeQuota?.activePlan ? (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                Current Active Package
-              </span>
-              <span className="inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                Active
-              </span>
-            </div>
-            <p className="text-lg font-bold text-slate-900">
-              {activeQuota.activePlan.packageName}
-            </p>
-            <div className="flex flex-wrap items-center gap-5 text-sm text-slate-700 pt-1">
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-emerald-700" />
-                Balance Remaining:{' '}
-                <strong className="tabular-nums">
-                  {String(
-                    Math.floor(activeQuota.remainingSeconds / 60),
-                  ).padStart(2, '0')}
-                  :{String(activeQuota.remainingSeconds % 60).padStart(2, '0')}
-                </strong>
-              </span>
-              <span>
-                Total Duration:{' '}
-                <strong>
-                  {Math.round(activeQuota.activePlan.grantedSeconds / 60)} min
-                </strong>
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5 space-y-1.5">
-            <p className="text-base font-semibold text-[var(--color-text)]">
-              You have no active package
-            </p>
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              {activeQuota && activeQuota.remainingSeconds > 0
-                ? `Free trial balance remaining: ${String(
-                    Math.floor(activeQuota.remainingSeconds / 60),
-                  ).padStart(2, '0')}:${String(
-                    activeQuota.remainingSeconds % 60,
-                  ).padStart(2, '0')}.`
-                : 'Browse all available packages to unlock counseling chat, voice, and video sessions.'}
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Invest in Your Academic Future.
+            </h1>
+            <p className="text-sm text-[#EEEDFF]/85 leading-relaxed">
+              Discover guidance packages designed to support your education journey,
+              counseling chat, voice, and video sessions.
             </p>
           </div>
-        )}
 
-        <div className="flex items-center justify-end">
           <Button
             type="button"
             disabled={!hasAssignedCounselor}
-            onClick={() => {
-              if (!hasAssignedCounselor) return;
-              if (activeQuota) seedQuota(activeQuota);
-              openSubscriptionModal();
-            }}
+            onClick={handleShowAllPackages}
+            className="bg-[#4338CA] hover:bg-[#3730A3] text-white shrink-0 h-11 px-5 rounded-xl shadow-sm"
           >
             <Sparkles className="h-4 w-4" />
             Show All Packages
           </Button>
         </div>
-      </Card>
+      </section>
 
-      {/* BUG-058: Purchase & Subscription History */}
-      <Card className="p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <Receipt className="h-4 w-4 text-indigo-600" />
-          <h2 className="text-base font-bold text-slate-900">
-            Purchase &amp; Subscription History
-          </h2>
+      {/* BUG-057: Validate counselor assignment before checkout */}
+      {!hasAssignedCounselor && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-[#FFF4DC] p-4 flex items-start gap-3 text-sm text-amber-900"
+        >
+          <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-[#D97706]" />
+          <div className="space-y-1">
+            <p className="font-semibold">No counselor assigned yet</p>
+            <p className="text-xs text-amber-800">
+              Complete your student profile or contact support so a counselor can
+              be assigned before purchasing a guidance package.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Structured Package Overview: Current Package + Free Trial Balance */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Current Package Card */}
+        <Card className="lg:col-span-8 p-6 flex flex-col justify-between gap-5 border-[#E2E8F0] bg-white rounded-2xl">
+          {activeSub ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEEDFF] text-[#4338CA]">
+                    <Package className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                      Active Package
+                    </p>
+                    <h2 className="text-lg sm:text-xl font-bold text-[#17213C] capitalize">
+                      {activeSub.packageName}
+                    </h2>
+                  </div>
+                </div>
+                <Badge variant="success">ACTIVE</Badge>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 rounded-xl bg-[#F4F6FC] border border-[#E2E8F0] p-4 text-sm">
+                <div className="flex items-center gap-2 text-[#17213C] font-semibold">
+                  <Clock className="h-4 w-4 text-[#0D9488]" />
+                  <span>Remaining balance: {trialFormatted}</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link href="/student/messages">
+                  <Button size="sm" className="bg-[#4338CA] hover:bg-[#3730A3] text-white gap-1.5">
+                    <MessageSquare className="h-4 w-4" />
+                    Open Messages
+                  </Button>
+                </Link>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!hasAssignedCounselor}
+                  onClick={handleShowAllPackages}
+                >
+                  <Sparkles className="h-4 w-4 text-[#4338CA]" />
+                  Show All Packages
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 my-auto">
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEEDFF] text-[#4338CA]">
+                  <Package className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-[#17213C]">
+                    No active package
+                  </h2>
+                  <p className="text-sm text-[#64748B] mt-1">
+                    Explore available counselling packages to find the right guidance
+                    for your goals.
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                disabled={!hasAssignedCounselor}
+                onClick={handleShowAllPackages}
+                className="bg-[#4338CA] hover:bg-[#3730A3] text-white shrink-0"
+              >
+                <Sparkles className="h-4 w-4" />
+                Show All Packages
+              </Button>
+            </div>
+          )}
+        </Card>
+
+        {/* Dedicated Free Trial Balance Card */}
+        <Card className="lg:col-span-4 p-6 border-[#0D9488]/25 bg-[#E6F7F2] rounded-2xl flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+              Free Trial Balance
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#0D9488] shadow-2xs">
+              <Clock className="h-4 w-4" />
+            </span>
+          </div>
+          <div>
+            <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#17213C]">
+              {trialFormatted}
+            </p>
+            <p className="mt-1 text-xs text-[#0D9488] font-medium">
+              {activeQuota && activeQuota.remainingSeconds > 0
+                ? 'Remaining communication minutes'
+                : 'Browse packages to unlock sessions'}
+            </p>
+          </div>
+        </Card>
+      </div>
+
+      {/* 3. Purchase & Subscription History */}
+      <Card className="p-6 space-y-5 rounded-2xl border-[#E2E8F0] bg-white">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF4DC] text-[#D97706]">
+              <Receipt className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-[#17213C]">
+                Purchase &amp; Subscription History
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Your activated and purchased guidance packages.
+              </p>
+            </div>
+          </div>
         </div>
 
         {subscriptions.length === 0 ? (
-          <p className="text-sm text-[var(--color-text-secondary)] rounded-xl border border-dashed border-[var(--color-border)] p-5 text-center">
-            You have not activated or purchased any packages yet.
-          </p>
+          <div className="rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F4F6FC]/70 p-8 text-center space-y-3">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 80 64"
+              className="mx-auto h-14 w-auto"
+              fill="none"
+            >
+              <rect x="16" y="8" width="48" height="48" rx="8" fill="#EEEDFF" />
+              <rect x="24" y="18" width="32" height="6" rx="3" fill="#4338CA" opacity="0.7" />
+              <rect x="24" y="29" width="24" height="5" rx="2.5" fill="#0D9488" opacity="0.6" />
+              <rect x="24" y="39" width="28" height="5" rx="2.5" fill="#94A3B8" opacity="0.5" />
+            </svg>
+            <div>
+              <p className="text-sm font-bold text-[#17213C]">
+                Your purchase history is empty
+              </p>
+              <p className="text-xs text-[#64748B] mt-1">
+                Your activated and purchased guidance packages will appear here.
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              disabled={!hasAssignedCounselor}
+              onClick={handleShowAllPackages}
+              className="bg-[#4338CA] hover:bg-[#3730A3] text-white"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Show All Packages
+            </Button>
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)] text-xs uppercase border-b border-[var(--color-border)]">
+              <thead className="bg-[#F4F6FC] text-[#64748B] text-xs uppercase border-b border-[#E2E8F0]">
                 <tr>
-                  <th className="text-left px-3 py-2.5 font-semibold">
-                    Package
-                  </th>
-                  <th className="text-left px-3 py-2.5 font-semibold">
-                    Duration
-                  </th>
-                  <th className="text-left px-3 py-2.5 font-semibold">
-                    Amount
-                  </th>
-                  <th className="text-left px-3 py-2.5 font-semibold">
-                    Purchased On
-                  </th>
-                  <th className="text-left px-3 py-2.5 font-semibold">
-                    Status
-                  </th>
+                  <th className="text-left px-3 py-2.5 font-semibold">Package</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">Duration</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">Amount</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">Purchased On</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {subscriptions.map((sub) => (
-                  <tr key={sub.id}>
-                    <td className="px-3 py-2.5 font-medium text-[var(--color-text)] capitalize">
+                  <tr key={sub.id} className="hover:bg-[#F4F6FC]/50">
+                    <td className="px-3 py-3 font-semibold text-[#17213C] capitalize">
                       {sub.packageName}
                     </td>
-                    <td className="px-3 py-2.5 text-[var(--color-text-secondary)]">
+                    <td className="px-3 py-3 text-[#64748B]">
                       {Math.round(sub.grantedSeconds / 60)} min
                     </td>
-                    <td className="px-3 py-2.5 font-medium text-[var(--color-text)]">
+                    <td className="px-3 py-3 font-semibold text-[#17213C]">
                       {sub.priceInRupees <= 0
                         ? 'Free'
                         : `₹${sub.priceInRupees.toLocaleString('en-IN')}`}
                     </td>
-                    <td className="px-3 py-2.5 text-[var(--color-text-secondary)]">
+                    <td className="px-3 py-3 text-[#64748B]">
                       {new Date(sub.purchasedAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
                       })}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-3">
                       <Badge
                         variant={
                           sub.status === 'ACTIVE'

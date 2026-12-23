@@ -309,31 +309,33 @@ function StudentShortlistInner() {
     ENTITY_TABS.find((t) => t.value === entityType) ?? ENTITY_TABS[0];
 
   return (
-    <div className="max-w-6xl space-y-5">
+    <div className="w-full space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 border border-slate-200/90 p-5 sm:p-6 shadow-xs">
-        <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+      <div className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-[#17213C] border border-[#17213C] p-5 sm:p-6 text-white shadow-sm">
+        <div className="flex items-start gap-3.5 relative z-10">
+          <div className="h-11 w-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#EDE9FE] shrink-0">
             <Bookmark className="h-5 w-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-900">My Shortlist</h1>
-              <Badge variant="info">{summary?.total ?? 0} saved</Badge>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl font-bold text-white">My Shortlist</h1>
+              <span className="inline-flex items-center rounded-full bg-[#0D9488]/20 border border-[#0D9488]/40 px-2.5 py-0.5 text-xs font-semibold text-[#5EEAD4]">
+                {summary?.total ?? 0} saved
+              </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-[#EDE9FE]/85 mt-1">
               Organise saved colleges, universities, courses, offerings, exams,
               admissions, and historical cutoffs with private notes &amp; priorities.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 relative z-10">
           {compareItems.length >= 2 && compareMode && (
             <Link
               href={`/compare?mode=${encodeURIComponent(compareMode)}&ids=${encodeURIComponent(compareItems.map((c) => c.id).join(','))}`}
             >
-              <Button size="sm" className="gap-1.5">
+              <Button size="sm" className="gap-1.5 bg-[#4338CA] hover:bg-[#3730A3] text-white">
                 <GitCompare className="h-4 w-4" />
                 Compare Selected ({compareItems.length})
               </Button>
@@ -344,13 +346,15 @@ function StudentShortlistInner() {
             variant="outline"
             size="sm"
             onClick={() => setCollectionsOpen(true)}
-            className="gap-1.5"
+            className="gap-1.5 bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white"
           >
-            <FolderPlus className="h-4 w-4 text-indigo-600" />
+            <FolderPlus className="h-4 w-4 text-[#EDE9FE]" />
             Manage Collections ({collections.length})
           </Button>
           <Link href="/colleges">
-            <Button size="sm" variant="outline">Explore Colleges</Button>
+            <Button size="sm" className="bg-white text-[#17213C] hover:bg-[#EDE9FE]">
+              Explore Colleges
+            </Button>
           </Link>
         </div>
       </div>

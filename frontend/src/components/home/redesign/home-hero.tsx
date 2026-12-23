@@ -52,28 +52,32 @@ export function HomeHero() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#EEF2FF]/70 via-[#F5F7FC] to-[#F5F7FC] border-b border-[#E2E8F0]">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-8 lg:gap-12 items-center">
+    <section
+      className="relative overflow-hidden border-b border-[#D3DEF0]"
+      style={{
+        background: 'linear-gradient(135deg, #E8F0FF 0%, #DCE7FF 50%, #C5D8FF 100%)',
+      }}
+    >
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-8 lg:gap-12 items-center">
         {/* Left: Copy + Global Search */}
-        <div className="space-y-6 min-w-0">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#4338CA]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#4338CA] shadow-xs">
-            <Sparkles className="h-3.5 w-3.5 text-[#0D9488]" />
+        <div className="space-y-6 min-w-0 max-w-[860px]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#2455D6]/25 bg-white/90 px-3.5 py-1.5 text-[13px] font-semibold text-[#2455D6]">
+            <Sparkles className="h-3.5 w-3.5 text-[#FFD166]" />
             <span>India&apos;s Education Discovery &amp; Admission Platform</span>
           </div>
 
-          <h1 className="font-[family-name:var(--font-home-heading)] text-[clamp(1.875rem,3.2vw,3.75rem)] font-extrabold tracking-tight leading-[1.08] text-[#17213C]">
-            Discover the Right{' '}
-            <span className="text-[#4338CA]">Education.</span>{' '}
-            <span className="block mt-1">Build the Right Future.</span>
+          <h1 className="font-[family-name:var(--font-home-heading)] text-[clamp(1.875rem,3.2vw,3.5rem)] font-extrabold tracking-tight leading-[1.15] text-[#14254C]">
+            Discover the Right Education.{' '}
+            <span className="block mt-1 text-[#2455D6]">Build the Right Future.</span>
           </h1>
 
-          <p className="text-base sm:text-lg text-[#64748B] max-w-2xl leading-relaxed">
+          <p className="text-base sm:text-[18px] text-[#475569] max-w-[640px] leading-relaxed">
             Explore colleges, universities, courses, entrance exams and personalized admission guidance across India.
           </p>
 
           {/* Search Box */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3 shadow-[0_12px_32px_-12px_rgba(23,33,60,0.12)]">
-            <div className="flex flex-wrap gap-1.5 pb-2.5 border-b border-[#E2E8F0]">
+          <div className="rounded-[14px] border border-[#D3DEF0] focus-within:border-[#2455D6] bg-white p-3 shadow-[0_12px_32px_rgba(20,37,76,0.08)] transition-colors">
+            <div className="flex flex-wrap gap-1.5 pb-2.5 border-b border-[#D3DEF0]">
               {SEARCH_TABS.map((tab) => {
                 const active = tab.id === activeTab;
                 return (
@@ -83,8 +87,8 @@ export function HomeHero() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-[#4338CA] text-white'
-                        : 'text-[#64748B] hover:bg-[#F5F7FC] hover:text-[#17213C]'
+                        ? 'bg-[#E8F0FF] text-[#2455D6] border-b-2 border-[#2455D6]'
+                        : 'text-[#64748B] hover:text-[#14254C] hover:bg-[#F8FAFF]'
                     }`}
                   >
                     {tab.id === 'colleges' && <Building2 className="h-3.5 w-3.5" />}
@@ -111,7 +115,7 @@ export function HomeHero() {
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#4338CA] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#3730A3] transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#2455D6] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1942B5] transition-colors shrink-0"
               >
                 <Search className="h-4 w-4" />
                 <span className="hidden sm:inline">Search</span>
@@ -126,7 +130,7 @@ export function HomeHero() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-medium text-[#17213C] hover:border-[#4338CA]/40 hover:text-[#4338CA] transition-colors"
+                className="rounded-full border border-[#D3DEF0] bg-white px-3 py-1 font-medium text-[#475569] hover:border-[#2455D6] hover:bg-[#E8F0FF] hover:text-[#2455D6] transition-colors"
               >
                 {item.label}
               </Link>
@@ -137,14 +141,14 @@ export function HomeHero() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               href="/colleges"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#4338CA] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#3730A3] transition-colors"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#2455D6] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#1942B5] transition-colors"
             >
               <span>Explore Colleges</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/student/messages"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-5 py-3 text-sm font-semibold text-[#17213C] hover:border-[#0D9488]/50 hover:text-[#0D9488] transition-colors"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#FFD166] px-5 py-3 text-sm font-semibold text-[#14254C] hover:bg-[#F4BD43] transition-colors"
             >
               <Headphones className="h-4 w-4 text-[#0D9488]" />
               <span>Talk to a Counselor</span>

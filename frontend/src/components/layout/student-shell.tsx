@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  GraduationCap,
   LogOut,
   Menu,
   Shield,
@@ -18,7 +17,6 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { InformationDropdown } from '@/components/layout/information-dropdown';
 import { useAuthenticatedPhoto } from '@/hooks/use-authenticated-photo';
 import { useAuth } from '@/providers/auth-provider';
 
@@ -41,6 +39,12 @@ const ROUTE_META: Array<{
   title: string;
   subtitle: string;
 }> = [
+  {
+    match: '/student/colleges',
+    group: 'Discover',
+    title: 'Explore Colleges',
+    subtitle: 'Discover verified colleges and institutions across India',
+  },
   {
     match: '/student/dashboard',
     group: 'Overview',
@@ -161,7 +165,7 @@ export function StudentShell({
       {groups.map((group) => (
         <div key={group.title}>
           {(!collapsed || isMobile) && (
-            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#A8BBDD]">
               {group.title}
             </p>
           )}
@@ -181,16 +185,16 @@ export function StudentShell({
                     title={collapsed && !isMobile ? item.label : undefined}
                     className={`group relative flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-[13px] transition-all duration-150 ${
                       active
-                        ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-[inset_3px_0_0_0_#4F46E5]'
-                        : 'text-slate-600 font-medium hover:bg-slate-100/80 hover:text-slate-900'
+                        ? 'bg-[#FEF3C7] text-[#92400E] font-semibold shadow-[inset_3px_0_0_0_#D97706]'
+                        : 'text-[#F8FAFF] font-medium hover:bg-[#FFFBEB] hover:text-[#92400E]'
                     }`}
                   >
                     <span className="flex items-center gap-3 min-w-0">
                       <span
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors ${
                           active
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-indigo-600'
+                            ? 'bg-[#FDE68A] text-[#92400E]'
+                            : 'bg-[#FFFBEB] text-[#D97706] group-hover:bg-[#FEF3C7] group-hover:text-[#B45309]'
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -222,35 +226,46 @@ export function StudentShell({
   );
 
   return (
-    <div className="edu-enhanced h-screen overflow-hidden flex bg-[#F8FAFC]">
+    <div className="edu-enhanced h-screen overflow-hidden flex bg-[#EDF1F7]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex h-full overflow-hidden flex-col bg-white border-r border-slate-200/90 shrink-0 transition-[width] duration-200 ${
+        style={{
+          background:
+            'linear-gradient(180deg, #14254C 0%, #192D56 55%, #14254C 100%)',
+        }}
+        className={`hidden lg:flex h-full overflow-hidden flex-col border-r border-[#354B75] shrink-0 transition-[width] duration-200 ${
           collapsed ? 'w-[76px]' : 'w-[260px]'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 shrink-0 px-4 border-b border-slate-200/80 flex items-center justify-between gap-2">
-          <Link href="/" className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
-              <GraduationCap className="h-5 w-5" />
-            </span>
-            {!collapsed && (
-              <div className="min-w-0">
-                <span className="block text-sm font-bold tracking-tight text-slate-900 truncate">
-                  Educare<span className="text-indigo-600">Us</span>
-                </span>
-                <span className="block text-[10px] font-medium text-slate-400 tracking-wide uppercase">
-                  Student Portal
-                </span>
-              </div>
+        <div className="h-16 shrink-0 px-3.5 border-b border-[#354B75] flex items-center justify-between gap-2">
+          <Link
+            href="/"
+            className="flex items-center min-w-0 rounded-lg bg-white/95 px-2 py-1"
+          >
+            {collapsed ? (
+              <Image
+                src="/images/branding/educareus-icon.svg"
+                alt="EducareUs"
+                width={36}
+                height={36}
+                className="h-9 w-9 shrink-0"
+              />
+            ) : (
+              <Image
+                src="/images/branding/educareus-logo.svg"
+                alt="EducareUs — Discover · Compare · Get Guidance"
+                width={165}
+                height={37}
+                className="h-8 w-auto"
+              />
             )}
           </Link>
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="p-1.5 rounded-lg border border-slate-200/80 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-slate-500 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-[#354B75] bg-[#20365F] hover:bg-[#4338CA] text-[#C5D8FF] hover:text-white transition-colors cursor-pointer"
           >
             {collapsed ? (
               <ChevronRight className="h-3.5 w-3.5" />
@@ -263,10 +278,10 @@ export function StudentShell({
         {renderNav(false)}
 
         {/* Sidebar Footer */}
-        <div className="shrink-0 p-3 pb-4 border-t border-slate-200/80 bg-slate-50/50 space-y-2">
+        <div className="shrink-0 p-3 pb-4 border-t border-[#354B75] bg-[#14254C]/90 space-y-2">
           {!collapsed && (
-            <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-white border border-slate-200/80">
-              <div className="h-8 w-8 rounded-full overflow-hidden bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
+            <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[#20365F] border border-[#354B75]">
+              <div className="h-8 w-8 rounded-full overflow-hidden bg-[#4338CA] text-white flex items-center justify-center text-xs font-bold shrink-0">
                 {avatarUrl ? (
                   <Image
                     src={avatarUrl}
@@ -281,11 +296,11 @@ export function StudentShell({
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-slate-900 truncate">
+                <p className="text-xs font-semibold text-[#F8FAFF] truncate">
                   {displayName}
                 </p>
-                <p className="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
+                <p className="text-[10px] text-emerald-300 font-medium flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 inline-block" />
                   {user?.mobileVerified ? 'Verified Student' : 'Student Account'}
                 </p>
               </div>
@@ -295,7 +310,7 @@ export function StudentShell({
             type="button"
             onClick={() => void handleLogout()}
             title={collapsed ? 'Logout' : undefined}
-            className="w-full flex items-center justify-center lg:justify-start gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center lg:justify-start gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-[#FCA5A5] hover:bg-rose-500/15 transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4 shrink-0" />
             {!collapsed && <span>Logout</span>}
@@ -310,26 +325,26 @@ export function StudentShell({
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            className="edu-drawer w-[280px] max-w-[85vw] bg-white h-full flex flex-col border-r border-slate-200"
+            style={{
+              background:
+                'linear-gradient(180deg, #14254C 0%, #192D56 55%, #14254C 100%)',
+            }}
+            className="edu-drawer w-[280px] max-w-[85vw] h-full flex flex-col border-r border-[#354B75]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="h-16 px-4 border-b border-slate-200 flex items-center justify-between">
+            <div className="h-16 px-4 border-b border-[#354B75] flex items-center justify-between">
               <Link
                 href="/"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5"
+                className="flex items-center rounded-lg bg-white/95 px-2 py-1"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
-                  <GraduationCap className="h-4 w-4" />
-                </span>
-                <div>
-                  <span className="block text-sm font-bold text-slate-900">
-                    Educare<span className="text-indigo-600">Us</span>
-                  </span>
-                  <span className="block text-[10px] text-slate-400 uppercase">
-                    Student Portal
-                  </span>
-                </div>
+                <Image
+                  src="/images/branding/educareus-logo.svg"
+                  alt="EducareUs — Discover · Compare · Get Guidance"
+                  width={165}
+                  height={37}
+                  className="h-8 w-auto"
+                />
               </Link>
               <button
                 type="button"
@@ -380,9 +395,6 @@ export function StudentShell({
           </div>
 
           <div className="flex items-center gap-3 shrink-0" ref={menuRef}>
-            <div className="hidden md:block">
-              <InformationDropdown />
-            </div>
             <span
               className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
                 user?.mobileVerified

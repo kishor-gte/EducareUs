@@ -40,7 +40,13 @@ function getInitials(name: string): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-export function CollegesDirectory() {
+export function CollegesDirectory({
+  detailBasePath = '/colleges',
+  isStudentPortal = false,
+}: {
+  detailBasePath?: string;
+  isStudentPortal?: boolean;
+} = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -628,36 +634,59 @@ export function CollegesDirectory() {
   return (
     <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60">
       {/* Premium Header Band */}
-      <div className="edu-hero-band">
-        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+      <div
+        className={
+          isStudentPortal
+            ? 'rounded-2xl border border-[#E2E8F0] bg-gradient-to-br from-[#EEF0FF] via-white to-[#EAF3FF]/60 p-6 shadow-2xs'
+            : 'edu-hero-band'
+        }
+      >
+        <div
+          className={
+            isStudentPortal
+              ? 'w-full'
+              : 'mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8'
+          }
+        >
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4338CA]/20 bg-white px-3 py-1 text-[11px] font-semibold text-[#4338CA]">
+                <Sparkles className="h-3.5 w-3.5 text-[#0D9488]" />
                 All-India Education Discovery
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                Colleges &amp; <span className="text-[var(--color-primary)]">Institutions</span>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#17213C] sm:text-3xl">
+                {isStudentPortal ? (
+                  <>
+                    Find Your Ideal <span className="text-[#4338CA]">College.</span>
+                  </>
+                ) : (
+                  <>
+                    Colleges &amp; <span className="text-[var(--color-primary)]">Institutions</span>
+                  </>
+                )}
               </h1>
-              <p className="max-w-2xl text-sm text-slate-600 leading-relaxed">
-                Explore verified universities, colleges, polytechnics, ITIs,
-                schools, and professional institutes across India.
+              <p className="max-w-2xl text-sm text-[#64748B] leading-relaxed">
+                {isStudentPortal
+                  ? 'Explore colleges, universities and institutions across India to discover the right academic pathway for your future.'
+                  : 'Explore verified universities, colleges, polytechnics, ITIs, schools, and professional institutes across India.'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <Link href="/compare">
-                <Button variant="outline" size="sm" className="gap-1.5">
-                  <GitCompare className="h-4 w-4 text-indigo-600" />
+                <Button variant="outline" size="sm" className="gap-1.5 bg-white">
+                  <GitCompare className="h-4 w-4 text-[#4338CA]" />
                   Compare
                 </Button>
               </Link>
-              <Link href="/student/dashboard">
-                <Button variant="outline" size="sm" className="gap-1.5">
-                  <GraduationCap className="h-4 w-4 text-indigo-600" />
-                  Student Dashboard
-                </Button>
-              </Link>
+              {!isStudentPortal && (
+                <Link href="/student/dashboard">
+                  <Button variant="outline" size="sm" className="gap-1.5">
+                    <GraduationCap className="h-4 w-4 text-indigo-600" />
+                    Student Dashboard
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
 
@@ -901,7 +930,7 @@ export function CollegesDirectory() {
                                 </div>
 
                                 <Link
-                                  href={`/colleges/${inst.slug}`}
+                                  href={`${detailBasePath}/${inst.slug}`}
                                   className="mt-1 block text-base font-semibold leading-snug text-slate-900 group-hover:text-indigo-700"
                                 >
                                   {inst.canonicalName}
@@ -974,7 +1003,7 @@ export function CollegesDirectory() {
                           {/* Card Actions */}
                           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
                             <div className="flex items-center gap-1.5">
-                              <Link href={`/colleges/${inst.slug}`}>
+                              <Link href={`${detailBasePath}/${inst.slug}`}>
                                 <Button size="sm">View Details</Button>
                               </Link>
                               {primaryWebsite && (

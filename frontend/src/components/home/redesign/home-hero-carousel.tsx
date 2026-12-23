@@ -178,7 +178,7 @@ export function HomeHeroCarousel() {
                 aria-current={isActive ? 'true' : undefined}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   isActive
-                    ? 'w-7 bg-[#0D9488]'
+                    ? 'w-7 bg-[#2455D6]'
                     : 'w-2 bg-white/60 hover:bg-white'
                 }`}
               />

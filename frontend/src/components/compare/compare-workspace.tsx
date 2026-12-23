@@ -559,18 +559,25 @@ export function CompareWorkspace() {
   );
 
   return (
-    <div className="edu-enhanced edu-page-enter mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="edu-enhanced edu-page-enter w-full bg-[#F7F8FC] min-h-[calc(100vh-4rem)]">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {/* Header */}
-      <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/60 p-5 sm:p-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div
+        className="rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+        style={{
+          background:
+            'linear-gradient(135deg, #EEEDFF 0%, #EAF2FF 55%, #FFFFFF 100%)',
+        }}
+      >
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 mb-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4338CA]/20 bg-white/90 px-3 py-1 text-xs font-semibold text-[#4338CA] shadow-xs mb-2.5">
             <GitCompare className="h-3.5 w-3.5" />
             Comparison Intelligence
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Side-by-Side <span className="text-[var(--color-primary)]">Comparison</span> Workspace
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#14213D]">
+            Side-by-Side <span className="text-[#4338CA]">Comparison</span> Workspace
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-3xl">
+          <p className="mt-1.5 text-sm sm:text-base text-[#64748B] max-w-3xl leading-relaxed">
             {MODE_DESCRIPTIONS[effectiveMode]}
           </p>
         </div>
@@ -628,11 +635,34 @@ export function CompareWorkspace() {
       <div
         role="tablist"
         aria-label="Comparison modes"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
       >
         {ALL_MODES.map((m) => {
           const Icon = MODE_ICON[m];
           const active = effectiveMode === m;
+          const accentMap: Record<ComparisonMode, { activeBg: string; iconBg: string; iconText: string }> = {
+            INSTITUTION: {
+              activeBg: 'border-[#4338CA] bg-[#4338CA] text-white shadow-sm',
+              iconBg: 'bg-[#EEEDFF]',
+              iconText: 'text-[#4338CA]',
+            },
+            UNIVERSITY: {
+              activeBg: 'border-[#0D9488] bg-[#0D9488] text-white shadow-sm',
+              iconBg: 'bg-[#E8F7F2]',
+              iconText: 'text-[#0D9488]',
+            },
+            PROGRAMME: {
+              activeBg: 'border-[#2563EB] bg-[#2563EB] text-white shadow-sm',
+              iconBg: 'bg-[#EAF2FF]',
+              iconText: 'text-[#2563EB]',
+            },
+            PROGRAMME_OFFERING: {
+              activeBg: 'border-[#14213D] bg-[#14213D] text-white shadow-sm',
+              iconBg: 'bg-[#FFF4DC]',
+              iconText: 'text-[#B45309]',
+            },
+          };
+          const style = accentMap[m];
           return (
             <button
               key={m}
@@ -640,19 +670,23 @@ export function CompareWorkspace() {
               role="tab"
               aria-selected={active}
               onClick={() => handleModeTabClick(m)}
-              className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+              className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-200 cursor-pointer ${
                 active
-                  ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/50'
+                  ? style.activeBg
+                  : 'border-[#E2E8F0] bg-white text-[#14213D] hover:border-[#4338CA]/35 hover:shadow-xs'
               }`}
             >
-              <Icon
-                className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-indigo-600'}`}
-              />
+              <span
+                className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
+                  active ? 'bg-white/20 text-white' : `${style.iconBg} ${style.iconText}`
+                }`}
+              >
+                <Icon className="h-4.5 w-4.5" />
+              </span>
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold">{MODE_LABEL[m]}</p>
+                <p className="truncate text-xs sm:text-sm font-bold">{MODE_LABEL[m]}</p>
                 <p
-                  className={`text-[11px] ${active ? 'text-indigo-100' : 'text-slate-500'}`}
+                  className={`text-[11px] ${active ? 'text-white/80' : 'text-[#64748B]'}`}
                 >
                   2 to 4 items
                 </p>
@@ -1534,6 +1568,7 @@ export function CompareWorkspace() {
         replacingItem={replacingItem}
         onSelect={handleModalSelect}
       />
+      </div>
     </div>
   );
 }
