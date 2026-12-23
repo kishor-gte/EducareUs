@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
   Building2,
@@ -38,11 +39,56 @@ function getInitials(name: string): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
+const TYPE_ALIAS_TO_CATEGORY: Record<string, string> = {
+  central: 'CENTRAL_UNIVERSITY',
+  central_university: 'CENTRAL_UNIVERSITY',
+  state: 'STATE_UNIVERSITY',
+  state_university: 'STATE_UNIVERSITY',
+  state_public: 'STATE_PUBLIC',
+  deemed: 'DEEMED_UNIVERSITY',
+  deemed_university: 'DEEMED_UNIVERSITY',
+  private: 'PRIVATE_UNIVERSITY',
+  private_university: 'PRIVATE_UNIVERSITY',
+  ini: 'INSTITUTE_OF_NATIONAL_IMPORTANCE',
+  institute_of_national_importance: 'INSTITUTE_OF_NATIONAL_IMPORTANCE',
+};
+
+function resolveUniversityCategory(raw: string | null): string {
+  if (!raw) return '';
+  const normalized = raw.trim().toLowerCase();
+  return TYPE_ALIAS_TO_CATEGORY[normalized] ?? raw.trim().toUpperCase();
+}
+
 export function UniversitiesDirectory() {
-  const [search, setSearch] = useState('');
-  const [stateId, setStateId] = useState('');
-  const [universityCategory, setUniversityCategory] = useState('');
-  const [page, setPage] = useState(1);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
+  const [stateId, setStateId] = useState(() => searchParams.get('stateId') ?? '');
+  const [universityCategory, setUniversityCategory] = useState(() =>
+    resolveUniversityCategory(
+      searchParams.get('universityCategory') ?? searchParams.get('type'),
+    ),
+  );
+  const [page, setPage] = useState(() =>
+    Math.max(1, Number(searchParams.get('page')) || 1),
+  );
+
+  // Sync URL query params when filters change
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (search.trim()) params.set('search', search.trim());
+    if (stateId) params.set('stateId', stateId);
+    if (universityCategory) {
+      params.set('universityCategory', universityCategory);
+    }
+    if (page > 1) params.set('page', String(page));
+
+    const qs = params.toString();
+    const target = qs ? `${pathname}?${qs}` : pathname;
+    router.replace(target, { scroll: false });
+  }, [search, stateId, universityCategory, page, pathname, router]);
 
   const filtersQuery = useQuery({
     queryKey: ['public-filters'],

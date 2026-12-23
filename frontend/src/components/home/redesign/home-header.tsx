@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Search,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/providers/auth-provider';
@@ -233,14 +232,6 @@ export function HomeHeader() {
 
         {/* Desktop Right Actions */}
         <div className="hidden lg:flex items-center gap-[clamp(0.35rem,0.55vw,0.625rem)] shrink-0">
-          <Link
-            href="/colleges"
-            aria-label="Search colleges"
-            className="inline-flex h-[clamp(2rem,2.3vw,2.375rem)] w-[clamp(2rem,2.3vw,2.375rem)] items-center justify-center rounded-lg border border-[#E2E8F0] text-[#64748B] hover:border-[#4338CA]/40 hover:text-[#4338CA] transition-colors shrink-0"
-          >
-            <Search className="h-[clamp(0.875rem,0.95vw,1rem)] w-[clamp(0.875rem,0.95vw,1rem)]" />
-          </Link>
-
           {!isLoading && user ? (
             <>
               <Link
@@ -286,13 +277,6 @@ export function HomeHeader() {
 
         {/* Tablet & Mobile Actions */}
         <div className="flex lg:hidden items-center gap-2 shrink-0">
-          <Link
-            href="/colleges"
-            aria-label="Search colleges"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#64748B] hover:text-[#4338CA] transition-colors"
-          >
-            <Search className="h-4 w-4" />
-          </Link>
           <Link
             href={user ? '/student/messages' : '/student/packages'}
             className="hidden sm:inline-flex h-9 items-center rounded-lg bg-[#F59E0B] px-3 text-[13px] font-semibold text-white whitespace-nowrap shadow-sm hover:bg-[#D97706] transition-colors"

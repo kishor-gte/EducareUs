@@ -102,7 +102,7 @@ const SELECT_CLASS =
   'transition-colors';
 
 export function StudentExploreColleges({
-  detailBasePath = '/student/colleges',
+  detailBasePath = '/colleges',
 }: {
   detailBasePath?: string;
 } = {}) {
@@ -244,7 +244,7 @@ export function StudentExploreColleges({
         universityId: universityId || undefined,
         sort,
         page,
-        limit: 12,
+        limit: 8,
       }),
   });
 
@@ -1007,20 +1007,47 @@ export function StudentExploreColleges({
                   variant="outline"
                   size="sm"
                   disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  onClick={() => {
+                    setPage((p) => Math.max(1, p - 1));
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                   className="h-8 px-3 text-xs border-[#E2E8F0]"
                 >
                   <ChevronLeft className="h-3.5 w-3.5 mr-1" />
                   Previous
                 </Button>
+                <div className="hidden sm:flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
+                    (p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => {
+                          setPage(p);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        aria-label={`Go to page ${p}`}
+                        aria-current={p === currentPage ? 'page' : undefined}
+                        className={`h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
+                          p === currentPage
+                            ? 'bg-[#4338CA] text-white shadow-xs'
+                            : 'border border-[#E2E8F0] bg-white text-[#14213D] hover:bg-[#EEEDFF] hover:text-[#4338CA]'
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ),
+                  )}
+                </div>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   disabled={page >= totalPages}
-                  onClick={() =>
-                    setPage((p) => Math.min(totalPages, p + 1))
-                  }
+                  onClick={() => {
+                    setPage((p) => Math.min(totalPages, p + 1));
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                   className="h-8 px-3 text-xs border-[#E2E8F0]"
                 >
                   Next

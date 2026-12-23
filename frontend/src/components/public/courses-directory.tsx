@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -72,25 +72,35 @@ export function CoursesDirectory() {
 
   const filters = filtersQuery.data;
 
-  // Sync incoming URL changes (e.g. clicking Explore -> Undergraduate/PG/Professional while already on /courses)
-  const urlLevelParam = searchParams.get('level')?.trim().toLowerCase() ?? '';
-  const urlEducationLevelIdParam = searchParams.get('educationLevelId') ?? '';
+  // Sync incoming URL changes (e.g. clicking Explore -> Undergraduate/PG while already on /courses)
+  const rawSearchParams = searchParams.toString();
+  const lastPushedQsRef = useRef<string>(rawSearchParams);
+  const skipNextPushRef = useRef(false);
+
   useEffect(() => {
-    if (urlLevelParam && urlLevelParam !== levelAlias) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLevelAlias(urlLevelParam);
-      setEducationLevelId('');
-      setPage(1);
-    } else if (
-      urlEducationLevelIdParam &&
-      urlEducationLevelIdParam !== educationLevelId
-    ) {
-      setEducationLevelId(urlEducationLevelIdParam);
-      setLevelAlias('');
-      setPage(1);
-    }
+    if (rawSearchParams === lastPushedQsRef.current) return;
+    lastPushedQsRef.current = rawSearchParams;
+    skipNextPushRef.current = true;
+
+    const urlLevel = searchParams.get('level')?.trim().toLowerCase() ?? '';
+    const urlEduLevelId = searchParams.get('educationLevelId') ?? '';
+    const urlStreamId = searchParams.get('streamId') ?? '';
+    const urlDisciplineId = searchParams.get('disciplineId') ?? '';
+    const urlQualificationId = searchParams.get('qualificationId') ?? '';
+    const urlStudyModeId = searchParams.get('studyModeId') ?? '';
+    const urlSearch = searchParams.get('search') ?? '';
+
+    setSearchInput(urlSearch);
+    setDebouncedSearch(urlSearch);
+    setLevelAlias(urlLevel);
+    setEducationLevelId(urlEduLevelId);
+    setStreamId(urlStreamId);
+    setDisciplineId(urlDisciplineId);
+    setQualificationId(urlQualificationId);
+    setStudyModeId(urlStudyModeId);
+    setPage(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlLevelParam, urlEducationLevelIdParam]);
+  }, [rawSearchParams]);
 
   // Resolve level=ug|pg|prof alias to the matching EducationLevel UUID once filter options arrive
   useEffect(() => {
@@ -109,6 +119,10 @@ export function CoursesDirectory() {
   }, [levelAlias, educationLevelId, filters?.educationLevels]);
 
   useEffect(() => {
+    if (skipNextPushRef.current) {
+      skipNextPushRef.current = false;
+      return;
+    }
     const params = new URLSearchParams();
     if (debouncedSearch) params.set('search', debouncedSearch);
     if (educationLevelId) {
@@ -121,7 +135,10 @@ export function CoursesDirectory() {
     if (qualificationId) params.set('qualificationId', qualificationId);
     if (studyModeId) params.set('studyModeId', studyModeId);
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    if (qs !== lastPushedQsRef.current) {
+      lastPushedQsRef.current = qs;
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    }
   }, [
     debouncedSearch,
     educationLevelId,
@@ -180,7 +197,7 @@ export function CoursesDirectory() {
         qualificationId: qualificationId || undefined,
         studyModeId: studyModeId || undefined,
         page,
-        limit: 12,
+        limit: 8,
       }),
   });
 
@@ -397,28 +414,32 @@ export function CoursesDirectory() {
   );
 
   return (
-    <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60">
+    <div className="edu-enhanced edu-page-enter min-h-screen bg-[#F7F8FC]">
       {/* Premium Header Band */}
       <div className="edu-hero-band">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4338CA]/20 bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#4338CA] shadow-xs">
+                <Sparkles className="h-3.5 w-3.5 text-[#4338CA]" />
                 All-India Academic Pathways
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                Courses &amp; <span className="text-[var(--color-primary)]">Programmes</span>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#14213D] sm:text-3xl">
+                Courses &amp; <span className="text-[#4338CA]">Programmes</span>
               </h1>
-              <p className="max-w-2xl text-sm text-slate-600 leading-relaxed">
+              <p className="max-w-2xl text-sm text-[#64748B] leading-relaxed">
                 Explore recognised programmes from post-Class 10, ITI, and
                 Diploma to Undergraduate, Postgraduate, and Doctoral pathways.
               </p>
             </div>
 
             <Link href="/colleges">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Building2 className="h-4 w-4 text-indigo-600" />
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 border-[#4338CA]/25 bg-white text-[#4338CA] hover:bg-[#EEEDFF]"
+              >
+                <Building2 className="h-4 w-4 text-[#4338CA]" />
                 Explore Colleges
               </Button>
             </Link>

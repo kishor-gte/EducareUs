@@ -22,8 +22,25 @@
   --edu-shadow-4: 0 14px 32px -8px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(79, 70, 229, 0.08);
   --edu-shadow-5: 0 24px 56px -12px rgba(15, 23, 42, 0.22), 0 10px 24px -6px rgba(79, 70, 229, 0.12);
 
-  --edu-surface-tint: linear-gradient(135deg, #f4f5ff 0%, #ffffff 55%, #eef2ff 100%);
+  --edu-surface-tint: linear-gradient(135deg, #eeedff 0%, #eaf2ff 55%, #ffffff 100%);
   --edu-surface-dark: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+
+  /* Unified Discovery Theme (matched to /student/colleges palette) */
+  --color-navy: #14213d;
+  --color-primary: #4338ca;
+  --color-primary-hover: #3730a3;
+  --color-primary-soft: #eeedff;
+  --color-secondary: #0d9488;
+  --color-secondary-soft: #e8f7f2;
+  --color-bg: #f7f8fc;
+  --color-surface: #ffffff;
+  --color-text: #14213d;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #94a3b8;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-info: #4338ca;
+  --color-info-soft: #eeedff;
 }
 
 /* Keyframes (only invoked by .edu-enhanced descendants) */

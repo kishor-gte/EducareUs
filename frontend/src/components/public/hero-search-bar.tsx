@@ -12,7 +12,7 @@ export function HeroSearchBar() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
-    router.push(q ? `/colleges?q=${encodeURIComponent(q)}` : '/colleges');
+    router.push(q ? `/colleges?search=${encodeURIComponent(q)}` : '/colleges');
   };
 
   return (

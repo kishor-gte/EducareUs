@@ -51,7 +51,7 @@ const STUDENT_NAV: StudentNavGroup[] = [
     items: [
       {
         label: 'Explore Colleges',
-        href: '/student/colleges',
+        href: '/colleges',
         icon: Building2,
       },
       {

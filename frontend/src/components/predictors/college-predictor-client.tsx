@@ -785,30 +785,37 @@ export function CollegePredictorClient() {
   );
 
   return (
-    <div className="edu-enhanced edu-page-enter mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-      {/* Breadcrumb & Premium Header Card */}
-      <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/60 p-5 sm:p-7 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1.5">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)]"
-          >
-            <Link href="/" className="hover:text-[var(--color-primary)]">
-              Home
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5" />
-            <span className="font-semibold text-[var(--color-text)]">
-              AI College Predictor
-            </span>
-          </nav>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text)] tracking-tight">
-            AI College <span className="text-[var(--color-primary)]">Predictor</span>
-          </h1>
-          <p className="text-sm text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
-            Discover colleges that match your scores, eligibility and admission
-            preferences using the latest available admission data.
-          </p>
-        </div>
+    <div className="edu-enhanced edu-page-enter min-h-screen w-full bg-[#F7F8FC]">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Breadcrumb & Premium Header Card */}
+        <div
+          className="rounded-2xl border border-[#E2E8F0] p-5 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          style={{
+            background:
+              'linear-gradient(135deg, #EEEDFF 0%, #EAF2FF 55%, #FFFFFF 100%)',
+          }}
+        >
+          <div className="space-y-1.5">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-xs text-[#64748B]"
+            >
+              <Link href="/" className="hover:text-[#4338CA]">
+                Home
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="font-semibold text-[#14213D]">
+                AI College Predictor
+              </span>
+            </nav>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14213D] tracking-tight">
+              AI College <span className="text-[#4338CA]">Predictor</span>
+            </h1>
+            <p className="text-sm text-[#64748B] max-w-2xl leading-relaxed">
+              Discover colleges that match your scores, eligibility and admission
+              preferences using the latest available admission data.
+            </p>
+          </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {isStudent && profilePrefill?.hasProfile && (
@@ -1971,6 +1978,7 @@ export function CollegePredictorClient() {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

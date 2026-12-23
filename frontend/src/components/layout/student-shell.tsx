@@ -40,12 +40,6 @@ const ROUTE_META: Array<{
   subtitle: string;
 }> = [
   {
-    match: '/student/colleges',
-    group: 'Discover',
-    title: 'Explore Colleges',
-    subtitle: 'Discover verified colleges and institutions across India',
-  },
-  {
     match: '/student/dashboard',
     group: 'Overview',
     title: 'Student Dashboard',
@@ -107,12 +101,33 @@ const ROUTE_META: Array<{
   },
 ];
 
+export interface ShellRouteMeta {
+  match: string;
+  group: string;
+  title: string;
+  subtitle: string;
+}
+
 export function StudentShell({
   groups,
   children,
+  routeMeta,
+  defaultMeta,
+  accountLabel,
+  dashboardHref = '/student/dashboard',
+  navAriaLabel = 'Student navigation',
+  showAccountMenuLinks = true,
+  isCounselor = false,
 }: {
   groups: StudentNavGroup[];
   children: React.ReactNode;
+  routeMeta?: ShellRouteMeta[];
+  defaultMeta?: { group: string; title: string; subtitle: string };
+  accountLabel?: string;
+  dashboardHref?: string;
+  navAriaLabel?: string;
+  showAccountMenuLinks?: boolean;
+  isCounselor?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -123,7 +138,10 @@ export function StudentShell({
   const menuRef = useRef<HTMLDivElement>(null);
 
   const displayName =
-    user?.profile?.fullName ?? user?.email ?? user?.mobileNumber ?? 'Student';
+    user?.profile?.fullName ??
+    user?.email ??
+    user?.mobileNumber ??
+    (isCounselor ? 'Counselor' : 'Student');
   const initials = displayName
     .trim()
     .split(/\s+/)
@@ -135,11 +153,18 @@ export function StudentShell({
     user?.profile?.profileImageUrl ?? null,
   );
 
-  const currentMeta = ROUTE_META.find((r) => pathname.startsWith(r.match)) ?? {
-    group: 'Student Portal',
-    title: 'Student Workspace',
-    subtitle: 'EducareUs Education Discovery Platform',
-  };
+  const metaList = routeMeta ?? ROUTE_META;
+  const currentMeta =
+    metaList.find((r) => pathname.startsWith(r.match)) ??
+    defaultMeta ?? {
+      group: 'Student Portal',
+      title: 'Student Workspace',
+      subtitle: 'EducareUs Education Discovery Platform',
+    };
+
+  const resolvedAccountLabel =
+    accountLabel ??
+    (user?.mobileVerified ? 'Verified Student' : 'Student Account');
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -159,7 +184,7 @@ export function StudentShell({
 
   const renderNav = (isMobile = false) => (
     <nav
-      aria-label="Student navigation"
+      aria-label={navAriaLabel}
       className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-4 px-3 space-y-5"
     >
       {groups.map((group) => (
@@ -174,7 +199,7 @@ export function StudentShell({
               const Icon = item.icon;
               const active =
                 pathname === item.href ||
-                (item.href !== '/student/dashboard' &&
+                (item.href !== dashboardHref &&
                   pathname.startsWith(item.href));
 
               return (
@@ -301,7 +326,7 @@ export function StudentShell({
                 </p>
                 <p className="text-[10px] text-emerald-300 font-medium flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 inline-block" />
-                  {user?.mobileVerified ? 'Verified Student' : 'Student Account'}
+                  {resolvedAccountLabel}
                 </p>
               </div>
             </div>
@@ -397,17 +422,21 @@ export function StudentShell({
           <div className="flex items-center gap-3 shrink-0" ref={menuRef}>
             <span
               className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
-                user?.mobileVerified
+                isCounselor || user?.mobileVerified
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : 'bg-amber-50 text-amber-700 border-amber-200'
               }`}
             >
-              {user?.mobileVerified ? (
+              {isCounselor || user?.mobileVerified ? (
                 <CheckCircle2 className="h-3.5 w-3.5" />
               ) : (
                 <Sparkles className="h-3.5 w-3.5" />
               )}
-              {user?.mobileVerified ? 'Verified Account' : 'Verification Pending'}
+              {isCounselor
+                ? 'Verified Counselor'
+                : user?.mobileVerified
+                  ? 'Verified Account'
+                  : 'Verification Pending'}
             </span>
 
             <div className="relative">
@@ -448,25 +477,31 @@ export function StudentShell({
                       {displayName}
                     </p>
                     <p className="text-[11px] text-slate-500 truncate">
-                      {user?.email ?? user?.mobileNumber ?? 'Student'}
+                      {user?.email ??
+                        user?.mobileNumber ??
+                        (isCounselor ? 'Counselor' : 'Student')}
                     </p>
                   </div>
-                  <Link
-                    href="/student/profile"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                  >
-                    <User className="h-3.5 w-3.5" />
-                    My Profile
-                  </Link>
-                  <Link
-                    href="/student/security"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                  >
-                    <Shield className="h-3.5 w-3.5" />
-                    Security &amp; Privacy
-                  </Link>
+                  {showAccountMenuLinks && (
+                    <>
+                      <Link
+                        href="/student/profile"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
+                      >
+                        <User className="h-3.5 w-3.5" />
+                        My Profile
+                      </Link>
+                      <Link
+                        href="/student/security"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
+                      >
+                        <Shield className="h-3.5 w-3.5" />
+                        Security &amp; Privacy
+                      </Link>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={() => void handleLogout()}

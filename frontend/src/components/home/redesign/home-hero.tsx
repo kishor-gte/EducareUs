@@ -11,9 +11,11 @@ import {
   ClipboardCheck,
   GraduationCap,
   Headphones,
+  Loader2,
   Search,
   Sparkles,
 } from 'lucide-react';
+import { discoveryService } from '@/services/discovery.service';
 
 type SearchTab = 'all' | 'colleges' | 'universities' | 'courses' | 'exams';
 
@@ -38,17 +40,89 @@ export function HomeHero() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<SearchTab>('all');
   const [query, setQuery] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const [noResult, setNoResult] = useState(false);
 
   const currentTab = SEARCH_TABS.find((t) => t.id === activeTab) ?? SEARCH_TABS[0];
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
+    setNoResult(false);
+
     if (!trimmed) {
       router.push(currentTab.route);
       return;
     }
-    router.push(`${currentTab.route}?search=${encodeURIComponent(trimmed)}`);
+
+    setIsSearching(true);
+    try {
+      const encoded = encodeURIComponent(trimmed);
+
+      if (activeTab === 'colleges') {
+        const res = await discoveryService.listInstitutions({ search: trimmed, limit: 1 });
+        if ((res.total ?? res.items.length) > 0) {
+          router.push(`/colleges?search=${encoded}`);
+        } else {
+          setNoResult(true);
+        }
+        return;
+      }
+
+      if (activeTab === 'universities') {
+        const res = await discoveryService.listUniversities(trimmed);
+        if (res.length > 0) {
+          router.push(`/universities?search=${encoded}`);
+        } else {
+          setNoResult(true);
+        }
+        return;
+      }
+
+      if (activeTab === 'courses') {
+        const res = await discoveryService.listProgrammes({ search: trimmed, limit: 1 });
+        if ((res.total ?? res.items.length) > 0) {
+          router.push(`/courses?search=${encoded}`);
+        } else {
+          setNoResult(true);
+        }
+        return;
+      }
+
+      if (activeTab === 'exams') {
+        const res = await discoveryService.listExaminations({ search: trimmed, limit: 1 });
+        if ((res.total ?? res.items.length) > 0) {
+          router.push(`/exams?search=${encoded}`);
+        } else {
+          setNoResult(true);
+        }
+        return;
+      }
+
+      // 'all' tab: search across colleges, universities, courses, and exams in parallel
+      const [collegesRes, universitiesRes, coursesRes, examsRes] = await Promise.all([
+        discoveryService.listInstitutions({ search: trimmed, limit: 1 }).catch(() => null),
+        discoveryService.listUniversities(trimmed).catch(() => []),
+        discoveryService.listProgrammes({ search: trimmed, limit: 1 }).catch(() => null),
+        discoveryService.listExaminations({ search: trimmed, limit: 1 }).catch(() => null),
+      ]);
+
+      if ((collegesRes?.total ?? collegesRes?.items.length ?? 0) > 0) {
+        router.push(`/colleges?search=${encoded}`);
+      } else if (universitiesRes.length > 0) {
+        router.push(`/universities?search=${encoded}`);
+      } else if ((coursesRes?.total ?? coursesRes?.items.length ?? 0) > 0) {
+        router.push(`/courses?search=${encoded}`);
+      } else if ((examsRes?.total ?? examsRes?.items.length ?? 0) > 0) {
+        router.push(`/exams?search=${encoded}`);
+      } else {
+        setNoResult(true);
+      }
+    } catch {
+      setNoResult(true);
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   return (
@@ -84,7 +158,10 @@ export function HomeHero() {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setNoResult(false);
+                    }}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       active
                         ? 'bg-[#E8F0FF] text-[#2455D6] border-b-2 border-[#2455D6]'
@@ -107,7 +184,10 @@ export function HomeHero() {
                 <input
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    if (noResult) setNoResult(false);
+                  }}
                   placeholder={currentTab.placeholder}
                   aria-label="Global education search"
                   className="w-full rounded-xl bg-[#F5F7FC] py-2.5 pl-9 pr-3 text-sm text-[#17213C] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#4338CA]/30"
@@ -115,12 +195,27 @@ export function HomeHero() {
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#2455D6] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1942B5] transition-colors shrink-0"
+                disabled={isSearching}
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#2455D6] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1942B5] disabled:opacity-70 transition-colors shrink-0 cursor-pointer"
               >
-                <Search className="h-4 w-4" />
+                {isSearching ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
                 <span className="hidden sm:inline">Search</span>
               </button>
             </form>
+
+            {noResult && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800"
+              >
+                No result found
+              </p>
+            )}
           </div>
 
           {/* Popular Searches */}

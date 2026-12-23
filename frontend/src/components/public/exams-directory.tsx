@@ -125,7 +125,7 @@ export function ExamsDirectory({
         competitiveOnly: competitiveOnly || undefined,
         sort,
         page,
-        limit: 12,
+        limit: 8,
       }),
   });
 
@@ -313,20 +313,20 @@ export function ExamsDirectory({
   );
 
   return (
-    <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60">
+    <div className="edu-enhanced edu-page-enter min-h-screen bg-[#F7F8FC]">
       {/* Premium Header Band */}
       <div className="edu-hero-band">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4338CA]/20 bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#4338CA] shadow-xs">
+                <Sparkles className="h-3.5 w-3.5 text-[#4338CA]" />
                 All-India Examination Intelligence
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                Entrance &amp; Competitive <span className="text-[var(--color-primary)]">Examinations</span>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#14213D] sm:text-3xl">
+                Entrance &amp; Competitive <span className="text-[#4338CA]">Examinations</span>
               </h1>
-              <p className="max-w-2xl text-sm text-slate-600 leading-relaxed">
+              <p className="max-w-2xl text-sm text-[#64748B] leading-relaxed">
                 Discover verified national, state, and university entrance exams
                 across Engineering, Medical, Management, Law, and Vocational
                 pathways.
@@ -334,8 +334,12 @@ export function ExamsDirectory({
             </div>
 
             <Link href="/exam-calendar">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Calendar className="h-4 w-4 text-indigo-600" />
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 border-[#4338CA]/25 bg-white text-[#4338CA] hover:bg-[#EEEDFF]"
+              >
+                <Calendar className="h-4 w-4 text-[#4338CA]" />
                 Exam Calendar
               </Button>
             </Link>
@@ -607,32 +611,69 @@ export function ExamsDirectory({
               )}
 
             {examsQuery.data && examsQuery.data.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-                <p className="text-xs text-slate-500">
-                  Page {examsQuery.data.page} of {examsQuery.data.totalPages}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-xs">
+                <p className="text-xs text-[#64748B]">
+                  Page{' '}
+                  <strong className="font-semibold text-[#14213D]">
+                    {examsQuery.data.page}
+                  </strong>{' '}
+                  of{' '}
+                  <strong className="font-semibold text-[#14213D]">
+                    {examsQuery.data.totalPages}
+                  </strong>
                 </p>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={page <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="gap-1"
+                    onClick={() => {
+                      setPage((p) => Math.max(1, p - 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="h-8 gap-1 px-2.5 text-xs border-[#E2E8F0]"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-3.5 w-3.5" />
                     Previous
                   </Button>
+                  {Array.from(
+                    { length: examsQuery.data.totalPages },
+                    (_, idx) => idx + 1,
+                  ).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => {
+                        setPage(p);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      aria-label={`Go to page ${p}`}
+                      aria-current={p === examsQuery.data.page ? 'page' : undefined}
+                      className={`h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
+                        p === examsQuery.data.page
+                          ? 'bg-[#4338CA] text-white shadow-xs'
+                          : 'border border-[#E2E8F0] bg-white text-[#14213D] hover:bg-[#EEEDFF] hover:text-[#4338CA]'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={page >= examsQuery.data.totalPages}
-                    onClick={() => setPage((p) => p + 1)}
-                    className="gap-1"
+                    onClick={() => {
+                      setPage((p) =>
+                        Math.min(examsQuery.data.totalPages, p + 1),
+                      );
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="h-8 gap-1 px-2.5 text-xs border-[#E2E8F0]"
                   >
                     Next
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </div>
