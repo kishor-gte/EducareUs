@@ -294,7 +294,14 @@ export default function AdminInstitutionsPage() {
     onSuccess: (res) => {
       setSingleMatches(res.matches ?? []);
       setGroundingSources(res.groundingSources ?? []);
-      toast.success(`Found ${res.matches?.length ?? 0} official candidate(s)`);
+      if (res.fallbackUsed) {
+        toast.info(
+          res.providerMessage ??
+            `Gemini quota reached — found ${res.matches?.length ?? 0} candidate(s) from public directories.`,
+        );
+      } else {
+        toast.success(`Found ${res.matches?.length ?? 0} official candidate(s)`);
+      }
     },
     onError: (e: Error) => toast.error(e.message || 'AI discovery failed'),
   });
@@ -575,13 +582,13 @@ export default function AdminInstitutionsPage() {
   });
 
   const tabs: Array<{ key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { key: 'institutions', label: 'Institutions', icon: Building2 },
+    { key: 'institutions', label: 'Colleges', icon: Building2 },
     { key: 'universities', label: 'Universities', icon: GraduationCap },
-    { key: 'boards', label: 'Education Boards', icon: Globe2 },
+    { key: 'boards', label: 'Boards', icon: Globe2 },
     { key: 'ai-discovery', label: 'AI Discovery', icon: Sparkles },
     { key: 'review-queue', label: `Review Queue${stats?.pendingAiReview ? ` (${stats.pendingAiReview})` : ''}`, icon: ClipboardCheck },
-    { key: 'data-quality', label: 'Data Quality', icon: ShieldCheck },
-    { key: 'verification-history', label: 'Verification History', icon: History },
+    { key: 'data-quality', label: `Incomplete${stats?.incompleteRecords ? ` (${stats.incompleteRecords})` : ''}`, icon: ShieldCheck },
+    { key: 'verification-history', label: 'History', icon: History },
   ];
 
   return (
@@ -589,16 +596,12 @@ export default function AdminInstitutionsPage() {
       {/* Header */}
       <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">Institutions &amp; Boards</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">Colleges &amp; Universities</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            Discover, verify and manage educational institutions, universities and boards across India.
+            Manage colleges, universities, and education boards. Use AI Discovery or add manually.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => scanDuplicatesMutation.mutate()} disabled={scanDuplicatesMutation.isPending}>
-            <AlertTriangle className="w-4 h-4 mr-1.5" />
-            Scan Duplicates
-          </Button>
           <Button variant="outline" onClick={() => setTab('ai-discovery')}>
             <Sparkles className="w-4 h-4 mr-1.5" />
             Discover with AI
@@ -608,7 +611,7 @@ export default function AdminInstitutionsPage() {
               <Link href="/admin/institutions/new">
                 <Button>
                   <Plus className="w-4 h-4 mr-1.5" />
-                  Add Institution
+                  Add College
                 </Button>
               </Link>
             ) : tab === 'universities' ? (
@@ -628,29 +631,54 @@ export default function AdminInstitutionsPage() {
         </div>
       </div>
 
-      {/* Compact DB Statistics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+      {/* 4 Actionable KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Total Institutions', val: stats?.totalInstitutions ?? '—' },
-          { label: 'Verified', val: stats?.verifiedInstitutions ?? '—' },
-          { label: 'Published', val: stats?.publishedInstitutions ?? '—' },
-          { label: 'Universities', val: stats?.universitiesCount ?? '—' },
-          { label: 'Boards', val: stats?.boardsCount ?? '—' },
-          { label: 'Pending Review', val: stats?.pendingAiReview ?? '—' },
-          { label: 'Incomplete', val: stats?.incompleteRecords ?? '—' },
           {
-            label: 'Last Sync',
-            val: stats?.lastDataSyncAt ? new Date(stats.lastDataSyncAt).toLocaleDateString() : 'Never',
+            label: 'Colleges',
+            val: stats?.totalInstitutions ?? '—',
+            sub: `${stats?.publishedInstitutions ?? 0} published · ${stats?.verifiedInstitutions ?? 0} verified`,
+            target: 'institutions' as TabKey,
+          },
+          {
+            label: 'Universities',
+            val: stats?.universitiesCount ?? '—',
+            sub: 'Central, State & Private',
+            target: 'universities' as TabKey,
+          },
+          {
+            label: 'Education Boards',
+            val: stats?.boardsCount ?? '—',
+            sub: 'National & State boards',
+            target: 'boards' as TabKey,
+          },
+          {
+            label: 'Needs Attention',
+            val: (stats?.pendingAiReview ?? 0) + (stats?.incompleteRecords ?? 0),
+            sub: `${stats?.pendingAiReview ?? 0} review · ${stats?.incompleteRecords ?? 0} incomplete`,
+            target: (stats?.pendingAiReview ? 'review-queue' : 'data-quality') as TabKey,
           },
         ].map((stat) => (
-          <Card key={stat.label} className="px-3 py-2.5">
-            <div className="text-[11px] uppercase tracking-wide text-[var(--color-text-muted)] truncate">
+          <button
+            key={stat.label}
+            type="button"
+            onClick={() => { setTab(stat.target); setPage(1); }}
+            className={`text-left rounded-xl border p-4 transition-all cursor-pointer ${
+              tab === stat.target
+                ? 'border-indigo-300 bg-indigo-50/40 shadow-xs'
+                : 'border-slate-200 bg-white hover:border-indigo-200'
+            }`}
+          >
+            <div className="text-xs font-medium text-[var(--color-text-secondary)]">
               {stat.label}
             </div>
-            <div className="text-base font-semibold text-[var(--color-text)] mt-0.5 truncate">
+            <div className="text-2xl font-extrabold text-[var(--color-text)] mt-1">
               {String(stat.val)}
             </div>
-          </Card>
+            <div className="text-[11px] text-[var(--color-text-muted)] mt-0.5 truncate">
+              {stat.sub}
+            </div>
+          </button>
         ))}
       </div>
 
@@ -824,22 +852,11 @@ export default function AdminInstitutionsPage() {
                           <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
                             {tab === 'institutions' && (
                               <>
-                                <Link href={`/admin/institutions/${id}`}>
-                                  <Button size="sm" variant="outline">View</Button>
+                                <Link href={`/admin/institutions/${id}${pubStatus === 'DRAFT' ? '?mode=wizard' : ''}`}>
+                                  <Button size="sm" variant="outline">
+                                    {pubStatus === 'DRAFT' ? 'Resume Setup' : 'Edit'}
+                                  </Button>
                                 </Link>
-                                {pubStatus === 'DRAFT' && (
-                                  <Link href={`/admin/institutions/${id}?mode=wizard`}>
-                                    <Button size="sm" variant="outline">Resume Setup</Button>
-                                  </Link>
-                                )}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  disabled={enrichMutation.isPending}
-                                  onClick={() => enrichMutation.mutate(id)}
-                                >
-                                  <Sparkles className="w-3.5 h-3.5 mr-1" /> Enrich
-                                </Button>
                                 {verStatus !== 'VERIFIED' && (
                                   <Button
                                     size="sm"
@@ -1253,7 +1270,7 @@ export default function AdminInstitutionsPage() {
           {groundingSources.length > 0 && (
             <Card className="p-3">
               <div className="text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                Verified Google Search Grounding Sources
+                Discovery Sources
               </div>
               <div className="flex flex-wrap gap-2">
                 {groundingSources.map((src, i) => (

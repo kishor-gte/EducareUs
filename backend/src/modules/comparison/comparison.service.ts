@@ -626,7 +626,9 @@ export class ComparisonService {
             ? String(first.closingRank)
             : first.closingScore !== null
               ? String(Number(first.closingScore))
-              : '—';
+              : first.cutoffPercentage !== null
+                ? `${Number(first.cutoffPercentage)}%`
+                : '—';
         return {
           display: `${val} (${first.cutoffType} · ${first.academicSession.name})`,
           status: 'NOT_COMPARABLE',
@@ -1856,7 +1858,9 @@ export class ComparisonService {
                     ? String(first.closingRank)
                     : first.closingScore !== null
                       ? String(Number(first.closingScore))
-                      : '—';
+                      : first.cutoffPercentage !== null
+                        ? `${Number(first.cutoffPercentage)}%`
+                        : '—';
                 return {
                   display: `${val} (${first.cutoffType} · ${first.academicSession.name})`,
                   status: 'NOT_COMPARABLE',

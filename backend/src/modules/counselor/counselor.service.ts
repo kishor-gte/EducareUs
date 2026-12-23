@@ -201,6 +201,88 @@ export class CounselorService {
                 examination: { select: { name: true } },
               },
             },
+            shortlistItems: {
+              orderBy: { savedAt: 'desc' },
+              take: 25,
+              select: {
+                id: true,
+                entityType: true,
+                priority: true,
+                notes: true,
+                savedAt: true,
+                institution: {
+                  select: { canonicalName: true, shortName: true },
+                },
+                university: { select: { name: true, shortName: true } },
+                programme: { select: { name: true, shortName: true } },
+                examination: { select: { name: true, shortName: true } },
+                offering: {
+                  select: {
+                    institution: {
+                      select: { canonicalName: true, shortName: true },
+                    },
+                    programme: { select: { name: true, shortName: true } },
+                  },
+                },
+              },
+            },
+            educationPreference: {
+              select: {
+                minAnnualBudget: true,
+                maxAnnualBudget: true,
+                hostelRequired: true,
+                notes: true,
+                desiredEducationLevel: { select: { name: true } },
+                preferredStates: {
+                  select: { state: { select: { name: true } } },
+                },
+                preferredStreams: {
+                  select: { stream: { select: { name: true } } },
+                },
+                preferredProgrammes: {
+                  select: { programme: { select: { name: true } } },
+                },
+                preferredInstitutions: {
+                  select: {
+                    institution: { select: { canonicalName: true } },
+                  },
+                },
+              },
+            },
+            comparisonSets: {
+              orderBy: { updatedAt: 'desc' },
+              take: 15,
+              select: {
+                id: true,
+                name: true,
+                mode: true,
+                contextJson: true,
+                updatedAt: true,
+                items: {
+                  orderBy: { displayOrder: 'asc' },
+                  select: {
+                    id: true,
+                    institutionId: true,
+                    universityId: true,
+                    programmeId: true,
+                    offeringId: true,
+                    institution: {
+                      select: { canonicalName: true, shortName: true },
+                    },
+                    university: { select: { name: true, shortName: true } },
+                    programme: { select: { name: true, shortName: true } },
+                    offering: {
+                      select: {
+                        institution: {
+                          select: { canonicalName: true, shortName: true },
+                        },
+                        programme: { select: { name: true, shortName: true } },
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -273,6 +355,91 @@ export class CounselorService {
                 percentile: ex.percentile,
               }),
             ),
+            shortlistItems: user.studentProfile.shortlistItems.map((si) => ({
+              id: si.id,
+              entityType: si.entityType,
+              priority: si.priority,
+              notes: si.notes,
+              savedAt: si.savedAt,
+              label:
+                si.institution?.canonicalName ??
+                si.university?.name ??
+                si.programme?.name ??
+                si.examination?.name ??
+                (si.offering
+                  ? `${si.offering.programme.shortName ?? si.offering.programme.name} — ${si.offering.institution.shortName ?? si.offering.institution.canonicalName}`
+                  : si.entityType),
+            })),
+            preferences: user.studentProfile.educationPreference
+              ? {
+                  desiredEducationLevel:
+                    user.studentProfile.educationPreference
+                      .desiredEducationLevel?.name ?? null,
+                  minAnnualBudget:
+                    user.studentProfile.educationPreference.minAnnualBudget !==
+                    null
+                      ? Number(
+                          user.studentProfile.educationPreference
+                            .minAnnualBudget,
+                        )
+                      : null,
+                  maxAnnualBudget:
+                    user.studentProfile.educationPreference.maxAnnualBudget !==
+                    null
+                      ? Number(
+                          user.studentProfile.educationPreference
+                            .maxAnnualBudget,
+                        )
+                      : null,
+                  hostelRequired:
+                    user.studentProfile.educationPreference.hostelRequired,
+                  notes: user.studentProfile.educationPreference.notes,
+                  preferredStates:
+                    user.studentProfile.educationPreference.preferredStates.map(
+                      (p) => p.state.name,
+                    ),
+                  preferredStreams:
+                    user.studentProfile.educationPreference.preferredStreams.map(
+                      (p) => p.stream.name,
+                    ),
+                  preferredProgrammes:
+                    user.studentProfile.educationPreference.preferredProgrammes.map(
+                      (p) => p.programme.name,
+                    ),
+                  preferredInstitutions:
+                    user.studentProfile.educationPreference.preferredInstitutions.map(
+                      (p) => p.institution.canonicalName,
+                    ),
+                }
+              : null,
+            comparisonSets: user.studentProfile.comparisonSets.map((cs) => ({
+              id: cs.id,
+              name: cs.name,
+              mode: cs.mode,
+              context:
+                (cs.contextJson as Record<string, unknown> | null) ?? {},
+              entityIds: cs.items
+                .map(
+                  (it) =>
+                    it.institutionId ??
+                    it.universityId ??
+                    it.programmeId ??
+                    it.offeringId ??
+                    '',
+                )
+                .filter(Boolean),
+              updatedAt: cs.updatedAt,
+              items: cs.items.map((it) => ({
+                id: it.id,
+                label:
+                  it.institution?.canonicalName ??
+                  it.university?.name ??
+                  it.programme?.name ??
+                  (it.offering
+                    ? `${it.offering.programme.shortName ?? it.offering.programme.name} — ${it.offering.institution.shortName ?? it.offering.institution.canonicalName}`
+                    : 'Item'),
+              })),
+            })),
           }
         : null,
     };
@@ -716,5 +883,475 @@ export class CounselorService {
       statusCode: HttpStatus.NOT_FOUND,
       code: ErrorCode.NOT_FOUND,
     });
+  }
+
+  // =========================================================================
+  // Read-Only Information Hub (Colleges, Courses, Exams, Cutoffs)
+  // Shows both Public and Restricted (Draft/Unverified) records for counselors
+  // =========================================================================
+
+  async listCatalogInstitutions(params: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    const page = Math.max(1, Number(params.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(params.limit) || 12));
+    const skip = (page - 1) * limit;
+    const q = params.search?.trim();
+
+    const where: Prisma.EducationalInstitutionWhereInput = {
+      isActive: true,
+      ...(q
+        ? {
+            OR: [
+              { canonicalName: { contains: q, mode: 'insensitive' } },
+              { shortName: { contains: q, mode: 'insensitive' } },
+              { state: { name: { contains: q, mode: 'insensitive' } } },
+              { district: { name: { contains: q, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    };
+
+    const [total, items] = await Promise.all([
+      this.prisma.educationalInstitution.count({ where }),
+      this.prisma.educationalInstitution.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { canonicalName: 'asc' },
+        select: {
+          id: true,
+          canonicalName: true,
+          shortName: true,
+          slug: true,
+          establishedYear: true,
+          publicationStatus: true,
+          verificationStatus: true,
+          description: true,
+          institutionType: { select: { name: true } },
+          ownership: { select: { name: true } },
+          state: { select: { name: true } },
+          district: { select: { name: true } },
+          websites: {
+            where: { isPrimary: true },
+            take: 1,
+            select: { url: true },
+          },
+          contacts: {
+            take: 2,
+            select: {
+              contactType: true,
+              email: true,
+              phone: true,
+              contactPerson: true,
+            },
+          },
+          placementStats: {
+            take: 1,
+            orderBy: { createdAt: 'desc' },
+            select: {
+              eligibleStudents: true,
+              placedStudents: true,
+              medianCtc: true,
+              highestCtc: true,
+              academicSession: { select: { name: true } },
+            },
+          },
+          _count: {
+            select: {
+              programmeOfferings: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return createPaginatedResult(items, total, page, limit);
+  }
+
+  async getCatalogInstitutionDetail(id: string) {
+    const inst = await this.prisma.educationalInstitution.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        canonicalName: true,
+        shortName: true,
+        slug: true,
+        establishedYear: true,
+        description: true,
+        publicationStatus: true,
+        verificationStatus: true,
+        institutionType: { select: { name: true } },
+        ownership: { select: { name: true } },
+        state: { select: { name: true } },
+        district: { select: { name: true } },
+        addresses: {
+          take: 2,
+          select: {
+            addressLine1: true,
+            addressLine2: true,
+            landmark: true,
+            pincode: true,
+          },
+        },
+        websites: { select: { url: true, isPrimary: true } },
+        contacts: {
+          select: {
+            contactType: true,
+            email: true,
+            phone: true,
+            contactPerson: true,
+          },
+        },
+        approvals: {
+          where: { isCurrent: true },
+          select: {
+            approvalType: true,
+            authority: { select: { code: true, name: true } },
+          },
+        },
+        accreditations: {
+          where: { isCurrent: true },
+          select: {
+            accreditingBody: true,
+            gradeOrStatus: true,
+            validTo: true,
+          },
+        },
+        rankings: {
+          orderBy: { academicYear: 'desc' },
+          take: 5,
+          select: {
+            rankingAgency: true,
+            rankingCategory: true,
+            academicYear: true,
+            rankPosition: true,
+            rankBand: true,
+          },
+        },
+        facilities: {
+          where: { isAvailable: true },
+          select: { facilityName: true },
+        },
+        placementStats: {
+          orderBy: { createdAt: 'desc' },
+          take: 5,
+          select: {
+            eligibleStudents: true,
+            placedStudents: true,
+            medianCtc: true,
+            highestCtc: true,
+            sourceUrl: true,
+            academicSession: { select: { name: true } },
+          },
+        },
+        programmeOfferings: {
+          where: { isActive: true },
+          take: 30,
+          select: {
+            id: true,
+            totalIntake: true,
+            programme: {
+              select: {
+                name: true,
+                shortName: true,
+                educationLevel: { select: { name: true } },
+                qualification: { select: { name: true } },
+              },
+            },
+            studyMode: { select: { name: true } },
+            feeStructures: {
+              take: 3,
+              orderBy: { updatedAt: 'desc' },
+              select: {
+                totalAnnualAmount: true,
+                totalProgrammeAmount: true,
+                academicSession: { select: { name: true } },
+                quota: { select: { name: true } },
+                reservationCategory: { select: { code: true, name: true } },
+              },
+            },
+            seatMatrices: {
+              take: 2,
+              orderBy: { updatedAt: 'desc' },
+              select: {
+                totalApprovedSeats: true,
+                academicSession: { select: { name: true } },
+              },
+            },
+            historicalCutoffs: {
+              take: 6,
+              orderBy: { createdAt: 'desc' },
+              select: {
+                cutoffType: true,
+                openingRank: true,
+                closingRank: true,
+                openingScore: true,
+                closingScore: true,
+                cutoffPercentage: true,
+                sourceUrl: true,
+                academicSession: { select: { name: true } },
+                examination: { select: { shortName: true, name: true } },
+                quota: { select: { name: true } },
+                reservationCategory: { select: { code: true, name: true } },
+                counsellingRound: { select: { roundNumber: true, roundName: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!inst) {
+      throw new AppException('Institution not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+    return inst;
+  }
+
+  async listCatalogUniversities(params: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    const page = Math.max(1, Number(params.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(params.limit) || 12));
+    const skip = (page - 1) * limit;
+    const q = params.search?.trim();
+
+    const where: Prisma.UniversityWhereInput = {
+      isActive: true,
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: 'insensitive' } },
+              { shortName: { contains: q, mode: 'insensitive' } },
+              { aisheCode: { contains: q, mode: 'insensitive' } },
+              { ugcId: { contains: q, mode: 'insensitive' } },
+              { state: { name: { contains: q, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    };
+
+    const [total, items] = await Promise.all([
+      this.prisma.university.count({ where }),
+      this.prisma.university.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          shortName: true,
+          slug: true,
+          universityCategory: true,
+          aisheCode: true,
+          ugcId: true,
+          establishedYear: true,
+          websiteUrl: true,
+          publicationStatus: true,
+          verificationStatus: true,
+          state: { select: { name: true } },
+          district: { select: { name: true } },
+          _count: {
+            select: {
+              ownedInstitutions: true,
+              affiliations: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return createPaginatedResult(items, total, page, limit);
+  }
+
+  async listCatalogProgrammes(params: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    const page = Math.max(1, Number(params.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(params.limit) || 12));
+    const skip = (page - 1) * limit;
+    const q = params.search?.trim();
+
+    const where: Prisma.ProgrammeWhereInput = {
+      isActive: true,
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: 'insensitive' } },
+              { shortName: { contains: q, mode: 'insensitive' } },
+              { code: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
+    const [total, items] = await Promise.all([
+      this.prisma.programme.count({ where }),
+      this.prisma.programme.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          shortName: true,
+          description: true,
+          publicationStatus: true,
+          verificationStatus: true,
+          educationLevel: { select: { name: true } },
+          qualification: { select: { name: true } },
+          stream: { select: { name: true } },
+          defaultDuration: { select: { displayLabel: true } },
+          defaultStudyMode: { select: { name: true } },
+          examMappings: {
+            take: 5,
+            select: {
+              examination: { select: { name: true, shortName: true } },
+            },
+          },
+          _count: {
+            select: {
+              offerings: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return createPaginatedResult(items, total, page, limit);
+  }
+
+  async listCatalogExaminations(params: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    const page = Math.max(1, Number(params.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(params.limit) || 12));
+    const skip = (page - 1) * limit;
+    const q = params.search?.trim();
+
+    const where: Prisma.ExaminationWhereInput = {
+      isActive: true,
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: 'insensitive' } },
+              { shortName: { contains: q, mode: 'insensitive' } },
+              { code: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
+    const [total, items] = await Promise.all([
+      this.prisma.examination.count({ where }),
+      this.prisma.examination.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { name: 'asc' },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          shortName: true,
+          examPurpose: true,
+          scopeLevel: true,
+          officialUrl: true,
+          description: true,
+          publicationStatus: true,
+          verificationStatus: true,
+          category: { select: { name: true } },
+          authority: { select: { name: true, shortName: true } },
+          state: { select: { name: true } },
+        },
+      }),
+    ]);
+
+    return createPaginatedResult(items, total, page, limit);
+  }
+
+  async listCatalogCutoffs(params: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    const page = Math.max(1, Number(params.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(params.limit) || 20));
+    const skip = (page - 1) * limit;
+    const q = params.search?.trim();
+
+    const where: Prisma.HistoricalCutoffWhereInput = q
+      ? {
+          offering: {
+            OR: [
+              {
+                institution: {
+                  canonicalName: { contains: q, mode: 'insensitive' },
+                },
+              },
+              {
+                programme: {
+                  name: { contains: q, mode: 'insensitive' },
+                },
+              },
+            ],
+          },
+        }
+      : {};
+
+    const [total, items] = await Promise.all([
+      this.prisma.historicalCutoff.count({ where }),
+      this.prisma.historicalCutoff.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          cutoffType: true,
+          openingRank: true,
+          closingRank: true,
+          openingScore: true,
+          closingScore: true,
+          cutoffPercentage: true,
+          sourceUrl: true,
+          academicSession: { select: { name: true } },
+          examination: { select: { name: true, shortName: true } },
+          quota: { select: { name: true } },
+          reservationCategory: { select: { code: true, name: true } },
+          counsellingRound: { select: { roundNumber: true, roundName: true } },
+          offering: {
+            select: {
+              institution: {
+                select: {
+                  id: true,
+                  canonicalName: true,
+                  shortName: true,
+                  publicationStatus: true,
+                  verificationStatus: true,
+                },
+              },
+              programme: { select: { name: true, shortName: true } },
+            },
+          },
+        },
+      }),
+    ]);
+
+    return createPaginatedResult(items, total, page, limit);
   }
 }

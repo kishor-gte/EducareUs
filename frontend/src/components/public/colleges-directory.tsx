@@ -718,13 +718,13 @@ export function CollegesDirectory({
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="h-11 gap-1.5 px-3.5 lg:hidden"
+                className="h-11 gap-1.5 px-3.5 lg:hidden shrink-0"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
@@ -742,7 +742,7 @@ export function CollegesDirectory({
                   setPage(1);
                 }}
                 aria-label="Sort institutions"
-                className="edu-select h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="edu-select h-11 min-w-0 flex-1 sm:flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               >
                 <option value="name_asc">Name (A–Z)</option>
                 <option value="name_desc">Name (Z–A)</option>
@@ -756,16 +756,16 @@ export function CollegesDirectory({
 
       {/* Main Content */}
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:h-[calc(100vh-5.5rem)] lg:overflow-hidden">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           {/* Desktop Filter Sidebar */}
-          <aside className="hidden w-72 shrink-0 lg:block lg:h-full lg:overflow-y-auto edu-scroll-panel pr-1">
-            <Card className="p-4 transition-all duration-300 ease-out">
+          <aside className="hidden w-72 shrink-0 lg:block lg:sticky lg:top-20">
+            <Card className="max-h-[calc(100vh-6rem)] overflow-y-auto edu-scroll-panel p-4">
               {filterPanelContent}
             </Card>
           </aside>
 
           {/* Results Column */}
-          <div className="min-w-0 flex-1 space-y-4 lg:h-full lg:overflow-y-auto edu-scroll-panel lg:pr-2">
+          <div className="min-w-0 flex-1 space-y-4">
             {/* Result Count & Active Chips */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-slate-600">

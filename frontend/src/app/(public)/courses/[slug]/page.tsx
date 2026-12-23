@@ -115,12 +115,49 @@ export default function CourseDetailsPage({
     }>) ?? [];
   const offerings = (prog.offerings as CourseOfferingItem[]) ?? [];
 
+  const hasDescription = Boolean(description?.trim());
+  const hasEligibilities = eligibilities.length > 0;
+  const hasBranchOrSpecialisation = Boolean(
+    branch?.name?.trim() || specialisation?.name?.trim(),
+  );
+  const hasOfferings = offerings.length > 0;
+
+  const atAGlanceRows = [
+    educationLevel?.name ? { label: 'Level', value: educationLevel.name } : null,
+    qualification?.name
+      ? { label: 'Qualification', value: qualification.name }
+      : null,
+    stream?.name ? { label: 'Stream', value: stream.name } : null,
+    defaultDuration?.displayLabel
+      ? { label: 'Duration', value: defaultDuration.displayLabel }
+      : null,
+    defaultStudyMode?.name
+      ? { label: 'Study Mode', value: defaultStudyMode.name }
+      : null,
+    defaultLearningMode?.name
+      ? { label: 'Learning Mode', value: defaultLearningMode.name }
+      : null,
+    creditSystem?.name
+      ? { label: 'Credit System', value: creditSystem.name }
+      : null,
+    hasOfferings
+      ? { label: 'Institutions', value: String(offerings.length) }
+      : null,
+  ].filter((row): row is { label: string; value: string } => row !== null);
+
   const sectionTabs = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'eligibility', label: 'Eligibility' },
-    { id: 'specialisations', label: 'Specialisations' },
-    { id: 'institutions', label: `Offering Institutions (${offerings.length})` },
-  ];
+    hasDescription ? { id: 'overview', label: 'Overview' } : null,
+    hasEligibilities ? { id: 'eligibility', label: 'Eligibility' } : null,
+    hasBranchOrSpecialisation
+      ? { id: 'specialisations', label: 'Specialisations' }
+      : null,
+    hasOfferings
+      ? {
+          id: 'institutions',
+          label: `Offering Institutions (${offerings.length})`,
+        }
+      : null,
+  ].filter((tab): tab is { id: string; label: string } => tab !== null);
 
   return (
     <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60 pb-16">
@@ -210,47 +247,47 @@ export default function CourseDetailsPage({
       </div>
 
       {/* Sticky Section Anchor Tabs */}
-      <div className="sticky top-[57px] z-20 border-b border-slate-200/90 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
-          {sectionTabs.map((tab) => (
-            <a
-              key={tab.id}
-              href={`#${tab.id}`}
-              className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-indigo-50 hover:text-indigo-700"
-            >
-              {tab.label}
-            </a>
-          ))}
+      {sectionTabs.length > 0 && (
+        <div className="sticky top-[57px] z-20 border-b border-slate-200/90 bg-white/90 backdrop-blur-md">
+          <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
+            {sectionTabs.map((tab) => (
+              <a
+                key={tab.id}
+                href={`#${tab.id}`}
+                className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-indigo-50 hover:text-indigo-700"
+              >
+                {tab.label}
+              </a>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="mx-auto mt-6 grid max-w-7xl grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
-        <div className="space-y-6 lg:col-span-2">
-          <section id="overview" className="scroll-mt-28">
-            <Card className="p-6">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-                <Info className="h-5 w-5 text-indigo-600" />
-                Overview
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-700">
-                {description ??
-                  `${name} is an active academic programme under ${stream?.name ?? 'the EducareUs academic taxonomy'}.`}
-              </p>
-            </Card>
-          </section>
-
-          <section id="eligibility" className="scroll-mt-28">
-            <Card className="p-6">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-                <ShieldCheck className="h-5 w-5 text-indigo-600" />
-                Eligibility
-              </h2>
-              {eligibilities.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-500">
-                  General eligibility rules have not been published yet.
-                  Eligibility may vary by institution and academic year.
+        <div
+          className={`space-y-6 ${atAGlanceRows.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}`}
+        >
+          {hasDescription && (
+            <section id="overview" className="scroll-mt-28">
+              <Card className="p-6">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+                  <Info className="h-5 w-5 text-indigo-600" />
+                  Overview
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate-700">
+                  {description}
                 </p>
-              ) : (
+              </Card>
+            </section>
+          )}
+
+          {hasEligibilities && (
+            <section id="eligibility" className="scroll-mt-28">
+              <Card className="p-6">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+                  <ShieldCheck className="h-5 w-5 text-indigo-600" />
+                  Eligibility
+                </h2>
                 <div className="mt-3 space-y-2">
                   {eligibilities.map((e) => {
                     const minPct = e.minPercentage ?? e.minimumMarksPercentage;
@@ -268,7 +305,10 @@ export default function CourseDetailsPage({
                       ]
                         .filter(Boolean)
                         .join(' · ') ||
-                        'Eligibility criteria recorded.');
+                        null);
+                    if (!label && (minPct === null || minPct === undefined)) {
+                      return null;
+                    }
                     return (
                       <div
                         key={e.id}
@@ -276,7 +316,9 @@ export default function CourseDetailsPage({
                       >
                         {label}
                         {minPct !== null && minPct !== undefined && (
-                          <span className="ml-2 font-medium text-indigo-700">
+                          <span
+                            className={`${label ? 'ml-2 ' : ''}font-medium text-indigo-700`}
+                          >
                             (Min. {String(minPct)}%)
                           </span>
                         )}
@@ -284,43 +326,34 @@ export default function CourseDetailsPage({
                     );
                   })}
                 </div>
-              )}
-            </Card>
-          </section>
+              </Card>
+            </section>
+          )}
 
-          <section id="specialisations" className="scroll-mt-28">
-            <Card className="p-6">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-                <BookOpen className="h-5 w-5 text-indigo-600" />
-                Branch &amp; Specialisation
-              </h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {branch?.name && <Badge variant="info">{branch.name}</Badge>}
-                {specialisation?.name && (
-                  <Badge variant="success">{specialisation.name}</Badge>
-                )}
-                {!branch?.name && !specialisation?.name && (
-                  <p className="text-sm text-slate-500">
-                    No separate branch or specialisation recorded for this
-                    programme.
-                  </p>
-                )}
-              </div>
-            </Card>
-          </section>
+          {hasBranchOrSpecialisation && (
+            <section id="specialisations" className="scroll-mt-28">
+              <Card className="p-6">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+                  <BookOpen className="h-5 w-5 text-indigo-600" />
+                  Branch &amp; Specialisation
+                </h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {branch?.name && <Badge variant="info">{branch.name}</Badge>}
+                  {specialisation?.name && (
+                    <Badge variant="success">{specialisation.name}</Badge>
+                  )}
+                </div>
+              </Card>
+            </section>
+          )}
 
-          <section id="institutions" className="scroll-mt-28">
-            <Card className="p-6">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-                <Building2 className="h-5 w-5 text-indigo-600" />
-                Colleges Offering This Programme ({offerings.length})
-              </h2>
-              {offerings.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-500">
-                  No published institution offerings are currently linked to
-                  this programme.
-                </p>
-              ) : (
+          {hasOfferings && (
+            <section id="institutions" className="scroll-mt-28">
+              <Card className="p-6">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+                  <Building2 className="h-5 w-5 text-indigo-600" />
+                  Colleges Offering This Programme ({offerings.length})
+                </h2>
                 <div className="mt-4 space-y-3">
                   {offerings.map((o) => (
                     <div
@@ -393,68 +426,37 @@ export default function CourseDetailsPage({
                     </div>
                   ))}
                 </div>
-              )}
-            </Card>
-          </section>
+              </Card>
+            </section>
+          )}
         </div>
 
-        <aside className="space-y-4">
-          <Card className="sticky top-28 space-y-3 p-5">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-              At a Glance
-            </h3>
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Level</dt>
-                <dd className="font-medium text-slate-900">
-                  {educationLevel?.name ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Qualification</dt>
-                <dd className="font-medium text-slate-900">
-                  {qualification?.name ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Stream</dt>
-                <dd className="font-medium text-slate-900">
-                  {stream?.name ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Duration</dt>
-                <dd className="font-medium text-slate-900">
-                  {defaultDuration?.displayLabel ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Study Mode</dt>
-                <dd className="font-medium text-slate-900">
-                  {defaultStudyMode?.name ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Learning Mode</dt>
-                <dd className="font-medium text-slate-900">
-                  {defaultLearningMode?.name ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2 border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Credit System</dt>
-                <dd className="font-medium text-slate-900">
-                  {creditSystem?.name ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Institutions</dt>
-                <dd className="font-medium text-slate-900">
-                  {offerings.length}
-                </dd>
-              </div>
-            </dl>
-          </Card>
-        </aside>
+        {atAGlanceRows.length > 0 && (
+          <aside className="space-y-4">
+            <Card className="sticky top-28 space-y-3 p-5">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+                At a Glance
+              </h3>
+              <dl className="space-y-2 text-sm">
+                {atAGlanceRows.map((row, idx) => (
+                  <div
+                    key={row.label}
+                    className={`flex justify-between gap-2 ${
+                      idx < atAGlanceRows.length - 1
+                        ? 'border-b border-slate-100 pb-2'
+                        : ''
+                    }`}
+                  >
+                    <dt className="text-slate-500">{row.label}</dt>
+                    <dd className="font-medium text-slate-900 text-right">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+          </aside>
+        )}
       </div>
     </div>
   );

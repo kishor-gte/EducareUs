@@ -5654,6 +5654,178 @@
         ]
       }
     },
+    "/api/v1/admin/geo/districts": {
+      "get": {
+        "operationId": "AdminInstitutionsController_getGeoDistricts_v1",
+        "parameters": [
+          {
+            "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get all districts for a state (synced from live external API)",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/geo/cities": {
+      "get": {
+        "operationId": "AdminInstitutionsController_getGeoCities_v1",
+        "parameters": [
+          {
+            "name": "stateId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "districtId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "district",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get cities/towns for a state and optional district from live APIs",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/geo/pincode": {
+      "get": {
+        "operationId": "AdminInstitutionsController_lookupGeoPincode_v1",
+        "parameters": [
+          {
+            "name": "city",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "district",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Resolve Indian 6-digit PIN code for a city/town from live APIs",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
+    "/api/v1/admin/geo/address-autocomplete": {
+      "get": {
+        "operationId": "AdminInstitutionsController_autocompleteGeoAddress_v1",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "district",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Autocomplete Indian campus addresses from live geocoding APIs",
+        "tags": [
+          "Administrator — Institutions & Boards"
+        ]
+      }
+    },
     "/api/v1/admin/districts": {
       "post": {
         "operationId": "AdminInstitutionsController_createDistrict_v1",
@@ -12406,6 +12578,260 @@
         ]
       }
     },
+    "/api/v1/counselor/catalog/institutions": {
+      "get": {
+        "operationId": "CounselorController_listCatalogInstitutions_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all active institutions (public and restricted/draft) for counselor reference",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/catalog/institutions/{id}": {
+      "get": {
+        "operationId": "CounselorController_getCatalogInstitutionDetail_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get full read-only institution details for counselor sharing",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/catalog/universities": {
+      "get": {
+        "operationId": "CounselorController_listCatalogUniversities_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all active universities (public and restricted/draft) for counselor reference",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/catalog/programmes": {
+      "get": {
+        "operationId": "CounselorController_listCatalogProgrammes_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all active courses/programmes for counselor reference",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/catalog/examinations": {
+      "get": {
+        "operationId": "CounselorController_listCatalogExaminations_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all active examinations for counselor reference",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
+    "/api/v1/counselor/catalog/cutoffs": {
+      "get": {
+        "operationId": "CounselorController_listCatalogCutoffs_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List historical cutoffs for counselor reference and sharing",
+        "tags": [
+          "Counselor (Read-Only)"
+        ]
+      }
+    },
     "/api/v1/admin/ai/status": {
       "get": {
         "operationId": "AiController_getAiStatus_v1",
@@ -18265,6 +18691,14 @@
       "UpdateCutoffDto": {
         "type": "object",
         "properties": {
+          "offeringId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "examinationId": {
             "type": "object",
             "format": "uuid",

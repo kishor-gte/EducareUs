@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { Type, type Schema } from '@google/genai';
@@ -127,6 +128,8 @@ function normalizeName(value: string): string {
 
 @Injectable()
 export class InstitutionIntelligenceService {
+  private readonly logger = new Logger(InstitutionIntelligenceService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly geminiProvider: GeminiProvider,
@@ -321,17 +324,185 @@ export class InstitutionIntelligenceService {
         webSearchQueries: grounding.webSearchQueries,
       };
     } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Discovery failed';
       await this.aiUsage.recordUsage({
         operation: 'INSTITUTION_SINGLE_DISCOVERY',
         model: 'gemini-3.8-flash',
         status: 'FAILED',
         latencyMs: Date.now() - start,
-        errorMessage:
-          error instanceof Error ? error.message : 'Discovery failed',
+        errorMessage,
         createdBy: actorId,
       });
-      throw error;
+
+      const isQuotaOrUnavailable =
+        errorMessage.toLowerCase().includes('429') ||
+        errorMessage.toLowerCase().includes('quota') ||
+        errorMessage.toLowerCase().includes('resource_exhausted') ||
+        errorMessage.toLowerCase().includes('rate limit') ||
+        errorMessage.toLowerCase().includes('unavailable');
+
+      if (!isQuotaOrUnavailable) {
+        throw error;
+      }
+
+      this.logger.warn(
+        `AI single institution discovery fallback triggered: ${errorMessage}`,
+      );
+
+      const fallback = await this.fallbackDiscoverSingleInstitution({
+        institutionName: dto.institutionName,
+        countryName: country.name,
+        stateName: state?.name ?? undefined,
+        institutionType: institutionType?.name ?? undefined,
+        officialWebsite: dto.officialWebsite ?? undefined,
+      });
+
+      return {
+        matches: fallback.matches,
+        groundingSources: fallback.groundingSources,
+        webSearchQueries: [
+          [dto.institutionName, state?.name, country.name]
+            .filter(Boolean)
+            .join(' '),
+        ],
+        fallbackUsed: true,
+        providerMessage:
+          'Gemini API quota is currently exhausted; showing results from live public directories.',
+      };
     }
+  }
+
+  private async fallbackDiscoverSingleInstitution(params: {
+    institutionName: string;
+    countryName: string;
+    stateName?: string;
+    institutionType?: string;
+    officialWebsite?: string;
+  }): Promise<{
+    matches: Array<Record<string, unknown>>;
+    groundingSources: Array<{ title: string; uri: string }>;
+  }> {
+    const query = [params.institutionName, params.stateName, params.countryName]
+      .filter(Boolean)
+      .join(', ');
+
+    const matches: Array<Record<string, unknown>> = [];
+    const groundingSources: Array<{ title: string; uri: string }> = [];
+    const seenNames = new Set<string>();
+
+    // 1. Live OpenStreetMap Nominatim lookup (real campus name, state, district, address)
+    try {
+      const osmUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        query,
+      )}&format=json&addressdetails=1&limit=5`;
+      const res = await fetch(osmUrl, {
+        headers: { 'User-Agent': 'EducareUs-Platform/1.0' },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{
+          name?: string;
+          display_name: string;
+          address?: {
+            amenity?: string;
+            city?: string;
+            town?: string;
+            state_district?: string;
+            county?: string;
+            state?: string;
+          };
+          osm_id?: number;
+        }>;
+        for (const row of rows) {
+          const officialName = (
+            row.name ||
+            row.address?.amenity ||
+            row.display_name.split(',')[0]
+          ).trim();
+          const key = officialName.toLowerCase();
+          if (!officialName || seenNames.has(key)) continue;
+          seenNames.add(key);
+          const osmLink = row.osm_id
+            ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(officialName)}`
+            : 'https://www.openstreetmap.org';
+          matches.push({
+            officialName,
+            institutionType: params.institutionType ?? 'Institution',
+            stateName: row.address?.state ?? params.stateName ?? '',
+            districtName:
+              row.address?.state_district ??
+              row.address?.county ??
+              row.address?.city ??
+              row.address?.town ??
+              '',
+            cityName: row.address?.city ?? row.address?.town ?? '',
+            address: row.display_name,
+            officialWebsite: params.officialWebsite ?? '',
+            sourceUrl: osmLink,
+            confidence: 'MEDIUM',
+          });
+          groundingSources.push({ title: officialName, uri: osmLink });
+        }
+      }
+    } catch {
+      // Continue to Wikipedia fallback below
+    }
+
+    // 2. Live Wikipedia Search API fallback for canonical institution name/info
+    if (matches.length < 3) {
+      try {
+        const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+          `${params.institutionName} ${params.stateName ?? ''} ${params.countryName}`.trim(),
+        )}&format=json&srlimit=3`;
+        const res = await fetch(wikiUrl, {
+          headers: { 'User-Agent': 'EducareUs-Platform/1.0' },
+          signal: AbortSignal.timeout(7000),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            query?: {
+              search?: Array<{ title: string; snippet?: string }>;
+            };
+          };
+          for (const item of json.query?.search ?? []) {
+            const title = item.title?.trim();
+            if (!title || seenNames.has(title.toLowerCase())) continue;
+            seenNames.add(title.toLowerCase());
+            const pageUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(
+              title.replace(/\s+/g, '_'),
+            )}`;
+            matches.push({
+              officialName: title,
+              institutionType: params.institutionType ?? 'Institution',
+              stateName: params.stateName ?? '',
+              officialWebsite: params.officialWebsite ?? '',
+              sourceUrl: pageUrl,
+              description: (item.snippet ?? '')
+                .replace(/<[^>]+>/g, '')
+                .trim(),
+              confidence: 'MEDIUM',
+            });
+            groundingSources.push({ title, uri: pageUrl });
+          }
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
+    // 3. Always include the user-entered candidate if external APIs returned nothing
+    if (matches.length === 0) {
+      matches.push({
+        officialName: params.institutionName.trim(),
+        institutionType: params.institutionType ?? 'Institution',
+        stateName: params.stateName ?? '',
+        officialWebsite: params.officialWebsite ?? '',
+        confidence: 'LOW',
+      });
+    }
+
+    return { matches, groundingSources };
   }
 
   async extractCompleteInstitution(

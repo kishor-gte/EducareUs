@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, MessageSquare, ShieldCheck } from 'lucide-react';
+import { BookOpen, LayoutDashboard, MessageSquare, ShieldCheck } from 'lucide-react';
 import {
   DashboardShell,
   type SidebarNavGroup,
@@ -25,6 +25,11 @@ const COUNSELOR_NAV: SidebarNavGroup[] = [
         label: 'Users Directory',
         href: '/counselor/dashboard',
         icon: LayoutDashboard,
+      },
+      {
+        label: 'Information Hub',
+        href: '/counselor/catalog',
+        icon: BookOpen,
       },
       {
         label: 'Messages',

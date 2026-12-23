@@ -61,6 +61,80 @@ export class AdminInstitutionsController {
     private readonly adminInstitutionsService: AdminInstitutionsService,
   ) {}
 
+  @Get('geo/districts')
+  @ApiOperation({
+    summary: 'Get all districts for a state (synced from live external API)',
+  })
+  async getGeoDistricts(@Query('stateId', new ParseUUIDPipe()) stateId: string) {
+    return {
+      success: true,
+      message: 'Districts retrieved successfully',
+      data: await this.adminInstitutionsService.getGeoDistrictsByState(stateId),
+    };
+  }
+
+  @Get('geo/cities')
+  @ApiOperation({
+    summary: 'Get cities/towns for a state and optional district from live APIs',
+  })
+  async getGeoCities(
+    @Query('stateId') stateId?: string,
+    @Query('districtId') districtId?: string,
+    @Query('district') district?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Cities retrieved successfully',
+      data: await this.adminInstitutionsService.getGeoCities({
+        stateId,
+        districtId,
+        district,
+      }),
+    };
+  }
+
+  @Get('geo/pincode')
+  @ApiOperation({
+    summary: 'Resolve Indian 6-digit PIN code for a city/town from live APIs',
+  })
+  async lookupGeoPincode(
+    @Query('city') city: string,
+    @Query('state') state?: string,
+    @Query('district') district?: string,
+  ) {
+    return {
+      success: true,
+      message: 'PIN code lookup completed',
+      data: await this.adminInstitutionsService.lookupGeoPincode({
+        city: city ?? '',
+        state,
+        district,
+      }),
+    };
+  }
+
+  @Get('geo/address-autocomplete')
+  @ApiOperation({
+    summary: 'Autocomplete Indian campus addresses from live geocoding APIs',
+  })
+  async autocompleteGeoAddress(
+    @Query('q') q: string,
+    @Query('state') state?: string,
+    @Query('district') district?: string,
+    @Query('city') city?: string,
+  ) {
+    return {
+      success: true,
+      message: 'Address suggestions retrieved successfully',
+      data: await this.adminInstitutionsService.autocompleteGeoAddress({
+        q: q ?? '',
+        state,
+        district,
+        city,
+      }),
+    };
+  }
+
   @Post('districts')
   @ApiOperation({ summary: 'Create or return a district by stateId and name' })
   async createDistrict(@Body() body: { stateId?: string; name?: string }) {

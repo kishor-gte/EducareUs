@@ -20,6 +20,7 @@ import {
   History,
   IndianRupee,
   Link2,
+  Loader2,
   MapPin,
   MoreVertical,
   Plus,
@@ -60,6 +61,34 @@ const WIZARD_STEPS = [
   },
   {
     id: 4,
+    key: 'affiliation',
+    title: 'University Affiliation',
+    subtitle: 'Parent / affiliating university',
+    icon: Link2,
+  },
+  {
+    id: 5,
+    key: 'recognition',
+    title: 'Recognition & Rankings',
+    subtitle: 'NAAC, approvals & NIRF',
+    icon: Award,
+  },
+  {
+    id: 6,
+    key: 'fees_sources',
+    title: 'Fees & Sources',
+    subtitle: 'Fee structures & official links',
+    icon: IndianRupee,
+  },
+  {
+    id: 7,
+    key: 'facilities_placements',
+    title: 'Facilities & Placements',
+    subtitle: 'Campus amenities & CTC stats',
+    icon: Sparkles,
+  },
+  {
+    id: 8,
     key: 'review_publish',
     title: 'Review & Publish',
     subtitle: 'Verify & publish institution',
@@ -79,7 +108,7 @@ export function InstitutionWizard({
   const router = useRouter();
   const qc = useQueryClient();
   const [step, setStep] = useState(
-    initialStep >= 1 && initialStep <= 9 ? initialStep : 1,
+    initialStep >= 1 && initialStep <= WIZARD_STEPS.length ? initialStep : 1,
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [moreActionsOpen, setMoreActionsOpen] = useState(false);
@@ -438,10 +467,243 @@ export function InstitutionWizard({
     return rows;
   }, [offerings]);
 
+  const {
+    data: geoDistricts = [],
+    isFetching: isLoadingGeoDistricts,
+  } = useQuery({
+    queryKey: ['admin-geo-districts', form.stateId],
+    queryFn: () => adminService.getGeoDistricts(form.stateId),
+    enabled: Boolean(form.stateId),
+    staleTime: 1000 * 60 * 30,
+  });
+
   const filteredDistricts = useMemo(() => {
-    if (!lookups?.districts || !form.stateId) return [];
+    if (!form.stateId) return [];
+    if (geoDistricts.length > 0) return geoDistricts;
+    if (!lookups?.districts) return [];
     return lookups.districts.filter((dist) => dist.stateId === form.stateId);
-  }, [lookups, form.stateId]);
+  }, [geoDistricts, lookups, form.stateId]);
+
+  const selectedStateName = useMemo(
+    () => lookups?.states.find((s) => s.id === form.stateId)?.name ?? '',
+    [lookups, form.stateId],
+  );
+
+  const selectedDistrictName = useMemo(
+    () => filteredDistricts.find((d) => d.id === form.districtId)?.name ?? '',
+    [filteredDistricts, form.districtId],
+  );
+
+  const {
+    data: geoCities = [],
+    isFetching: isLoadingGeoCities,
+  } = useQuery({
+    queryKey: ['admin-geo-cities', form.stateId, form.districtId],
+    queryFn: () =>
+      adminService.getGeoCities({
+        stateId: form.stateId || undefined,
+        districtId: form.districtId || undefined,
+      }),
+    enabled: Boolean(form.stateId),
+    staleTime: 1000 * 60 * 30,
+  });
+
+  const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
+  const [cityQuery, setCityQuery] = useState('');
+  const [isLookingUpPincode, setIsLookingUpPincode] = useState(false);
+  const cityContainerRef = useRef<HTMLDivElement>(null);
+
+  const [addressDropdownOpen, setAddressDropdownOpen] = useState(false);
+  const [addressSuggestions, setAddressSuggestions] = useState<
+    Array<{
+      displayName: string;
+      addressLine1: string;
+      city: string | null;
+      district: string | null;
+      state: string | null;
+      pincode: string | null;
+      lat: number;
+      lon: number;
+    }>
+  >([]);
+  const [isSearchingAddress, setIsSearchingAddress] = useState(false);
+  const addressContainerRef = useRef<HTMLDivElement>(null);
+  const addressSelectedRef = useRef(false);
+
+  useEffect(() => {
+    const onDocMouseDown = (event: MouseEvent) => {
+      if (
+        cityContainerRef.current &&
+        !cityContainerRef.current.contains(event.target as Node)
+      ) {
+        setCityDropdownOpen(false);
+      }
+      if (
+        addressContainerRef.current &&
+        !addressContainerRef.current.contains(event.target as Node)
+      ) {
+        setAddressDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocMouseDown);
+    return () => document.removeEventListener('mousedown', onDocMouseDown);
+  }, []);
+
+  const filteredGeoCities = useMemo(() => {
+    const q = cityQuery.trim().toLowerCase();
+    if (!q) return geoCities;
+    return geoCities.filter((c) => c.name.toLowerCase().includes(q));
+  }, [geoCities, cityQuery]);
+
+  useEffect(() => {
+    if (step !== 2 || !addressDropdownOpen) return;
+    if (addressSelectedRef.current) {
+      addressSelectedRef.current = false;
+      return;
+    }
+    const q = form.addressLine1.trim();
+    if (q.length < 3) {
+      setAddressSuggestions([]);
+      setIsSearchingAddress(false);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      if (cancelled) return;
+      setIsSearchingAddress(true);
+      try {
+        const res = await adminService.autocompleteGeoAddress({
+          q,
+          state: selectedStateName || undefined,
+          district: selectedDistrictName || undefined,
+          city: form.landmark.trim() || undefined,
+        });
+        if (!cancelled) setAddressSuggestions(res);
+      } catch {
+        if (!cancelled) setAddressSuggestions([]);
+      } finally {
+        if (!cancelled) setIsSearchingAddress(false);
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    step,
+    addressDropdownOpen,
+    form.addressLine1,
+    selectedStateName,
+    selectedDistrictName,
+    form.landmark,
+  ]);
+
+  const handleCitySelect = async (cityItem: {
+    name: string;
+    pincode: string | null;
+    district: string | null;
+  }) => {
+    setForm((f) => ({
+      ...f,
+      landmark: cityItem.name,
+      ...(cityItem.pincode ? { pincode: cityItem.pincode } : {}),
+    }));
+    setCityQuery(cityItem.name);
+    setCityDropdownOpen(false);
+    if (errors.pincode && cityItem.pincode) {
+      setErrors((prev) => ({ ...prev, pincode: '' }));
+    }
+
+    if (!cityItem.pincode) {
+      setIsLookingUpPincode(true);
+      try {
+        const res = await adminService.lookupGeoPincode({
+          city: cityItem.name,
+          state: selectedStateName || undefined,
+          district: selectedDistrictName || cityItem.district || undefined,
+        });
+        if (res.pincode) {
+          setForm((f) => ({ ...f, pincode: res.pincode! }));
+          if (errors.pincode) {
+            setErrors((prev) => ({ ...prev, pincode: '' }));
+          }
+        }
+      } catch {
+        // Leave pincode untouched if external lookup fails
+      } finally {
+        setIsLookingUpPincode(false);
+      }
+    }
+  };
+
+  const handleAddressSelect = async (suggestion: {
+    displayName: string;
+    addressLine1: string;
+    city: string | null;
+    district: string | null;
+    state: string | null;
+    pincode: string | null;
+  }) => {
+    addressSelectedRef.current = true;
+    setAddressDropdownOpen(false);
+    setAddressSuggestions([]);
+
+    const matchedState = suggestion.state
+      ? lookups?.states.find(
+          (st) =>
+            st.name.toLowerCase() === suggestion.state!.toLowerCase() ||
+            st.name.toLowerCase().includes(suggestion.state!.toLowerCase()) ||
+            suggestion.state!.toLowerCase().includes(st.name.toLowerCase()),
+        )
+      : undefined;
+
+    const nextStateId = matchedState?.id ?? form.stateId;
+    let nextDistrictId = form.districtId;
+
+    if (nextStateId && suggestion.district) {
+      try {
+        const dists =
+          nextStateId === form.stateId && filteredDistricts.length > 0
+            ? filteredDistricts
+            : await adminService.getGeoDistricts(nextStateId);
+        const norm = (s: string) =>
+          s
+            .toLowerCase()
+            .replace(/\b(district)\b/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        const target = norm(suggestion.district);
+        const matchedDist = dists.find(
+          (d) =>
+            norm(d.name) === target ||
+            norm(d.name).includes(target) ||
+            target.includes(norm(d.name)),
+        );
+        if (matchedDist) nextDistrictId = matchedDist.id;
+      } catch {
+        // Ignore district resolution error
+      }
+    }
+
+    setForm((f) => ({
+      ...f,
+      addressLine1: suggestion.addressLine1 || suggestion.displayName,
+      landmark: suggestion.city || f.landmark,
+      pincode: suggestion.pincode || f.pincode,
+      stateId: nextStateId,
+      districtId: nextDistrictId,
+    }));
+    if (suggestion.city) setCityQuery(suggestion.city);
+    if (errors.stateId && nextStateId) {
+      setErrors((prev) => ({ ...prev, stateId: '' }));
+    }
+    if (errors.pincode && suggestion.pincode) {
+      setErrors((prev) => ({ ...prev, pincode: '' }));
+    }
+  };
 
   const invalidateDetail = async () => {
     if (!institutionId) return;
@@ -641,7 +903,7 @@ export function InstitutionWizard({
         await addRankingMutation.mutateAsync();
       }
     }
-    if (step === 7) {
+    if (step === 6) {
       if (feeForm.totalAnnualAmount.trim() && offerings.length > 0) {
         await addFeeMutation.mutateAsync();
       }
@@ -649,7 +911,7 @@ export function InstitutionWizard({
         await addSourceMutation.mutateAsync();
       }
     }
-    if (step === 8) {
+    if (step === 7) {
       if (facilityForm.facilityName.trim()) {
         await addFacilityMutation.mutateAsync();
       }
@@ -1111,6 +1373,15 @@ export function InstitutionWizard({
     if (s.id === 1) return Object.keys(validateStep(1)).length === 0;
     if (s.id === 2) return Object.keys(validateStep(2)).length === 0;
     if (s.id === 3) return offerings.length > 0;
+    if (s.id === 4) return !affiliationApplicable || affiliations.length > 0;
+    if (s.id === 5)
+      return (
+        accreditations.length > 0 ||
+        recognitions.length > 0 ||
+        rankings.length > 0
+      );
+    if (s.id === 6) return feeRows.length > 0 || websites.length > 0;
+    if (s.id === 7) return facilities.length > 0 || placementStats.length > 0;
     return d.publicationStatus === 'PUBLISHED';
   }).length;
   const pct = Math.round((completedCount / WIZARD_STEPS.length) * 100);
@@ -1284,7 +1555,16 @@ export function InstitutionWizard({
               (s.id === 1 && Object.keys(validateStep(1)).length === 0) ||
               (s.id === 2 && Object.keys(validateStep(2)).length === 0) ||
               (s.id === 3 && offerings.length > 0) ||
-              (s.id === 4 && d.publicationStatus === 'PUBLISHED');
+              (s.id === 4 &&
+                (!affiliationApplicable || affiliations.length > 0)) ||
+              (s.id === 5 &&
+                (accreditations.length > 0 ||
+                  recognitions.length > 0 ||
+                  rankings.length > 0)) ||
+              (s.id === 6 && (feeRows.length > 0 || websites.length > 0)) ||
+              (s.id === 7 &&
+                (facilities.length > 0 || placementStats.length > 0)) ||
+              (s.id === 8 && d.publicationStatus === 'PUBLISHED');
 
             return (
               <button
@@ -1502,7 +1782,11 @@ export function InstitutionWizard({
                           ...f,
                           stateId: e.target.value,
                           districtId: '',
+                          landmark: '',
+                          pincode: '',
                         }));
+                        setCityQuery('');
+                        setCityDropdownOpen(false);
                         if (errors.stateId) {
                           setErrors((prev) => ({ ...prev, stateId: '' }));
                         }
@@ -1525,17 +1809,40 @@ export function InstitutionWizard({
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                      District
+                    <label className="flex items-center justify-between text-xs font-medium text-slate-700 mb-1">
+                      <span>District</span>
+                      {isLoadingGeoDistricts && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-normal text-indigo-600">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          Loading...
+                        </span>
+                      )}
                     </label>
                     <select
+                      id="districtId"
                       value={form.districtId}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, districtId: e.target.value }))
-                      }
-                      className="w-full h-9 rounded-lg border border-slate-200 px-2.5 text-xs"
+                      disabled={!form.stateId || isLoadingGeoDistricts}
+                      onChange={(e) => {
+                        setForm((f) => ({
+                          ...f,
+                          districtId: e.target.value,
+                          landmark: '',
+                          pincode: '',
+                        }));
+                        setCityQuery('');
+                        setCityDropdownOpen(false);
+                      }}
+                      className="w-full h-9 rounded-lg border border-slate-200 px-2.5 text-xs disabled:bg-slate-50 disabled:text-slate-400"
                     >
-                      <option value="">Select District</option>
+                      <option value="">
+                        {!form.stateId
+                          ? 'Select State first'
+                          : isLoadingGeoDistricts
+                            ? 'Loading districts...'
+                            : filteredDistricts.length === 0
+                              ? 'No districts found'
+                              : 'Select District'}
+                      </option>
                       {filteredDistricts.map((dist) => (
                         <option key={dist.id} value={dist.id}>
                           {dist.name}
@@ -1543,29 +1850,152 @@ export function InstitutionWizard({
                       ))}
                     </select>
                   </div>
-                  <div className="sm:col-span-2">
-                    <Input
-                      label="Campus Address Line 1"
-                      placeholder="e.g. Hosur Road, Lakkasandra"
-                      value={form.addressLine1}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, addressLine1: e.target.value }))
-                      }
-                    />
+                  <div className="sm:col-span-2 relative" ref={addressContainerRef}>
+                    <label className="flex items-center justify-between text-xs font-medium text-slate-700 mb-1">
+                      <span>Campus Address Line 1</span>
+                      {isSearchingAddress && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-normal text-indigo-600">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          Searching addresses...
+                        </span>
+                      )}
+                    </label>
+                    <div className="relative">
+                      <MapPin className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        placeholder="Start typing campus address to autocomplete..."
+                        value={form.addressLine1}
+                        onFocus={() => setAddressDropdownOpen(true)}
+                        onChange={(e) => {
+                          setForm((f) => ({ ...f, addressLine1: e.target.value }));
+                          setAddressDropdownOpen(true);
+                        }}
+                        className="w-full h-9 rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                    {addressDropdownOpen && form.addressLine1.trim().length >= 3 && (
+                      <div className="absolute z-40 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+                        {isSearchingAddress ? (
+                          <div className="px-3 py-2 text-xs text-slate-500">
+                            Searching live addresses...
+                          </div>
+                        ) : addressSuggestions.length === 0 ? (
+                          <div className="px-3 py-2 text-xs text-slate-500">
+                            No matching addresses found.
+                          </div>
+                        ) : (
+                          addressSuggestions.map((s, idx) => (
+                            <button
+                              key={`${s.displayName}-${idx}`}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                void handleAddressSelect(s);
+                              }}
+                              className="flex w-full items-start gap-2 px-3 py-2 text-left text-xs hover:bg-indigo-50"
+                            >
+                              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                              <div className="min-w-0">
+                                <div className="font-medium text-slate-900 truncate">
+                                  {s.addressLine1}
+                                </div>
+                                <div className="text-[11px] text-slate-500 line-clamp-1">
+                                  {s.displayName}
+                                </div>
+                              </div>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <Input
-                    label="City / Landmark"
-                    placeholder="e.g. Bengaluru"
-                    value={form.landmark}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, landmark: e.target.value }))
-                    }
-                  />
+                  <div className="relative" ref={cityContainerRef}>
+                    <label className="flex items-center justify-between text-xs font-medium text-slate-700 mb-1">
+                      <span>City / Landmark</span>
+                      {isLoadingGeoCities && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-normal text-indigo-600">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          Loading...
+                        </span>
+                      )}
+                    </label>
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        placeholder={
+                          form.stateId
+                            ? 'Click to select or search city...'
+                            : 'Select State first'
+                        }
+                        value={cityDropdownOpen ? cityQuery : form.landmark}
+                        onFocus={() => {
+                          setCityQuery(form.landmark);
+                          setCityDropdownOpen(true);
+                        }}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setCityQuery(val);
+                          setForm((f) => ({ ...f, landmark: val }));
+                          setCityDropdownOpen(true);
+                        }}
+                        className="w-full h-9 rounded-lg border border-slate-200 bg-white pl-8 pr-8 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                      />
+                      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                    </div>
+                    {cityDropdownOpen && (
+                      <div className="absolute z-40 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+                        {!form.stateId ? (
+                          <div className="px-3 py-2 text-xs text-slate-500">
+                            Please select a State / Union Territory first.
+                          </div>
+                        ) : isLoadingGeoCities ? (
+                          <div className="px-3 py-2 text-xs text-slate-500">
+                            Loading cities from API...
+                          </div>
+                        ) : filteredGeoCities.length === 0 ? (
+                          <div className="px-3 py-2 text-xs text-slate-500">
+                            No matching cities found.
+                          </div>
+                        ) : (
+                          filteredGeoCities.slice(0, 100).map((c) => (
+                            <button
+                              key={`${c.name}-${c.pincode ?? ''}-${c.source}`}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                void handleCitySelect(c);
+                              }}
+                              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-indigo-50"
+                            >
+                              <span className="truncate font-medium text-slate-800">
+                                {c.name}
+                              </span>
+                              {c.pincode && (
+                                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                                  {c.pincode}
+                                </span>
+                              )}
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
                   <div data-field="pincode">
+                    <label className="flex items-center justify-between text-xs font-medium text-slate-700 mb-1">
+                      <span>PIN Code</span>
+                      {isLookingUpPincode && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-normal text-indigo-600">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          Fetching PIN...
+                        </span>
+                      )}
+                    </label>
                     <Input
                       id="pincode"
-                      label="PIN Code"
-                      placeholder="6-digit PIN"
+                      placeholder="Auto-filled from city or enter 6-digit PIN"
                       value={form.pincode}
                       error={errors.pincode}
                       onChange={(e) =>
@@ -1972,10 +2402,967 @@ export function InstitutionWizard({
             {/* Step 4: University Affiliation */}
             {step === 4 && (
               <div className="space-y-4">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">
+                    4. University Affiliation
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Optional. Link an affiliating/parent university or mark this
+                    institution as independent.
+                  </p>
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={!affiliationApplicable}
+                    onChange={(e) => setAffiliationApplicable(!e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  />
+                  Independent / Degree-Awarding (Not affiliated to another university)
+                </label>
+
+                {affiliationApplicable && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                          University
+                        </label>
+                        <select
+                          value={affForm.universityId}
+                          onChange={(e) =>
+                            setAffForm((f) => ({
+                              ...f,
+                              universityId: e.target.value,
+                            }))
+                          }
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                        >
+                          <option value="">Select university...</option>
+                          {(lookups?.universities ?? []).map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {u.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                          Affiliation Type
+                        </label>
+                        <select
+                          value={affForm.affiliationType}
+                          onChange={(e) =>
+                            setAffForm((f) => ({
+                              ...f,
+                              affiliationType: e.target.value,
+                            }))
+                          }
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                        >
+                          <option value="AFFILIATED">Affiliated</option>
+                          <option value="CONSTITUENT">Constituent</option>
+                          <option value="OFF_CAMPUS">Off-Campus</option>
+                          <option value="RECOGNISED_CENTRE">Recognised Centre</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="grid sm:grid-cols-3 gap-3 items-end">
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                          Reference Number (optional)
+                        </label>
+                        <Input
+                          value={affForm.referenceNumber}
+                          onChange={(e) =>
+                            setAffForm((f) => ({
+                              ...f,
+                              referenceNumber: e.target.value,
+                            }))
+                          }
+                          placeholder="e.g. VTU/AFF/2026-27/123"
+                        />
+                      </div>
+                      <Button
+                        size="sm"
+                        disabled={
+                          !institutionId ||
+                          !affForm.universityId ||
+                          addAffiliationMutation.isPending
+                        }
+                        onClick={() => addAffiliationMutation.mutate()}
+                      >
+                        <Plus className="mr-1 h-4 w-4" />
+                        Add Affiliation
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {affiliations.length > 0 && (
+                  <div className="space-y-2">
+                    {affiliations.map((a) => {
+                      const u = a.university as { name?: string } | undefined;
+                      return (
+                        <div
+                          key={String(a.id)}
+                          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm"
+                        >
+                          <div>
+                            <p className="font-semibold text-slate-900">
+                              {u?.name ?? 'University'}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {String(a.affiliationType)}
+                              {a.referenceNumber
+                                ? ` · Ref: ${String(a.referenceNumber)}`
+                                : ''}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              deleteAffiliationMutation.mutate(String(a.id))
+                            }
+                            aria-label="Remove affiliation"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Step 5: Recognition, Accreditation & Rankings */}
+            {step === 5 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">
+                    5. Recognition, Accreditation &amp; Rankings
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Optional. Record NAAC/NBA accreditations, statutory approvals
+                    (AICTE/UGC/etc.), and agency rankings.
+                  </p>
+                </div>
+
+                {/* Accreditations */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Accreditations ({accreditations.length})
+                  </h3>
+                  <div className="grid sm:grid-cols-4 gap-3 items-end">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Body
+                      </label>
+                      <select
+                        value={accForm.accreditingBody}
+                        onChange={(e) =>
+                          setAccForm((f) => ({
+                            ...f,
+                            accreditingBody: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                      >
+                        <option value="NAAC">NAAC</option>
+                        <option value="NBA">NBA</option>
+                        <option value="NABL">NABL</option>
+                        <option value="AACSB">AACSB</option>
+                        <option value="OTHER">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Grade / Status
+                      </label>
+                      <Input
+                        value={accForm.gradeOrStatus}
+                        onChange={(e) =>
+                          setAccForm((f) => ({
+                            ...f,
+                            gradeOrStatus: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. A++"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Score / CGPA (optional)
+                      </label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={accForm.score}
+                        onChange={(e) =>
+                          setAccForm((f) => ({ ...f, score: e.target.value }))
+                        }
+                        placeholder="e.g. 3.65"
+                      />
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={
+                        !institutionId ||
+                        !accForm.gradeOrStatus.trim() ||
+                        addAccreditationMutation.isPending
+                      }
+                      onClick={() => addAccreditationMutation.mutate()}
+                    >
+                      <Plus className="mr-1 h-4 w-4" />
+                      Add
+                    </Button>
+                  </div>
+                  {accreditations.length > 0 && (
+                    <div className="space-y-1.5">
+                      {accreditations.map((acc) => (
+                        <div
+                          key={String(acc.id)}
+                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <span className="font-medium text-slate-800">
+                            {String(acc.accreditingBody)} —{' '}
+                            {String(acc.gradeOrStatus)}
+                            {acc.score ? ` (Score: ${String(acc.score)})` : ''}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              deleteAccreditationMutation.mutate(String(acc.id))
+                            }
+                            aria-label="Remove accreditation"
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Regulatory Recognitions */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Regulatory Recognitions ({recognitions.length})
+                  </h3>
+                  <div className="grid sm:grid-cols-4 gap-3 items-end">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Authority
+                      </label>
+                      <select
+                        value={recForm.authorityId}
+                        onChange={(e) =>
+                          setRecForm((f) => ({
+                            ...f,
+                            authorityId: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                      >
+                        <option value="">Select authority...</option>
+                        {(lookups?.authorities ?? []).map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.code ? `${a.code} — ${a.name}` : a.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Type
+                      </label>
+                      <select
+                        value={recForm.recognitionType}
+                        onChange={(e) =>
+                          setRecForm((f) => ({
+                            ...f,
+                            recognitionType: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                      >
+                        <option value="STATUTORY_APPROVAL">Statutory Approval</option>
+                        <option value="RECOGNITION">Recognition</option>
+                        <option value="AUTONOMOUS">Autonomous</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Ref. Number (optional)
+                      </label>
+                      <Input
+                        value={recForm.referenceNumber}
+                        onChange={(e) =>
+                          setRecForm((f) => ({
+                            ...f,
+                            referenceNumber: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. AICTE-123"
+                      />
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={
+                        !institutionId ||
+                        !recForm.authorityId ||
+                        addRecognitionMutation.isPending
+                      }
+                      onClick={() => addRecognitionMutation.mutate()}
+                    >
+                      <Plus className="mr-1 h-4 w-4" />
+                      Add
+                    </Button>
+                  </div>
+                  {recognitions.length > 0 && (
+                    <div className="space-y-1.5">
+                      {recognitions.map((rec) => {
+                        const auth = rec.authority as
+                          | { shortName?: string; name?: string }
+                          | undefined;
+                        return (
+                          <div
+                            key={String(rec.id)}
+                            className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                          >
+                            <span className="font-medium text-slate-800">
+                              {auth?.shortName ?? auth?.name ?? 'Authority'} —{' '}
+                              {String(rec.recognitionType)}
+                              {rec.referenceNumber
+                                ? ` (${String(rec.referenceNumber)})`
+                                : ''}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                deleteRecognitionMutation.mutate(String(rec.id))
+                              }
+                              aria-label="Remove recognition"
+                              className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Rankings */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Rankings ({rankings.length})
+                  </h3>
+                  <div className="grid sm:grid-cols-5 gap-3 items-end">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Agency
+                      </label>
+                      <Input
+                        value={rankForm.rankingAgency}
+                        onChange={(e) =>
+                          setRankForm((f) => ({
+                            ...f,
+                            rankingAgency: e.target.value,
+                          }))
+                        }
+                        placeholder="NIRF"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Category
+                      </label>
+                      <Input
+                        value={rankForm.rankingCategory}
+                        onChange={(e) =>
+                          setRankForm((f) => ({
+                            ...f,
+                            rankingCategory: e.target.value,
+                          }))
+                        }
+                        placeholder="Engineering"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Rank
+                      </label>
+                      <Input
+                        type="number"
+                        value={rankForm.rankPosition}
+                        onChange={(e) =>
+                          setRankForm((f) => ({
+                            ...f,
+                            rankPosition: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. 42"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Year
+                      </label>
+                      <Input
+                        type="number"
+                        value={rankForm.academicYear}
+                        onChange={(e) =>
+                          setRankForm((f) => ({
+                            ...f,
+                            academicYear: e.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={
+                        !institutionId ||
+                        !rankForm.rankPosition.trim() ||
+                        addRankingMutation.isPending
+                      }
+                      onClick={() => addRankingMutation.mutate()}
+                    >
+                      <Plus className="mr-1 h-4 w-4" />
+                      Add
+                    </Button>
+                  </div>
+                  {rankings.length > 0 && (
+                    <div className="space-y-1.5">
+                      {rankings.map((rk) => (
+                        <div
+                          key={String(rk.id)}
+                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <span className="font-medium text-slate-800">
+                            {String(rk.rankingAgency)} ({String(rk.academicYear)}
+                            ) · {String(rk.rankingCategory)} — Rank #
+                            {String(rk.rankPosition ?? '—')}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              deleteRankingMutation.mutate(String(rk.id))
+                            }
+                            aria-label="Remove ranking"
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Step 6: Fees & Official Sources */}
+            {step === 6 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">
+                    6. Fees &amp; Official Sources
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Optional. Add annual/total fee structures per programme
+                    offering and verified official source URLs.
+                  </p>
+                </div>
+
+                {/* Fees */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Fee Structures ({feeRows.length})
+                  </h3>
+                  {offerings.length === 0 ? (
+                    <p className="text-xs text-amber-700">
+                      Add at least one Programme Offering in Step 3 before adding
+                      fee structures.
+                    </p>
+                  ) : (
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                      <div className="lg:col-span-2">
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                          Programme Offering
+                        </label>
+                        <select
+                          value={feeForm.offeringId || String(offerings[0]?.id ?? '')}
+                          onChange={(e) =>
+                            setFeeForm((f) => ({
+                              ...f,
+                              offeringId: e.target.value,
+                            }))
+                          }
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                        >
+                          {offerings.map((off) => {
+                            const p = off.programme as
+                              | { name?: string }
+                              | undefined;
+                            return (
+                              <option key={String(off.id)} value={String(off.id)}>
+                                {String(p?.name ?? 'Programme')}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                          Session
+                        </label>
+                        <select
+                          value={feeForm.academicSessionId}
+                          onChange={(e) =>
+                            setFeeForm((f) => ({
+                              ...f,
+                              academicSessionId: e.target.value,
+                            }))
+                          }
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                        >
+                          <option value="">Select session...</option>
+                          {(lookups?.academicSessions ?? []).map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                          Annual Fee (INR)
+                        </label>
+                        <Input
+                          type="number"
+                          value={feeForm.totalAnnualAmount}
+                          onChange={(e) =>
+                            setFeeForm((f) => ({
+                              ...f,
+                              totalAnnualAmount: e.target.value,
+                            }))
+                          }
+                          placeholder="e.g. 120000"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                          Total Fee (optional)
+                        </label>
+                        <Input
+                          type="number"
+                          value={feeForm.totalProgrammeAmount}
+                          onChange={(e) =>
+                            setFeeForm((f) => ({
+                              ...f,
+                              totalProgrammeAmount: e.target.value,
+                            }))
+                          }
+                          placeholder="e.g. 480000"
+                        />
+                      </div>
+                      <div className="sm:col-span-2 lg:col-span-5 flex justify-end">
+                        <Button
+                          size="sm"
+                          disabled={
+                            !institutionId ||
+                            !feeForm.academicSessionId ||
+                            !feeForm.totalAnnualAmount.trim() ||
+                            addFeeMutation.isPending
+                          }
+                          onClick={() => addFeeMutation.mutate()}
+                        >
+                          <Plus className="mr-1 h-4 w-4" />
+                          Add Fee Structure
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {feeRows.length > 0 && (
+                    <div className="space-y-1.5">
+                      {feeRows.map((fr) => (
+                        <div
+                          key={String(fr.id)}
+                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <span className="font-medium text-slate-800">
+                            {String(fr.programmeName ?? 'Programme')} — ₹
+                            {Number(fr.totalAnnualAmount ?? 0).toLocaleString(
+                              'en-IN',
+                            )}
+                            /yr
+                            {fr.totalProgrammeAmount
+                              ? ` (Total: ₹${Number(fr.totalProgrammeAmount).toLocaleString('en-IN')})`
+                              : ''}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              deleteFeeMutation.mutate(String(fr.id))
+                            }
+                            aria-label="Remove fee structure"
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Official Sources */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Official Sources &amp; Links ({websites.length})
+                  </h3>
+                  <div className="grid sm:grid-cols-4 gap-3 items-end">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Type
+                      </label>
+                      <select
+                        value={sourceForm.websiteType}
+                        onChange={(e) =>
+                          setSourceForm((f) => ({
+                            ...f,
+                            websiteType: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                      >
+                        <option value="OFFICIAL">Official Website</option>
+                        <option value="ADMISSIONS">Admissions Portal</option>
+                        <option value="FEES">Fee Brochure</option>
+                        <option value="PLACEMENTS">Placements Page</option>
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        URL
+                      </label>
+                      <Input
+                        type="url"
+                        value={sourceForm.url}
+                        onChange={(e) =>
+                          setSourceForm((f) => ({ ...f, url: e.target.value }))
+                        }
+                        placeholder="https://example.edu.in"
+                      />
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={
+                        !institutionId ||
+                        !sourceForm.url.trim() ||
+                        addSourceMutation.isPending
+                      }
+                      onClick={() => addSourceMutation.mutate()}
+                    >
+                      <Plus className="mr-1 h-4 w-4" />
+                      Add Source
+                    </Button>
+                  </div>
+                  {websites.length > 0 && (
+                    <div className="space-y-1.5">
+                      {websites.map((w) => (
+                        <div
+                          key={String(w.id)}
+                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <span className="truncate font-medium text-indigo-700">
+                            {String(w.websiteType ?? 'LINK')}: {String(w.url)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              deleteSourceMutation.mutate(String(w.id))
+                            }
+                            aria-label="Remove source"
+                            className="ml-2 shrink-0 text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Step 7: Facilities & Placements */}
+            {step === 7 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">
+                    7. Facilities &amp; Placements
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Optional. Record campus infrastructure and annual placement
+                    statistics.
+                  </p>
+                </div>
+
+                {/* Facilities */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Campus Facilities ({facilities.length})
+                  </h3>
+                  <div className="grid sm:grid-cols-4 gap-3 items-end">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Category
+                      </label>
+                      <select
+                        value={facilityForm.facilityCode}
+                        onChange={(e) =>
+                          setFacilityForm((f) => ({
+                            ...f,
+                            facilityCode: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                      >
+                        <option value="LIBRARY">Library</option>
+                        <option value="HOSTEL">Hostel</option>
+                        <option value="LAB">Laboratory</option>
+                        <option value="SPORTS">Sports</option>
+                        <option value="WIFI">Wi-Fi Campus</option>
+                        <option value="CAFETERIA">Cafeteria</option>
+                        <option value="OTHER">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Facility Name
+                      </label>
+                      <Input
+                        value={facilityForm.facilityName}
+                        onChange={(e) =>
+                          setFacilityForm((f) => ({
+                            ...f,
+                            facilityName: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. Central Library"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Details (optional)
+                      </label>
+                      <Input
+                        value={facilityForm.details}
+                        onChange={(e) =>
+                          setFacilityForm((f) => ({
+                            ...f,
+                            details: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. 50,000+ books"
+                      />
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={
+                        !institutionId ||
+                        !facilityForm.facilityName.trim() ||
+                        addFacilityMutation.isPending
+                      }
+                      onClick={() => addFacilityMutation.mutate()}
+                    >
+                      <Plus className="mr-1 h-4 w-4" />
+                      Add
+                    </Button>
+                  </div>
+                  {facilities.length > 0 && (
+                    <div className="space-y-1.5">
+                      {facilities.map((fac) => (
+                        <div
+                          key={String(fac.id)}
+                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <span className="font-medium text-slate-800">
+                            {String(fac.facilityName)} (
+                            {String(fac.facilityCode)})
+                            {fac.details ? ` — ${String(fac.details)}` : ''}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              deleteFacilityMutation.mutate(String(fac.id))
+                            }
+                            aria-label="Remove facility"
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Placements */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Placement Statistics ({placementStats.length})
+                  </h3>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Session
+                      </label>
+                      <select
+                        value={placementForm.academicSessionId}
+                        onChange={(e) =>
+                          setPlacementForm((f) => ({
+                            ...f,
+                            academicSessionId: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800"
+                      >
+                        <option value="">Select session...</option>
+                        {(lookups?.academicSessions ?? []).map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Eligible
+                      </label>
+                      <Input
+                        type="number"
+                        value={placementForm.eligibleStudents}
+                        onChange={(e) =>
+                          setPlacementForm((f) => ({
+                            ...f,
+                            eligibleStudents: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. 200"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Placed
+                      </label>
+                      <Input
+                        type="number"
+                        value={placementForm.placedStudents}
+                        onChange={(e) =>
+                          setPlacementForm((f) => ({
+                            ...f,
+                            placedStudents: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. 175"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Median CTC
+                      </label>
+                      <Input
+                        type="number"
+                        value={placementForm.medianCtc}
+                        onChange={(e) =>
+                          setPlacementForm((f) => ({
+                            ...f,
+                            medianCtc: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. 650000"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Highest CTC
+                      </label>
+                      <Input
+                        type="number"
+                        value={placementForm.highestCtc}
+                        onChange={(e) =>
+                          setPlacementForm((f) => ({
+                            ...f,
+                            highestCtc: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g. 1800000"
+                      />
+                    </div>
+                    <div className="sm:col-span-2 lg:col-span-5 flex justify-end">
+                      <Button
+                        size="sm"
+                        disabled={
+                          !institutionId ||
+                          !placementForm.academicSessionId ||
+                          addPlacementMutation.isPending
+                        }
+                        onClick={() => addPlacementMutation.mutate()}
+                      >
+                        <Plus className="mr-1 h-4 w-4" />
+                        Add Placement Record
+                      </Button>
+                    </div>
+                  </div>
+                  {placementStats.length > 0 && (
+                    <div className="space-y-1.5">
+                      {placementStats.map((ps) => (
+                        <div
+                          key={String(ps.id)}
+                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <span className="font-medium text-slate-800">
+                            Placed: {String(ps.placedStudents ?? '—')} /{' '}
+                            {String(ps.eligibleStudents ?? '—')} · Median CTC:{' '}
+                            {ps.medianCtc ? `₹${Number(ps.medianCtc).toLocaleString('en-IN')}` : '—'}{' '}
+                            · Highest:{' '}
+                            {ps.highestCtc ? `₹${Number(ps.highestCtc).toLocaleString('en-IN')}` : '—'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              deletePlacementMutation.mutate(String(ps.id))
+                            }
+                            aria-label="Remove placement record"
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Step 8: Review, Verify & Publish */}
+            {step === 8 && (
+              <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-semibold text-slate-900">
-                      9. Review, Verify &amp; Publish
+                      8. Review, Verify &amp; Publish
                     </h2>
                     <p className="text-xs text-slate-500">
                       Review all saved institution details before verifying and
@@ -2173,7 +3560,7 @@ export function InstitutionWizard({
                     )}
                   </div>
 
-                  {/* 4. University Affiliation */}
+                  {/* Optional Section Review Cards with working Edit links */}
                   <div className="p-4 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
@@ -2199,16 +3586,18 @@ export function InstitutionWizard({
                                 return `${u?.name ?? 'University'} (${String(a.affiliationType)})`;
                               })
                               .join(', ')
-                          : 'No university affiliation added yet.'}
+                          : 'No university affiliation added yet (optional).'}
                     </p>
                   </div>
 
-                  {/* 5. Recognition & Accreditation */}
                   <div className="p-4 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                        5. Recognition &amp; Accreditation (
-                        {accreditations.length + recognitions.length})
+                        5. Recognition, Accreditation &amp; Rankings (
+                        {accreditations.length +
+                          recognitions.length +
+                          rankings.length}
+                        )
                       </h3>
                       <button
                         type="button"
@@ -2219,10 +3608,11 @@ export function InstitutionWizard({
                       </button>
                     </div>
                     {accreditations.length === 0 &&
-                    recognitions.length === 0 ? (
+                    recognitions.length === 0 &&
+                    rankings.length === 0 ? (
                       <p className="text-xs text-slate-500">
-                        No accreditations or regulatory recognitions recorded
-                        yet.
+                        No accreditations, recognitions, or rankings recorded yet
+                        (optional).
                       </p>
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
@@ -2249,16 +3639,46 @@ export function InstitutionWizard({
                             </span>
                           );
                         })}
+                        {rankings.map((rk) => (
+                          <span
+                            key={String(rk.id)}
+                            className="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800"
+                          >
+                            {String(rk.rankingAgency)} #{String(rk.rankPosition ?? '—')} ({String(rk.academicYear)})
+                          </span>
+                        ))}
                       </div>
                     )}
                   </div>
 
-                  {/* 7. Fees & Official Sources */}
                   <div className="p-4 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                        7. Fees &amp; Official Sources ({feeRows.length} fees ·{' '}
+                        6. Fees &amp; Official Sources ({feeRows.length} fees ·{' '}
                         {websites.length} sources)
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setStep(6)}
+                        className="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                    <p className="text-xs text-slate-700">
+                      {websites.length > 0
+                        ? websites.map((w) => String(w.url)).join(' · ')
+                        : feeRows.length > 0
+                          ? `${feeRows.length} fee structure(s) recorded.`
+                          : 'No fees or official sources added yet (optional).'}
+                    </p>
+                  </div>
+
+                  <div className="p-4 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                        7. Facilities &amp; Placements ({facilities.length}{' '}
+                        facilities · {placementStats.length} placement records)
                       </h3>
                       <button
                         type="button"
@@ -2269,33 +3689,13 @@ export function InstitutionWizard({
                       </button>
                     </div>
                     <p className="text-xs text-slate-700">
-                      {websites.length > 0
-                        ? websites.map((w) => String(w.url)).join(' · ')
-                        : 'No official sources added yet.'}
-                    </p>
-                  </div>
-
-                  {/* 8. Facilities & Placements */}
-                  <div className="p-4 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                        8. Facilities &amp; Placements ({facilities.length}{' '}
-                        facilities · {placementStats.length} placement records)
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={() => setStep(8)}
-                        className="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                    </div>
-                    <p className="text-xs text-slate-700">
                       {facilities.length > 0
                         ? facilities
                             .map((f) => String(f.facilityName))
                             .join(', ')
-                        : 'No facilities added yet.'}
+                        : placementStats.length > 0
+                          ? `${placementStats.length} placement record(s) recorded.`
+                          : 'No facilities or placement records added yet (optional).'}
                     </p>
                   </div>
                 </div>
@@ -2354,7 +3754,7 @@ export function InstitutionWizard({
                 <Save className="mr-1.5 h-3.5 w-3.5" />
                 Save Draft
               </Button>
-              {step < 4 ? (
+              {step < WIZARD_STEPS.length ? (
                 <Button
                   size="sm"
                   disabled={saving}

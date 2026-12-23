@@ -316,6 +316,16 @@ export class CreateSeatMatrixDto {
 }
 
 export class UpdateCutoffDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  offeringId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  academicSessionId?: string;
+
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))

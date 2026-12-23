@@ -59,12 +59,12 @@ const ADMIN_NAV: SidebarNavGroup[] = [
     title: 'Education & Data',
     items: [
       {
-        label: 'Institutions & Boards',
+        label: 'Colleges & Universities',
         href: '/admin/institutions',
         icon: Building2,
       },
       {
-        label: 'Academic Taxonomy',
+        label: 'Courses & Streams',
         href: '/admin/academics',
         icon: BookOpen,
       },
@@ -74,53 +74,36 @@ const ADMIN_NAV: SidebarNavGroup[] = [
         icon: FileCheck2,
       },
       {
-        label: 'Admissions & Cutoffs',
+        label: 'Fees, Seats & Cutoffs',
         href: '/admin/admissions',
         icon: Award,
       },
       {
-        label: 'Prediction',
+        label: 'College Predictor',
         href: '/admin/predictors',
         icon: Sparkles,
       },
       {
-        label: 'Official Data Imports',
+        label: 'Bulk Import',
         href: '/admin/imports',
         icon: Database,
+      },
+      {
+        label: 'AI Assistant',
+        href: '/admin/ai-assistant',
+        icon: Sparkles,
       },
     ],
   },
   {
     title: 'Content Management',
     items: [
-      { label: 'CMS Dashboard', href: '/admin/content', icon: Layers },
-      {
-        label: 'Terms & Conditions',
-        href: '/admin/content/terms-and-conditions',
-        icon: FileText,
-      },
-      {
-        label: 'Privacy Policy',
-        href: '/admin/content/privacy-policy',
-        icon: ShieldCheck,
-      },
-      {
-        label: 'Contact Us',
-        href: '/admin/content/contact-us',
-        icon: MessageSquare,
-      },
+      { label: 'CMS Pages', href: '/admin/content', icon: Layers },
       {
         label: 'Blogs',
         href: '/admin/content/blogs',
         icon: Newspaper,
       },
-      {
-        label: 'Refund & Cancellation',
-        href: '/admin/content/refund-cancellation-policy',
-        icon: RotateCcw,
-      },
-      { label: 'FAQs', href: '/admin/content/faqs', icon: HelpCircle },
-      { label: 'About Us', href: '/admin/content/about-us', icon: User },
     ],
   },
   {

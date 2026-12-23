@@ -323,13 +323,13 @@ export function AdmissionsDirectory() {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="h-11 gap-1.5 px-3.5 lg:hidden"
+                className="h-11 gap-1.5 px-3.5 lg:hidden shrink-0"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
@@ -347,7 +347,7 @@ export function AdmissionsDirectory() {
                   setPage(1);
                 }}
                 aria-label="Sort admissions"
-                className="edu-select h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
+                className="edu-select h-11 min-w-0 flex-1 sm:flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="name_asc">Cycle Name (A–Z)</option>
                 <option value="name_desc">Cycle Name (Z–A)</option>
@@ -358,9 +358,9 @@ export function AdmissionsDirectory() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row">
-          <aside className="hidden w-72 shrink-0 lg:block">
-            <Card className="sticky top-20 p-4">{filterPanel}</Card>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          <aside className="hidden w-72 shrink-0 lg:block lg:sticky lg:top-20">
+            <Card className="max-h-[calc(100vh-6rem)] overflow-y-auto edu-scroll-panel p-4">{filterPanel}</Card>
           </aside>
 
           <div className="min-w-0 flex-1 space-y-4">
@@ -530,7 +530,7 @@ export function AdmissionsDirectory() {
                                       {sm.offering?.institution?.slug ? (
                                         <Link
                                           href={`/colleges/${sm.offering.institution.slug}`}
-                                          className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-indigo-700"
+                                          className="inline-flex min-w-0 items-center gap-1 font-medium text-slate-700 hover:text-indigo-700"
                                         >
                                           <Building2 className="h-3 w-3 shrink-0" />
                                           <span className="truncate">
@@ -552,7 +552,7 @@ export function AdmissionsDirectory() {
                               )}
                           </div>
 
-                          <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
                             <div className="flex items-center gap-1.5">
                               <Link
                                 href={
