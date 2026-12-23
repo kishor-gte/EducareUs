@@ -397,4 +397,102 @@ export class CounselorController {
     );
     createReadStream(info.filePath).pipe(res);
   }
+
+  // =========================================================================
+  // Read-Only Information Hub (Colleges, Courses, Exams, Cutoffs)
+  // =========================================================================
+
+  @Get('catalog/institutions')
+  @ApiOperation({
+    summary:
+      'List all active institutions (public and restricted/draft) for counselor reference',
+  })
+  async listCatalogInstitutions(
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.counselorService.listCatalogInstitutions({
+      search,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Get('catalog/institutions/:id')
+  @ApiOperation({
+    summary: 'Get full read-only institution details for counselor sharing',
+  })
+  async getCatalogInstitutionDetail(@Param('id', ParseUUIDPipe) id: string) {
+    return {
+      success: true,
+      message: 'Institution details retrieved successfully',
+      data: await this.counselorService.getCatalogInstitutionDetail(id),
+    };
+  }
+
+  @Get('catalog/universities')
+  @ApiOperation({
+    summary:
+      'List all active universities (public and restricted/draft) for counselor reference',
+  })
+  async listCatalogUniversities(
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.counselorService.listCatalogUniversities({
+      search,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Get('catalog/programmes')
+  @ApiOperation({
+    summary: 'List all active courses/programmes for counselor reference',
+  })
+  async listCatalogProgrammes(
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.counselorService.listCatalogProgrammes({
+      search,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Get('catalog/examinations')
+  @ApiOperation({
+    summary: 'List all active examinations for counselor reference',
+  })
+  async listCatalogExaminations(
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.counselorService.listCatalogExaminations({
+      search,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
+  @Get('catalog/cutoffs')
+  @ApiOperation({
+    summary: 'List historical cutoffs for counselor reference and sharing',
+  })
+  async listCatalogCutoffs(
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.counselorService.listCatalogCutoffs({
+      search,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
 }

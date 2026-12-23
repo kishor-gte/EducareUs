@@ -344,6 +344,70 @@ export const adminService = {
     );
   },
 
+  getGeoDistricts(stateId: string) {
+    return apiData<Array<{ id: string; name: string; stateId: string }>>(
+      `/admin/geo/districts?stateId=${encodeURIComponent(stateId)}`,
+    );
+  },
+
+  getGeoCities(params: { stateId?: string; districtId?: string; district?: string }) {
+    const qs = new URLSearchParams();
+    if (params.stateId) qs.set('stateId', params.stateId);
+    if (params.districtId) qs.set('districtId', params.districtId);
+    if (params.district) qs.set('district', params.district);
+    return apiData<
+      Array<{
+        name: string;
+        pincode: string | null;
+        district: string | null;
+        source: 'indiapost' | 'countriesnow';
+      }>
+    >(`/admin/geo/cities?${qs.toString()}`);
+  },
+
+  lookupGeoPincode(params: { city: string; state?: string; district?: string }) {
+    const qs = new URLSearchParams();
+    qs.set('city', params.city);
+    if (params.state) qs.set('state', params.state);
+    if (params.district) qs.set('district', params.district);
+    return apiData<{
+      pincode: string | null;
+      district: string | null;
+      state: string | null;
+      postOffices: Array<{
+        name: string;
+        pincode: string;
+        district: string;
+        state: string;
+      }>;
+    }>(`/admin/geo/pincode?${qs.toString()}`);
+  },
+
+  autocompleteGeoAddress(params: {
+    q: string;
+    state?: string;
+    district?: string;
+    city?: string;
+  }) {
+    const qs = new URLSearchParams();
+    qs.set('q', params.q);
+    if (params.state) qs.set('state', params.state);
+    if (params.district) qs.set('district', params.district);
+    if (params.city) qs.set('city', params.city);
+    return apiData<
+      Array<{
+        displayName: string;
+        addressLine1: string;
+        city: string | null;
+        district: string | null;
+        state: string | null;
+        pincode: string | null;
+        lat: number;
+        lon: number;
+      }>
+    >(`/admin/geo/address-autocomplete?${qs.toString()}`);
+  },
+
   getInstitutionLookups() {
     return apiData<{
       institutionTypes: Array<{ id: string; code: string; name: string }>;
@@ -637,6 +701,8 @@ export const adminService = {
       matches: Array<Record<string, unknown>>;
       groundingSources: Array<{ title?: string; uri?: string }>;
       webSearchQueries: string[];
+      fallbackUsed?: boolean;
+      providerMessage?: string;
     }>('/admin/institutions/ai/discover-single', {
       method: 'POST',
       body: JSON.stringify(payload),

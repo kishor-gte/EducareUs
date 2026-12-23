@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Edit2,
   ExternalLink,
-  Eye,
   Layers,
   Plus,
   Search,
@@ -245,10 +244,10 @@ export default function AdminAcademicsPage() {
       <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
-            Academic Taxonomy
+            Courses &amp; Streams
           </h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            Manage programmes, education levels, streams, and disciplines across
+            Manage courses, qualifications, education levels, streams, and disciplines across
             all Indian pathways.
           </p>
         </div>
@@ -256,7 +255,7 @@ export default function AdminAcademicsPage() {
           <Link href="/admin/academics/programmes/new">
             <Button>
               <Plus className="w-4 h-4 mr-1.5" />
-              Add Programme
+              Add Course
             </Button>
           </Link>
         ) : (
@@ -273,7 +272,7 @@ export default function AdminAcademicsPage() {
         {[
           {
             key: 'programmes' as ResourceKey,
-            label: 'Programmes',
+            label: 'Courses',
             icon: BookOpen,
           },
           {
@@ -478,7 +477,7 @@ export default function AdminAcademicsPage() {
                         </td>
                         {tab === 'programmes' && (
                           <td className="px-4 py-3 text-[var(--color-text-secondary)]">
-                            <div>{levelObj?.name ?? 'â€”'}</div>
+                            <div>{levelObj?.name ?? '—'}</div>
                             <div className="text-xs text-[var(--color-text-muted)]">
                               {streamObj?.name ?? 'General'}
                             </div>

@@ -424,8 +424,8 @@ export function CoursesDirectory() {
             </Link>
           </div>
 
-          <div className="mt-5 flex items-center gap-3">
-            <div className="relative flex-1">
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1 min-w-0">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
@@ -455,7 +455,7 @@ export function CoursesDirectory() {
               variant="outline"
               size="sm"
               onClick={() => setMobileFiltersOpen(true)}
-              className="h-11 gap-1.5 px-3.5 lg:hidden"
+              className="h-11 gap-1.5 px-3.5 lg:hidden shrink-0 self-start sm:self-auto"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters
@@ -471,14 +471,14 @@ export function CoursesDirectory() {
 
       {/* Main Content */}
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:h-[calc(100vh-5.5rem)] lg:overflow-hidden">
-          <aside className="hidden w-72 shrink-0 lg:block lg:h-full lg:overflow-y-auto edu-scroll-panel pr-1">
-            <Card className="p-4 transition-all duration-300 ease-out">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          <aside className="hidden w-72 shrink-0 lg:block lg:sticky lg:top-20">
+            <Card className="max-h-[calc(100vh-6rem)] overflow-y-auto edu-scroll-panel p-4">
               {filterPanel}
             </Card>
           </aside>
 
-          <div className="min-w-0 flex-1 space-y-4 lg:h-full lg:overflow-y-auto edu-scroll-panel lg:pr-2">
+          <div className="min-w-0 flex-1 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-slate-600">
                 {programmesQuery.isLoading ? (
@@ -633,7 +633,7 @@ export function CoursesDirectory() {
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
                           <span className="text-xs font-medium text-slate-500">
                             {offeringCount > 0
                               ? `${offeringCount} verified institution${offeringCount === 1 ? '' : 's'}`

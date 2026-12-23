@@ -30,6 +30,7 @@ export default function AdminAdmissionsPage() {
   const [editTarget, setEditTarget] = useState<{
     resource: 'cutoffs' | 'seat-matrices' | 'fee-structures' | 'cycles' | 'authorities';
     id: string;
+    offeringId?: string;
     examinationId?: string;
     counsellingRoundId?: string;
     quotaId?: string;
@@ -222,6 +223,8 @@ export default function AdminAdmissionsPage() {
         const isScore = ct === 'SCORE';
         const isPct = ct === 'PERCENTAGE';
         return adminService.updateAdmissionItem('cutoffs', editTarget.id, {
+          offeringId: editTarget.offeringId || undefined,
+          academicSessionId: editTarget.academicSessionId || undefined,
           examinationId: editTarget.examinationId || null,
           counsellingRoundId: editTarget.counsellingRoundId || null,
           quotaId: editTarget.quotaId || undefined,
@@ -524,6 +527,16 @@ export default function AdminAdmissionsPage() {
                               setEditTarget({
                                 resource: 'cutoffs',
                                 id,
+                                offeringId: String(
+                                  item.offeringId ??
+                                    (item.offering as { id?: string } | undefined)?.id ??
+                                    '',
+                                ),
+                                academicSessionId: String(
+                                  item.academicSessionId ??
+                                    (item.academicSession as { id?: string } | undefined)?.id ??
+                                    '',
+                                ),
                                 examinationId: String(
                                   item.examinationId ??
                                     (item.examination as { id?: string } | undefined)?.id ??
@@ -1002,53 +1015,216 @@ export default function AdminAdmissionsPage() {
       >
         {editTarget?.resource === 'cutoffs' && (
           <div className="space-y-3">
-            <Select value={editTarget.cutoffType ?? 'ALL_INDIA_RANK'} onChange={(e) => setEditTarget({ ...editTarget, cutoffType: e.target.value })}>
-              <option value="ALL_INDIA_RANK">All India Rank</option>
-              <option value="STATE_RANK">State Rank</option>
-              <option value="SCORE">Score</option>
-              <option value="PERCENTAGE">Percentage</option>
-            </Select>
-            <Select value={editTarget.examinationId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, examinationId: e.target.value })}>
-              <option value="">No Examination</option>
-              {lookups?.examinations?.map((ex) => <option key={ex.id} value={ex.id}>{ex.shortName ?? ex.name}</option>)}
-            </Select>
-            <Select value={editTarget.counsellingRoundId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, counsellingRoundId: e.target.value })}>
-              <option value="">No Counselling Round</option>
-              {lookups?.counsellingRounds?.map((r) => (
-                <option key={r.id} value={r.id}>
-                  Round {r.roundNumber}: {r.roundName}
-                </option>
-              ))}
-            </Select>
-            <div className="grid grid-cols-2 gap-2">
-              <Select value={editTarget.quotaId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, quotaId: e.target.value })}>
-                <option value="">Quota</option>
-                {lookups?.quotas?.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
+            <div>
+              <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                Programme Offering *
+              </label>
+              <Select
+                value={editTarget.offeringId ?? ''}
+                onChange={(e) => setEditTarget({ ...editTarget, offeringId: e.target.value })}
+              >
+                <option value="">Select Programme Offering *</option>
+                {lookups?.offerings?.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.institution.shortName ?? o.institution.canonicalName} — {o.programme.shortName ?? o.programme.name}
+                  </option>
+                ))}
               </Select>
-              <Select value={editTarget.reservationCategoryId ?? ''} onChange={(e) => setEditTarget({ ...editTarget, reservationCategoryId: e.target.value })}>
-                <option value="">Category</option>
-                {lookups?.categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                Academic Session *
+              </label>
+              <Select
+                value={editTarget.academicSessionId ?? ''}
+                onChange={(e) => setEditTarget({ ...editTarget, academicSessionId: e.target.value })}
+              >
+                <option value="">Select Academic Session *</option>
+                {lookups?.academicSessions?.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                  Examination
+                </label>
+                <Select
+                  value={editTarget.examinationId ?? ''}
+                  onChange={(e) => setEditTarget({ ...editTarget, examinationId: e.target.value })}
+                >
+                  <option value="">No Examination</option>
+                  {lookups?.examinations?.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.shortName ?? ex.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                  Counselling Round
+                </label>
+                <Select
+                  value={editTarget.counsellingRoundId ?? ''}
+                  onChange={(e) => setEditTarget({ ...editTarget, counsellingRoundId: e.target.value })}
+                >
+                  <option value="">No Counselling Round</option>
+                  {lookups?.counsellingRounds?.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      Round {r.roundNumber}: {r.roundName}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                  Quota *
+                </label>
+                <Select
+                  value={editTarget.quotaId ?? ''}
+                  onChange={(e) => setEditTarget({ ...editTarget, quotaId: e.target.value })}
+                >
+                  <option value="">Select Quota *</option>
+                  {lookups?.quotas?.map((q) => (
+                    <option key={q.id} value={q.id}>
+                      {q.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                  Category *
+                </label>
+                <Select
+                  value={editTarget.reservationCategoryId ?? ''}
+                  onChange={(e) => setEditTarget({ ...editTarget, reservationCategoryId: e.target.value })}
+                >
+                  <option value="">Select Category *</option>
+                  {lookups?.categories?.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                Cutoff Metric Type *
+              </label>
+              <Select
+                value={editTarget.cutoffType ?? 'ALL_INDIA_RANK'}
+                onChange={(e) => setEditTarget({ ...editTarget, cutoffType: e.target.value })}
+              >
+                <option value="ALL_INDIA_RANK">All India Rank</option>
+                <option value="STATE_RANK">State Rank</option>
+                <option value="SCORE">Score</option>
+                <option value="PERCENTAGE">Percentage</option>
               </Select>
             </div>
             {(editTarget.cutoffType === 'ALL_INDIA_RANK' || editTarget.cutoffType === 'STATE_RANK' || !editTarget.cutoffType) && (
               <div className="grid grid-cols-2 gap-2">
-                <Input type="number" min={1} placeholder="Opening Rank" value={editTarget.openingRank ?? ''} onChange={(e) => setEditTarget({ ...editTarget, openingRank: e.target.value })} />
-                <Input type="number" min={1} placeholder="Closing Rank" value={editTarget.closingRank ?? ''} onChange={(e) => setEditTarget({ ...editTarget, closingRank: e.target.value })} />
+                <div>
+                  <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                    Opening Rank
+                  </label>
+                  <Input
+                    type="number"
+                    min={1}
+                    placeholder="Opening Rank"
+                    value={editTarget.openingRank ?? ''}
+                    onChange={(e) => setEditTarget({ ...editTarget, openingRank: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                    Closing Rank
+                  </label>
+                  <Input
+                    type="number"
+                    min={1}
+                    placeholder="Closing Rank"
+                    value={editTarget.closingRank ?? ''}
+                    onChange={(e) => setEditTarget({ ...editTarget, closingRank: e.target.value })}
+                  />
+                </div>
               </div>
             )}
             {editTarget.cutoffType === 'SCORE' && (
               <div className="grid grid-cols-2 gap-2">
-                <Input type="number" min={0} step="0.01" placeholder="Opening Score" value={editTarget.openingScore ?? ''} onChange={(e) => setEditTarget({ ...editTarget, openingScore: e.target.value })} />
-                <Input type="number" min={0} step="0.01" placeholder="Closing Score" value={editTarget.closingScore ?? ''} onChange={(e) => setEditTarget({ ...editTarget, closingScore: e.target.value })} />
+                <div>
+                  <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                    Opening Score
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    placeholder="Opening Score"
+                    value={editTarget.openingScore ?? ''}
+                    onChange={(e) => setEditTarget({ ...editTarget, openingScore: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                    Closing Score
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    placeholder="Closing Score"
+                    value={editTarget.closingScore ?? ''}
+                    onChange={(e) => setEditTarget({ ...editTarget, closingScore: e.target.value })}
+                  />
+                </div>
               </div>
             )}
             {editTarget.cutoffType === 'PERCENTAGE' && (
-              <Input type="number" min={0} max={100} step="0.01" placeholder="Cutoff Percentage (0–100)" value={editTarget.cutoffPercentage ?? ''} onChange={(e) => setEditTarget({ ...editTarget, cutoffPercentage: e.target.value })} />
+              <div>
+                <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                  Cutoff Percentage (0–100)
+                </label>
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="0.01"
+                  placeholder="Cutoff Percentage (0–100)"
+                  value={editTarget.cutoffPercentage ?? ''}
+                  onChange={(e) => setEditTarget({ ...editTarget, cutoffPercentage: e.target.value })}
+                />
+              </div>
             )}
-            <Input placeholder="Official Source URL" value={editTarget.sourceUrl ?? ''} onChange={(e) => setEditTarget({ ...editTarget, sourceUrl: e.target.value })} />
+            <div>
+              <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+                Official Source URL
+              </label>
+              <Input
+                placeholder="Official Source URL"
+                value={editTarget.sourceUrl ?? ''}
+                onChange={(e) => setEditTarget({ ...editTarget, sourceUrl: e.target.value })}
+              />
+            </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
-              <Button disabled={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
+              <Button
+                disabled={
+                  !editTarget.offeringId ||
+                  !editTarget.academicSessionId ||
+                  !editTarget.quotaId ||
+                  !editTarget.reservationCategoryId ||
+                  updateMutation.isPending
+                }
+                onClick={() => updateMutation.mutate()}
+              >
                 Update
               </Button>
             </div>

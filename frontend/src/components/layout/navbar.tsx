@@ -86,9 +86,26 @@ export function Navbar() {
         setUserMenuOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMegaOpen(false);
+        setUserMenuOpen(false);
+        setMobileOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
+
+  useEffect(() => {
+    setMegaOpen(false);
+    setUserMenuOpen(false);
+    setMobileOpen(false);
+  }, [pathname]);
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
@@ -113,42 +130,42 @@ export function Navbar() {
           : 'bg-white border-b border-slate-200/70'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 lg:px-8">
+      <div className="mx-auto flex h-[clamp(3.75rem,4.4vw,4.5rem)] w-full max-w-[1440px] items-center justify-between gap-[clamp(0.5rem,1vw,1.25rem)] px-[clamp(0.75rem,2vw,2rem)]">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#142B4A] text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
-            <GraduationCap className="h-5 w-5" />
+        <Link href="/" className="flex items-center gap-2 shrink-0 group">
+          <span className="flex h-[clamp(2rem,2.3vw,2.25rem)] w-[clamp(2rem,2.3vw,2.25rem)] items-center justify-center rounded-xl bg-[#142B4A] text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+            <GraduationCap className="h-[clamp(1rem,1.2vw,1.25rem)] w-[clamp(1rem,1.2vw,1.25rem)]" />
           </span>
-          <span className="font-[family-name:var(--font-heading)] text-lg font-extrabold tracking-tight text-[#172033]">
+          <span className="font-[family-name:var(--font-heading)] text-[clamp(1rem,1.25vw,1.125rem)] font-extrabold tracking-tight text-[#172033] whitespace-nowrap">
             Educare<span className="text-[#2563EB]">Us</span>
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-[clamp(2px,0.35vw,6px)] min-w-0" aria-label="Main navigation">
           {/* Explore Mega Menu Trigger */}
           <div className="relative" ref={megaRef}>
             <button
               type="button"
               onClick={() => setMegaOpen((prev) => !prev)}
               aria-expanded={megaOpen}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-lg px-[clamp(0.45rem,0.65vw,0.75rem)] py-2 text-[clamp(0.75rem,0.9vw,0.875rem)] font-medium whitespace-nowrap transition-colors ${
                 megaOpen
                   ? 'bg-[#EFF6FF] text-[#2563EB]'
                   : 'text-[#172033] hover:bg-slate-100 hover:text-[#2563EB]'
               }`}
             >
-              <Compass className="h-4 w-4 text-[#0D9488]" />
+              <Compass className="h-4 w-4 shrink-0 text-[#0D9488]" />
               <span>Explore</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
                   megaOpen ? 'rotate-180' : ''
                 }`}
               />
             </button>
 
             {megaOpen && (
-              <div className="absolute left-0 top-full mt-2 w-[680px] rounded-2xl border border-slate-200 bg-white p-6 shadow-xl ring-1 ring-slate-900/5">
+              <div className="absolute left-0 top-full mt-2 w-[min(680px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-6 shadow-xl ring-1 ring-slate-900/5">
                 <div className="grid grid-cols-3 gap-6">
                   {EXPLORE_MEGA_GROUPS.map((group) => (
                     <div key={group.title}>
@@ -183,7 +200,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-lg px-[clamp(0.4rem,0.65vw,0.75rem)] py-2 text-[clamp(0.75rem,0.9vw,0.875rem)] font-medium whitespace-nowrap transition-colors ${
                   active
                     ? 'bg-[#EFF6FF] text-[#2563EB] font-semibold'
                     : 'text-[#64748B] hover:bg-slate-100 hover:text-[#172033]'
@@ -196,25 +213,26 @@ export function Navbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-[clamp(0.35rem,0.6vw,0.75rem)] shrink-0">
           <Link
             href="/colleges"
             aria-label="Search institutions"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-[#64748B] hover:border-[#2563EB]/40 hover:text-[#2563EB] transition-colors"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-[#64748B] hover:border-[#2563EB]/40 hover:text-[#2563EB] transition-colors shrink-0"
           >
             <Search className="h-4 w-4" />
           </Link>
 
           <Link
             href={user ? workspaceHref : '/student/dashboard'}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-[clamp(0.55rem,0.8vw,0.875rem)] py-2 text-[clamp(0.75rem,0.88vw,0.875rem)] font-semibold whitespace-nowrap transition-all ${
               pathname.startsWith('/student')
                 ? 'bg-[#142B4A] text-white'
                 : 'bg-[#EFF6FF] text-[#2563EB] hover:bg-[#2563EB] hover:text-white'
             }`}
           >
-            <Sparkles className="h-4 w-4" />
-            <span>Student Workspace</span>
+            <Sparkles className="h-4 w-4 shrink-0" />
+            <span className="hidden xl:inline">Student Workspace</span>
+            <span className="xl:hidden">Workspace</span>
           </Link>
 
           {!isLoading && user ? (
@@ -298,7 +316,7 @@ export function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4 shadow-lg">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-4 shadow-lg max-h-[82vh] overflow-y-auto">
           <div className="grid grid-cols-2 gap-2">
             {PRIMARY_NAV_LINKS.map((link) => (
               <Link

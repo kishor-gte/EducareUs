@@ -581,6 +581,10 @@ export class AdminAdmissionsService {
     const updated = await this.prisma.historicalCutoff.update({
       where: { id },
       data: {
+        ...(dto.offeringId !== undefined ? { offeringId: dto.offeringId } : {}),
+        ...(dto.academicSessionId !== undefined
+          ? { academicSessionId: dto.academicSessionId }
+          : {}),
         ...(dto.examinationId !== undefined
           ? { examinationId: dto.examinationId }
           : {}),

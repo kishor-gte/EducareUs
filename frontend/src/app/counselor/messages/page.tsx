@@ -12,10 +12,12 @@ import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
+  BookOpen,
   Clock,
   MessageSquare,
   Paperclip,
   Phone,
+  Search,
   Send,
   Video,
   X,
@@ -26,6 +28,7 @@ import { CallHistoryEntry } from '@/components/messages/call-history-entry';
 import { ChatMessageBubble } from '@/components/messages/chat-message-bubble';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
+import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import {
   type IncomingRealtimeMessage,
@@ -79,6 +82,48 @@ function CounselorMessagesInner() {
     null,
   );
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerTab, setPickerTab] = useState<'institutions' | 'programmes' | 'examinations'>('institutions');
+  const [pickerSearch, setPickerSearch] = useState('');
+
+  const pickerInstQuery = useQuery({
+    queryKey: ['counselor-chat-picker-institutions', pickerSearch],
+    queryFn: () =>
+      counselorService.listCatalogInstitutions({
+        search: pickerSearch.trim() || undefined,
+        page: 1,
+        limit: 12,
+      }),
+    enabled: pickerOpen && pickerTab === 'institutions',
+  });
+
+  const pickerProgQuery = useQuery({
+    queryKey: ['counselor-chat-picker-programmes', pickerSearch],
+    queryFn: () =>
+      counselorService.listCatalogProgrammes({
+        search: pickerSearch.trim() || undefined,
+        page: 1,
+        limit: 12,
+      }),
+    enabled: pickerOpen && pickerTab === 'programmes',
+  });
+
+  const pickerExamQuery = useQuery({
+    queryKey: ['counselor-chat-picker-examinations', pickerSearch],
+    queryFn: () =>
+      counselorService.listCatalogExaminations({
+        search: pickerSearch.trim() || undefined,
+        page: 1,
+        limit: 12,
+      }),
+    enabled: pickerOpen && pickerTab === 'examinations',
+  });
+
+  const insertCardText = (summary: string) => {
+    setText((prev) => (prev.trim() ? `${prev.trim()}\n\n${summary}` : summary));
+    setPickerOpen(false);
+    toast.success('Card inserted — review and click Send.');
+  };
   const [isPageVisible, setIsPageVisible] = useState(() =>
     typeof document === 'undefined'
       ? true
@@ -870,6 +915,15 @@ function CounselorMessagesInner() {
                   >
                     <Paperclip className="h-4 w-4" />
                   </button>
+                  <button
+                    type="button"
+                    title="Insert College / Course / Exam card"
+                    disabled={isStudentQuotaExhausted || sending}
+                    onClick={() => setPickerOpen(true)}
+                    className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-primary)] hover:bg-indigo-50 disabled:opacity-60 cursor-pointer"
+                  >
+                    <BookOpen className="h-4 w-4" />
+                  </button>
                   <input
                     type="text"
                     value={text}
@@ -899,6 +953,173 @@ function CounselorMessagesInner() {
           </div>
         </Card>
       )}
+
+      {/* Quick Insert College / Course / Exam Card Modal */}
+      <Modal
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        title="Insert College / Course / Exam Card"
+        description="Search and click any record to insert its summary straight into your message."
+      >
+        <div className="space-y-3">
+          <div className="flex gap-1.5">
+            {(
+              [
+                { key: 'institutions', label: 'Colleges' },
+                { key: 'programmes', label: 'Courses' },
+                { key: 'examinations', label: 'Exams' },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setPickerTab(t.key)}
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                  pickerTab === t.key
+                    ? 'bg-[var(--color-primary)] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative">
+            <Search className="h-4 w-4 absolute left-3 top-2.5 text-slate-400" />
+            <input
+              type="search"
+              value={pickerSearch}
+              onChange={(e) => setPickerSearch(e.target.value)}
+              placeholder={`Search ${pickerTab}...`}
+              className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div className="max-h-64 overflow-y-auto space-y-1.5">
+            {pickerTab === 'institutions' &&
+              (pickerInstQuery.isLoading ? (
+                <Skeleton className="h-14 w-full" />
+              ) : (pickerInstQuery.data?.data ?? []).length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">
+                  No colleges found.
+                </p>
+              ) : (
+                (pickerInstQuery.data?.data ?? []).map((inst) => (
+                  <button
+                    key={inst.id}
+                    type="button"
+                    onClick={() => {
+                      const loc = [inst.district?.name, inst.state?.name]
+                        .filter(Boolean)
+                        .join(', ');
+                      const lines = [
+                        `College: ${inst.canonicalName}`,
+                        loc ? `Location: ${loc}` : null,
+                        `Type: ${inst.institutionType.name} | ${inst.ownership.name}`,
+                        `Courses Offered: ${inst._count.programmeOfferings}`,
+                        inst.websites[0]?.url
+                          ? `Website: ${inst.websites[0].url}`
+                          : null,
+                        inst.contacts[0]?.phone
+                          ? `Phone: ${inst.contacts[0].phone}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join('\n');
+                      insertCardText(lines);
+                    }}
+                    className="w-full text-left p-2.5 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer"
+                  >
+                    <p className="text-xs font-semibold text-slate-900">
+                      {inst.canonicalName}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {[inst.district?.name, inst.state?.name]
+                        .filter(Boolean)
+                        .join(', ') || 'India'}{' '}
+                      • {inst.institutionType.name}
+                    </p>
+                  </button>
+                ))
+              ))}
+
+            {pickerTab === 'programmes' &&
+              (pickerProgQuery.isLoading ? (
+                <Skeleton className="h-14 w-full" />
+              ) : (pickerProgQuery.data?.data ?? []).length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">
+                  No courses found.
+                </p>
+              ) : (
+                (pickerProgQuery.data?.data ?? []).map((prog) => (
+                  <button
+                    key={prog.id}
+                    type="button"
+                    onClick={() => {
+                      const lines = [
+                        `Course: ${prog.name}`,
+                        `Level: ${prog.educationLevel.name} | ${prog.qualification.name}`,
+                        prog.stream?.name ? `Stream: ${prog.stream.name}` : null,
+                        prog.defaultDuration?.displayLabel
+                          ? `Duration: ${prog.defaultDuration.displayLabel}`
+                          : null,
+                        `Offered at: ${prog._count.offerings} college(s)`,
+                      ]
+                        .filter(Boolean)
+                        .join('\n');
+                      insertCardText(lines);
+                    }}
+                    className="w-full text-left p-2.5 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer"
+                  >
+                    <p className="text-xs font-semibold text-slate-900">
+                      {prog.name}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {prog.educationLevel.name} • {prog.qualification.name}
+                    </p>
+                  </button>
+                ))
+              ))}
+
+            {pickerTab === 'examinations' &&
+              (pickerExamQuery.isLoading ? (
+                <Skeleton className="h-14 w-full" />
+              ) : (pickerExamQuery.data?.data ?? []).length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">
+                  No examinations found.
+                </p>
+              ) : (
+                (pickerExamQuery.data?.data ?? []).map((exam) => (
+                  <button
+                    key={exam.id}
+                    type="button"
+                    onClick={() => {
+                      const lines = [
+                        `Exam: ${exam.name}${exam.shortName ? ` (${exam.shortName})` : ''}`,
+                        `Category: ${exam.category.name} | Authority: ${exam.authority.shortName ?? exam.authority.name}`,
+                        `Scope: ${exam.scopeLevel}${exam.state?.name ? ` (${exam.state.name})` : ''}`,
+                        exam.officialUrl ? `Website: ${exam.officialUrl}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join('\n');
+                      insertCardText(lines);
+                    }}
+                    className="w-full text-left p-2.5 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer"
+                  >
+                    <p className="text-xs font-semibold text-slate-900">
+                      {exam.name}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {exam.category.name} •{' '}
+                      {exam.authority.shortName ?? exam.authority.name}
+                    </p>
+                  </button>
+                ))
+              ))}
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

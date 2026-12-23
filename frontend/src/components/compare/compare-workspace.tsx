@@ -83,6 +83,30 @@ const HIGHLIGHT_LABELS: Record<CellHighlight, string> = {
   MORE_COMPETITIVE_RANK: 'Lower Closing Rank',
 };
 
+const EMPTY_DISPLAY_VALUES = new Set([
+  '',
+  '-',
+  '—',
+  'n/a',
+  'na',
+  'none',
+  'not available',
+  'not applicable',
+  'not specified',
+  'not published',
+  'varies by institution',
+  'awaiting verification',
+  'unavailable',
+]);
+
+function cellHasAddedData(cell: { status: CellStatus; display?: string | null }) {
+  if (cell.status !== 'AVAILABLE' && cell.status !== 'NOT_COMPARABLE') {
+    return false;
+  }
+  const normalized = (cell.display ?? '').trim().toLowerCase();
+  return !EMPTY_DISPLAY_VALUES.has(normalized);
+}
+
 function isComparisonMode(val: string | null): val is ComparisonMode {
   return (
     val === 'INSTITUTION' ||
@@ -535,16 +559,40 @@ export function CompareWorkspace() {
     );
   };
 
-  const visibleSections = useMemo(() => {
+  const populatedSections = useMemo(() => {
     const sections = comparisonQuery.data?.sections ?? [];
-    if (!showDifferencesOnly) return sections;
     return sections
+      .map((sec) => ({
+        ...sec,
+        rows: sec.rows.filter((r) => r.cells.some(cellHasAddedData)),
+      }))
+      .filter((sec) => sec.rows.length > 0);
+  }, [comparisonQuery.data]);
+
+  const visibleSections = useMemo(() => {
+    if (!showDifferencesOnly) return populatedSections;
+    return populatedSections
       .map((sec) => ({
         ...sec,
         rows: sec.rows.filter((r) => r.hasDifference),
       }))
       .filter((sec) => sec.rows.length > 0);
-  }, [comparisonQuery.data, showDifferencesOnly]);
+  }, [populatedSections, showDifferencesOnly]);
+
+  const hasFeeData = useMemo(
+    () =>
+      populatedSections.some(
+        (sec) =>
+          sec.id.toLowerCase().includes('fee') ||
+          sec.title.toLowerCase().includes('fee') ||
+          sec.rows.some(
+            (r) =>
+              r.key.toLowerCase().includes('fee') ||
+              r.label.toLowerCase().includes('fee'),
+          ),
+      ),
+    [populatedSections],
+  );
 
   const filters = comparisonQuery.data?.availableFilters;
   const hasActiveContextFilters = Boolean(
@@ -1098,7 +1146,8 @@ export function CompareWorkspace() {
               )}
 
             {(effectiveMode === 'INSTITUTION' ||
-              effectiveMode === 'PROGRAMME_OFFERING') && (
+              effectiveMode === 'PROGRAMME_OFFERING') &&
+              (hasFeeData || (context.feePeriod && context.feePeriod !== 'ALL')) && (
               <div>
                 <label
                   htmlFor="ctx-fee-period"
@@ -1160,19 +1209,25 @@ export function CompareWorkspace() {
               {visibleSections.length === 0 ? (
                 <Card className="p-8 text-center space-y-2">
                   <p className="text-sm font-medium text-slate-900">
-                    No differences found across the selected entities.
+                    {showDifferencesOnly && populatedSections.length > 0
+                      ? 'No differences found across the selected entities.'
+                      : 'No details have been added yet for the selected items.'}
                   </p>
                   <p className="text-xs text-slate-500">
-                    Every parameter currently matches across your selected items.
+                    {showDifferencesOnly && populatedSections.length > 0
+                      ? 'Every populated parameter currently matches across your selected items.'
+                      : 'Only fields with added data are shown here for comparison.'}
                   </p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowDifferencesOnly(false)}
-                  >
-                    Show All Rows
-                  </Button>
+                  {showDifferencesOnly && populatedSections.length > 0 && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setShowDifferencesOnly(false)}
+                    >
+                      Show All Rows
+                    </Button>
+                  )}
                 </Card>
               ) : (
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">

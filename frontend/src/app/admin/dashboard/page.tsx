@@ -79,6 +79,65 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6 max-w-7xl">
+      <Card className="p-5 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/40 border-indigo-100 space-y-3">
+        <div>
+          <h2 className="text-[15px] font-bold text-[var(--color-text)]">
+            Recommended Setup Order
+          </h2>
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            Follow these steps when adding new education data so every page links cleanly across Public, Compare, Student, and Counselor views.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          {[
+            {
+              step: '1',
+              title: 'Courses & Streams',
+              desc: 'Add programmes & levels',
+              href: '/admin/academics',
+            },
+            {
+              step: '2',
+              title: 'Examinations',
+              desc: 'Add entrance exams',
+              href: '/admin/examinations',
+            },
+            {
+              step: '3',
+              title: 'Colleges & Universities',
+              desc: 'Add profiles & placements',
+              href: '/admin/institutions',
+            },
+            {
+              step: '4',
+              title: 'Fees, Seats & Cutoffs',
+              desc: 'Add session-wise cutoffs',
+              href: '/admin/admissions',
+            },
+            {
+              step: '5',
+              title: 'Publish & Verify',
+              desc: 'Mark PUBLISHED + VERIFIED',
+              href: '/admin/institutions',
+            },
+          ].map((item) => (
+            <Link
+              key={item.step}
+              href={item.href}
+              className="group flex flex-col gap-1 rounded-xl border border-slate-200/90 bg-white p-3 hover:border-indigo-300 hover:shadow-xs transition-all"
+            >
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[11px] font-bold text-white">
+                {item.step}
+              </span>
+              <p className="text-xs font-semibold text-slate-900 group-hover:text-indigo-700">
+                {item.title}
+              </p>
+              <p className="text-[11px] text-slate-500">{item.desc}</p>
+            </Link>
+          ))}
+        </div>
+      </Card>
+
       <div className="edu-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {widgets.map((w) => {
           const Icon = w.icon;

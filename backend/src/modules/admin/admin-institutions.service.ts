@@ -46,10 +46,517 @@ function toSlug(input: string): string {
 
 @Injectable()
 export class AdminInstitutionsService {
+  private statesDistrictsCache: {
+    expiresAt: number;
+    data: Array<{ state: string; districts: string[] }>;
+  } | null = null;
+
+  private readonly stateCitiesCache = new Map<
+    string,
+    { expiresAt: number; cities: string[] }
+  >();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLogsService: AuditLogsService,
   ) {}
+
+  private normalizeGeoName(value: string): string {
+    return value
+      .toLowerCase()
+      .replace(/&/g, ' and ')
+      .replace(/\b(district|state|union territory|ut)\b/g, ' ')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  private async fetchIndianStatesDistricts(): Promise<
+    Array<{ state: string; districts: string[] }>
+  > {
+    if (
+      this.statesDistrictsCache &&
+      this.statesDistrictsCache.expiresAt > Date.now()
+    ) {
+      return this.statesDistrictsCache.data;
+    }
+
+    const res = await fetch(
+      'https://raw.githubusercontent.com/sab99r/Indian-States-And-Districts/master/states-and-districts.json',
+      { signal: AbortSignal.timeout(8000) },
+    );
+    if (!res.ok) {
+      throw new AppException('Unable to load districts from external API', {
+        statusCode: HttpStatus.BAD_GATEWAY,
+        code: ErrorCode.INTERNAL_SERVER_ERROR,
+      });
+    }
+    const json = (await res.json()) as {
+      states?: Array<{ state?: string; districts?: string[] }>;
+    };
+    const data = (json.states ?? [])
+      .filter((s) => typeof s.state === 'string' && Array.isArray(s.districts))
+      .map((s) => ({
+        state: s.state!.trim(),
+        districts: s
+          .districts!.filter((d) => typeof d === 'string' && d.trim())
+          .map((d) => d.trim()),
+      }));
+
+    this.statesDistrictsCache = {
+      expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+      data,
+    };
+    return data;
+  }
+
+  async getGeoDistrictsByState(stateId: string) {
+    const state = await this.prisma.stateUnionTerritory.findUnique({
+      where: { id: stateId },
+      select: { id: true, name: true },
+    });
+    if (!state) {
+      throw new AppException('State / Union Territory not found', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    const existing = await this.prisma.district.findMany({
+      where: { stateId, isActive: true },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, stateId: true },
+    });
+
+    const existingByNorm = new Set(
+      existing.map((d) => this.normalizeGeoName(d.name)),
+    );
+
+    try {
+      const dataset = await this.fetchIndianStatesDistricts();
+      const targetNorm = this.normalizeGeoName(state.name);
+      const matched = dataset.find(
+        (entry) =>
+          this.normalizeGeoName(entry.state) === targetNorm ||
+          this.normalizeGeoName(entry.state).includes(targetNorm) ||
+          targetNorm.includes(this.normalizeGeoName(entry.state)),
+      );
+
+      if (matched && matched.districts.length > 0) {
+        const missingNames = matched.districts.filter(
+          (name) => !existingByNorm.has(this.normalizeGeoName(name)),
+        );
+        if (missingNames.length > 0) {
+          await this.prisma.district.createMany({
+            data: missingNames.map((name) => ({
+              stateId,
+              name: name.slice(0, 128),
+              isActive: true,
+            })),
+            skipDuplicates: true,
+          });
+        }
+      }
+    } catch {
+      // Fallback to whatever districts already exist in DB if external API is unreachable
+    }
+
+    return this.prisma.district.findMany({
+      where: { stateId, isActive: true },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, stateId: true },
+    });
+  }
+
+  private async fetchStateCitiesFromApi(stateName: string): Promise<string[]> {
+    const cacheKey = this.normalizeGeoName(stateName);
+    const cached = this.stateCitiesCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.cities;
+    }
+
+    const res = await fetch(
+      'https://countriesnow.space/api/v0.1/countries/state/cities',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ country: 'India', state: stateName }),
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as { error?: boolean; data?: string[] };
+    const cities = Array.isArray(json.data)
+      ? json.data
+          .filter((c): c is string => typeof c === 'string' && c.trim().length > 0)
+          .map((c) => c.trim())
+      : [];
+
+    if (cities.length > 0) {
+      this.stateCitiesCache.set(cacheKey, {
+        expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+        cities,
+      });
+    }
+    return cities;
+  }
+
+  private async fetchIndiaPostOffices(query: string): Promise<
+    Array<{
+      Name: string;
+      Block?: string;
+      District: string;
+      State: string;
+      Pincode: string;
+    }>
+  > {
+    const cleaned = query.trim();
+    if (!cleaned) return [];
+    const res = await fetch(
+      `https://api.postalpincode.in/postoffice/${encodeURIComponent(cleaned)}`,
+      { signal: AbortSignal.timeout(7000) },
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as Array<{
+      Status?: string;
+      PostOffice?: Array<{
+        Name: string;
+        Block?: string;
+        District: string;
+        State: string;
+        Pincode: string;
+      }> | null;
+    }>;
+    const first = Array.isArray(json) ? json[0] : undefined;
+    if (first?.Status !== 'Success' || !Array.isArray(first.PostOffice)) {
+      return [];
+    }
+    return first.PostOffice;
+  }
+
+  async getGeoCities(params: {
+    stateId?: string;
+    districtId?: string;
+    district?: string;
+  }) {
+    const state = params.stateId
+      ? await this.prisma.stateUnionTerritory.findUnique({
+          where: { id: params.stateId },
+          select: { id: true, name: true },
+        })
+      : null;
+
+    const districtRecord = params.districtId
+      ? await this.prisma.district.findUnique({
+          where: { id: params.districtId },
+          select: { id: true, name: true },
+        })
+      : null;
+
+    const districtName = (
+      districtRecord?.name ??
+      params.district ??
+      ''
+    ).trim();
+    const stateName = (state?.name ?? '').trim();
+
+    if (!stateName && !districtName) {
+      return [];
+    }
+
+    const [postOffices, stateCities] = await Promise.all([
+      districtName
+        ? this.fetchIndiaPostOffices(districtName).catch(() => [])
+        : Promise.resolve([]),
+      stateName
+        ? this.fetchStateCitiesFromApi(stateName).catch(() => [])
+        : Promise.resolve([]),
+    ]);
+
+    const seen = new Set<string>();
+    const results: Array<{
+      name: string;
+      pincode: string | null;
+      district: string | null;
+      source: 'indiapost' | 'countriesnow';
+    }> = [];
+
+    const normState = this.normalizeGeoName(stateName);
+    const normDist = this.normalizeGeoName(districtName);
+
+    // 1. Prioritize post offices / towns matching the selected district (with live PIN codes)
+    for (const po of postOffices) {
+      if (
+        normState &&
+        this.normalizeGeoName(po.State) !== normState &&
+        !this.normalizeGeoName(po.State).includes(normState)
+      ) {
+        continue;
+      }
+      if (
+        normDist &&
+        this.normalizeGeoName(po.District) !== normDist &&
+        !this.normalizeGeoName(po.District).includes(normDist) &&
+        !normDist.includes(this.normalizeGeoName(po.District))
+      ) {
+        continue;
+      }
+      const cleanName = po.Name.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+      const key = this.normalizeGeoName(cleanName);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      results.push({
+        name: cleanName,
+        pincode: /^\d{6}$/.test(po.Pincode) ? po.Pincode : null,
+        district: po.District || districtName || null,
+        source: 'indiapost',
+      });
+    }
+
+    // 2. Include all cities in the selected state from CountriesNow API
+    for (const cityName of stateCities) {
+      const key = this.normalizeGeoName(cityName);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      results.push({
+        name: cityName,
+        pincode: null,
+        district: districtName || null,
+        source: 'countriesnow',
+      });
+    }
+
+    return results.slice(0, 300);
+  }
+
+  async lookupGeoPincode(params: {
+    city: string;
+    state?: string;
+    district?: string;
+  }) {
+    const city = params.city.trim();
+    const state = (params.state ?? '').trim();
+    const district = (params.district ?? '').trim();
+    if (!city) {
+      return { pincode: null, district: null, state: null, postOffices: [] };
+    }
+
+    const normState = this.normalizeGeoName(state);
+    const normDistrict = this.normalizeGeoName(district);
+
+    // 1. Try India Post API first
+    try {
+      const offices = await this.fetchIndiaPostOffices(city);
+      if (offices.length > 0) {
+        const stateFiltered = normState
+          ? offices.filter((po) =>
+              this.normalizeGeoName(po.State).includes(normState),
+            )
+          : offices;
+        const districtFiltered = normDistrict
+          ? stateFiltered.filter((po) => {
+              const d = this.normalizeGeoName(po.District);
+              return (
+                d === normDistrict ||
+                d.includes(normDistrict) ||
+                normDistrict.includes(d)
+              );
+            })
+          : stateFiltered;
+        const candidates =
+          districtFiltered.length > 0
+            ? districtFiltered
+            : stateFiltered.length > 0
+              ? stateFiltered
+              : offices;
+        const primary = candidates[0];
+        return {
+          pincode: /^\d{6}$/.test(primary.Pincode) ? primary.Pincode : null,
+          district: primary.District || null,
+          state: primary.State || null,
+          postOffices: candidates.slice(0, 10).map((po) => ({
+            name: po.Name,
+            pincode: po.Pincode,
+            district: po.District,
+            state: po.State,
+          })),
+        };
+      }
+    } catch {
+      // Fallback to Nominatim below
+    }
+
+    // 2. Fallback to OpenStreetMap Nominatim (supports modern city names like Bengaluru/Mysuru)
+    try {
+      const queryParts = [city, district, state, 'India'].filter(Boolean);
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        queryParts.join(', '),
+      )}&format=json&addressdetails=1&countrycodes=in&limit=3`;
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'EducareUs-Platform/1.0' },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as Array<{
+          address?: {
+            postcode?: string;
+            state_district?: string;
+            county?: string;
+            state?: string;
+          };
+        }>;
+        const hit = data.find((d) =>
+          /^\d{6}$/.test((d.address?.postcode ?? '').replace(/\s+/g, '')),
+        );
+        if (hit?.address) {
+          const pin = hit.address.postcode!.replace(/\s+/g, '');
+          return {
+            pincode: pin,
+            district:
+              hit.address.state_district ?? hit.address.county ?? null,
+            state: hit.address.state ?? null,
+            postOffices: [],
+          };
+        }
+      }
+    } catch {
+      // Return null pincode
+    }
+
+    return { pincode: null, district: null, state: null, postOffices: [] };
+  }
+
+  async autocompleteGeoAddress(params: {
+    q: string;
+    state?: string;
+    district?: string;
+    city?: string;
+  }) {
+    const q = params.q.trim();
+    if (q.length < 3) return [];
+
+    const contextParts = [q, params.city, params.district, params.state]
+      .filter((v): v is string => Boolean(v && v.trim()))
+      .map((v) => v.trim());
+    const fullQuery = contextParts.join(', ');
+
+    // 1. Primary: OpenStreetMap Nominatim (restricted to India)
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        fullQuery,
+      )}&format=json&addressdetails=1&countrycodes=in&limit=6`;
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'EducareUs-Platform/1.0' },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{
+          display_name: string;
+          lat: string;
+          lon: string;
+          address?: {
+            house_number?: string;
+            road?: string;
+            suburb?: string;
+            neighbourhood?: string;
+            city?: string;
+            town?: string;
+            village?: string;
+            county?: string;
+            state_district?: string;
+            state?: string;
+            postcode?: string;
+          };
+        }>;
+        if (rows.length > 0) {
+          return rows.map((row) => {
+            const addr = row.address ?? {};
+            const line1Parts = [
+              addr.house_number,
+              addr.road,
+              addr.neighbourhood,
+              addr.suburb,
+            ].filter(Boolean);
+            const fallbackLine1 = row.display_name
+              .split(',')
+              .slice(0, 2)
+              .map((s) => s.trim())
+              .join(', ');
+            const rawPin = (addr.postcode ?? '').replace(/\s+/g, '');
+            return {
+              displayName: row.display_name,
+              addressLine1:
+                line1Parts.length > 0 ? line1Parts.join(', ') : fallbackLine1,
+              city: addr.city ?? addr.town ?? addr.village ?? null,
+              district: addr.state_district ?? addr.county ?? null,
+              state: addr.state ?? null,
+              pincode: /^\d{6}$/.test(rawPin) ? rawPin : null,
+              lat: Number(row.lat),
+              lon: Number(row.lon),
+            };
+          });
+        }
+      }
+    } catch {
+      // Fallback to Photon below
+    }
+
+    // 2. Fallback: Photon geocoder
+    try {
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(
+        fullQuery,
+      )}&limit=6&lang=en`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(7000) });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          features?: Array<{
+            geometry?: { coordinates?: [number, number] };
+            properties?: {
+              name?: string;
+              street?: string;
+              housenumber?: string;
+              district?: string;
+              city?: string;
+              county?: string;
+              state?: string;
+              postcode?: string;
+              countrycode?: string;
+            };
+          }>;
+        };
+        return (data.features ?? [])
+          .filter(
+            (f) =>
+              !f.properties?.countrycode ||
+              f.properties.countrycode.toUpperCase() === 'IN',
+          )
+          .map((f) => {
+            const p = f.properties ?? {};
+            const line1 = [p.housenumber, p.name, p.street]
+              .filter(Boolean)
+              .join(', ');
+            const rawPin = (p.postcode ?? '').replace(/\s+/g, '');
+            const display = [p.name, p.street, p.city, p.state, p.postcode]
+              .filter(Boolean)
+              .join(', ');
+            return {
+              displayName: display || line1,
+              addressLine1: line1 || display,
+              city: p.city ?? null,
+              district: p.county ?? p.district ?? null,
+              state: p.state ?? null,
+              pincode: /^\d{6}$/.test(rawPin) ? rawPin : null,
+              lat: f.geometry?.coordinates?.[1] ?? 0,
+              lon: f.geometry?.coordinates?.[0] ?? 0,
+            };
+          });
+      }
+    } catch {
+      // Return empty
+    }
+
+    return [];
+  }
 
   async createOrGetDistrict(stateId: string, rawName: string) {
     const name = rawName.trim().slice(0, 120);
@@ -474,6 +981,43 @@ export class AdminInstitutionsService {
       const primaryAddr =
         existing.addresses.find((a) => a.isPrimary) ?? existing.addresses[0];
       const line1 = dto.addressLine1?.trim();
+      const cityLabel = dto.landmark?.trim();
+      let resolvedCityId: string | undefined;
+      if (cityLabel && updated.districtId) {
+        const existingCity = await this.prisma.city.findFirst({
+          where: {
+            districtId: updated.districtId,
+            name: { equals: cityLabel.slice(0, 128), mode: 'insensitive' },
+          },
+          select: { id: true },
+        });
+        if (existingCity) {
+          resolvedCityId = existingCity.id;
+        } else {
+          try {
+            const createdCity = await this.prisma.city.create({
+              data: {
+                districtId: updated.districtId,
+                name: cityLabel.slice(0, 128),
+                isActive: true,
+              },
+              select: { id: true },
+            });
+            resolvedCityId = createdCity.id;
+          } catch {
+            // Concurrent create race: re-fetch
+            const refetched = await this.prisma.city.findFirst({
+              where: {
+                districtId: updated.districtId,
+                name: { equals: cityLabel.slice(0, 128), mode: 'insensitive' },
+              },
+              select: { id: true },
+            });
+            resolvedCityId = refetched?.id;
+          }
+        }
+      }
+
       if (primaryAddr) {
         await this.prisma.institutionAddress.update({
           where: { id: primaryAddr.id },
@@ -483,11 +1027,12 @@ export class AdminInstitutionsService {
               ? { addressLine2: dto.addressLine2.trim() || null }
               : {}),
             ...(dto.landmark !== undefined
-              ? { landmark: dto.landmark.trim() || null }
+              ? { landmark: cityLabel || null }
               : {}),
             ...(dto.pincode !== undefined
               ? { pincode: dto.pincode.trim() || null }
               : {}),
+            ...(resolvedCityId !== undefined ? { cityId: resolvedCityId } : {}),
             stateId: updated.stateId,
             districtId: updated.districtId,
             countryId: updated.countryId,
@@ -500,11 +1045,12 @@ export class AdminInstitutionsService {
             addressType: 'CAMPUS',
             addressLine1: line1,
             addressLine2: dto.addressLine2?.trim() || null,
-            landmark: dto.landmark?.trim() || null,
+            landmark: cityLabel || null,
             pincode: dto.pincode?.trim() || null,
             countryId: updated.countryId,
             stateId: updated.stateId,
             districtId: updated.districtId,
+            ...(resolvedCityId ? { cityId: resolvedCityId } : {}),
             isPrimary: true,
           },
         });
