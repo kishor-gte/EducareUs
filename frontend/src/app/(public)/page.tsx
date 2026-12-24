@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div
-      className={`${homeHeadingFont.variable} ${homeBodyFont.variable} font-[family-name:var(--font-home-body)] bg-[#F5F7FC] text-[#17213C]`}
+      className={`${homeHeadingFont.variable} ${homeBodyFont.variable} font-[family-name:var(--font-home-body)] bg-[#F3F4F6] text-[#102438]`}
     >
       <HomeHero />
       <HomeQuickTools />
