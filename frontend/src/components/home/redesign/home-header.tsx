@@ -69,6 +69,7 @@ const NAV_DROPDOWNS = [
     items: [
       { label: 'Counselling Packages', href: '/student/packages' },
       { label: 'Talk to a Counselor', href: '/student/messages' },
+      { label: 'Education Loan Info', href: '/education-loan' },
       { label: 'Student Workspace', href: '/student/dashboard' },
     ],
   },
