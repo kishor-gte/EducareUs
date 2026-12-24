@@ -72,12 +72,6 @@ export function HomePopularCourses() {
 
   const programmes = programmesQuery.data?.items ?? [];
 
-  useEffect(() => {
-    if (programmes.length > 0 && selectedId === null) {
-      setSelectedId(programmes[0].id);
-    }
-  }, [programmes, selectedId]);
-
   const selected =
     programmes.find((p) => p.id === selectedId) ?? programmes[0] ?? null;
 

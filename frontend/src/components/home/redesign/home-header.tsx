@@ -123,11 +123,6 @@ export function HomeHeader() {
     };
   }, []);
 
-  useEffect(() => {
-    setOpenMenu(null);
-    setMobileOpen(false);
-  }, [pathname]);
-
   const workspaceHref =
     user?.role === 'ADMIN'
       ? '/admin/dashboard'
