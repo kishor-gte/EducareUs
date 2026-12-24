@@ -11,11 +11,9 @@ import {
   ClipboardCheck,
   GraduationCap,
   Headphones,
-  Loader2,
   Search,
   Sparkles,
 } from 'lucide-react';
-import { discoveryService } from '@/services/discovery.service';
 
 type SearchTab = 'all' | 'colleges' | 'universities' | 'courses' | 'exams';
 
@@ -40,132 +38,58 @@ export function HomeHero() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<SearchTab>('all');
   const [query, setQuery] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
-  const [noResult, setNoResult] = useState(false);
 
   const currentTab = SEARCH_TABS.find((t) => t.id === activeTab) ?? SEARCH_TABS[0];
 
-  const handleSearch = async (e: React.FormEvent) => {
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
-    setNoResult(false);
-
     if (!trimmed) {
       router.push(currentTab.route);
       return;
     }
-
-    setIsSearching(true);
-    try {
-      const encoded = encodeURIComponent(trimmed);
-
-      if (activeTab === 'colleges') {
-        const res = await discoveryService.listInstitutions({ search: trimmed, limit: 1 });
-        if ((res.total ?? res.items.length) > 0) {
-          router.push(`/colleges?search=${encoded}`);
-        } else {
-          setNoResult(true);
-        }
-        return;
-      }
-
-      if (activeTab === 'universities') {
-        const res = await discoveryService.listUniversities(trimmed);
-        if (res.length > 0) {
-          router.push(`/universities?search=${encoded}`);
-        } else {
-          setNoResult(true);
-        }
-        return;
-      }
-
-      if (activeTab === 'courses') {
-        const res = await discoveryService.listProgrammes({ search: trimmed, limit: 1 });
-        if ((res.total ?? res.items.length) > 0) {
-          router.push(`/courses?search=${encoded}`);
-        } else {
-          setNoResult(true);
-        }
-        return;
-      }
-
-      if (activeTab === 'exams') {
-        const res = await discoveryService.listExaminations({ search: trimmed, limit: 1 });
-        if ((res.total ?? res.items.length) > 0) {
-          router.push(`/exams?search=${encoded}`);
-        } else {
-          setNoResult(true);
-        }
-        return;
-      }
-
-      // 'all' tab: search across colleges, universities, courses, and exams in parallel
-      const [collegesRes, universitiesRes, coursesRes, examsRes] = await Promise.all([
-        discoveryService.listInstitutions({ search: trimmed, limit: 1 }).catch(() => null),
-        discoveryService.listUniversities(trimmed).catch(() => []),
-        discoveryService.listProgrammes({ search: trimmed, limit: 1 }).catch(() => null),
-        discoveryService.listExaminations({ search: trimmed, limit: 1 }).catch(() => null),
-      ]);
-
-      if ((collegesRes?.total ?? collegesRes?.items.length ?? 0) > 0) {
-        router.push(`/colleges?search=${encoded}`);
-      } else if (universitiesRes.length > 0) {
-        router.push(`/universities?search=${encoded}`);
-      } else if ((coursesRes?.total ?? coursesRes?.items.length ?? 0) > 0) {
-        router.push(`/courses?search=${encoded}`);
-      } else if ((examsRes?.total ?? examsRes?.items.length ?? 0) > 0) {
-        router.push(`/exams?search=${encoded}`);
-      } else {
-        setNoResult(true);
-      }
-    } catch {
-      setNoResult(true);
-    } finally {
-      setIsSearching(false);
-    }
+    router.push(`${currentTab.route}?search=${encodeURIComponent(trimmed)}`);
   };
 
   return (
     <section
-      className="relative overflow-hidden border-b border-[#D3DEF0]"
+      className="relative overflow-hidden border-b border-[#173A83] bg-[#102445] text-white"
       style={{
-        background: 'linear-gradient(135deg, #E8F0FF 0%, #DCE7FF 50%, #C5D8FF 100%)',
+        backgroundImage:
+          'radial-gradient(circle at 12% 20%, rgba(40, 81, 189, 0.28), transparent 45%), radial-gradient(circle at 88% 80%, rgba(229, 184, 92, 0.12), transparent 42%), linear-gradient(135deg, #102445 0%, #142F59 60%, #102445 100%)',
       }}
     >
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-8 lg:gap-12 items-center">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-9 lg:py-12 grid grid-cols-1 lg:grid-cols-[54fr_46fr] gap-6 lg:gap-8 items-center">
         {/* Left: Copy + Global Search */}
-        <div className="space-y-6 min-w-0 max-w-[860px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#2455D6]/25 bg-white/90 px-3.5 py-1.5 text-[13px] font-semibold text-[#2455D6]">
-            <Sparkles className="h-3.5 w-3.5 text-[#FFD166]" />
+        <div className="space-y-4 sm:space-y-5 min-w-0 edu-fade-up">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#E5B85C]/40 bg-[#142F49]/90 px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold text-[#E5B85C]">
+            <Sparkles className="h-3.5 w-3.5 text-[#E5B85C] shrink-0" />
             <span>India&apos;s Education Discovery &amp; Admission Platform</span>
           </div>
 
-          <h1 className="font-[family-name:var(--font-home-heading)] text-[clamp(1.875rem,3.2vw,3.5rem)] font-extrabold tracking-tight leading-[1.15] text-[#14254C]">
+          <h1 className="font-[family-name:var(--font-home-heading)] text-[clamp(1.65rem,3.3vw,3.35rem)] font-extrabold tracking-tight leading-[1.12] text-white">
             Discover the Right Education.{' '}
-            <span className="block mt-1 text-[#2455D6]">Build the Right Future.</span>
+            <span className="block mt-1 text-[#E5B85C]">Build the Right Future.</span>
           </h1>
 
-          <p className="text-base sm:text-[18px] text-[#475569] max-w-[640px] leading-relaxed">
+          <p className="text-[clamp(0.875rem,1.1vw,1.0625rem)] text-[#D5E1EC] max-w-[620px] leading-relaxed">
             Explore colleges, universities, courses, entrance exams and personalized admission guidance across India.
           </p>
 
           {/* Search Box */}
-          <div className="rounded-[14px] border border-[#D3DEF0] focus-within:border-[#2455D6] bg-white p-3 shadow-[0_12px_32px_rgba(20,37,76,0.08)] transition-colors">
-            <div className="flex flex-wrap gap-1.5 pb-2.5 border-b border-[#D3DEF0]">
+          <div className="rounded-2xl border border-white/15 focus-within:border-[#E5B85C] bg-white p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.28)] transition-all">
+            <div className="flex flex-wrap gap-1.5 pb-2.5 border-b border-[#E7D5B3]/60">
               {SEARCH_TABS.map((tab) => {
                 const active = tab.id === activeTab;
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => {
-                      setActiveTab(tab.id);
-                      setNoResult(false);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                       active
-                        ? 'bg-[#E8F0FF] text-[#2455D6] border-b-2 border-[#2455D6]'
-                        : 'text-[#64748B] hover:text-[#14254C] hover:bg-[#F8FAFF]'
+                        ? 'bg-[#E8EEFC] text-[#2851BD] ring-1 ring-[#2851BD]/25'
+                        : 'text-[#526174] hover:text-[#102438] hover:bg-[#FAF6ED]'
                     }`}
                   >
                     {tab.id === 'colleges' && <Building2 className="h-3.5 w-3.5" />}
@@ -180,52 +104,34 @@ export function HomeHero() {
 
             <form onSubmit={handleSearch} className="mt-2.5 flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174]" />
                 <input
                   type="text"
                   value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    if (noResult) setNoResult(false);
-                  }}
+                  onChange={(e) => setQuery(e.target.value)}
                   placeholder={currentTab.placeholder}
                   aria-label="Global education search"
-                  className="w-full rounded-xl bg-[#F5F7FC] py-2.5 pl-9 pr-3 text-sm text-[#17213C] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#4338CA]/30"
+                  className="w-full rounded-xl bg-[#FAF6ED] py-2.5 pl-9 pr-3 text-sm text-[#102438] placeholder:text-[#526174] focus:outline-none focus:ring-2 focus:ring-[#2851BD]/30"
                 />
               </div>
               <button
                 type="submit"
-                disabled={isSearching}
-                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#2455D6] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1942B5] disabled:opacity-70 transition-colors shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2851BD] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173A83] transition-colors shrink-0 shadow-sm"
               >
-                {isSearching ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Search className="h-4 w-4" />
-                )}
+                <Search className="h-4 w-4" />
                 <span className="hidden sm:inline">Search</span>
               </button>
             </form>
-
-            {noResult && (
-              <p
-                role="status"
-                aria-live="polite"
-                className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800"
-              >
-                No result found
-              </p>
-            )}
           </div>
 
           {/* Popular Searches */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-[#64748B]">Popular Searches:</span>
+            <span className="font-semibold text-[#D5E1EC]/80">Popular Searches:</span>
             {POPULAR_SEARCHES.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="rounded-full border border-[#D3DEF0] bg-white px-3 py-1 font-medium text-[#475569] hover:border-[#2455D6] hover:bg-[#E8F0FF] hover:text-[#2455D6] transition-colors"
+                className="rounded-full border border-white/15 bg-[#142F49]/80 px-3 py-1 font-medium text-[#D5E1EC] hover:border-[#E5B85C] hover:bg-[#2851BD]/40 hover:text-white transition-colors"
               >
                 {item.label}
               </Link>
@@ -233,19 +139,19 @@ export function HomeHero() {
           </div>
 
           {/* CTAs */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
             <Link
               href="/colleges"
-              className="inline-flex items-center gap-2 rounded-[10px] bg-[#2455D6] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#1942B5] transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2851BD] px-5 py-3 text-[13px] sm:text-sm font-semibold text-white shadow-sm hover:bg-[#173A83] transition-all"
             >
               <span>Explore Colleges</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/student/messages"
-              className="inline-flex items-center gap-2 rounded-[10px] bg-[#FFD166] px-5 py-3 text-sm font-semibold text-[#14254C] hover:bg-[#F4BD43] transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E5B85C] px-5 py-3 text-[13px] sm:text-sm font-semibold text-[#102445] hover:bg-[#d6a748] transition-all shadow-sm"
             >
-              <Headphones className="h-4 w-4 text-[#0D9488]" />
+              <Headphones className="h-4 w-4 text-[#102445]" />
               <span>Talk to a Counselor</span>
             </Link>
           </div>

@@ -1,34 +1,26 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   BookOpen,
-  Briefcase,
+  ChartNoAxesCombined,
   ChevronLeft,
   ChevronRight,
   Cpu,
   FlaskConical,
   GraduationCap,
-  HeartPulse,
+  Leaf,
   Palette,
   Scale,
-  Sparkles,
+  Stethoscope,
 } from 'lucide-react';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
-
-const PASTEL_STYLES = [
-  { bg: 'bg-[#EEF2FF]', icon: 'text-[#4338CA]' },
-  { bg: 'bg-[#F0FDFA]', icon: 'text-[#0D9488]' },
-  { bg: 'bg-[#FFFBEB]', icon: 'text-[#D97706]' },
-  { bg: 'bg-[#F3E8FF]', icon: 'text-[#6D28D9]' },
-  { bg: 'bg-[#EFF6FF]', icon: 'text-[#2563EB]' },
-  { bg: 'bg-[#ECFDF5]', icon: 'text-[#059669]' },
-];
+import { homeSerifFont } from '@/components/home/redesign/home-fonts';
 
 function getStreamImage(name: string, idx: number): string {
   const lower = name.toLowerCase();
@@ -58,20 +50,45 @@ function getStreamImage(name: string, idx: number): string {
 function getStreamIcon(name: string) {
   const lower = name.toLowerCase();
   if (lower.includes('eng') || lower.includes('tech')) return Cpu;
-  if (lower.includes('med') || lower.includes('dent') || lower.includes('ayush'))
-    return HeartPulse;
-  if (lower.includes('manage') || lower.includes('comm') || lower.includes('fin'))
-    return Briefcase;
+  if (lower.includes('ayush')) return Leaf;
+  if (lower.includes('med') || lower.includes('dent') || lower.includes('health'))
+    return Stethoscope;
+  if (lower.includes('comm') || lower.includes('manage') || lower.includes('fin'))
+    return ChartNoAxesCombined;
   if (lower.includes('sci') || lower.includes('research')) return FlaskConical;
   if (lower.includes('law')) return Scale;
-  if (lower.includes('design') || lower.includes('arch')) return Palette;
-  if (lower.includes('art') || lower.includes('human')) return BookOpen;
+  if (lower.includes('art') || lower.includes('design') || lower.includes('arch'))
+    return Palette;
+  if (lower.includes('human')) return BookOpen;
   return GraduationCap;
 }
 
+const HEADING_WORDS = ['Find', 'Your', 'Academic', 'Pathway.'];
+
 export function HomeStudyStreams() {
+  const sectionRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const streamsQuery = useQuery({
     queryKey: ['home-redesign-streams'],
@@ -84,7 +101,7 @@ export function HomeStudyStreams() {
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el || streams.length === 0) return;
-    const cardWidth = 260;
+    const cardWidth = 340;
     const idx = Math.round(el.scrollLeft / cardWidth);
     setActiveIndex(Math.max(0, Math.min(idx, streams.length - 1)));
   };
@@ -92,63 +109,76 @@ export function HomeStudyStreams() {
   const scrollByCard = (direction: 'prev' | 'next') => {
     const el = scrollRef.current;
     if (!el) return;
-    const delta = direction === 'next' ? 270 : -270;
+    const delta = direction === 'next' ? 360 : -360;
     el.scrollBy({ left: delta, behavior: 'smooth' });
   };
 
   return (
-    <section className="py-12 bg-[#F5F7FC] border-b border-[#E2E8F0]">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14 space-y-7">
+    <section
+      ref={sectionRef}
+      className={`${homeSerifFont.variable} relative overflow-hidden py-10 lg:py-12 bg-[#102445] text-[#FAF6ED] border-b border-[#36558A]/40`}
+    >
+      {/* Subtle curved background texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full border border-[#36558A]/35 opacity-60"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full border border-[#36558A]/30 opacity-50"
+      />
+
+      <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {/* Heading + View All */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F0FDFA] border border-[#0D9488]/20 px-3 py-1 text-xs font-semibold text-[#0D9488]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Discover Your Interests</span>
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-3">
+              <span className="text-xs sm:text-sm font-semibold tracking-wide text-[#E5B85C]">
+                Discover Your Interests
+              </span>
+              <span
+                className={`h-px bg-[#E5B85C] transition-all duration-700 ${
+                  inView ? 'w-12 opacity-100' : 'w-0 opacity-0'
+                }`}
+              />
             </div>
-            <h2 className="font-[family-name:var(--font-home-heading)] text-2xl sm:text-3xl font-bold tracking-tight text-[#17213C]">
-              Find Your Academic Pathway.
+
+            <h2 className="font-[family-name:var(--font-home-serif)] text-[clamp(1.75rem,2.8vw,2.5rem)] font-normal tracking-tight text-[#FAF6ED] flex flex-wrap gap-x-2">
+              {HEADING_WORDS.map((word, i) => (
+                <span
+                  key={word}
+                  style={{ transitionDelay: `${i * 75}ms` }}
+                  className={`inline-block transition-all duration-500 ${
+                    inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+                  }`}
+                >
+                  {word}
+                </span>
+              ))}
             </h2>
-            <p className="text-sm sm:text-base text-[#64748B]">
+
+            <p className="text-[clamp(0.82rem,1vw,0.95rem)] text-[#D5DDEB]">
               Explore study streams that align with your interests and career
               goals.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => scrollByCard('prev')}
-              aria-label="Previous study streams"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#17213C] hover:border-[#4338CA] hover:text-[#4338CA] transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollByCard('next')}
-              aria-label="Next study streams"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#17213C] hover:border-[#4338CA] hover:text-[#4338CA] transition-colors cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            <Link
-              href="/streams"
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[#4338CA]/25 bg-white text-xs sm:text-sm font-semibold text-[#4338CA] hover:bg-[#EEF2FF] transition-colors"
-            >
-              <span>View All Streams</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <Link
+            href="/streams"
+            className="inline-flex items-center gap-1.5 h-10 px-5 rounded-xl border border-[#E5B85C]/60 bg-[#142B55] text-xs sm:text-sm font-semibold text-[#FAF6ED] hover:bg-[#173A83] hover:border-[#E5B85C] transition-all shrink-0 self-start sm:self-auto"
+          >
+            <span>View All Streams</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[#E5B85C]" />
+          </Link>
         </div>
 
         {/* Loading */}
         {streamsQuery.isLoading && (
-          <div className="flex gap-5 overflow-hidden">
-            {Array.from({ length: 5 }).map((_, idx) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {Array.from({ length: 3 }).map((_, idx) => (
               <Skeleton
                 key={idx}
-                className="h-60 w-[240px] rounded-[28px] shrink-0"
+                className="h-60 rounded-2xl bg-[#142B55]"
               />
             ))}
           </div>
@@ -162,9 +192,9 @@ export function HomeStudyStreams() {
           />
         )}
 
-        {/* Horizontal Capsule Carousel */}
+        {/* Editorial Photographic Carousel */}
         {!streamsQuery.isLoading && !streamsQuery.isError && streams.length > 0 && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div
               ref={scrollRef}
               onScroll={handleScroll}
@@ -172,64 +202,79 @@ export function HomeStudyStreams() {
             >
               {streams.map((stream, idx) => {
                 const Icon = getStreamIcon(stream.name);
-                const pastel = PASTEL_STYLES[idx % PASTEL_STYLES.length];
                 const imgSrc = getStreamImage(stream.name, idx);
 
                 return (
                   <Link
                     key={stream.id}
                     href={`/streams/${stream.slug}`}
-                    className="group shrink-0 w-[220px] sm:w-[245px] snap-start rounded-[28px] border border-[#E2E8F0] bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-[#4338CA]/35 transition-all duration-200 flex flex-col"
+                    style={{ transitionDelay: `${Math.min(idx, 5) * 60}ms` }}
+                    className={`group snap-start shrink-0 w-[280px] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] rounded-2xl bg-[#173A83] border border-[#36558A] overflow-hidden hover:border-[#E5B85C] transition-all duration-300 ${
+                      inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                    }`}
                   >
-                    <div className="relative h-36 w-full overflow-hidden bg-slate-100">
+                    {/* Upper Image with Gold Top Border & Curved Corner */}
+                    <div className="relative h-[150px] sm:h-[168px] lg:h-[185px] w-full overflow-hidden rounded-tl-[26px] border-t-2 border-[#E5B85C]/80">
                       <Image
                         src={imgSrc}
                         alt={stream.name}
                         fill
-                        sizes="245px"
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        sizes="(max-width: 640px) 280px, (max-width: 1024px) 50vw, 380px"
                       />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#102445]/50 via-transparent to-transparent" />
                     </div>
-                    <div
-                      className={`flex-1 p-4 flex items-center gap-3 ${pastel.bg}`}
-                    >
-                      <span
-                        className={`h-9 w-9 rounded-xl bg-white/90 shadow-xs flex items-center justify-center shrink-0 ${pastel.icon}`}
-                      >
-                        <Icon className="h-4.5 w-4.5" />
-                      </span>
-                      <span className="text-xs sm:text-sm font-bold text-[#17213C] leading-snug">
+
+                    {/* Overlapping Cream Circular Icon */}
+                    <div className="relative z-10 -mt-5 ml-5 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#FFF5DF] text-[#2851BD] border-2 border-[#E5B85C] shadow-sm transition-transform duration-300 group-hover:scale-110">
+                      <Icon className="h-5 w-5 stroke-[1.8]" />
+                    </div>
+
+                    {/* Stream Title & Directional Arrow */}
+                    <div className="px-5 pt-2.5 pb-4 flex items-center justify-between gap-3">
+                      <h3 className="font-[family-name:var(--font-home-heading)] text-[clamp(1rem,1.25vw,1.18rem)] font-bold text-[#FAF6ED] group-hover:text-[#E5B85C] group-hover:translate-x-0.5 transition-all line-clamp-2">
                         {stream.name}
-                      </span>
+                      </h3>
+                      <ArrowRight className="h-4 w-4 text-[#FAF6ED] group-hover:text-[#E5B85C] group-hover:translate-x-1 transition-all shrink-0" />
                     </div>
                   </Link>
                 );
               })}
             </div>
 
-            {/* Pagination Dots */}
-            {streams.length > 1 && (
-              <div className="flex items-center justify-center gap-1.5">
-                {streams.map((s, idx) => (
-                  <button
+            {/* Pagination Dots & Prev/Next Controls */}
+            <div className="flex items-center justify-end gap-4">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                {streams.slice(0, Math.min(streams.length, 6)).map((s, idx) => (
+                  <span
                     key={s.id}
-                    type="button"
-                    aria-label={`Scroll to ${s.name}`}
-                    onClick={() => {
-                      scrollRef.current?.scrollTo({
-                        left: idx * 260,
-                        behavior: 'smooth',
-                      });
-                    }}
-                    className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
-                      activeIndex === idx
-                        ? 'w-6 bg-[#4338CA]'
-                        : 'w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]'
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      idx === activeIndex % 6
+                        ? 'w-5 bg-[#E5B85C]'
+                        : 'w-2 bg-[#36558A]'
                     }`}
                   />
                 ))}
               </div>
-            )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => scrollByCard('prev')}
+                  aria-label="Previous study streams"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5B85C]/60 bg-[#142B55] text-[#E5B85C] hover:bg-[#E5B85C] hover:text-[#102445] transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollByCard('next')}
+                  aria-label="Next study streams"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5B85C]/60 bg-[#142B55] text-[#E5B85C] hover:bg-[#E5B85C] hover:text-[#102445] transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

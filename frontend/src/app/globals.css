@@ -28,6 +28,22 @@
   --color-error-soft: #fef2f2;
   --color-info: #2563eb;
   --color-info-soft: #eff6ff;
+
+  /* EducareUs Unified Brand System */
+  --brand-navy: #102445;
+  --brand-royal-blue: #2851BD;
+  --brand-deep-blue: #173A83;
+  --brand-gold: #E5B85C;
+  --brand-antique-gold: #B98B42;
+  --background-cream: #FAF6ED;
+  --background-warm: #FFF5E5;
+  --background-white: #FFFFFF;
+  --background-soft-blue: #E8EEFC;
+  --text-primary: #102438;
+  --text-secondary: #526174;
+  --text-on-dark: #FFFFFF;
+  --border-light: #E7D5B3;
+  --border-dark: #36558A;
 }
 
 @theme inline {
@@ -108,4 +124,88 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@keyframes eduFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes eduFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes organicMorph {
+  0%, 100% {
+    border-radius: 42% 58% 60% 40% / 45% 40% 60% 55%;
+  }
+  50% {
+    border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%;
+  }
+}
+
+@keyframes eduGradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.edu-organic-morph {
+  animation: organicMorph 9s ease-in-out infinite;
+}
+
+.edu-gradient-text {
+  background: linear-gradient(90deg, #2851BD, #B98B42, #2851BD);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: eduGradientShift 6s ease-in-out infinite;
+}
+
+.edu-fade-up {
+  animation: eduFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.edu-exam-ticket {
+  position: relative;
+}
+
+.edu-exam-ticket::before,
+.edu-exam-ticket::after {
+  content: '';
+  position: absolute;
+  bottom: 84px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #FAF6ED;
+  border: 1.5px solid #B98B42;
+  z-index: 10;
+}
+
+.edu-exam-ticket::before {
+  left: -10px;
+}
+
+.edu-exam-ticket::after {
+  right: -10px;
+}
+
+.edu-float-slow {
+  animation: eduFloatSlow 6s ease-in-out infinite;
 }

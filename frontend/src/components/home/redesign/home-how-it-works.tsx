@@ -1,88 +1,200 @@
 'use client';
 
-import React from 'react';
-import { GraduationCap, Headphones, Scale, Search } from 'lucide-react';
-import { MotionSection, StaggerGrid, StaggerItem } from '@/components/ui/motion-section';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  BookOpen,
+  Compass,
+  GraduationCap,
+  Headphones,
+  Landmark,
+  MapPin,
+  Scale,
+  Search,
+  Sparkles,
+} from 'lucide-react';
+import { homeSerifFont } from '@/components/home/redesign/home-fonts';
 
 const STEPS = [
   {
     step: '01',
     title: 'Discover',
     desc: 'Explore verified colleges, universities, courses, and entrance exams.',
-    icon: Search,
+    primaryIcon: Landmark,
+    secondaryIcon: Search,
+    accentIcon: BookOpen,
   },
   {
     step: '02',
     title: 'Compare',
     desc: 'Evaluate and shortlist your best options side-by-side.',
-    icon: Scale,
+    primaryIcon: Scale,
+    secondaryIcon: BookOpen,
+    accentIcon: Sparkles,
   },
   {
     step: '03',
     title: 'Get Guidance',
     desc: 'Connect with expert counselors for personalized admission clarity.',
-    icon: Headphones,
+    primaryIcon: Headphones,
+    secondaryIcon: Compass,
+    accentIcon: Sparkles,
   },
   {
     step: '04',
     title: 'Start Your Journey',
     desc: 'Make an informed admission decision with confidence.',
-    icon: GraduationCap,
+    primaryIcon: GraduationCap,
+    secondaryIcon: BookOpen,
+    accentIcon: Sparkles,
   },
 ];
 
+const HEADING_WORDS = ['How', 'EducareUs', 'Works'];
+
 export function HomeHowItWorks() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <MotionSection className="py-12 lg:py-16 bg-[#F8FAFC]">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14">
-        <div className="max-w-2xl mb-10">
-          <h2 className="font-[family-name:var(--font-home-heading)] text-2xl sm:text-3xl font-bold tracking-tight text-[#17213C]">
-            How EducareUs Works
+    <section
+      ref={sectionRef}
+      className={`${homeSerifFont.variable} relative overflow-hidden py-10 lg:py-12 bg-[#FAF6ED] border-b border-[#B98B42]/25`}
+    >
+      <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Centered Header */}
+        <div className="text-center max-w-2xl mx-auto space-y-2 mb-10 lg:mb-12">
+          <h2 className="font-[family-name:var(--font-home-serif)] text-[clamp(1.75rem,2.8vw,2.45rem)] font-normal tracking-tight text-[#102445] flex flex-wrap justify-center gap-x-2">
+            {HEADING_WORDS.map((word, i) => (
+              <span
+                key={word}
+                style={{ transitionDelay: `${i * 75}ms` }}
+                className={`inline-block transition-all duration-500 ${
+                  inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+                }`}
+              >
+                {word}
+              </span>
+            ))}
           </h2>
-          <p className="mt-1.5 text-sm sm:text-base text-[#64748B]">
+          <div className="flex items-center justify-center gap-2">
+            <span className="h-px w-10 bg-[#B98B42]/60" />
+            <span className="h-2 w-2 rotate-45 bg-[#E5B85C]" />
+            <span className="h-px w-10 bg-[#B98B42]/60" />
+          </div>
+          <p className="text-sm sm:text-base text-[#526174]">
             A simple 4-step process to help you make the right admission decision.
           </p>
         </div>
 
+        {/* Desktop Ribbon Journey Map */}
         <div className="relative">
-          {/* Desktop Horizontal Connecting Line */}
-          <div
+          {/* Flowing Royal-Blue Ribbon with Golden Edge (Desktop) */}
+          <svg
+            viewBox="0 0 1200 120"
+            fill="none"
             aria-hidden="true"
-            className="hidden lg:block absolute top-11 left-[12%] right-[12%] h-0.5 bg-gradient-to-r from-[#4338CA]/30 via-[#0D9488]/40 to-[#F59E0B]/40"
-          />
+            className="hidden lg:block pointer-events-none absolute top-1/2 left-0 w-full h-24 -translate-y-1/2 z-0"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M 20 75 C 220 115, 360 25, 600 65 C 840 105, 980 20, 1180 45"
+              stroke="#2851BD"
+              strokeWidth="16"
+              strokeLinecap="round"
+              strokeDasharray="1400"
+              strokeDashoffset={inView ? 0 : 1400}
+              style={{ transition: 'stroke-dashoffset 1.2s ease-out' }}
+            />
+            <path
+              d="M 20 75 C 220 115, 360 25, 600 65 C 840 105, 980 20, 1180 45"
+              stroke="#E5B85C"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="1400"
+              strokeDashoffset={inView ? 0 : 1400}
+              style={{ transition: 'stroke-dashoffset 1.3s ease-out' }}
+            />
+          </svg>
 
-          <StaggerGrid className="grid grid-cols-1 lg:grid-cols-4 gap-6 relative z-10">
-            {STEPS.map((item) => {
-              const Icon = item.icon;
+          {/* Milestones Grid */}
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
+            {STEPS.map((item, idx) => {
+              const PrimaryIcon = item.primaryIcon;
+              const SecondaryIcon = item.secondaryIcon;
+              const isReversed = idx % 2 === 1;
+
               return (
-                <StaggerItem key={item.step}>
-                  <div className="relative flex lg:flex-col items-start gap-4 lg:gap-0 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4338CA]/30 hover:shadow-md h-full">
-                    <div className="flex items-center justify-between lg:w-full shrink-0">
-                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4338CA] ring-4 ring-white">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="hidden lg:inline-block font-[family-name:var(--font-home-heading)] text-xs font-extrabold tracking-widest text-[#0D9488]">
-                        STEP {item.step}
-                      </span>
+                <div
+                  key={item.step}
+                  style={{ transitionDelay: `${idx * 100}ms` }}
+                  className={`group flex flex-col items-center text-center gap-4 transition-all duration-500 ${
+                    inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                  }`}
+                >
+                  {/* Text Block (Top on odd index? No: Top on 01 & 03, Bottom on 02 & 04 on desktop) */}
+                  <div
+                    className={`space-y-1.5 ${
+                      isReversed ? 'lg:order-3' : 'lg:order-1'
+                    }`}
+                  >
+                    <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-widest uppercase text-[#B98B42]">
+                      <span className="h-px w-4 bg-[#B98B42]/60" />
+                      <span>STEP {item.step}</span>
+                      <span className="h-px w-4 bg-[#B98B42]/60" />
                     </div>
-                    <div className="lg:mt-5">
-                      <span className="lg:hidden inline-block font-[family-name:var(--font-home-heading)] text-[11px] font-extrabold tracking-widest text-[#0D9488] mb-1">
-                        STEP {item.step}
+                    <h3 className="font-[family-name:var(--font-home-serif)] text-xl font-normal text-[#102445] group-hover:text-[#2851BD] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#526174] leading-relaxed max-w-[230px] mx-auto">
+                      {item.desc}
+                    </p>
+                  </div>
+
+                  {/* Golden Location Marker */}
+                  <div className="lg:order-2 relative flex items-center justify-center">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF5E5] border-2 border-[#E5B85C] text-[#B98B42] shadow-sm group-hover:scale-110 transition-transform">
+                      <MapPin className="h-4 w-4" />
+                    </span>
+                  </div>
+
+                  {/* Dimensional Academic Illustration */}
+                  <div
+                    className={`edu-float-slow flex items-center justify-center ${
+                      isReversed ? 'lg:order-1' : 'lg:order-3'
+                    }`}
+                  >
+                    <div className="relative flex h-24 w-32 items-center justify-center rounded-full bg-gradient-to-b from-[#FFF5E5] to-[#F2E8D5] border-2 border-[#E5B85C] shadow-[0_12px_24px_-10px_rgba(16,36,69,0.25)] group-hover:border-[#2851BD] transition-colors">
+                      <PrimaryIcon className="h-10 w-10 text-[#2851BD] stroke-[1.6]" />
+                      <span className="absolute -bottom-1.5 -right-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#102445] border border-[#E5B85C] text-[#E5B85C] shadow-xs">
+                        <SecondaryIcon className="h-4 w-4" />
                       </span>
-                      <h3 className="font-[family-name:var(--font-home-heading)] text-lg font-bold text-[#17213C]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#64748B]">
-                        {item.desc}
-                      </p>
                     </div>
                   </div>
-                </StaggerItem>
+                </div>
               );
             })}
-          </StaggerGrid>
+          </div>
         </div>
       </div>
-    </MotionSection>
+    </section>
   );
 }
