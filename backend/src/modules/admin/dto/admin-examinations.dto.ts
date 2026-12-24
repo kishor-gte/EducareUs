@@ -10,6 +10,7 @@ import {
   IsString,
   IsUUID,
   MaxLength,
+  MinLength,
   ValidateIf,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common';
@@ -60,14 +61,6 @@ export class CreateExaminationDto {
   @MaxLength(64)
   shortName?: string;
 
-  @ApiProperty({ format: 'uuid' })
-  @IsUUID()
-  categoryId!: string;
-
-  @ApiProperty({ format: 'uuid' })
-  @IsUUID()
-  authorityId!: string;
-
   @ApiProperty({ example: 'ADMISSION_ENTRANCE' })
   @IsString()
   @IsNotEmpty()
@@ -88,12 +81,6 @@ export class CreateExaminationDto {
   @IsOptional()
   @IsUUID()
   stateId?: string;
-
-  @ApiPropertyOptional({ example: 'https://exams.nta.ac.in/NEET/' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(512)
-  officialUrl?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -140,12 +127,6 @@ export class UpdateExaminationDto {
   @ValidateIf((_, value) => value !== null)
   @IsUUID()
   stateId?: string | null;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  @MaxLength(512)
-  officialUrl?: string;
 
   @ApiPropertyOptional({ enum: VerificationStatus })
   @IsOptional()
@@ -276,18 +257,19 @@ export class CreateExamScheduleDto {
   @ApiProperty({ example: 'Online Application Window' })
   @IsString()
   @IsNotEmpty()
+  @MinLength(3)
   @MaxLength(192)
   eventName!: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({ example: '2026-02-01' })
   @IsDateString()
-  startDate?: string;
+  @IsNotEmpty()
+  startDate!: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({ example: '2026-02-28' })
   @IsDateString()
-  endDate?: string;
+  @IsNotEmpty()
+  endDate!: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -297,5 +279,6 @@ export class CreateExamScheduleDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(1000)
   notes?: string;
 }

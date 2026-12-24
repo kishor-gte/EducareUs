@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-table": "^9.3.1",
     "@tiptap/extension-image": "^3.35.2",

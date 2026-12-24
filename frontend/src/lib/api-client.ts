@@ -120,8 +120,11 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const { skipAuthRefresh = false, headers, ...rest } = options;
 
+  const isFormData =
+    typeof FormData !== 'undefined' && rest.body instanceof FormData;
+
   const buildHeaders = (): HeadersInit => ({
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(inMemoryAccessToken
       ? { Authorization: `Bearer ${inMemoryAccessToken}` }
       : {}),
@@ -205,4 +208,77 @@ export async function apiPaginated<T>(
   options?: RequestInit & { skipAuthRefresh?: boolean },
 ): Promise<ApiPaginatedResponse<T>> {
   return apiRequest<ApiPaginatedResponse<T>>(path, options);
+}
+
+export async function apiDownloadBlob(
+  path: string,
+  fallbackFilename: string,
+): Promise<void> {
+  const buildHeaders = (): HeadersInit => ({
+    ...(inMemoryAccessToken
+      ? { Authorization: `Bearer ${inMemoryAccessToken}` }
+      : {}),
+  });
+
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}${path}`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: buildHeaders(),
+    });
+  } catch {
+    throw new ApiClientError({
+      success: false,
+      statusCode: 0,
+      code: 'NETWORK_ERROR',
+      message:
+        'Unable to reach EducareUs API. Please check your connection and try again.',
+    });
+  }
+
+  if (response.status === 401 && !explicitlyLoggedOut) {
+    const newToken = await refreshAccessToken();
+    if (newToken) {
+      response = await fetch(`${getApiBaseUrl()}${path}`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: buildHeaders(),
+      });
+    } else if (unauthorizedHandler) {
+      unauthorizedHandler();
+    }
+  }
+
+  if (!response.ok) {
+    const text = await response.text().catch(() => '');
+    let parsed: Partial<ApiErrorResponse> | null = null;
+    try {
+      parsed = text ? (JSON.parse(text) as Partial<ApiErrorResponse>) : null;
+    } catch {
+      parsed = null;
+    }
+    throw new ApiClientError({
+      success: false,
+      statusCode: parsed?.statusCode ?? response.status,
+      code: parsed?.code ?? 'HTTP_ERROR',
+      message: parsed?.message ?? `Download failed with status ${response.status}`,
+      errors: parsed?.errors,
+      correlationId: parsed?.correlationId,
+    });
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get('Content-Disposition') ?? '';
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const filename = match?.[1] || fallbackFilename;
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

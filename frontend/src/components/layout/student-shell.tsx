@@ -77,6 +77,12 @@ const ROUTE_META: Array<{
     subtitle: 'Review your bookmarked colleges, programmes, exams, and cutoffs',
   },
   {
+    match: '/student/scholarship-exams',
+    group: 'My Education',
+    title: 'Scholarship Exams',
+    subtitle: 'Register, attempt live exams, view rankings, and claim scholarships',
+  },
+  {
     match: '/student/saved',
     group: 'My Education',
     title: 'Saved & Shortlist',

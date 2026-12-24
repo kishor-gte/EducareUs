@@ -34,13 +34,10 @@ const EMPTY_EXAM_FORM = {
   code: '',
   name: '',
   shortName: '',
-  categoryId: '',
-  authorityId: '',
   examPurpose: 'ADMISSION_ENTRANCE',
   scopeLevel: 'NATIONAL',
   countryId: '',
   stateId: '',
-  officialUrl: '',
   description: '',
 };
 
@@ -123,23 +120,12 @@ export default function AdminExaminationsPage() {
       code: String(item.code ?? ''),
       name: String(item.name ?? ''),
       shortName: String(item.shortName ?? ''),
-      categoryId: String(
-        item.categoryId ??
-          (item.category as { id?: string } | undefined)?.id ??
-          '',
-      ),
-      authorityId: String(
-        item.authorityId ??
-          (item.authority as { id?: string } | undefined)?.id ??
-          '',
-      ),
       examPurpose: String(item.examPurpose ?? 'ADMISSION_ENTRANCE'),
       scopeLevel: String(item.scopeLevel ?? 'NATIONAL'),
       countryId: String(item.countryId ?? defaultCountryId),
       stateId: String(
         item.stateId ?? (item.state as { id?: string } | undefined)?.id ?? '',
       ),
-      officialUrl: String(item.officialUrl ?? ''),
       description: String(item.description ?? ''),
     });
     setModalOpen(true);
@@ -170,7 +156,6 @@ export default function AdminExaminationsPage() {
           scopeLevel: examForm.scopeLevel,
           countryId: examForm.countryId || defaultCountryId || undefined,
           stateId: examForm.stateId || null,
-          officialUrl: examForm.officialUrl.trim() || undefined,
           description: examForm.description.trim() || undefined,
         });
       }
@@ -178,13 +163,10 @@ export default function AdminExaminationsPage() {
         code: examForm.code,
         name: examForm.name,
         shortName: examForm.shortName || undefined,
-        categoryId: examForm.categoryId,
-        authorityId: examForm.authorityId,
         examPurpose: examForm.examPurpose,
         scopeLevel: examForm.scopeLevel,
         countryId: examForm.countryId || defaultCountryId,
         stateId: examForm.stateId || undefined,
-        officialUrl: examForm.officialUrl || undefined,
         description: examForm.description || undefined,
       });
     },
@@ -265,17 +247,51 @@ export default function AdminExaminationsPage() {
     onError: (e: Error) => toast.error(e.message || 'Update failed'),
   });
 
+  const schedErrors: string[] = [];
+  if (!schedForm.academicSessionId) {
+    schedErrors.push('Academic session is required.');
+  }
+  if (!schedForm.eventType) {
+    schedErrors.push('Event type is required.');
+  }
+  if (schedForm.eventName.trim().length < 3) {
+    schedErrors.push('Event name must be at least 3 characters.');
+  } else if (schedForm.eventName.trim().length > 192) {
+    schedErrors.push('Event name cannot exceed 192 characters.');
+  }
+  if (!schedForm.startDate) {
+    schedErrors.push('Start date is required.');
+  }
+  if (!schedForm.endDate) {
+    schedErrors.push('End date is required.');
+  }
+  if (
+    schedForm.startDate &&
+    schedForm.endDate &&
+    new Date(schedForm.endDate) < new Date(schedForm.startDate)
+  ) {
+    schedErrors.push('End date cannot be earlier than start date.');
+  }
+  if (schedForm.notes.length > 1000) {
+    schedErrors.push('Notes cannot exceed 1000 characters.');
+  }
+  const isScheduleValid = schedErrors.length === 0;
+
   const addScheduleMutation = useMutation({
-    mutationFn: () =>
-      adminService.addExamSchedule(scheduleExam!.id, {
+    mutationFn: () => {
+      if (!isScheduleValid) {
+        return Promise.reject(new Error(schedErrors[0]));
+      }
+      return adminService.addExamSchedule(scheduleExam!.id, {
         academicSessionId: schedForm.academicSessionId,
         eventType: schedForm.eventType,
-        eventName: schedForm.eventName,
-        startDate: schedForm.startDate || undefined,
-        endDate: schedForm.endDate || undefined,
+        eventName: schedForm.eventName.trim(),
+        startDate: schedForm.startDate,
+        endDate: schedForm.endDate,
         isTentative: schedForm.isTentative,
         notes: schedForm.notes.trim() || undefined,
-      }),
+      });
+    },
     onSuccess: () => {
       toast.success('Schedule event added');
       setSchedForm({
@@ -777,38 +793,6 @@ export default function AdminExaminationsPage() {
                 setExamForm({ ...examForm, shortName: e.target.value })
               }
             />
-            {!editingExamId && (
-              <>
-                <Select
-                  label="Category *"
-                  value={examForm.categoryId}
-                  onChange={(e) =>
-                    setExamForm({ ...examForm, categoryId: e.target.value })
-                  }
-                >
-                  <option value="">Select Category *</option>
-                  {lookups?.categories?.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </Select>
-                <Select
-                  label="Authority *"
-                  value={examForm.authorityId}
-                  onChange={(e) =>
-                    setExamForm({ ...examForm, authorityId: e.target.value })
-                  }
-                >
-                  <option value="">Select Authority *</option>
-                  {lookups?.authorities?.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </Select>
-              </>
-            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select
                 label="Exam Purpose *"
@@ -868,14 +852,6 @@ export default function AdminExaminationsPage() {
                 ))}
               </Select>
             </div>
-            <Input
-              label="Official Website URL"
-              placeholder="https://..."
-              value={examForm.officialUrl}
-              onChange={(e) =>
-                setExamForm({ ...examForm, officialUrl: e.target.value })
-              }
-            />
             <div>
               <label className="block text-[13px] font-medium text-[var(--color-text)] mb-1">
                 Description
@@ -896,11 +872,8 @@ export default function AdminExaminationsPage() {
               </Button>
               <Button
                 disabled={
-                  (!editingExamId &&
-                    (!examForm.code ||
-                      !examForm.categoryId ||
-                      !examForm.authorityId)) ||
-                  !examForm.name ||
+                  (!editingExamId && !examForm.code.trim()) ||
+                  !examForm.name.trim() ||
                   saveExamMutation.isPending
                 }
                 onClick={() => saveExamMutation.mutate()}
@@ -1055,6 +1028,8 @@ export default function AdminExaminationsPage() {
               Add Schedule Event
             </div>
             <Select
+              label="Academic Session *"
+              required
               value={schedForm.academicSessionId}
               onChange={(e) =>
                 setSchedForm({
@@ -1071,6 +1046,8 @@ export default function AdminExaminationsPage() {
               ))}
             </Select>
             <Select
+              label="Event Type *"
+              required
               value={schedForm.eventType}
               onChange={(e) =>
                 setSchedForm({ ...schedForm, eventType: e.target.value })
@@ -1084,7 +1061,10 @@ export default function AdminExaminationsPage() {
               <option value="COUNSELLING">Counselling</option>
             </Select>
             <Input
-              placeholder="Event Name * (e.g., NEET UG 2026 Exam)"
+              label="Event Name *"
+              required
+              maxLength={192}
+              placeholder="Event Name * (min 3 characters, e.g., NEET UG 2026 Exam)"
               value={schedForm.eventName}
               onChange={(e) =>
                 setSchedForm({ ...schedForm, eventName: e.target.value })
@@ -1092,15 +1072,21 @@ export default function AdminExaminationsPage() {
             />
             <div className="grid grid-cols-2 gap-2">
               <Input
+                label="Start Date *"
                 type="date"
+                required
                 value={schedForm.startDate}
+                max={schedForm.endDate || undefined}
                 onChange={(e) =>
                   setSchedForm({ ...schedForm, startDate: e.target.value })
                 }
               />
               <Input
+                label="End Date *"
                 type="date"
+                required
                 value={schedForm.endDate}
+                min={schedForm.startDate || undefined}
                 onChange={(e) =>
                   setSchedForm({ ...schedForm, endDate: e.target.value })
                 }
@@ -1117,25 +1103,34 @@ export default function AdminExaminationsPage() {
               />
               Tentative date (subject to official confirmation)
             </label>
-            <textarea
-              rows={2}
-              value={schedForm.notes}
-              onChange={(e) =>
-                setSchedForm({ ...schedForm, notes: e.target.value })
-              }
-              placeholder="Optional notes (shifts, instructions, links)..."
-              className="w-full rounded-md border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs focus:border-[var(--color-primary)] focus:outline-none"
-            />
+            <div>
+              <label className="block text-[12px] font-medium text-[var(--color-text)] mb-1">
+                Notes (optional, max 1000 chars)
+              </label>
+              <textarea
+                rows={2}
+                maxLength={1000}
+                value={schedForm.notes}
+                onChange={(e) =>
+                  setSchedForm({ ...schedForm, notes: e.target.value })
+                }
+                placeholder="Optional notes (shifts, instructions, links)..."
+                className="w-full rounded-md border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+            {!isScheduleValid && (
+              <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 space-y-0.5">
+                {schedErrors.map((err) => (
+                  <p key={err}>• {err}</p>
+                ))}
+              </div>
+            )}
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="outline" onClick={() => setScheduleExam(null)}>
                 Close
               </Button>
               <Button
-                disabled={
-                  !schedForm.academicSessionId ||
-                  !schedForm.eventName ||
-                  addScheduleMutation.isPending
-                }
+                disabled={!isScheduleValid || addScheduleMutation.isPending}
                 onClick={() => addScheduleMutation.mutate()}
               >
                 Add Event

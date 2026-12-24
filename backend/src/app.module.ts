@@ -45,6 +45,7 @@ import { HealthModule } from './modules/health/health.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { PredictorsModule } from './modules/predictors/predictors.module';
 import { RolesModule } from './modules/roles/roles.module';
+import { ScholarshipExamsModule } from './modules/scholarship-exams/scholarship-exams.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 import { PublicDiscoveryModule } from './modules/public-discovery/public-discovery.module';
 import { ShortlistModule } from './modules/shortlist/shortlist.module';
@@ -96,6 +97,7 @@ import { VerificationModule } from './modules/verification/verification.module';
     EducationLoansModule,
     AiModule,
     PredictorsModule,
+    ScholarshipExamsModule,
     HealthModule,
   ],
   providers: [

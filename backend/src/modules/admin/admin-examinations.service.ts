@@ -116,19 +116,41 @@ export class AdminExaminationsService {
     correlationId?: string,
   ) {
     const code = dto.code.trim().toUpperCase();
+    const [defaultCategory, defaultAuthority] = await Promise.all([
+      this.prisma.examinationCategory.findFirst({
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+        select: { id: true },
+      }),
+      this.prisma.examinationAuthority.findFirst({
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: { id: true },
+      }),
+    ]);
+
+    if (!defaultCategory || !defaultAuthority) {
+      throw new AppException(
+        'Default examination category or authority is not configured in the database.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.BAD_REQUEST,
+        },
+      );
+    }
+
     const created = await this.prisma.examination.create({
       data: {
         code,
         name: dto.name.trim(),
         shortName: dto.shortName?.trim() || null,
         slug: `${toSlug(code)}-${Date.now().toString(36)}`,
-        categoryId: dto.categoryId,
-        authorityId: dto.authorityId,
+        categoryId: defaultCategory.id,
+        authorityId: defaultAuthority.id,
         examPurpose: dto.examPurpose.trim().toUpperCase(),
         scopeLevel: dto.scopeLevel.trim().toUpperCase(),
         countryId: dto.countryId,
         stateId: dto.stateId ?? null,
-        officialUrl: dto.officialUrl?.trim() || null,
         description: dto.description?.trim() || null,
       },
       include: {
@@ -183,9 +205,6 @@ export class AdminExaminationsService {
           : {}),
         ...(dto.countryId !== undefined ? { countryId: dto.countryId } : {}),
         ...(dto.stateId !== undefined ? { stateId: dto.stateId } : {}),
-        ...(dto.officialUrl !== undefined
-          ? { officialUrl: dto.officialUrl.trim() || null }
-          : {}),
         ...(dto.verificationStatus !== undefined
           ? {
               verificationStatus: dto.verificationStatus,
@@ -369,6 +388,21 @@ export class AdminExaminationsService {
       });
     }
 
+    const start = new Date(dto.startDate);
+    const end = new Date(dto.endDate);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      throw new AppException('Valid start date and end date are required.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+    if (end < start) {
+      throw new AppException('End date cannot be earlier than start date.', {
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_ERROR,
+      });
+    }
+
     const sessionCode = `${exam.code}-${acadSession.code}`;
     let examSession = await this.prisma.examinationSession.findFirst({
       where: {
@@ -393,8 +427,8 @@ export class AdminExaminationsService {
         examSessionId: examSession.id,
         eventType: dto.eventType.trim().toUpperCase(),
         eventName: dto.eventName.trim(),
-        startDate: dto.startDate ? new Date(dto.startDate) : null,
-        endDate: dto.endDate ? new Date(dto.endDate) : null,
+        startDate: start,
+        endDate: end,
         isTentative: dto.isTentative ?? false,
         notes: dto.notes?.trim() || null,
       },

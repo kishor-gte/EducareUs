@@ -2068,6 +2068,7 @@ export function StudentProfileWizard() {
                               <Button
                                 type="button"
                                 size="sm"
+                                className="shrink-0 whitespace-nowrap"
                                 loading={emailBusy}
                                 onClick={async () => {
                                   if (
@@ -2089,7 +2090,7 @@ export function StudentProfileWizard() {
                                     );
                                     setEmailOtpSent(true);
                                     toast.success(
-                                      'Verification code sent to your new email address.',
+                                      'Verification code sent to your email. Please check your inbox (and spam folder).',
                                     );
                                   } catch (err) {
                                     setEmailError(
@@ -2121,6 +2122,7 @@ export function StudentProfileWizard() {
                                 <Button
                                   type="button"
                                   size="sm"
+                                  className="shrink-0 whitespace-nowrap"
                                   loading={emailBusy}
                                   onClick={async () => {
                                     if (!emailOtp.trim()) {
