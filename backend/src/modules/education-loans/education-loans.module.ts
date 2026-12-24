@@ -4,10 +4,7 @@ import { EducationLoansService } from './education-loans.service';
 import { PublicEducationLoansController } from './public-education-loans.controller';
 
 @Module({
-  controllers: [
-    AdminEducationLoansController,
-    PublicEducationLoansController,
-  ],
+  controllers: [AdminEducationLoansController, PublicEducationLoansController],
   providers: [EducationLoansService],
   exports: [EducationLoansService],
 })
