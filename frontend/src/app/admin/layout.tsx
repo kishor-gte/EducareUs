@@ -14,6 +14,7 @@ import {
   FileText,
   HelpCircle,
   KeyRound,
+  Landmark,
   Layers,
   LayoutDashboard,
   MessageSquare,
@@ -82,6 +83,11 @@ const ADMIN_NAV: SidebarNavGroup[] = [
         label: 'College Predictor',
         href: '/admin/predictors',
         icon: Sparkles,
+      },
+      {
+        label: 'Education Loans',
+        href: '/admin/education-loans',
+        icon: Landmark,
       },
       {
         label: 'Bulk Import',

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   MessageSquare,
@@ -46,6 +47,8 @@ function resolveAvatar(url: string | null | undefined): string | null {
 }
 
 export default function StudentMessagesPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const {
@@ -68,6 +71,7 @@ export default function StudentMessagesPage() {
       ? true
       : document.visibilityState === 'visible',
   );
+  const autoSentLoanRef = useRef<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const messagesQuery = useQuery({
@@ -230,6 +234,60 @@ export default function StudentMessagesPage() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [timeline.length]);
+
+  const loanTypeParam = searchParams.get('loanType');
+  const loanSectionParam = searchParams.get('section');
+
+  useEffect(() => {
+    if (
+      !loanTypeParam ||
+      !counselor?.counselorUserId ||
+      !messagesQuery.isSuccess
+    ) {
+      return;
+    }
+    const key = `${loanTypeParam}::${loanSectionParam ?? ''}`;
+    if (autoSentLoanRef.current === key) return;
+    autoSentLoanRef.current = key;
+
+    const defaultBody = loanSectionParam
+      ? `Hello, I am exploring "${loanTypeParam}" (specifically "${loanSectionParam}") on EducareUs. Could you please share detailed guidance on the eligibility, process, and best options for my profile? Thank you.`
+      : `Hello, I am exploring "${loanTypeParam}" on EducareUs. Could you please share detailed guidance on the eligibility, process, and best options for my profile? Thank you.`;
+
+    void studentService
+      .sendMyMessage(defaultBody)
+      .then((created) => {
+        queryClient.setQueryData(
+          ['student-messages'],
+          (
+            prev:
+              | Awaited<ReturnType<typeof studentService.getMyMessages>>
+              | undefined,
+          ) => {
+            if (!prev || prev.messages.some((m) => m.id === created.id)) {
+              return prev;
+            }
+            return { ...prev, messages: [...prev.messages, created] };
+          },
+        );
+        void queryClient.invalidateQueries({ queryKey: ['student-messages'] });
+        router.replace('/student/messages');
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof ApiClientError
+            ? err.message
+            : 'Unable to send education loan inquiry.',
+        );
+      });
+  }, [
+    loanTypeParam,
+    loanSectionParam,
+    counselor?.counselorUserId,
+    messagesQuery.isSuccess,
+    queryClient,
+    router,
+  ]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
