@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
+import { EducareLogo } from '@/components/branding/educare-logo';
 import Link from 'next/link';
 import { AuthEducationAnimation } from '@/components/auth/auth-education-animation';
 import {
@@ -37,14 +37,7 @@ export function AuthSplitShell({ activeTab, children }: AuthSplitShellProps) {
         <div className="w-full min-w-0 flex flex-col justify-between space-y-6">
           <div className="flex items-center justify-between">
             <Link href="/" className="inline-flex items-center">
-              <Image
-                src="/images/branding/educareus-logo.svg"
-                alt="EducareUs — Discover · Compare · Get Guidance"
-                width={210}
-                height={47}
-                priority
-                className="h-10 sm:h-11 w-auto"
-              />
+              <EducareLogo size={42} priority />
             </Link>
             <Link
               href="/"

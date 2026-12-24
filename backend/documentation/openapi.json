@@ -12832,6 +12832,159 @@
         ]
       }
     },
+    "/api/v1/admin/education-loans": {
+      "get": {
+        "operationId": "AdminEducationLoansController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all education loan entries",
+        "tags": [
+          "Administrator - Education Loans"
+        ]
+      },
+      "post": {
+        "operationId": "AdminEducationLoansController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEducationLoanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new education loan type entry",
+        "tags": [
+          "Administrator - Education Loans"
+        ]
+      }
+    },
+    "/api/v1/admin/education-loans/{id}": {
+      "patch": {
+        "operationId": "AdminEducationLoansController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEducationLoanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update an education loan type entry",
+        "tags": [
+          "Administrator - Education Loans"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminEducationLoansController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an education loan type entry",
+        "tags": [
+          "Administrator - Education Loans"
+        ]
+      }
+    },
+    "/api/v1/public/education-loans": {
+      "get": {
+        "operationId": "PublicEducationLoansController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List published education loan types and guides",
+        "tags": [
+          "Public - Education Loans"
+        ]
+      }
+    },
+    "/api/v1/public/education-loans/{slug}": {
+      "get": {
+        "operationId": "PublicEducationLoansController_getBySlug_v1",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get a published education loan guide by slug",
+        "tags": [
+          "Public - Education Loans"
+        ]
+      }
+    },
     "/api/v1/admin/ai/status": {
       "get": {
         "operationId": "AiController_getAiStatus_v1",
@@ -20789,6 +20942,14 @@
         }
       },
       "SendCounselorMessageDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateEducationLoanDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateEducationLoanDto": {
         "type": "object",
         "properties": {}
       },

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { EducareLogo } from '@/components/branding/educare-logo';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   CheckCircle2,
@@ -283,13 +284,7 @@ export function StudentShell({
                 className="h-9 w-9 shrink-0"
               />
             ) : (
-              <Image
-                src="/images/branding/educareus-logo.svg"
-                alt="EducareUs — Discover · Compare · Get Guidance"
-                width={165}
-                height={37}
-                className="h-8 w-auto"
-              />
+              <EducareLogo size={34} />
             )}
           </Link>
           <button
@@ -369,13 +364,7 @@ export function StudentShell({
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center rounded-lg bg-white/95 px-2 py-1"
               >
-                <Image
-                  src="/images/branding/educareus-logo.svg"
-                  alt="EducareUs — Discover · Compare · Get Guidance"
-                  width={165}
-                  height={37}
-                  className="h-8 w-auto"
-                />
+                <EducareLogo size={34} />
               </Link>
               <button
                 type="button"

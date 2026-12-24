@@ -40,6 +40,7 @@ import { CmsModule } from './modules/cms/cms.module';
 import { ComparisonModule } from './modules/comparison/comparison.module';
 import { ConsentModule } from './modules/consent/consent.module';
 import { CounselorModule } from './modules/counselor/counselor.module';
+import { EducationLoansModule } from './modules/education-loans/education-loans.module';
 import { HealthModule } from './modules/health/health.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { PredictorsModule } from './modules/predictors/predictors.module';
@@ -93,6 +94,7 @@ import { VerificationModule } from './modules/verification/verification.module';
     StudentsModule,
     AdminModule,
     CounselorModule,
+    EducationLoansModule,
     AiModule,
     PredictorsModule,
     ScholarshipExamsModule,

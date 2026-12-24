@@ -5161,3 +5161,31 @@ model ScholarshipExamIntegrityReview {
   @@index([status, createdAt])
   @@map("scholarship_exam_integrity_reviews")
 }
+
+// =============================================================================
+// EDUCATION LOANS MODULE
+// =============================================================================
+
+model EducationLoanInfo {
+  id                     String   @id @default(uuid()) @db.Uuid
+  loanType               String   @unique @map("loan_type") @db.VarChar(120)
+  slug                   String   @unique @db.VarChar(160)
+  subtitle               String?  @db.VarChar(500)
+  overview               String?  @db.Text
+  typesInfo              String?  @map("types_info") @db.Text
+  eligibilityCriteria    String?  @map("eligibility_criteria") @db.Text
+  expensesCovered        String?  @map("expenses_covered") @db.Text
+  requiredDocuments      String?  @map("required_documents") @db.Text
+  applicationProcess     String?  @map("application_process") @db.Text
+  interestAndRepayment   String?  @map("interest_and_repayment") @db.Text
+  collateralAndCoApplicant String? @map("collateral_and_co_applicant") @db.Text
+  governmentSchemes      String?  @map("government_schemes") @db.Text
+  faqs                   Json?
+  displayOrder           Int      @default(0) @map("display_order")
+  isPublished            Boolean  @default(true) @map("is_published")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([isPublished, displayOrder])
+  @@map("education_loan_infos")
+}

@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { EducareLogo } from '@/components/branding/educare-logo';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
   Menu,
+  Search,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/providers/auth-provider';
@@ -70,6 +71,7 @@ const NAV_DROPDOWNS = [
     items: [
       { label: 'Counselling Packages', href: '/student/packages' },
       { label: 'Talk to a Counselor', href: '/student/messages' },
+      { label: 'Education Loan Info', href: '/education-loan' },
       { label: 'Student Workspace', href: '/student/dashboard' },
     ],
   },
@@ -94,14 +96,7 @@ export function HomeHeader() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
-  const [prevPathname, setPrevPathname] = useState(pathname);
   const navRef = useRef<HTMLDivElement>(null);
-
-  if (prevPathname !== pathname) {
-    setPrevPathname(pathname);
-    setOpenMenu(null);
-    setMobileOpen(false);
-  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -152,31 +147,24 @@ export function HomeHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-200 ${
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-[0_6px_24px_-8px_rgba(23,33,60,0.12)]'
-          : 'bg-white border-b border-[#E2E8F0]'
+          ? 'bg-[#FAF6ED]/95 backdrop-blur-md border-b border-[#B98B42]/60 shadow-[0_8px_24px_-10px_rgba(16,36,69,0.16)]'
+          : 'bg-[#FAF6ED] border-b border-[#E7D5B3]'
       }`}
     >
       <div
         ref={navRef}
-        className="w-full flex h-[clamp(3.75rem,4.4vw,4.5rem)] items-center justify-between gap-[clamp(0.5rem,1vw,1.25rem)] px-[clamp(0.75rem,2vw,3rem)]"
+        className="w-full flex h-[60px] lg:h-[66px] items-center justify-between gap-[clamp(0.75rem,1.6vw,2rem)] px-[clamp(0.75rem,2vw,2.5rem)]"
       >
         {/* Logo */}
         <Link href="/" className="flex items-center shrink-0">
-          <Image
-            src="/images/branding/educareus-logo.svg"
-            alt="EducareUs — Discover · Compare · Get Guidance"
-            width={190}
-            height={43}
-            priority
-            className="h-[clamp(1.75rem,2.3vw,2.5rem)] w-auto"
-          />
+          <EducareLogo size={38} priority />
         </Link>
 
-        {/* Desktop Nav (fluidly scaled from lg:1024px upwards) */}
+        {/* Desktop Nav */}
         <nav
-          className="hidden lg:flex items-center gap-[clamp(2px,0.45vw,10px)] min-w-0"
+          className="hidden xl:flex flex-1 justify-center items-center gap-[clamp(2px,0.4vw,8px)] px-2 min-w-0"
           aria-label="Homepage navigation"
         >
           {NAV_DROPDOWNS.map((group, index) => {
@@ -194,33 +182,36 @@ export function HomeHeader() {
                   type="button"
                   onClick={() => setOpenMenu(isOpen ? null : group.label)}
                   aria-expanded={isOpen}
-                  className={`inline-flex items-center gap-[clamp(2px,0.25vw,4px)] rounded-lg px-[clamp(0.35rem,0.58vw,0.75rem)] py-[clamp(0.35rem,0.45vw,0.5rem)] text-[clamp(0.72rem,0.88vw,0.9rem)] font-medium leading-none whitespace-nowrap transition-colors ${
+                  className={`relative inline-flex items-center gap-1 rounded-lg px-[clamp(0.35rem,0.55vw,0.65rem)] py-2 text-[clamp(0.75rem,0.85vw,0.9rem)] font-semibold leading-none whitespace-nowrap transition-colors duration-200 ${
                     active || isOpen
-                      ? 'bg-[#EEF2FF] text-[#4338CA]'
-                      : 'text-[#17213C] hover:bg-slate-100 hover:text-[#4338CA]'
+                      ? 'bg-[#F2E8D5] text-[#102445]'
+                      : 'text-[#102445] hover:bg-[#F2E8D5]/75 hover:text-[#2851BD]'
                   }`}
                 >
                   <span>{group.label}</span>
                   <ChevronDown
-                    className={`hidden xl:block h-[clamp(0.75rem,0.85vw,0.9rem)] w-[clamp(0.75rem,0.85vw,0.9rem)] shrink-0 transition-transform duration-150 ${
-                      isOpen ? 'rotate-180' : ''
+                    className={`hidden xl:block h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-[#B98B42]' : ''
                     }`}
                   />
+                  {(active || isOpen) && (
+                    <span className="absolute bottom-0.5 left-2.5 right-2.5 h-0.5 rounded-full bg-[#B98B42]" />
+                  )}
                 </button>
 
                 {isOpen && (
                   <div
-                    className={`absolute top-full pt-1.5 w-60 z-50 ${
+                    className={`absolute top-full pt-2 w-60 z-50 ${
                       alignRight ? 'right-0' : 'left-0'
                     }`}
                   >
-                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-xl">
+                    <div className="rounded-xl border border-[#E7D5B3] bg-[#FAF6ED] p-1.5 shadow-xl">
                       {group.items.map((item) => (
                         <Link
                           key={item.href}
                           href={item.href}
                           onClick={() => setOpenMenu(null)}
-                          className="block rounded-lg px-3 py-2 text-sm font-medium text-[#17213C] hover:bg-[#F5F7FC] hover:text-[#4338CA] transition-colors"
+                          className="block rounded-lg px-3 py-2 text-sm font-medium text-[#102445] hover:bg-[#F2E8D5] hover:text-[#2851BD] transition-colors"
                         >
                           {item.label}
                         </Link>
@@ -234,20 +225,21 @@ export function HomeHeader() {
         </nav>
 
         {/* Desktop Right Actions */}
-        <div className="hidden lg:flex items-center gap-[clamp(0.35rem,0.55vw,0.625rem)] shrink-0">
+        <div className="hidden xl:flex items-center gap-2.5 shrink-0">
+
           {!isLoading && user ? (
             <>
               <Link
                 href={workspaceHref}
-                className="inline-flex h-[clamp(2rem,2.3vw,2.375rem)] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-[clamp(0.5rem,0.75vw,0.875rem)] text-[clamp(0.72rem,0.86vw,0.875rem)] font-semibold text-[#17213C] whitespace-nowrap hover:border-[#4338CA]/40 hover:text-[#4338CA] transition-colors"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2851BD] bg-[#FAF6ED] px-3.5 text-xs sm:text-sm font-semibold text-[#2851BD] whitespace-nowrap hover:bg-[#E8EEFC] transition-all"
               >
-                <LayoutDashboard className="h-[clamp(0.875rem,0.95vw,1rem)] w-[clamp(0.875rem,0.95vw,1rem)] text-[#4338CA] shrink-0" />
+                <LayoutDashboard className="h-4 w-4 text-[#2851BD] shrink-0" />
                 <span>Workspace</span>
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex h-[clamp(2rem,2.3vw,2.375rem)] items-center gap-1.5 rounded-lg border border-red-200 px-[clamp(0.5rem,0.75vw,0.875rem)] text-[clamp(0.72rem,0.86vw,0.875rem)] font-medium text-red-600 whitespace-nowrap hover:bg-red-50 transition-colors"
+                className="inline-flex h-[clamp(2.1rem,2.35vw,2.45rem)] items-center gap-1.5 rounded-full border border-red-200 px-[clamp(0.6rem,0.85vw,0.95rem)] text-[clamp(0.72rem,0.85vw,0.875rem)] font-medium text-red-600 whitespace-nowrap hover:bg-red-50 transition-colors"
               >
                 <LogOut className="h-[clamp(0.875rem,0.95vw,1rem)] w-[clamp(0.875rem,0.95vw,1rem)] shrink-0" />
                 <span className="hidden xl:inline">Logout</span>
@@ -257,32 +249,32 @@ export function HomeHeader() {
             <>
               <Link
                 href="/login"
-                className="inline-flex h-[clamp(2rem,2.3vw,2.375rem)] items-center rounded-lg border border-[#E2E8F0] bg-white px-[clamp(0.5rem,0.75vw,0.875rem)] text-[clamp(0.72rem,0.86vw,0.875rem)] font-semibold text-[#17213C] whitespace-nowrap hover:bg-slate-50 transition-colors"
+                className="inline-flex h-9 items-center rounded-lg border border-[#2851BD] bg-[#FAF6ED] px-3.5 text-xs sm:text-sm font-semibold text-[#2851BD] whitespace-nowrap hover:bg-[#E8EEFC] transition-colors"
               >
-                Login
+                Sign In
               </Link>
               <Link
                 href="/register"
-                className="inline-flex h-[clamp(2rem,2.3vw,2.375rem)] items-center rounded-lg bg-[#4338CA] px-[clamp(0.55rem,0.75vw,0.875rem)] text-[clamp(0.72rem,0.86vw,0.875rem)] font-semibold text-white whitespace-nowrap hover:bg-[#3730A3] transition-colors"
+                className="inline-flex h-9 items-center rounded-lg bg-[#2851BD] px-3.5 text-xs sm:text-sm font-semibold text-white whitespace-nowrap hover:bg-[#173A83] transition-colors"
               >
-                Register
+                Sign Up
               </Link>
             </>
           )}
 
           <Link
             href={user ? '/student/messages' : '/student/packages'}
-            className="inline-flex h-[clamp(2rem,2.3vw,2.375rem)] items-center rounded-lg bg-[#F59E0B] px-[clamp(0.6rem,0.9vw,1rem)] text-[clamp(0.72rem,0.86vw,0.875rem)] font-semibold text-white whitespace-nowrap shadow-sm hover:bg-[#D97706] transition-colors"
+            className="inline-flex h-9 items-center rounded-lg bg-[#E5B85C] px-4 text-xs sm:text-sm font-semibold text-[#102445] whitespace-nowrap shadow-xs hover:bg-[#d6a748] transition-colors"
           >
             Get Counselling
           </Link>
         </div>
 
         {/* Tablet & Mobile Actions */}
-        <div className="flex lg:hidden items-center gap-2 shrink-0">
+        <div className="flex xl:hidden items-center gap-2 shrink-0">
           <Link
             href={user ? '/student/messages' : '/student/packages'}
-            className="hidden sm:inline-flex h-9 items-center rounded-lg bg-[#F59E0B] px-3 text-[13px] font-semibold text-white whitespace-nowrap shadow-sm hover:bg-[#D97706] transition-colors"
+            className="hidden sm:inline-flex h-9 items-center rounded-lg bg-[#E5B85C] px-3 text-[13px] font-semibold text-[#102445] whitespace-nowrap shadow-xs hover:bg-[#d6a748] transition-colors"
           >
             Get Counselling
           </Link>
@@ -300,7 +292,7 @@ export function HomeHeader() {
 
       {/* Tablet & Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg max-h-[82vh] overflow-y-auto">
+        <div className="xl:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg max-h-[82vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {NAV_DROPDOWNS.map((group) => {
               const expanded = mobileExpanded === group.label;

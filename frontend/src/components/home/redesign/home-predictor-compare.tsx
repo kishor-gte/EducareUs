@@ -71,10 +71,10 @@ function CompareIllustration() {
         transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
       >
         <rect x="18" y="28" width="64" height="82" rx="8" fill="#FFFFFF" stroke="#99F6E4" strokeWidth="1.5" />
-        <rect x="28" y="40" width="44" height="10" rx="3" fill="#0D9488" />
+        <rect x="28" y="40" width="44" height="10" rx="3" fill="#2851BD" />
         <rect x="28" y="58" width="36" height="6" rx="2" fill="#CCFBF1" />
         <rect x="28" y="70" width="44" height="6" rx="2" fill="#E2E8F0" />
-        <circle cx="34" cy="92" r="7" fill="#0D9488" />
+        <circle cx="34" cy="92" r="7" fill="#2851BD" />
         <path d="M31 92L33 94L37 90" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       </motion.g>
 
@@ -87,7 +87,7 @@ function CompareIllustration() {
         <rect x="108" y="40" width="44" height="10" rx="3" fill="#17213C" />
         <rect x="108" y="58" width="36" height="6" rx="2" fill="#E2E8F0" />
         <rect x="108" y="70" width="44" height="6" rx="2" fill="#CCFBF1" />
-        <circle cx="114" cy="92" r="7" fill="#0D9488" />
+        <circle cx="114" cy="92" r="7" fill="#2851BD" />
         <path d="M111 92L113 94L117 90" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       </motion.g>
 
@@ -102,59 +102,98 @@ function CompareIllustration() {
 
 export function HomePredictorCompare() {
   return (
-    <section className="py-12 lg:py-16 bg-[#F8FAFC]">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* College Predictor Banner */}
-          <div className="relative overflow-hidden rounded-3xl border border-[#4338CA]/15 bg-gradient-to-br from-[#EEF2FF] via-white to-[#EDE9FE]/50 p-7 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div className="space-y-3 min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4338CA]/10 px-3 py-1 text-xs font-semibold text-[#4338CA]">
-                <Calculator className="h-3.5 w-3.5" />
-                Rank &amp; Score Intelligence
-              </span>
-              <h2 className="font-[family-name:var(--font-home-heading)] text-2xl sm:text-3xl font-bold text-[#17213C]">
-                Find Your Ideal College
-              </h2>
-              <p className="text-sm text-[#64748B] leading-relaxed max-w-md">
-                Get personalized college recommendations based on your entrance exam rank, score, category, and state preferences.
-              </p>
-              <div className="pt-2">
-                <Link
-                  href="/predictors"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#4338CA] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#3730A3] transition-colors"
-                >
-                  <span>Try College Predictor</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
+    <section className="relative overflow-hidden bg-[#102445] border-b border-[#B98B42]/25">
+      {/* Upper Band: College Predictor (Deep Royal Navy) */}
+      <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 lg:pt-12 lg:pb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center">
+          <div className="space-y-3 min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#142F59] border border-[#E5B85C]/35 px-3.5 py-1 text-xs font-semibold text-[#E5B85C]">
+              <Calculator className="h-3.5 w-3.5" />
+              Rank &amp; Score Intelligence
+            </span>
+            <h2 className="font-[family-name:var(--font-home-heading)] text-[clamp(1.75rem,2.6vw,2.35rem)] font-bold text-white leading-tight">
+              Find Your Ideal College
+            </h2>
+            <p className="text-sm sm:text-base text-[#A8C4FF] leading-relaxed max-w-md">
+              Get personalized college recommendations based on your entrance exam rank, score, category, and state preferences.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/predictors"
+                className="group inline-flex items-center gap-2 h-11 rounded-full bg-[#E5B85C] px-6 text-sm font-semibold text-[#102445] shadow-sm hover:bg-[#d6a748] transition-colors"
+              >
+                <span>Try College Predictor</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
             </div>
-            <PredictorIllustration />
           </div>
 
-          {/* Compare Colleges Banner */}
-          <div className="relative overflow-hidden rounded-3xl border border-[#0D9488]/20 bg-gradient-to-br from-[#F0FDFA] via-white to-[#EEF2FF]/40 p-7 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div className="space-y-3 min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0D9488]/10 px-3 py-1 text-xs font-semibold text-[#0D9488]">
+          <div className="flex items-center justify-center lg:justify-end">
+            <div className="relative p-2 edu-float-slow">
+              <PredictorIllustration />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Continuous Curved Wave Divider with Golden Edge */}
+      <div className="relative w-full overflow-hidden leading-none">
+        <svg
+          viewBox="0 0 1440 90"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-12 sm:h-16 lg:h-20 block"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 70 C 380 10, 960 95, 1440 15 L 1440 90 L 0 90 Z"
+            fill="#FAF6ED"
+          />
+          <path
+            d="M0 70 C 380 10, 960 95, 1440 15"
+            stroke="#E5B85C"
+            strokeWidth="3"
+            fill="none"
+          />
+        </svg>
+      </div>
+
+      {/* Lower Band: Compare Colleges (Warm Cream) */}
+      <div className="relative bg-[#FAF6ED]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden lg:block absolute bottom-0 right-0 w-48 h-24 bg-[#102445] rounded-tl-[100%] border-t-2 border-[#E5B85C]"
+        />
+        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 lg:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-8 items-center">
+            <div className="order-2 lg:order-1 flex items-center justify-center lg:justify-start">
+              <div className="relative p-2 edu-float-slow">
+                <CompareIllustration />
+              </div>
+            </div>
+
+            <div className="order-1 lg:order-2 space-y-3 min-w-0">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2851BD]/10 border border-[#2851BD]/20 px-3.5 py-1 text-xs font-semibold text-[#2851BD]">
                 <Scale className="h-3.5 w-3.5" />
                 Side-by-Side Comparison
               </span>
-              <h2 className="font-[family-name:var(--font-home-heading)] text-2xl sm:text-3xl font-bold text-[#17213C]">
+              <h2 className="font-[family-name:var(--font-home-heading)] text-[clamp(1.75rem,2.6vw,2.35rem)] font-bold text-[#102438] leading-tight">
                 Compare Before You Decide
               </h2>
-              <p className="text-sm text-[#64748B] leading-relaxed max-w-md">
+              <p className="text-sm sm:text-base text-[#526174] leading-relaxed max-w-md">
                 Compare colleges, courses, fees, cutoffs, approvals, and accreditation side-by-side in one place.
               </p>
               <div className="pt-2">
                 <Link
                   href="/compare"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#0F766E] transition-colors"
+                  className="group inline-flex items-center gap-2 h-11 rounded-full bg-[#2851BD] px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#1e3f99] transition-colors"
                 >
                   <span>Compare Colleges</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>
-            <CompareIllustration />
           </div>
         </div>
       </div>
