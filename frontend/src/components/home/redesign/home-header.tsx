@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { EducareLogo } from '@/components/branding/educare-logo';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ChevronDown,
@@ -153,23 +153,16 @@ export function HomeHeader() {
     >
       <div
         ref={navRef}
-        className="w-full flex h-[60px] lg:h-[66px] items-center justify-between gap-[clamp(0.5rem,1vw,1.25rem)] px-[clamp(0.75rem,2vw,3rem)]"
+        className="w-full flex h-[60px] lg:h-[66px] items-center justify-between gap-[clamp(0.75rem,1.6vw,2rem)] px-[clamp(0.75rem,2vw,2.5rem)]"
       >
         {/* Logo */}
         <Link href="/" className="flex items-center shrink-0">
-          <Image
-            src="/images/branding/educareus-logo.svg"
-            alt="EducareUs — Discover · Compare · Get Guidance"
-            width={190}
-            height={43}
-            priority
-            className="h-[clamp(1.75rem,2.2vw,2.3rem)] w-auto"
-          />
+          <EducareLogo size={38} priority />
         </Link>
 
         {/* Desktop Nav */}
         <nav
-          className="hidden lg:flex items-center gap-[clamp(4px,0.7vw,14px)] min-w-0"
+          className="hidden xl:flex flex-1 justify-center items-center gap-[clamp(2px,0.4vw,8px)] px-2 min-w-0"
           aria-label="Homepage navigation"
         >
           {NAV_DROPDOWNS.map((group, index) => {
@@ -187,7 +180,7 @@ export function HomeHeader() {
                   type="button"
                   onClick={() => setOpenMenu(isOpen ? null : group.label)}
                   aria-expanded={isOpen}
-                  className={`relative inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[clamp(0.8rem,0.9vw,0.92rem)] font-semibold leading-none whitespace-nowrap transition-colors duration-200 ${
+                  className={`relative inline-flex items-center gap-1 rounded-lg px-[clamp(0.35rem,0.55vw,0.65rem)] py-2 text-[clamp(0.75rem,0.85vw,0.9rem)] font-semibold leading-none whitespace-nowrap transition-colors duration-200 ${
                     active || isOpen
                       ? 'bg-[#F2E8D5] text-[#102445]'
                       : 'text-[#102445] hover:bg-[#F2E8D5]/75 hover:text-[#2851BD]'
@@ -230,7 +223,7 @@ export function HomeHeader() {
         </nav>
 
         {/* Desktop Right Actions */}
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+        <div className="hidden xl:flex items-center gap-2.5 shrink-0">
 
           {!isLoading && user ? (
             <>
@@ -276,7 +269,7 @@ export function HomeHeader() {
         </div>
 
         {/* Tablet & Mobile Actions */}
-        <div className="flex lg:hidden items-center gap-2 shrink-0">
+        <div className="flex xl:hidden items-center gap-2 shrink-0">
           <Link
             href={user ? '/student/messages' : '/student/packages'}
             className="hidden sm:inline-flex h-9 items-center rounded-lg bg-[#E5B85C] px-3 text-[13px] font-semibold text-[#102445] whitespace-nowrap shadow-xs hover:bg-[#d6a748] transition-colors"
@@ -297,7 +290,7 @@ export function HomeHeader() {
 
       {/* Tablet & Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg max-h-[82vh] overflow-y-auto">
+        <div className="xl:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg max-h-[82vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {NAV_DROPDOWNS.map((group) => {
               const expanded = mobileExpanded === group.label;

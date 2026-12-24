@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { EducareLogo } from '@/components/branding/educare-logo';
 import {
   ArrowRight,
   BookOpen,
@@ -218,13 +218,7 @@ export function HomeQuickTools() {
             <div className="order-first lg:order-2 flex items-center justify-center py-2 lg:py-0">
               <div className="relative flex items-center justify-center px-10 py-10 sm:px-12 sm:py-12 bg-gradient-to-br from-[#E8EEFC] to-[#FFF5E5] edu-organic-morph shadow-[0_14px_34px_-14px_rgba(16,36,69,0.18)]">
                 <div className="edu-float-slow flex flex-col items-center">
-                  <Image
-                    src="/images/branding/educareus-logo.svg"
-                    alt="EducareUs — Discover · Compare · Get Guidance"
-                    width={190}
-                    height={43}
-                    className="h-10 sm:h-12 w-auto"
-                  />
+                  <EducareLogo size={56} showText={false} />
                   <span className="mt-2 h-1 w-12 rounded-full bg-[#F0B64D]" />
                 </div>
               </div>

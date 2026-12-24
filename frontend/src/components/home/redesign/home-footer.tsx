@@ -1,6 +1,6 @@
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { EducareLogo } from '@/components/branding/educare-logo';
 
 export function HomeFooter() {
   return (
@@ -19,13 +19,7 @@ export function HomeFooter() {
           {/* Brand */}
           <div className="col-span-2 space-y-4">
             <Link href="/" className="inline-flex items-center">
-              <Image
-                src="/images/branding/educareus-logo-white.svg"
-                alt="EducareUs — Discover · Compare · Get Guidance"
-                width={190}
-                height={43}
-                className="h-10 w-auto"
-              />
+              <EducareLogo size={42} darkSurface />
             </Link>
             <p className="text-xs leading-relaxed text-[#D5E1EC]/75 max-w-xs">
               India&apos;s education discovery, career guidance, entrance examination,
