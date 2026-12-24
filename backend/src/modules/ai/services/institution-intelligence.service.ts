@@ -478,9 +478,7 @@ export class InstitutionIntelligenceService {
               stateName: params.stateName ?? '',
               officialWebsite: params.officialWebsite ?? '',
               sourceUrl: pageUrl,
-              description: (item.snippet ?? '')
-                .replace(/<[^>]+>/g, '')
-                .trim(),
+              description: (item.snippet ?? '').replace(/<[^>]+>/g, '').trim(),
               confidence: 'MEDIUM',
             });
             groundingSources.push({ title, uri: pageUrl });

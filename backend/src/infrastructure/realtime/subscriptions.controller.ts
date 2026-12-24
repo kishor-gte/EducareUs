@@ -125,9 +125,10 @@ export class SubscriptionsController {
   })
   async recordChatTick(
     @CurrentUser() user: AuthenticatedUser,
-    @Body() _dto: ChatTickDto,
+    @Body() dto: ChatTickDto,
   ) {
     // Free unlimited chat: do not deduct quota seconds.
+    void dto;
     const existing = await this.quotaService.getQuotaForStudent(user.userId);
     return { quota: existing, active: false };
   }

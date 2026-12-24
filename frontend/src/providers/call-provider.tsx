@@ -1251,6 +1251,7 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
   }, [
     userId,
     userRole,
+    queryClient,
     flushPendingCandidates,
     invalidateChatQueries,
     resetCall,
@@ -1444,7 +1445,6 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
       formatMediaError,
       resetCall,
       showErrorOnce,
-      userRole,
     ],
   );
 

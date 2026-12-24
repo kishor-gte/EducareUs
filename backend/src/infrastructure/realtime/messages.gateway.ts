@@ -720,9 +720,10 @@ export class MessagesGateway
     });
   }
 
-  async handleQuotaExhausted(callId: string): Promise<void> {
+  handleQuotaExhausted(callId: string): Promise<void> {
     // Free unlimited voice/video calling: ignore any legacy quota-exhausted job.
     this.logger.debug(`Ignoring legacy quota-exhausted job for call=${callId}`);
+    return Promise.resolve();
   }
 
   @Throttle({ default: { limit: 30, ttl: 60000 } })

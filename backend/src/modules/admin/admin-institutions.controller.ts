@@ -65,7 +65,9 @@ export class AdminInstitutionsController {
   @ApiOperation({
     summary: 'Get all districts for a state (synced from live external API)',
   })
-  async getGeoDistricts(@Query('stateId', new ParseUUIDPipe()) stateId: string) {
+  async getGeoDistricts(
+    @Query('stateId', new ParseUUIDPipe()) stateId: string,
+  ) {
     return {
       success: true,
       message: 'Districts retrieved successfully',
@@ -75,7 +77,8 @@ export class AdminInstitutionsController {
 
   @Get('geo/cities')
   @ApiOperation({
-    summary: 'Get cities/towns for a state and optional district from live APIs',
+    summary:
+      'Get cities/towns for a state and optional district from live APIs',
   })
   async getGeoCities(
     @Query('stateId') stateId?: string,

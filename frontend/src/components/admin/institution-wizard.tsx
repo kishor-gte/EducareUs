@@ -563,9 +563,11 @@ export function InstitutionWizard({
     }
     const q = form.addressLine1.trim();
     if (q.length < 3) {
-      setAddressSuggestions([]);
-      setIsSearchingAddress(false);
-      return;
+      const clearTimer = setTimeout(() => {
+        setAddressSuggestions([]);
+        setIsSearchingAddress(false);
+      }, 0);
+      return () => clearTimeout(clearTimer);
     }
 
     let cancelled = false;

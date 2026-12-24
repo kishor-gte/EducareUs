@@ -416,8 +416,7 @@ export class CounselorService {
               id: cs.id,
               name: cs.name,
               mode: cs.mode,
-              context:
-                (cs.contextJson as Record<string, unknown> | null) ?? {},
+              context: (cs.contextJson as Record<string, unknown> | null) ?? {},
               entityIds: cs.items
                 .map(
                   (it) =>
@@ -1085,7 +1084,9 @@ export class CounselorService {
                 examination: { select: { shortName: true, name: true } },
                 quota: { select: { name: true } },
                 reservationCategory: { select: { code: true, name: true } },
-                counsellingRound: { select: { roundNumber: true, roundName: true } },
+                counsellingRound: {
+                  select: { roundNumber: true, roundName: true },
+                },
               },
             },
           },
