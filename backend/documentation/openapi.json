@@ -15579,6 +15579,1672 @@
         ]
       }
     },
+    "/api/v1/admin/scholarship-exams/{examId}/examinees": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_getExaminees_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all examinees sorted highest to lowest score with recordings & violations",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/live-monitor": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_getLiveMonitor_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Live monitoring of active, completed, terminated & disconnected students",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/integrity-reviews/{reviewId}": {
+      "patch": {
+        "operationId": "AdminScholarshipExamsController_reviewIntegrity_v1",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIntegrityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Adjudicate a flagged/terminated examination integrity review",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/recordings/{recordingId}/stream-url": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_getRecordingStreamUrl_v1",
+        "parameters": [
+          {
+            "name": "recordingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get short-lived HMAC-signed private playback URL for a recording",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/recordings/{recordingId}/play": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_playRecording_v1",
+        "parameters": [
+          {
+            "name": "recordingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exp",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sig",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Stream authorized recording bytes using short-lived HMAC signature",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/dashboard-stats": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_getDashboardStats_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get scholarship examination dashboard metrics",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/taxonomy": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_listTaxonomy_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List dynamic categories, subjects, and topics",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/taxonomy/categories": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_createCategory_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScholarshipCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new scholarship exam category",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/taxonomy/subjects": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_createSubject_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScholarshipSubjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new subject under a category",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/taxonomy/topics": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_createTopic_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScholarshipTopicDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new topic under a subject",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/question-bank": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_listQuestionBank_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List reusable question bank items",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/questions/template": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_downloadTemplate_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Download Excel question import template",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_listExams_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all scholarship exams with filters & pagination",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      },
+      "post": {
+        "operationId": "AdminScholarshipExamsController_createExam_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScholarshipExamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new scholarship examination",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_getExam_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get full scholarship exam details for admin",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      },
+      "put": {
+        "operationId": "AdminScholarshipExamsController_updateExam_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScholarshipExamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update scholarship exam configuration",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminScholarshipExamsController_deleteExam_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a scholarship exam (blocked if paid payouts exist)",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/status": {
+      "patch": {
+        "operationId": "AdminScholarshipExamsController_updateStatus_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExamStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update exam lifecycle status with validation",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/duplicate": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_duplicateExam_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Duplicate an existing exam as a draft",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/questions": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_addQuestion_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScholarshipQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add a question to the scholarship exam",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/questions/{questionId}": {
+      "delete": {
+        "operationId": "AdminScholarshipExamsController_deleteQuestion_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a question before attempts start",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/questions/{questionId}/approve": {
+      "patch": {
+        "operationId": "AdminScholarshipExamsController_approveAiQuestion_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Approve an AI-generated question for publishing",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/questions/reorder": {
+      "patch": {
+        "operationId": "AdminScholarshipExamsController_reorderQuestions_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderQuestionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Reorder questions in the exam",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/questions/ai-generate": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_generateAiQuestions_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateAiQuestionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Generate draft questions using Gemini AI",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/questions/import-preview": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_previewImport_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Preview & validate questions from an Excel file",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/questions/import-commit": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_commitImport_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportQuestionsCommitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Commit validated imported questions into exam",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/monitor": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_getMonitor_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "View participants, attempts, violations, results, winners",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/answers/{answerId}/evaluate": {
+      "patch": {
+        "operationId": "AdminScholarshipExamsController_manualEvaluate_v1",
+        "parameters": [
+          {
+            "name": "answerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualEvaluateAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Manually evaluate a descriptive/short answer",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/violations/{violationId}/review": {
+      "patch": {
+        "operationId": "AdminScholarshipExamsController_reviewViolation_v1",
+        "parameters": [
+          {
+            "name": "violationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewViolationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Review and adjudicate a logged integrity violation",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/generate-rankings": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_generateRankings_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Evaluate attempts, compute rankings, select Rank 1 & 2 winners",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/approve-winners": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_approveWinners_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Approve selected scholarship winners before publishing",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/claims": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_listClaims_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List masked scholarship claims and payout history",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/claims/{claimId}/review": {
+      "patch": {
+        "operationId": "AdminScholarshipExamsController_reviewClaim_v1",
+        "parameters": [
+          {
+            "name": "claimId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewScholarshipClaimDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Approve, reject, or move a scholarship claim to review",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/claims/{claimId}/payouts": {
+      "post": {
+        "operationId": "AdminScholarshipExamsController_recordPayout_v1",
+        "parameters": [
+          {
+            "name": "claimId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordScholarshipPayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Record an auditable manual bank transfer or UPI payout",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/admin/scholarship-exams/{examId}/export-report": {
+      "get": {
+        "operationId": "AdminScholarshipExamsController_exportReport_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Export exam results report to Excel",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/discover": {
+      "get": {
+        "operationId": "StudentScholarshipExamsController_discover_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all published exams enriched with student status",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/storage-health": {
+      "get": {
+        "operationId": "StudentScholarshipExamsController_checkStorageHealth_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Verify private recording storage availability",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/consent": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_saveConsent_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitExamConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Save informed consent for recording and proctoring",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/attempt/heartbeat": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_heartbeat_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptHeartbeatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Report camera/mic/recording status and sync server timer",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/attempt/{attemptId}/recording/chunk": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_uploadChunk_v1",
+        "parameters": [
+          {
+            "name": "attemptId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Upload encrypted-at-rest video/audio recording chunk",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/attempt/{attemptId}/recording/finalize": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_finalizeRecording_v1",
+        "parameters": [
+          {
+            "name": "attemptId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Stop and finalize recording session",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/my-exams": {
+      "get": {
+        "operationId": "StudentScholarshipExamsController_getMyExams_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List registered exams, attempts, results, and wins",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/eligibility": {
+      "get": {
+        "operationId": "StudentScholarshipExamsController_checkEligibility_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Check student eligibility for an examination",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/register": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_register_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Register for a scholarship examination (free)",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/attempt/start": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_startOrResume_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAttemptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Start or resume a live scholarship examination attempt",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/attempt/answer": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_saveAnswer_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Autosave a candidate answer",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/attempt/violation": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_logViolation_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogViolationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Log a browser integrity signal during an attempt",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/attempt/submit": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_submitAttempt_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitAttemptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Submit examination attempt (idempotent)",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/result": {
+      "get": {
+        "operationId": "StudentScholarshipExamsController_getResult_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "View published result and scholarship eligibility",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/student/scholarship-exams/{examId}/claim": {
+      "post": {
+        "operationId": "StudentScholarshipExamsController_submitClaim_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitScholarshipClaimDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Submit encrypted scholarship payout claim details",
+        "tags": [
+          "Student — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/public/scholarship-exams/categories": {
+      "get": {
+        "operationId": "PublicScholarshipExamsController_listCategories_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active scholarship exam categories",
+        "tags": [
+          "Public — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/public/scholarship-exams": {
+      "get": {
+        "operationId": "PublicScholarshipExamsController_listExams_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Discover published scholarship examinations",
+        "tags": [
+          "Public — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/public/scholarship-exams/{identifier}": {
+      "get": {
+        "operationId": "PublicScholarshipExamsController_getExam_v1",
+        "parameters": [
+          {
+            "name": "identifier",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "View public scholarship exam details by slug or ID",
+        "tags": [
+          "Public — Scholarship Examinations"
+        ]
+      }
+    },
+    "/api/v1/public/scholarship-exams/{examId}/leaderboard": {
+      "get": {
+        "operationId": "PublicScholarshipExamsController_getLeaderboard_v1",
+        "parameters": [
+          {
+            "name": "examId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "View privacy-safe published leaderboard",
+        "tags": [
+          "Public — Scholarship Examinations"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "HealthController_getHealth_v1",
@@ -18337,14 +20003,6 @@
             "type": "string",
             "example": "NEET UG"
           },
-          "categoryId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "authorityId": {
-            "type": "string",
-            "format": "uuid"
-          },
           "examPurpose": {
             "type": "string",
             "example": "ADMISSION_ENTRANCE"
@@ -18361,10 +20019,6 @@
             "type": "string",
             "format": "uuid"
           },
-          "officialUrl": {
-            "type": "string",
-            "example": "https://exams.nta.ac.in/NEET/"
-          },
           "description": {
             "type": "string"
           }
@@ -18372,8 +20026,6 @@
         "required": [
           "code",
           "name",
-          "categoryId",
-          "authorityId",
           "examPurpose",
           "scopeLevel",
           "countryId"
@@ -18404,9 +20056,6 @@
             "type": "object",
             "format": "uuid",
             "nullable": true
-          },
-          "officialUrl": {
-            "type": "string"
           },
           "verificationStatus": {
             "type": "string",
@@ -18451,10 +20100,12 @@
             "example": "Online Application Window"
           },
           "startDate": {
-            "type": "string"
+            "type": "string",
+            "example": "2026-02-01"
           },
           "endDate": {
-            "type": "string"
+            "type": "string",
+            "example": "2026-02-28"
           },
           "isTentative": {
             "type": "boolean"
@@ -18466,7 +20117,9 @@
         "required": [
           "academicSessionId",
           "eventType",
-          "eventName"
+          "eventName",
+          "startDate",
+          "endDate"
         ]
       },
       "CreateAdmissionAuthorityDto": {
@@ -19985,6 +21638,94 @@
         "properties": {}
       },
       "SavePredictedCollegeDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReviewIntegrityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateScholarshipCategoryDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateScholarshipSubjectDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateScholarshipTopicDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateScholarshipExamDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateScholarshipExamDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateExamStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateScholarshipQuestionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReorderQuestionsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "GenerateAiQuestionsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ImportQuestionsCommitDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ManualEvaluateAnswerDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReviewViolationDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReviewScholarshipClaimDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RecordScholarshipPayoutDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SubmitExamConsentDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AttemptHeartbeatDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "StartAttemptDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SaveAnswerDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "LogViolationDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SubmitAttemptDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SubmitScholarshipClaimDto": {
         "type": "object",
         "properties": {}
       },

@@ -12,6 +12,7 @@ import {
   Database,
   FileCheck2,
   FileText,
+  GraduationCap,
   HelpCircle,
   KeyRound,
   Layers,
@@ -21,6 +22,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Trophy,
   User,
   UserCheck,
   Users,
@@ -72,6 +74,16 @@ const ADMIN_NAV: SidebarNavGroup[] = [
         label: 'Examinations',
         href: '/admin/examinations',
         icon: FileCheck2,
+      },
+      {
+        label: 'Exam',
+        href: '/admin/scholarship-exams',
+        icon: GraduationCap,
+      },
+      {
+        label: 'Exam Result',
+        href: '/admin/exam-results',
+        icon: Trophy,
       },
       {
         label: 'Fees, Seats & Cutoffs',
