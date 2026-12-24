@@ -113,7 +113,7 @@ export function AdmissionsDirectory() {
         stateId: stateId || undefined,
         sort,
         page,
-        limit: 12,
+        limit: 8,
       }),
   });
 
@@ -592,33 +592,71 @@ export function AdmissionsDirectory() {
               )}
 
             {admissionsQuery.data && admissionsQuery.data.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-                <p className="text-xs text-slate-500">
-                  Page {admissionsQuery.data.page} of{' '}
-                  {admissionsQuery.data.totalPages}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-xs">
+                <p className="text-xs text-[#64748B]">
+                  Page{' '}
+                  <strong className="font-semibold text-[#14213D]">
+                    {admissionsQuery.data.page}
+                  </strong>{' '}
+                  of{' '}
+                  <strong className="font-semibold text-[#14213D]">
+                    {admissionsQuery.data.totalPages}
+                  </strong>
                 </p>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={page <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="gap-1"
+                    onClick={() => {
+                      setPage((p) => Math.max(1, p - 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="h-8 gap-1 px-2.5 text-xs border-[#E2E8F0]"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-3.5 w-3.5" />
                     Previous
                   </Button>
+                  {Array.from(
+                    { length: admissionsQuery.data.totalPages },
+                    (_, idx) => idx + 1,
+                  ).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => {
+                        setPage(p);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      aria-label={`Go to page ${p}`}
+                      aria-current={
+                        p === admissionsQuery.data.page ? 'page' : undefined
+                      }
+                      className={`h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
+                        p === admissionsQuery.data.page
+                          ? 'bg-[#4338CA] text-white shadow-xs'
+                          : 'border border-[#E2E8F0] bg-white text-[#14213D] hover:bg-[#EEEDFF] hover:text-[#4338CA]'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={page >= admissionsQuery.data.totalPages}
-                    onClick={() => setPage((p) => p + 1)}
-                    className="gap-1"
+                    onClick={() => {
+                      setPage((p) =>
+                        Math.min(admissionsQuery.data.totalPages, p + 1),
+                      );
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="h-8 gap-1 px-2.5 text-xs border-[#E2E8F0]"
                   >
                     Next
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </div>

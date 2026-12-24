@@ -188,7 +188,9 @@ export class AdminInstitutionsService {
     const json = (await res.json()) as { error?: boolean; data?: string[] };
     const cities = Array.isArray(json.data)
       ? json.data
-          .filter((c): c is string => typeof c === 'string' && c.trim().length > 0)
+          .filter(
+            (c): c is string => typeof c === 'string' && c.trim().length > 0,
+          )
           .map((c) => c.trim())
       : [];
 
@@ -253,11 +255,7 @@ export class AdminInstitutionsService {
         })
       : null;
 
-    const districtName = (
-      districtRecord?.name ??
-      params.district ??
-      ''
-    ).trim();
+    const districtName = (districtRecord?.name ?? params.district ?? '').trim();
     const stateName = (state?.name ?? '').trim();
 
     if (!stateName && !districtName) {
@@ -412,8 +410,7 @@ export class AdminInstitutionsService {
           const pin = hit.address.postcode!.replace(/\s+/g, '');
           return {
             pincode: pin,
-            district:
-              hit.address.state_district ?? hit.address.county ?? null,
+            district: hit.address.state_district ?? hit.address.county ?? null,
             state: hit.address.state ?? null,
             postOffices: [],
           };

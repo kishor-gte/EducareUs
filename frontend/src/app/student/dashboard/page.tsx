@@ -15,10 +15,8 @@ import {
   GitCompare,
   GraduationCap,
   Landmark,
-  Mail,
   MapPin,
   MessageSquare,
-  Phone,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -331,24 +329,10 @@ export default function StudentDashboardPage() {
                   Loading your assigned counselor...
                 </p>
               ) : counselorQuery.data ? (
-                <div className="mt-1 space-y-1">
+                <div className="mt-1">
                   <p className="text-base font-bold text-slate-900">
                     {counselorQuery.data.fullName}
                   </p>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                    {counselorQuery.data.email && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Mail className="h-3.5 w-3.5 text-indigo-600" />
-                        {counselorQuery.data.email}
-                      </span>
-                    )}
-                    {counselorQuery.data.mobileNumber && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Phone className="h-3.5 w-3.5 text-indigo-600" />
-                        {counselorQuery.data.mobileNumber}
-                      </span>
-                    )}
-                  </div>
                 </div>
               ) : (
                 <p className="mt-1 text-xs text-slate-500">

@@ -285,12 +285,14 @@ function StudentLoginContent() {
         </form>
       )}
 
-      <p className="mt-6 text-center text-xs text-[#64748B]">
-        Don&apos;t have an account?{' '}
-        <Link href="/register" className="font-semibold text-[#4338CA] hover:underline">
-          Sign Up
-        </Link>
-      </p>
+      {roleTab === 'student' && (
+        <p className="mt-6 text-center text-xs text-[#64748B]">
+          Don&apos;t have an account?{' '}
+          <Link href="/register" className="font-semibold text-[#4338CA] hover:underline">
+            Sign Up
+          </Link>
+        </p>
+      )}
     </AuthSplitShell>
   );
 }

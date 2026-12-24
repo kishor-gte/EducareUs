@@ -416,8 +416,7 @@ export class CounselorService {
               id: cs.id,
               name: cs.name,
               mode: cs.mode,
-              context:
-                (cs.contextJson as Record<string, unknown> | null) ?? {},
+              context: (cs.contextJson as Record<string, unknown> | null) ?? {},
               entityIds: cs.items
                 .map(
                   (it) =>
@@ -690,17 +689,6 @@ export class CounselorService {
         statusCode: HttpStatus.NOT_FOUND,
         code: ErrorCode.NOT_FOUND,
       });
-    }
-
-    const quota = await this.quotaService.getQuotaByAssignmentId(assignment.id);
-    if (quota && quota.remainingSeconds <= 0) {
-      throw new AppException(
-        'Student free communication quota is exhausted. Waiting for student subscription.',
-        {
-          statusCode: HttpStatus.PAYMENT_REQUIRED,
-          code: ErrorCode.QUOTA_EXCEEDED,
-        },
-      );
     }
 
     const replyToMessageId = await this.counselorMessaging.validateReplyTarget(
@@ -1096,7 +1084,9 @@ export class CounselorService {
                 examination: { select: { shortName: true, name: true } },
                 quota: { select: { name: true } },
                 reservationCategory: { select: { code: true, name: true } },
-                counsellingRound: { select: { roundNumber: true, roundName: true } },
+                counsellingRound: {
+                  select: { roundNumber: true, roundName: true },
+                },
               },
             },
           },

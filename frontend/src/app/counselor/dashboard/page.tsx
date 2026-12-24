@@ -3,11 +3,22 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Eye, GitCompare, MessageSquare, RefreshCw, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  ExternalLink,
+  Eye,
+  GitCompare,
+  MessageSquare,
+  Search,
+  ShieldCheck,
+  UserCheck,
+  Users,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
 import { Modal } from '@/components/ui/modal';
-import { Select } from '@/components/ui/select';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import { useAuth } from '@/providers/auth-provider';
 import {
@@ -23,8 +34,6 @@ export default function CounselorDashboardPage() {
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [roleCode, setRoleCode] = useState('');
-  const [accountStatus, setAccountStatus] = useState('');
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [selectedComparison, setSelectedComparison] = useState<{
     id: string;
@@ -61,14 +70,12 @@ export default function CounselorDashboardPage() {
   });
 
   const usersQuery = useQuery({
-    queryKey: ['counselor-users', page, search, roleCode, accountStatus],
+    queryKey: ['counselor-users', page, search],
     queryFn: () =>
       counselorService.listUsers({
         page,
         limit: 20,
         search: search.trim() || undefined,
-        roleCode: roleCode || undefined,
-        accountStatus: accountStatus || undefined,
       }),
     enabled: isCounselorReady,
   });
@@ -81,94 +88,189 @@ export default function CounselorDashboardPage() {
 
   const rows = usersQuery.data?.data ?? [];
   const meta = usersQuery.data?.meta;
+  const totalAssigned = meta?.total ?? rows.length;
+  const activeCount = rows.filter((r) => r.accountStatus === 'ACTIVE').length;
+  const verifiedCount = rows.filter((r) => r.accountStatus !== 'PENDING_VERIFICATION').length;
 
   return (
-    <div className="space-y-5 max-w-7xl">
-      {/* Header */}
-      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
-            Assigned Students (Read-Only)
-          </h1>
-          <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-            Signed in as{' '}
-            <span className="font-semibold text-[var(--color-text)]">
-              {user?.profile?.fullName || user?.email || 'Counselor'}
-            </span>
-            . Only students matched to you are shown here. Editing or deleting
-            accounts is restricted.
-          </p>
-        </div>
-        <Badge variant="primary">VIEW ONLY</Badge>
-      </div>
+    <div className="edu-enhanced edu-page-enter w-full max-w-[1440px] space-y-6">
+      {/* 1. Personalised Welcome Hero (matching /student/dashboard) */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#17213C] p-6 sm:p-7 text-white shadow-sm border border-[#17213C]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 220 120"
+          className="pointer-events-none absolute right-6 bottom-0 h-28 w-auto opacity-10 text-[#EDE9FE]"
+          fill="currentColor"
+        >
+          <path d="M110 10L20 50L110 90L200 50L110 10Z" />
+          <path d="M50 68V96C50 108 77 118 110 118C143 118 170 108 170 96V68L110 95L50 68Z" />
+        </svg>
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-          <div className="md:col-span-2">
-            <label className="block text-[13px] font-medium text-[var(--color-text)] mb-1">
-              Search
-            </label>
-            <div className="relative">
-              <Search className="h-4 w-4 absolute left-3 top-2.5 text-[var(--color-text-muted)]" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Name, email, or phone number..."
-                className="edu-input w-full h-10 pl-9 pr-3 text-sm bg-white border border-[var(--color-border-strong)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-              />
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/20">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                Verified Counselor
+              </span>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-950/35 text-indigo-100 border border-white/10">
+                Read-Only Workspace
+              </span>
+            </div>
+
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+                Welcome back, {user?.profile?.fullName || user?.email || 'Counselor'}
+              </h1>
+              <p className="mt-1 text-sm text-indigo-100/90 leading-relaxed">
+                Manage guidance for your assigned students, review academic records,
+                and reply to messages from one unified workspace.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/counselor/messages"
+                className="inline-flex items-center gap-2 h-10 px-4 text-sm font-semibold rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 shadow-xs transition-all"
+              >
+                <MessageSquare className="h-4 w-4" />
+                Open Messages
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/counselor/catalog"
+                className="inline-flex items-center gap-1.5 h-10 px-4 text-sm font-medium rounded-xl bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-colors"
+              >
+                <BookOpen className="h-4 w-4" />
+                Information Hub
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
 
-          <Select
-            label="Role"
-            value={roleCode}
-            onChange={(e) => {
-              setRoleCode(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All Roles</option>
-            <option value="STUDENT">Student</option>
-            <option value="COUNSELOR">Counselor</option>
-            <option value="ADMIN">Admin</option>
-          </Select>
+          {/* Right Frosted Summary Widget */}
+          <div className="flex items-center gap-4 rounded-2xl bg-white/12 backdrop-blur-sm border border-white/20 px-5 py-4 shrink-0 self-start lg:self-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 border border-white/20">
+              <Users className="h-7 w-7 text-white" />
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-xs font-medium uppercase tracking-wider text-indigo-100">
+                Assigned Students
+              </p>
+              <p className="text-3xl font-bold text-white tabular-nums">
+                {totalAssigned}
+              </p>
+              <p className="text-xs text-indigo-100/90">
+                {activeCount} active on this page
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-          <Select
-            label="Status"
-            value={accountStatus}
-            onChange={(e) => {
-              setAccountStatus(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="PENDING_VERIFICATION">Pending Verification</option>
-            <option value="SUSPENDED">Suspended</option>
-            <option value="DEACTIVATED">Deactivated</option>
-          </Select>
+      {/* 2. Metric Cards Row (matching /student/dashboard) */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:border-indigo-300 hover:shadow-sm transition-all">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#4338CA]">
+                <Users className="h-3.5 w-3.5" />
+                Total Assigned
+              </span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-3xl font-bold text-[#14213D] tabular-nums">
+                  {totalAssigned}
+                </span>
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#EEEDFF] text-[#4338CA]">
+                  VIEW ONLY
+                </span>
+              </div>
+            </div>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEEDFF] text-[#4338CA] border border-[#4338CA]/15">
+              <Users className="h-5 w-5" />
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            Students permanently matched to your counselor account.
+          </p>
+        </div>
 
-          <div className="flex justify-end">
-            <Button
-              variant="outline"
-              className="w-full md:w-auto"
-              onClick={() => void usersQuery.refetch()}
-              loading={usersQuery.isFetching}
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
-            </Button>
+        <div className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:border-emerald-300 hover:shadow-sm transition-all">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                <UserCheck className="h-3.5 w-3.5" />
+                Active Accounts
+              </span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-3xl font-bold text-[#14213D] tabular-nums">
+                  {activeCount}
+                </span>
+              </div>
+            </div>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+              <UserCheck className="h-5 w-5" />
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            {verifiedCount} verified account(s) displayed in the current list.
+          </p>
+        </div>
+
+        <div className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:border-sky-300 hover:shadow-sm transition-all">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-sky-700">
+                <MessageSquare className="h-3.5 w-3.5" />
+                Student Guidance
+              </span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-xl font-bold text-[#14213D]">
+                  Inbox Ready
+                </span>
+              </div>
+            </div>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-100">
+              <MessageSquare className="h-5 w-5" />
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            Chat directly with students and share verified pathway guidance.
+          </p>
+          <Link
+            href="/counselor/messages"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-800"
+          >
+            Go to messages
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Filters */}
+      <Card className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div>
+          <label className="block text-[13px] font-medium text-[var(--color-text)] mb-1">
+            Search
+          </label>
+          <div className="relative">
+            <Search className="h-4 w-4 absolute left-3 top-3 text-[var(--color-text-muted)]" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Name, email, or phone number..."
+              className="edu-input w-full h-10 pl-9 pr-3 text-sm bg-white border border-[var(--color-border-strong)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+            />
           </div>
         </div>
       </Card>
 
       {/* Users Table */}
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden rounded-2xl border border-slate-200/90 shadow-2xs">
         {usersQuery.isLoading ? (
           <div className="p-5 space-y-3">
             {[1, 2, 3, 4].map((i) => (

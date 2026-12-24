@@ -853,13 +853,6 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
     });
 
     socket.on('call:incoming', (data: ServerCallState) => {
-      if (userRole === 'STUDENT' && studentQuotaRef.current?.isExhausted) {
-        setSubscriptionModalOpen(true);
-        showErrorOnce(
-          'Your 5-minute free time is up. Please take a subscription to continue.',
-        );
-        return;
-      }
       if (callStateRef.current.phase !== 'IDLE') {
         socket.emit('call:reject', { callId: data.callId });
         return;
@@ -1189,15 +1182,6 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
             setStudentQuota(data.quota);
           }
         }
-        resetCall();
-        invalidateChatQueries();
-        if (userRole === 'STUDENT') {
-          setSubscriptionModalOpen(true);
-        }
-        showErrorOnce(
-          data?.message ||
-            'Your free time is up. Please take a subscription to continue.',
-        );
       },
     );
 
@@ -1267,6 +1251,7 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
   }, [
     userId,
     userRole,
+    queryClient,
     flushPendingCandidates,
     invalidateChatQueries,
     resetCall,
@@ -1360,13 +1345,6 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
       targetRole: 'STUDENT' | 'COUNSELOR';
       targetAvatarUrl?: string | null;
     }) => {
-      if (userRole === 'STUDENT' && studentQuotaRef.current?.isExhausted) {
-        setSubscriptionModalOpen(true);
-        showErrorOnce(
-          'Your 5-minute free time is up. Please take a subscription to continue.',
-        );
-        return;
-      }
       if (callStateRef.current.phase !== 'IDLE') {
         toast.info('You are already in a call.');
         return;
@@ -1440,9 +1418,6 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
                 return;
               }
               if (ack && !ack.ok) {
-                if (ack.code === 'QUOTA_EXCEEDED' && userRole === 'STUDENT') {
-                  setSubscriptionModalOpen(true);
-                }
                 showErrorOnce(ack.message || 'Unable to start call.');
                 resetCall();
                 return;
@@ -1470,7 +1445,6 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
       formatMediaError,
       resetCall,
       showErrorOnce,
-      userRole,
     ],
   );
 

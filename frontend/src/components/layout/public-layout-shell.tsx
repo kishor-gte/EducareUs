@@ -2,7 +2,6 @@
 
 import React, { Suspense } from 'react';
 import { usePathname } from 'next/navigation';
-import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { HomeFooter } from '@/components/home/redesign/home-footer';
 import { HomeHeader } from '@/components/home/redesign/home-header';
@@ -21,7 +20,7 @@ export function PublicLayoutShell({ children }: { children: React.ReactNode }) {
           {children}
         </Suspense>
       </main>
-      {isHome ? <HomeFooter /> : <Footer />}
+      <HomeFooter />
     </div>
   );
 }

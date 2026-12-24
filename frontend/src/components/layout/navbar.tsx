@@ -10,7 +10,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Search,
   Settings,
   Sparkles,
   User,
@@ -67,8 +66,16 @@ export function Navbar() {
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const megaRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setMegaOpen(false);
+    setUserMenuOpen(false);
+    setMobileOpen(false);
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -100,12 +107,6 @@ export function Navbar() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
-
-  useEffect(() => {
-    setMegaOpen(false);
-    setUserMenuOpen(false);
-    setMobileOpen(false);
-  }, [pathname]);
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
@@ -177,6 +178,7 @@ export function Navbar() {
                           <li key={item.href}>
                             <Link
                               href={item.href}
+                              onClick={() => setMegaOpen(false)}
                               className="block rounded-lg p-2 -mx-2 transition-colors hover:bg-[#EFF6FF] group"
                             >
                               <p className="text-sm font-semibold text-[#172033] group-hover:text-[#2563EB]">
@@ -214,14 +216,6 @@ export function Navbar() {
 
         {/* Right Actions */}
         <div className="hidden lg:flex items-center gap-[clamp(0.35rem,0.6vw,0.75rem)] shrink-0">
-          <Link
-            href="/colleges"
-            aria-label="Search institutions"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-[#64748B] hover:border-[#2563EB]/40 hover:text-[#2563EB] transition-colors shrink-0"
-          >
-            <Search className="h-4 w-4" />
-          </Link>
-
           <Link
             href={user ? workspaceHref : '/student/dashboard'}
             className={`inline-flex items-center gap-1.5 rounded-lg px-[clamp(0.55rem,0.8vw,0.875rem)] py-2 text-[clamp(0.75rem,0.88vw,0.875rem)] font-semibold whitespace-nowrap transition-all ${
@@ -338,16 +332,16 @@ export function Navbar() {
               Explore Pathways
             </p>
             <div className="grid grid-cols-2 gap-2 text-sm">
-              <Link href="/streams" className="text-[#172033] py-1 hover:text-[#2563EB]">
+              <Link href="/streams" onClick={() => setMobileOpen(false)} className="text-[#172033] py-1 hover:text-[#2563EB]">
                 Academic Streams
               </Link>
-              <Link href="/universities" className="text-[#172033] py-1 hover:text-[#2563EB]">
+              <Link href="/universities" onClick={() => setMobileOpen(false)} className="text-[#172033] py-1 hover:text-[#2563EB]">
                 Universities
               </Link>
-              <Link href="/cutoffs" className="text-[#172033] py-1 hover:text-[#2563EB]">
+              <Link href="/cutoffs" onClick={() => setMobileOpen(false)} className="text-[#172033] py-1 hover:text-[#2563EB]">
                 Cutoffs
               </Link>
-              <Link href="/predictors" className="text-[#172033] py-1 hover:text-[#2563EB]">
+              <Link href="/predictors" onClick={() => setMobileOpen(false)} className="text-[#172033] py-1 hover:text-[#2563EB]">
                 Predictors
               </Link>
             </div>

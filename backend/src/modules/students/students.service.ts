@@ -2438,17 +2438,6 @@ export class StudentsService {
       });
     }
 
-    const quota = await this.quotaService.getQuotaByAssignmentId(assignment.id);
-    if (quota && quota.remainingSeconds <= 0) {
-      throw new AppException(
-        'Your 5-minute free time is up. Please take a subscription to continue.',
-        {
-          statusCode: HttpStatus.PAYMENT_REQUIRED,
-          code: ErrorCode.QUOTA_EXCEEDED,
-        },
-      );
-    }
-
     const replyToMessageId = await this.counselorMessaging.validateReplyTarget(
       assignment.id,
       options?.replyToMessageId,

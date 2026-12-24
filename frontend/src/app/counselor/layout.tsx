@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, LayoutDashboard, MessageSquare, ShieldCheck } from 'lucide-react';
 import {
-  DashboardShell,
-  type SidebarNavGroup,
-} from '@/components/layout/dashboard-shell';
+  StudentShell,
+  type ShellRouteMeta,
+  type StudentNavGroup,
+} from '@/components/layout/student-shell';
 import { Skeleton } from '@/components/ui/states';
 import {
   useAdminMessageSocket,
@@ -17,12 +18,12 @@ import { useAuth } from '@/providers/auth-provider';
 import { counselorService } from '@/services/counselor.service';
 import { counselorAdminMessagesService } from '@/services/staff-messages.service';
 
-const COUNSELOR_NAV: SidebarNavGroup[] = [
+const COUNSELOR_NAV: StudentNavGroup[] = [
   {
     title: 'Overview',
     items: [
       {
-        label: 'Users Directory',
+        label: 'Dashboard',
         href: '/counselor/dashboard',
         icon: LayoutDashboard,
       },
@@ -31,6 +32,11 @@ const COUNSELOR_NAV: SidebarNavGroup[] = [
         href: '/counselor/catalog',
         icon: BookOpen,
       },
+    ],
+  },
+  {
+    title: 'Guidance',
+    items: [
       {
         label: 'Messages',
         href: '/counselor/messages',
@@ -42,6 +48,33 @@ const COUNSELOR_NAV: SidebarNavGroup[] = [
         icon: ShieldCheck,
       },
     ],
+  },
+];
+
+const COUNSELOR_ROUTE_META: ShellRouteMeta[] = [
+  {
+    match: '/counselor/dashboard',
+    group: 'Overview',
+    title: 'Counselor Dashboard',
+    subtitle: 'Manage assigned students and view academic summaries',
+  },
+  {
+    match: '/counselor/catalog',
+    group: 'Overview',
+    title: 'Information Hub',
+    subtitle: 'Explore verified colleges, universities, courses, and exams',
+  },
+  {
+    match: '/counselor/messages',
+    group: 'Guidance',
+    title: 'Student Messages',
+    subtitle: 'Chat and coordinate guidance with assigned students',
+  },
+  {
+    match: '/counselor/admin-messages',
+    group: 'Guidance',
+    title: 'Admin Messages',
+    subtitle: 'Direct communication with the platform admin team',
   },
 ];
 
@@ -147,13 +180,31 @@ function CounselorLayoutInner({
   }
 
   return (
-    <DashboardShell
-      title="Counselor Workspace"
+    <StudentShell
       groups={navGroups}
-      roleLabel="COUNSELOR"
+      routeMeta={COUNSELOR_ROUTE_META}
+      defaultMeta={{
+        group: 'Counselor Portal',
+        title: 'Counselor Workspace',
+        subtitle: 'EducareUs Guidance & Admissions Portal',
+      }}
+      accountLabel="Verified Counselor"
+      dashboardHref="/counselor/dashboard"
+      navAriaLabel="Counselor navigation"
+      showAccountMenuLinks={false}
+      isCounselor
     >
-      {children}
-    </DashboardShell>
+      <Suspense
+        fallback={
+          <div className="space-y-4 p-2">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-40 w-full" />
+          </div>
+        }
+      >
+        {children}
+      </Suspense>
+    </StudentShell>
   );
 }
 

@@ -351,10 +351,11 @@ function StudentShortlistInner() {
             <FolderPlus className="h-4 w-4 text-[#EDE9FE]" />
             Manage Collections ({collections.length})
           </Button>
-          <Link href="/colleges">
-            <Button size="sm" className="bg-white text-[#17213C] hover:bg-[#EDE9FE]">
-              Explore Colleges
-            </Button>
+          <Link
+            href="/colleges"
+            className="inline-flex items-center justify-center h-8 px-3.5 rounded-lg bg-[#4338CA] text-white text-xs font-semibold shadow-xs hover:bg-[#3730A3] transition-colors"
+          >
+            Explore Colleges
           </Link>
         </div>
       </div>

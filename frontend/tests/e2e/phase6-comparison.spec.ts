@@ -71,18 +71,6 @@ async function loginAdmin(page: Page, creds: { email: string; password: string }
   await page.waitForURL(/\/admin\/dashboard/);
 }
 
-async function deleteAllSaved(page: Page) {
-  await page.goto('/compare', { waitUntil: 'networkidle' });
-  const deleteButtons = page.getByRole('button', { name: /^Delete /i });
-  let guard = 0;
-  while ((await deleteButtons.count()) > 0 && guard < 12) {
-    await deleteButtons.first().click();
-    await page.getByRole('button', { name: /Confirm Delete/i }).click();
-    await expect(deleteButtons).toHaveCount(0, { timeout: 10000 }).catch(() => undefined);
-    guard += 1;
-  }
-}
-
 const tray = (page: Page) => page.locator('[aria-label="Comparison selection tray"]');
 
 test.describe.configure({ mode: 'serial' });
