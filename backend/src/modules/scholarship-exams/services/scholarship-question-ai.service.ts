@@ -213,7 +213,8 @@ export class ScholarshipQuestionAiService {
       },
       {
         questionType: 'TRUE_FALSE',
-        questionText: 'The Constitution of India came into effect on 26 January 1950.',
+        questionText:
+          'The Constitution of India came into effect on 26 January 1950.',
         optionA: 'True',
         optionB: 'False',
         optionC: '',
@@ -262,19 +263,34 @@ export class ScholarshipQuestionAiService {
         subjectName: string;
         topicName: string;
         correctAnswerJson?: { value: number; tolerance: number };
-        options: Array<{ label: string; optionText: string; isCorrect: boolean }>;
+        options: Array<{
+          label: string;
+          optionText: string;
+          isCorrect: boolean;
+        }>;
       };
     }> = [];
 
+    const cellToString = (value: unknown, fallback = ''): string => {
+      if (value === null || value === undefined) return fallback;
+      if (
+        typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'boolean'
+      ) {
+        return String(value).trim();
+      }
+      return fallback;
+    };
+
     rawRows.forEach((row, idx) => {
       const rowNumber = idx + 2;
-      const qText = String(row.questionText ?? '').trim();
-      const qTypeRaw = String(row.questionType ?? 'MCQ_SINGLE')
-        .trim()
-        .toUpperCase();
-      const diffRaw = String(row.difficultyLevel ?? 'MEDIUM')
-        .trim()
-        .toUpperCase();
+      const qText = cellToString(row.questionText);
+      const qTypeRaw = cellToString(
+        row.questionType,
+        'MCQ_SINGLE',
+      ).toUpperCase();
+      const diffRaw = cellToString(row.difficultyLevel, 'MEDIUM').toUpperCase();
 
       if (!qText || qText.length < 3) {
         parsed.push({
@@ -295,7 +311,7 @@ export class ScholarshipQuestionAiService {
         ? (diffRaw as ScholarshipDifficultyLevel)
         : ScholarshipDifficultyLevel.MEDIUM;
 
-      const correctLabels = String(row.correctOption ?? '')
+      const correctLabels = cellToString(row.correctOption)
         .toUpperCase()
         .split(',')
         .map((s) => s.trim())
@@ -307,7 +323,7 @@ export class ScholarshipQuestionAiService {
         isCorrect: boolean;
       }> = [];
       for (const label of ['A', 'B', 'C', 'D']) {
-        const val = String(row[`option${label}`] ?? '').trim();
+        const val = cellToString(row[`option${label}`]);
         if (val) {
           options.push({
             label,
@@ -317,7 +333,7 @@ export class ScholarshipQuestionAiService {
         }
       }
 
-      const numRaw = String(row.numericAnswer ?? '').trim();
+      const numRaw = cellToString(row.numericAnswer);
       const numericVal = numRaw !== '' ? Number(numRaw) : NaN;
 
       parsed.push({
@@ -326,12 +342,12 @@ export class ScholarshipQuestionAiService {
         question: {
           questionType,
           questionText: qText,
-          explanation: String(row.explanation ?? '').trim(),
+          explanation: cellToString(row.explanation),
           marks: Math.max(0.25, Number(row.marks) || 1),
           negativeMarks: Math.max(0, Number(row.negativeMarks) || 0),
           difficultyLevel,
-          subjectName: String(row.subjectName ?? '').trim(),
-          topicName: String(row.topicName ?? '').trim(),
+          subjectName: cellToString(row.subjectName),
+          topicName: cellToString(row.topicName),
           correctAnswerJson: Number.isFinite(numericVal)
             ? { value: numericVal, tolerance: 0.01 }
             : undefined,

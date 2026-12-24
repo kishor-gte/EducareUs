@@ -127,78 +127,78 @@ function NewScholarshipExamInner() {
     queryFn: () => scholarshipExamsService.listAdminTaxonomy(),
   });
 
-  const existingExamQuery = useQuery({
+  useQuery({
     queryKey: ['admin-scholarship-exam', editId],
-    queryFn: () => scholarshipExamsService.getAdminExam(editId!),
+    queryFn: async () => {
+      const e = await scholarshipExamsService.getAdminExam(editId!);
+      if (!hydratedEdit) {
+        setForm({
+          title: e.title ?? '',
+          description: e.description ?? '',
+          categoryId: e.categoryId ?? e.category?.id ?? '',
+          subjectId: e.subjectId ?? e.subject?.id ?? '',
+          topicId: e.topicId ?? '',
+          difficultyLevel: e.difficultyLevel ?? 'MEDIUM',
+          instructions: e.instructions ?? '',
+          bannerImageUrl: e.bannerImageUrl ?? '',
+          language: e.language ?? 'English',
+          organisingAuthority: e.organisingAuthority ?? 'EducareUs',
+          termsAndConditions: e.termsAndConditions ?? '',
+          openToAllStudents: Boolean(e.openToAllStudents),
+          eligibleEducationLevels: (e.eligibleEducationLevels ?? []).join(', '),
+          eligibleStreams: (e.eligibleStreams ?? []).join(', '),
+          eligibleStates: (e.eligibleStates ?? []).join(', '),
+          minAge: e.minAge !== null && e.minAge !== undefined ? String(e.minAge) : '',
+          maxAge: e.maxAge !== null && e.maxAge !== undefined ? String(e.maxAge) : '',
+          requireVerifiedEmail: Boolean(e.requireVerifiedEmail),
+          requireVerifiedMobile: Boolean(e.requireVerifiedMobile),
+          requireCompleteProfile: Boolean(e.requireCompleteProfile),
+          maxParticipants:
+            e.maxParticipants !== null && e.maxParticipants !== undefined
+              ? String(e.maxParticipants)
+              : '',
+          registrationOpenAt: toDateTimeLocal(e.registrationOpenAt),
+          registrationCloseAt: toDateTimeLocal(e.registrationCloseAt),
+          examStartAt: toDateTimeLocal(e.examStartAt),
+          examEndAt: toDateTimeLocal(e.examEndAt),
+          durationMinutes: Number(e.durationMinutes ?? 60),
+          passingMarks: Number(e.passingMarks ?? 0),
+          maxAttemptsPerUser: Number(e.maxAttemptsPerUser ?? 1),
+          negativeMarkingEnabled: Boolean(e.negativeMarkingEnabled),
+          negativeMarksPerWrong: Number(e.negativeMarksPerWrong ?? 0),
+          marksPerCorrect: Number(e.marksPerCorrect ?? 1),
+          allowPrevNavigation: Boolean(e.allowPrevNavigation),
+          randomiseQuestions: Boolean(e.randomiseQuestions),
+          randomiseOptions: Boolean(e.randomiseOptions),
+          autoSubmitOnTimeout: Boolean(e.autoSubmitOnTimeout),
+          allowLateEntry: Boolean(e.allowLateEntry),
+          lateEntryGraceMinutes: Number(e.lateEntryGraceMinutes ?? 0),
+          resultPublishAt: toDateTimeLocal(e.resultPublishAt),
+          firstPrizeAmountInr: Number(e.firstPrizeAmountInr ?? 0),
+          secondPrizeAmountInr: Number(e.secondPrizeAmountInr ?? 0),
+          scholarshipDescription: e.scholarshipDescription ?? '',
+          scholarshipEligibility: e.scholarshipEligibility ?? '',
+          winnerVerificationReqs: e.winnerVerificationReqs ?? '',
+          distributionDeadlineAt: toDateTimeLocal(e.distributionDeadlineAt),
+          tieBreakingRules: e.tieBreakingRules ?? '',
+          prizePoolFundedConfirmed: Boolean(e.prizePoolFundedConfirmed),
+          requireFullscreen: Boolean(e.requireFullscreen),
+          detectTabSwitch: Boolean(e.detectTabSwitch),
+          detectWindowBlur: Boolean(e.detectWindowBlur),
+          blockCopyPaste: Boolean(e.blockCopyPaste),
+          blockRightClick: Boolean(e.blockRightClick),
+          warningLimit: Number(e.warningLimit ?? 3),
+          maxViolationsBeforeAutoEnd: Number(e.maxViolationsBeforeAutoEnd ?? 5),
+          preventMultipleDevices: Boolean(e.preventMultipleDevices),
+          leaderboardVisibility: e.leaderboardVisibility ?? 'WINNERS_ONLY',
+          showSolutionsOnResult: Boolean(e.showSolutionsOnResult),
+        });
+        setHydratedEdit(true);
+      }
+      return e;
+    },
     enabled: isEditing,
   });
-
-  useEffect(() => {
-    if (!existingExamQuery.data || hydratedEdit) return;
-    const e = existingExamQuery.data;
-    setForm({
-      title: e.title ?? '',
-      description: e.description ?? '',
-      categoryId: e.categoryId ?? e.category?.id ?? '',
-      subjectId: e.subjectId ?? e.subject?.id ?? '',
-      topicId: e.topicId ?? '',
-      difficultyLevel: e.difficultyLevel ?? 'MEDIUM',
-      instructions: e.instructions ?? '',
-      bannerImageUrl: e.bannerImageUrl ?? '',
-      language: e.language ?? 'English',
-      organisingAuthority: e.organisingAuthority ?? 'EducareUs',
-      termsAndConditions: e.termsAndConditions ?? '',
-      openToAllStudents: Boolean(e.openToAllStudents),
-      eligibleEducationLevels: (e.eligibleEducationLevels ?? []).join(', '),
-      eligibleStreams: (e.eligibleStreams ?? []).join(', '),
-      eligibleStates: (e.eligibleStates ?? []).join(', '),
-      minAge: e.minAge !== null && e.minAge !== undefined ? String(e.minAge) : '',
-      maxAge: e.maxAge !== null && e.maxAge !== undefined ? String(e.maxAge) : '',
-      requireVerifiedEmail: Boolean(e.requireVerifiedEmail),
-      requireVerifiedMobile: Boolean(e.requireVerifiedMobile),
-      requireCompleteProfile: Boolean(e.requireCompleteProfile),
-      maxParticipants:
-        e.maxParticipants !== null && e.maxParticipants !== undefined
-          ? String(e.maxParticipants)
-          : '',
-      registrationOpenAt: toDateTimeLocal(e.registrationOpenAt),
-      registrationCloseAt: toDateTimeLocal(e.registrationCloseAt),
-      examStartAt: toDateTimeLocal(e.examStartAt),
-      examEndAt: toDateTimeLocal(e.examEndAt),
-      durationMinutes: Number(e.durationMinutes ?? 60),
-      passingMarks: Number(e.passingMarks ?? 0),
-      maxAttemptsPerUser: Number(e.maxAttemptsPerUser ?? 1),
-      negativeMarkingEnabled: Boolean(e.negativeMarkingEnabled),
-      negativeMarksPerWrong: Number(e.negativeMarksPerWrong ?? 0),
-      marksPerCorrect: Number(e.marksPerCorrect ?? 1),
-      allowPrevNavigation: Boolean(e.allowPrevNavigation),
-      randomiseQuestions: Boolean(e.randomiseQuestions),
-      randomiseOptions: Boolean(e.randomiseOptions),
-      autoSubmitOnTimeout: Boolean(e.autoSubmitOnTimeout),
-      allowLateEntry: Boolean(e.allowLateEntry),
-      lateEntryGraceMinutes: Number(e.lateEntryGraceMinutes ?? 0),
-      resultPublishAt: toDateTimeLocal(e.resultPublishAt),
-      firstPrizeAmountInr: Number(e.firstPrizeAmountInr ?? 0),
-      secondPrizeAmountInr: Number(e.secondPrizeAmountInr ?? 0),
-      scholarshipDescription: e.scholarshipDescription ?? '',
-      scholarshipEligibility: e.scholarshipEligibility ?? '',
-      winnerVerificationReqs: e.winnerVerificationReqs ?? '',
-      distributionDeadlineAt: toDateTimeLocal(e.distributionDeadlineAt),
-      tieBreakingRules: e.tieBreakingRules ?? '',
-      prizePoolFundedConfirmed: Boolean(e.prizePoolFundedConfirmed),
-      requireFullscreen: Boolean(e.requireFullscreen),
-      detectTabSwitch: Boolean(e.detectTabSwitch),
-      detectWindowBlur: Boolean(e.detectWindowBlur),
-      blockCopyPaste: Boolean(e.blockCopyPaste),
-      blockRightClick: Boolean(e.blockRightClick),
-      warningLimit: Number(e.warningLimit ?? 3),
-      maxViolationsBeforeAutoEnd: Number(e.maxViolationsBeforeAutoEnd ?? 5),
-      preventMultipleDevices: Boolean(e.preventMultipleDevices),
-      leaderboardVisibility: e.leaderboardVisibility ?? 'WINNERS_ONLY',
-      showSolutionsOnResult: Boolean(e.showSolutionsOnResult),
-    });
-    setHydratedEdit(true);
-  }, [existingExamQuery.data, hydratedEdit]);
 
   const categories = taxonomyQuery.data ?? [];
   const selectedCategory = categories.find((c) => c.id === form.categoryId);

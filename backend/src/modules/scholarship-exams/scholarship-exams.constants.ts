@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 
 export const SCHOLARSHIP_EXAM_QUEUE = 'scholarship-exam-lifecycle';
 
-export type ScholarshipExamJobName = 'attempt-deadline-submit' | 'exam-reminder';
+export type ScholarshipExamJobName =
+  'attempt-deadline-submit' | 'exam-reminder';
 
 export interface ScholarshipExamJobPayload {
   examId: string;

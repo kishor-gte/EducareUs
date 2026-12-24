@@ -4,7 +4,10 @@ import type { Queue } from 'bullmq';
 import { randomBytes } from 'node:crypto';
 import * as XLSX from 'xlsx';
 import { AppException, ErrorCode } from '../../../common';
-import { Prisma, type ScholarshipExamStatus } from '../../../generated/prisma/client';
+import {
+  Prisma,
+  type ScholarshipExamStatus,
+} from '../../../generated/prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { CryptoService } from '../../../infrastructure/security/crypto.service';
 import { MessagesGateway } from '../../../infrastructure/realtime/messages.gateway';
@@ -233,7 +236,14 @@ export class ScholarshipExamService {
       }),
       this.prisma.scholarshipExam.count({
         where: {
-          status: { in: ['PUBLISHED', 'REGISTRATION_OPEN', 'REGISTRATION_CLOSED', 'UPCOMING'] },
+          status: {
+            in: [
+              'PUBLISHED',
+              'REGISTRATION_OPEN',
+              'REGISTRATION_CLOSED',
+              'UPCOMING',
+            ],
+          },
           examStartAt: { gt: now },
         },
       }),
@@ -242,7 +252,14 @@ export class ScholarshipExamService {
           OR: [
             { status: 'LIVE' },
             {
-              status: { in: ['PUBLISHED', 'REGISTRATION_OPEN', 'REGISTRATION_CLOSED', 'UPCOMING'] },
+              status: {
+                in: [
+                  'PUBLISHED',
+                  'REGISTRATION_OPEN',
+                  'REGISTRATION_CLOSED',
+                  'UPCOMING',
+                ],
+              },
               examStartAt: { lte: now },
               examEndAt: { gte: now },
             },
@@ -250,7 +267,11 @@ export class ScholarshipExamService {
         },
       }),
       this.prisma.scholarshipExam.count({
-        where: { status: { in: ['COMPLETED', 'UNDER_EVALUATION', 'RESULTS_PUBLISHED'] } },
+        where: {
+          status: {
+            in: ['COMPLETED', 'UNDER_EVALUATION', 'RESULTS_PUBLISHED'],
+          },
+        },
       }),
       this.prisma.scholarshipExamRegistration.count(),
       this.prisma.scholarshipExam.aggregate({
@@ -260,10 +281,7 @@ export class ScholarshipExamService {
       this.prisma.scholarshipWinner.count({
         where: {
           isDisqualified: false,
-          OR: [
-            { claim: null },
-            { claim: { status: { not: 'PAID' } } },
-          ],
+          OR: [{ claim: null }, { claim: { status: { not: 'PAID' } } }],
         },
       }),
     ]);
@@ -334,7 +352,12 @@ export class ScholarshipExamService {
         secondPrizeAmountInr: Number(e.secondPrizeAmountInr),
         totalPrizePoolInr: Number(e.totalPrizePoolInr),
       })),
-      meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
     };
   }
 
@@ -351,7 +374,12 @@ export class ScholarshipExamService {
           include: { options: { orderBy: { sortOrder: 'asc' } } },
         },
         _count: {
-          select: { registrations: true, attempts: true, results: true, winners: true },
+          select: {
+            registrations: true,
+            attempts: true,
+            results: true,
+            winners: true,
+          },
         },
       },
     });
@@ -528,7 +556,8 @@ export class ScholarshipExamService {
     this.validateScheduleAndPrizes(dto);
 
     // Prevent destructive editing of prizes/marks after attempts start
-    const hasAttempts = existing._count.attempts > 0 || Boolean(existing.configLockedAt);
+    const hasAttempts =
+      existing._count.attempts > 0 || Boolean(existing.configLockedAt);
     const firstPrize = hasAttempts
       ? Number(existing.firstPrizeAmountInr)
       : Number(dto.firstPrizeAmountInr ?? existing.firstPrizeAmountInr);
@@ -553,7 +582,8 @@ export class ScholarshipExamService {
           organisingAuthority:
             dto.organisingAuthority?.trim() || existing.organisingAuthority,
           termsAndConditions: dto.termsAndConditions?.trim() || null,
-          openToAllStudents: dto.openToAllStudents ?? existing.openToAllStudents,
+          openToAllStudents:
+            dto.openToAllStudents ?? existing.openToAllStudents,
           eligibleEducationLevels:
             dto.eligibleEducationLevels ?? existing.eligibleEducationLevels,
           eligibleStreams: dto.eligibleStreams ?? existing.eligibleStreams,
@@ -573,14 +603,18 @@ export class ScholarshipExamService {
           registrationCloseAt: dto.registrationCloseAt
             ? new Date(dto.registrationCloseAt)
             : null,
-          examStartAt: hasAttempts ? existing.examStartAt : new Date(dto.examStartAt),
+          examStartAt: hasAttempts
+            ? existing.examStartAt
+            : new Date(dto.examStartAt),
           examEndAt: hasAttempts ? existing.examEndAt : new Date(dto.examEndAt),
           durationMinutes: hasAttempts
             ? existing.durationMinutes
             : dto.durationMinutes,
           passingMarks: hasAttempts
             ? existing.passingMarks
-            : new Prisma.Decimal((dto.passingMarks ?? existing.passingMarks).toString()),
+            : new Prisma.Decimal(
+                (dto.passingMarks ?? existing.passingMarks).toString(),
+              ),
           maxAttemptsPerUser: hasAttempts
             ? existing.maxAttemptsPerUser
             : (dto.maxAttemptsPerUser ?? existing.maxAttemptsPerUser),
@@ -590,12 +624,17 @@ export class ScholarshipExamService {
           negativeMarksPerWrong: hasAttempts
             ? existing.negativeMarksPerWrong
             : new Prisma.Decimal(
-                (dto.negativeMarksPerWrong ?? Number(existing.negativeMarksPerWrong)).toFixed(2),
+                (
+                  dto.negativeMarksPerWrong ??
+                  Number(existing.negativeMarksPerWrong)
+                ).toFixed(2),
               ),
           marksPerCorrect: hasAttempts
             ? existing.marksPerCorrect
             : new Prisma.Decimal(
-                (dto.marksPerCorrect ?? Number(existing.marksPerCorrect)).toFixed(2),
+                (
+                  dto.marksPerCorrect ?? Number(existing.marksPerCorrect)
+                ).toFixed(2),
               ),
           allowPrevNavigation:
             dto.allowPrevNavigation ?? existing.allowPrevNavigation,
@@ -630,13 +669,15 @@ export class ScholarshipExamService {
             dto.prizePoolFundedConfirmed && !existing.prizePoolFundedConfirmed
               ? new Date()
               : existing.prizePoolConfirmedAt,
-          requireFullscreen: dto.requireFullscreen ?? existing.requireFullscreen,
+          requireFullscreen:
+            dto.requireFullscreen ?? existing.requireFullscreen,
           detectTabSwitch: dto.detectTabSwitch ?? existing.detectTabSwitch,
           detectWindowBlur: dto.detectWindowBlur ?? existing.detectWindowBlur,
           blockCopyPaste: dto.blockCopyPaste ?? existing.blockCopyPaste,
           blockRightClick: dto.blockRightClick ?? existing.blockRightClick,
           maxViolationsBeforeAutoEnd:
-            dto.maxViolationsBeforeAutoEnd ?? existing.maxViolationsBeforeAutoEnd,
+            dto.maxViolationsBeforeAutoEnd ??
+            existing.maxViolationsBeforeAutoEnd,
           preventMultipleDevices:
             dto.preventMultipleDevices ?? existing.preventMultipleDevices,
           warningLimit: dto.warningLimit ?? existing.warningLimit,
@@ -698,7 +739,9 @@ export class ScholarshipExamService {
     const exam = await this.prisma.scholarshipExam.findUnique({
       where: { id: examId },
       include: {
-        questions: { select: { id: true, isAiGenerated: true, aiApproved: true } },
+        questions: {
+          select: { id: true, isAiGenerated: true, aiApproved: true },
+        },
       },
     });
     if (!exam) {
@@ -937,7 +980,8 @@ export class ScholarshipExamService {
             passageText: q.passageText,
             imageUrl: q.imageUrl,
             codeSnippet: q.codeSnippet,
-            correctAnswerJson: q.correctAnswerJson as Prisma.InputJsonValue | undefined,
+            correctAnswerJson: q.correctAnswerJson as
+              Prisma.InputJsonValue | undefined,
             explanation: q.explanation,
             marks: q.marks,
             negativeMarks: q.negativeMarks,
@@ -1037,9 +1081,12 @@ export class ScholarshipExamService {
         passageText: dto.passageText?.trim() || null,
         imageUrl: dto.imageUrl?.trim() || null,
         codeSnippet: dto.codeSnippet || null,
-        correctAnswerJson: dto.correctAnswerJson as Prisma.InputJsonValue | undefined,
+        correctAnswerJson: dto.correctAnswerJson as
+          Prisma.InputJsonValue | undefined,
         explanation: dto.explanation?.trim() || null,
-        marks: new Prisma.Decimal((dto.marks ?? Number(exam.marksPerCorrect)).toFixed(2)),
+        marks: new Prisma.Decimal(
+          (dto.marks ?? Number(exam.marksPerCorrect)).toFixed(2),
+        ),
         negativeMarks: new Prisma.Decimal(
           (dto.negativeMarks ?? Number(exam.negativeMarksPerWrong)).toFixed(2),
         ),
@@ -1092,7 +1139,11 @@ export class ScholarshipExamService {
     return { deleted: true };
   }
 
-  async approveAiQuestion(examId: string, questionId: string, actorUserId: string) {
+  async approveAiQuestion(
+    examId: string,
+    questionId: string,
+    actorUserId: string,
+  ) {
     const updated = await this.prisma.scholarshipExamQuestion.update({
       where: { id: questionId },
       data: { aiApproved: true },
@@ -1211,7 +1262,12 @@ export class ScholarshipExamService {
         secondPrizeAmountInr: Number(e.secondPrizeAmountInr),
         totalPrizePoolInr: Number(e.totalPrizePoolInr),
       })),
-      meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
     };
   }
 
@@ -1316,28 +1372,29 @@ export class ScholarshipExamService {
   // ---------------------------------------------------------------------------
 
   async checkEligibility(examId: string, studentUserId: string) {
-    const [exam, user, regCount, existingReg, existingAttempt] = await Promise.all([
-      this.prisma.scholarshipExam.findUnique({ where: { id: examId } }),
-      this.prisma.user.findUnique({
-        where: { id: studentUserId },
-        include: { studentProfile: true, userProfile: true },
-      }),
-      this.prisma.scholarshipExamRegistration.count({ where: { examId } }),
-      this.prisma.scholarshipExamRegistration.findUnique({
-        where: { examId_studentUserId: { examId, studentUserId } },
-      }),
-      this.prisma.scholarshipExamAttempt.findUnique({
-        where: { examId_studentUserId: { examId, studentUserId } },
-        select: {
-          id: true,
-          status: true,
-          warningCount: true,
-          maxWarnings: true,
-          submittedAt: true,
-          terminationReason: true,
-        },
-      }),
-    ]);
+    const [exam, user, regCount, existingReg, existingAttempt] =
+      await Promise.all([
+        this.prisma.scholarshipExam.findUnique({ where: { id: examId } }),
+        this.prisma.user.findUnique({
+          where: { id: studentUserId },
+          include: { studentProfile: true, userProfile: true },
+        }),
+        this.prisma.scholarshipExamRegistration.count({ where: { examId } }),
+        this.prisma.scholarshipExamRegistration.findUnique({
+          where: { examId_studentUserId: { examId, studentUserId } },
+        }),
+        this.prisma.scholarshipExamAttempt.findUnique({
+          where: { examId_studentUserId: { examId, studentUserId } },
+          select: {
+            id: true,
+            status: true,
+            warningCount: true,
+            maxWarnings: true,
+            submittedAt: true,
+            terminationReason: true,
+          },
+        }),
+      ]);
 
     if (!exam || !user) {
       throw new AppException('Exam or student account not found.', {
@@ -1370,7 +1427,11 @@ export class ScholarshipExamService {
     if (exam.registrationOpenAt && now < exam.registrationOpenAt) {
       reasons.push('Registration has not opened yet.');
     }
-    if (exam.registrationCloseAt && now > exam.registrationCloseAt && !existingReg) {
+    if (
+      exam.registrationCloseAt &&
+      now > exam.registrationCloseAt &&
+      !existingReg
+    ) {
       reasons.push('Registration window has closed.');
     }
 
@@ -1406,7 +1467,10 @@ export class ScholarshipExamService {
       data: {
         examId,
         studentUserId,
-        eligibilitySnapshot: { checkedAt: new Date().toISOString(), eligible: true },
+        eligibilitySnapshot: {
+          checkedAt: new Date().toISOString(),
+          eligible: true,
+        },
         status: 'REGISTERED',
       },
     });
@@ -1435,7 +1499,14 @@ export class ScholarshipExamService {
       }),
       this.prisma.scholarshipExamAttempt.findMany({
         where: { studentUserId },
-        select: { id: true, examId: true, status: true, startedAt: true, submittedAt: true, deadlineAt: true },
+        select: {
+          id: true,
+          examId: true,
+          status: true,
+          startedAt: true,
+          submittedAt: true,
+          deadlineAt: true,
+        },
       }),
       this.prisma.scholarshipExamResult.findMany({
         where: { studentUserId },
@@ -1542,17 +1613,21 @@ export class ScholarshipExamService {
     if (activeAttempt) {
       if (new Date() >= activeAttempt.deadlineAt) {
         await this.finalizeAttempt(activeAttempt.id, 'AUTO_SUBMITTED');
-        throw new AppException('Your examination time has expired and your attempt was auto-submitted.', {
-          statusCode: HttpStatus.CONFLICT,
-          code: ErrorCode.CONFLICT,
-        });
+        throw new AppException(
+          'Your examination time has expired and your attempt was auto-submitted.',
+          {
+            statusCode: HttpStatus.CONFLICT,
+            code: ErrorCode.CONFLICT,
+          },
+        );
       }
       const rawToken = randomBytes(24).toString('base64url');
       await this.prisma.scholarshipExamAttempt.update({
         where: { id: activeAttempt.id },
         data: {
           sessionTokenHash: this.cryptoService.sha256(rawToken),
-          deviceFingerprint: dto.deviceFingerprint ?? activeAttempt.deviceFingerprint,
+          deviceFingerprint:
+            dto.deviceFingerprint ?? activeAttempt.deviceFingerprint,
           lastHeartbeatAt: new Date(),
         },
       });
@@ -1568,13 +1643,18 @@ export class ScholarshipExamService {
       });
     }
     const maxStartAt = exam.allowLateEntry
-      ? new Date(exam.examStartAt.getTime() + exam.lateEntryGraceMinutes * 60000)
+      ? new Date(
+          exam.examStartAt.getTime() + exam.lateEntryGraceMinutes * 60000,
+        )
       : exam.examEndAt;
     if (now > exam.examEndAt || (exam.allowLateEntry && now > maxStartAt)) {
-      throw new AppException('The entry window for this examination has closed.', {
-        statusCode: HttpStatus.BAD_REQUEST,
-        code: ErrorCode.VALIDATION_ERROR,
-      });
+      throw new AppException(
+        'The entry window for this examination has closed.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
     }
 
     // Single-attempt hard check (DB also enforces @@unique([examId, studentUserId]))
@@ -1727,7 +1807,10 @@ export class ScholarshipExamService {
     const qOrder = Array.isArray(attempt.questionOrderJson)
       ? (attempt.questionOrderJson as string[])
       : exam.questions.map((q) => q.id);
-    const optOrder = (attempt.optionOrderJson ?? {}) as Record<string, string[]>;
+    const optOrder = (attempt.optionOrderJson ?? {}) as Record<
+      string,
+      string[]
+    >;
     const qMap = new Map(exam.questions.map((q) => [q.id, q]));
 
     const questions = qOrder
@@ -1787,16 +1870,14 @@ export class ScholarshipExamService {
         questionId: a.questionId,
         selectedOptionIds: a.selectedOptionIds,
         textAnswer: a.textAnswer,
-        numericAnswer: a.numericAnswer !== null ? Number(a.numericAnswer) : null,
+        numericAnswer:
+          a.numericAnswer !== null ? Number(a.numericAnswer) : null,
         isMarkedForReview: a.isMarkedForReview,
       })),
     };
   }
 
-  private verifyAttemptToken(
-    storedHash: string,
-    providedToken: string,
-  ): void {
+  private verifyAttemptToken(storedHash: string, providedToken: string): void {
     const providedHash = this.cryptoService.sha256(providedToken);
     if (!this.cryptoService.timingSafeEqualHex(storedHash, providedHash)) {
       throw new AppException(
@@ -1809,11 +1890,7 @@ export class ScholarshipExamService {
     }
   }
 
-  async saveAnswer(
-    examId: string,
-    studentUserId: string,
-    dto: SaveAnswerDto,
-  ) {
+  async saveAnswer(examId: string, studentUserId: string, dto: SaveAnswerDto) {
     const attempt = await this.prisma.scholarshipExamAttempt.findFirst({
       where: { examId, studentUserId, status: 'IN_PROGRESS' },
     });
@@ -1868,7 +1945,10 @@ export class ScholarshipExamService {
       data: { lastHeartbeatAt: new Date() },
     });
 
-    return { savedAt: saved.savedAt.toISOString(), questionId: saved.questionId };
+    return {
+      savedAt: saved.savedAt.toISOString(),
+      questionId: saved.questionId,
+    };
   }
 
   async logViolation(
@@ -1881,7 +1961,12 @@ export class ScholarshipExamService {
       include: { exam: true },
     });
     if (!attempt) {
-      return { recorded: false, terminated: false, warningCount: 0, maxWarnings: 3 };
+      return {
+        recorded: false,
+        terminated: false,
+        warningCount: 0,
+        maxWarnings: 3,
+      };
     }
     this.verifyAttemptToken(attempt.sessionTokenHash, dto.sessionToken);
 
@@ -1928,7 +2013,11 @@ export class ScholarshipExamService {
         where: { id: attempt.id },
       });
       if (!fresh || fresh.status !== 'IN_PROGRESS') {
-        return { terminated: false, warningCount: fresh?.warningCount ?? 0, alreadyEnded: true };
+        return {
+          terminated: false,
+          warningCount: fresh?.warningCount ?? 0,
+          alreadyEnded: true,
+        };
       }
 
       const nextWarning = Math.min(maxWarnings, fresh.warningCount + 1);
@@ -1984,7 +2073,9 @@ export class ScholarshipExamService {
         update: {
           lastViolationType: dto.type,
           lastHeartbeatAt: now,
-          ...(dto.personCount !== undefined ? { personCount: dto.personCount } : {}),
+          ...(dto.personCount !== undefined
+            ? { personCount: dto.personCount }
+            : {}),
           ...(willTerminate ? { recordingStatus: 'STOPPED' } : {}),
         },
         create: {
@@ -2007,27 +2098,36 @@ export class ScholarshipExamService {
         });
       }
 
-      return { terminated: willTerminate, warningCount: nextWarning, alreadyEnded: false, reason };
+      return {
+        terminated: willTerminate,
+        warningCount: nextWarning,
+        alreadyEnded: false,
+        reason,
+      };
     });
 
     if (result.terminated && !result.alreadyEnded) {
       await this.evaluationService.evaluateAttempt(attempt.id);
-      this.messagesGateway.server?.to(`user:${studentUserId}`).emit('exam:terminated', {
-        examId,
-        attemptId: attempt.id,
-        warningCount: result.warningCount,
-        maxWarnings,
-        reason: result.reason,
-      });
+      this.messagesGateway.server
+        ?.to(`user:${studentUserId}`)
+        .emit('exam:terminated', {
+          examId,
+          attemptId: attempt.id,
+          warningCount: result.warningCount,
+          maxWarnings,
+          reason: result.reason,
+        });
     } else if (!result.alreadyEnded) {
-      this.messagesGateway.server?.to(`user:${studentUserId}`).emit('exam:warning-issued', {
-        examId,
-        attemptId: attempt.id,
-        warningCount: result.warningCount,
-        maxWarnings,
-        type: dto.type,
-        details: dto.details,
-      });
+      this.messagesGateway.server
+        ?.to(`user:${studentUserId}`)
+        .emit('exam:warning-issued', {
+          examId,
+          attemptId: attempt.id,
+          warningCount: result.warningCount,
+          maxWarnings,
+          type: dto.type,
+          details: dto.details,
+        });
     }
 
     return {
@@ -2047,7 +2147,11 @@ export class ScholarshipExamService {
     studentUserId: string,
     dto: SubmitExamConsentDto,
   ) {
-    if (!dto.recordingConsent || !dto.proctoringConsent || !dto.singleAttemptAck) {
+    if (
+      !dto.recordingConsent ||
+      !dto.proctoringConsent ||
+      !dto.singleAttemptAck
+    ) {
       throw new AppException(
         'Recording, proctoring, and single-attempt acknowledgements are all required to begin.',
         {
@@ -2180,7 +2284,9 @@ export class ScholarshipExamService {
           _count: { select: { registrations: true } },
         },
       }),
-      this.prisma.scholarshipExamRegistration.findMany({ where: { studentUserId } }),
+      this.prisma.scholarshipExamRegistration.findMany({
+        where: { studentUserId },
+      }),
       this.prisma.scholarshipExamAttempt.findMany({ where: { studentUserId } }),
       this.prisma.scholarshipExamResult.findMany({ where: { studentUserId } }),
       this.prisma.scholarshipWinner.findMany({
@@ -2204,12 +2310,15 @@ export class ScholarshipExamService {
       let actionState: string = 'REGISTER';
       if (att?.status === 'IN_PROGRESS') actionState = 'RESUME';
       else if (att?.status === 'TERMINATED') actionState = 'TERMINATED';
-      else if (att && exam.status === 'RESULTS_PUBLISHED') actionState = 'VIEW_RESULT';
+      else if (att && exam.status === 'RESULTS_PUBLISHED')
+        actionState = 'VIEW_RESULT';
       else if (att) actionState = 'ALREADY_ATTEMPTED';
-      else if (reg && now >= exam.examStartAt && now <= exam.examEndAt) actionState = 'START';
+      else if (reg && now >= exam.examStartAt && now <= exam.examEndAt)
+        actionState = 'START';
       else if (reg && now > exam.examEndAt) actionState = 'EXAM_ENDED';
       else if (reg) actionState = 'REGISTERED';
-      else if (exam.registrationCloseAt && now > exam.registrationCloseAt) actionState = 'REGISTRATION_CLOSED';
+      else if (exam.registrationCloseAt && now > exam.registrationCloseAt)
+        actionState = 'REGISTRATION_CLOSED';
       else if (now > exam.examEndAt) actionState = 'EXAM_ENDED';
 
       return {
@@ -2329,9 +2438,7 @@ export class ScholarshipExamService {
           .filter((o) => o.isCorrect)
           .map((o) => `${o.label}. ${o.optionText}`);
         const numCfg = q.correctAnswerJson as
-          | { value?: number }
-          | number
-          | null;
+          { value?: number } | number | null;
         const correctNumericAnswer =
           q.questionType === 'NUMERICAL'
             ? typeof numCfg === 'number'
@@ -2375,7 +2482,8 @@ export class ScholarshipExamService {
           questionText: q.questionText,
           questionType: q.questionType,
           maxMarks: Number(q.marks),
-          marksAwarded: ans.marksAwarded !== null ? Number(ans.marksAwarded) : 0,
+          marksAwarded:
+            ans.marksAwarded !== null ? Number(ans.marksAwarded) : 0,
           isCorrect: hasResponse ? ans.isCorrect : null,
           isEvaluated: ans.isEvaluated,
           isUnanswered: !hasResponse,
@@ -2383,7 +2491,8 @@ export class ScholarshipExamService {
           correctOptions: correctLabels,
           correctNumericAnswer,
           textAnswer: ans.textAnswer,
-          numericAnswer: ans.numericAnswer !== null ? Number(ans.numericAnswer) : null,
+          numericAnswer:
+            ans.numericAnswer !== null ? Number(ans.numericAnswer) : null,
         };
       });
 
@@ -2403,7 +2512,9 @@ export class ScholarshipExamService {
       );
 
       const finalScore = a.result ? Number(a.result.finalScore) : computedScore;
-      const totalMarks = a.result ? Number(a.result.totalMarks) : totalExamMarks;
+      const totalMarks = a.result
+        ? Number(a.result.totalMarks)
+        : totalExamMarks;
       const correctCount = a.result ? a.result.correctCount : computedCorrect;
       const incorrectCount = a.result
         ? a.result.incorrectCount
@@ -2477,8 +2588,10 @@ export class ScholarshipExamService {
     // Sort strictly highest score -> lowest score (tie-break: correct desc, wrong asc, time asc)
     rows.sort((a, b) => {
       if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
-      if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
-      if (a.incorrectCount !== b.incorrectCount) return a.incorrectCount - b.incorrectCount;
+      if (b.correctCount !== a.correctCount)
+        return b.correctCount - a.correctCount;
+      if (a.incorrectCount !== b.incorrectCount)
+        return a.incorrectCount - b.incorrectCount;
       return a.completionTimeSeconds - b.completionTimeSeconds;
     });
 
@@ -2523,11 +2636,15 @@ export class ScholarshipExamService {
     ]);
 
     const now = Date.now();
-    const activeCount = attempts.filter((a) => a.status === 'IN_PROGRESS').length;
+    const activeCount = attempts.filter(
+      (a) => a.status === 'IN_PROGRESS',
+    ).length;
     const completedCount = attempts.filter((a) =>
       ['SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED'].includes(a.status),
     ).length;
-    const terminatedCount = attempts.filter((a) => a.status === 'TERMINATED').length;
+    const terminatedCount = attempts.filter(
+      (a) => a.status === 'TERMINATED',
+    ).length;
     const disconnectedCount = attempts.filter(
       (a) =>
         a.status === 'IN_PROGRESS' &&
@@ -2555,7 +2672,8 @@ export class ScholarshipExamService {
         terminationReason: a.terminationReason,
         cameraStatus: a.proctoringSession?.cameraStatus ?? 'UNKNOWN',
         micStatus: a.proctoringSession?.micStatus ?? 'UNKNOWN',
-        recordingStatus: a.recording?.status ?? a.proctoringSession?.recordingStatus ?? 'IDLE',
+        recordingStatus:
+          a.recording?.status ?? a.proctoringSession?.recordingStatus ?? 'IDLE',
         recordingId: a.recording?.id ?? null,
         totalChunks: a.recording?.totalChunks ?? 0,
         lastHeartbeatAt: a.lastHeartbeatAt,
@@ -2584,7 +2702,11 @@ export class ScholarshipExamService {
     if (dto.status === 'DISQUALIFIED') {
       await this.prisma.scholarshipExamAttempt.update({
         where: { id: updated.attemptId },
-        data: { isDisqualified: true, disqualificationReason: dto.reviewNote ?? 'Disqualified after integrity review' },
+        data: {
+          isDisqualified: true,
+          disqualificationReason:
+            dto.reviewNote ?? 'Disqualified after integrity review',
+        },
       });
     } else if (dto.status === 'CLEARED') {
       await this.prisma.scholarshipExamAttempt.update({
@@ -2613,7 +2735,11 @@ export class ScholarshipExamService {
         where: { idempotencySubmitKey: dto.idempotencyKey },
       });
       if (replay) {
-        return { attemptId: replay.id, status: replay.status, idempotent: true };
+        return {
+          attemptId: replay.id,
+          status: replay.status,
+          idempotent: true,
+        };
       }
     }
 
@@ -2640,7 +2766,11 @@ export class ScholarshipExamService {
       'SUBMITTED',
       dto.idempotencyKey,
     );
-    return { attemptId: finalized.id, status: finalized.status, idempotent: false };
+    return {
+      attemptId: finalized.id,
+      status: finalized.status,
+      idempotent: false,
+    };
   }
 
   async finalizeAttempt(
@@ -2710,7 +2840,8 @@ export class ScholarshipExamService {
       return {
         published: false,
         examTitle: exam.title,
-        message: 'Results have not been published yet. Please check back later.',
+        message:
+          'Results have not been published yet. Please check back later.',
       };
     }
 
@@ -2820,7 +2951,11 @@ export class ScholarshipExamService {
         secondPrizeAmountInr: true,
       },
     });
-    if (!exam || exam.status !== 'RESULTS_PUBLISHED' || exam.leaderboardVisibility === 'HIDDEN') {
+    if (
+      !exam ||
+      exam.status !== 'RESULTS_PUBLISHED' ||
+      exam.leaderboardVisibility === 'HIDDEN'
+    ) {
       return { visibility: 'HIDDEN', entries: [] };
     }
 
@@ -2889,7 +3024,15 @@ export class ScholarshipExamService {
             },
             answers: {
               where: { isEvaluated: false },
-              include: { question: { select: { questionText: true, marks: true, questionType: true } } },
+              include: {
+                question: {
+                  select: {
+                    questionText: true,
+                    marks: true,
+                    questionType: true,
+                  },
+                },
+              },
             },
           },
         }),
@@ -2899,7 +3042,9 @@ export class ScholarshipExamService {
           include: {
             attempt: {
               include: {
-                student: { select: { userProfile: { select: { fullName: true } } } },
+                student: {
+                  select: { userProfile: { select: { fullName: true } } },
+                },
               },
             },
           },
@@ -2908,14 +3053,22 @@ export class ScholarshipExamService {
           where: { examId },
           orderBy: [{ rank: 'asc' }, { finalScore: 'desc' }],
           include: {
-            student: { select: { userProfile: { select: { fullName: true } } } },
+            student: {
+              select: { userProfile: { select: { fullName: true } } },
+            },
           },
         }),
         this.prisma.scholarshipWinner.findMany({
           where: { examId },
           orderBy: { rankNumber: 'asc' },
           include: {
-            student: { select: { id: true, email: true, userProfile: { select: { fullName: true } } } },
+            student: {
+              select: {
+                id: true,
+                email: true,
+                userProfile: { select: { fullName: true } },
+              },
+            },
             claim: true,
           },
         }),
@@ -2946,7 +3099,8 @@ export class ScholarshipExamService {
         data: {
           status: 'DISQUALIFIED',
           isDisqualified: true,
-          disqualificationReason: dto.note?.trim() || 'Confirmed integrity violation',
+          disqualificationReason:
+            dto.note?.trim() || 'Confirmed integrity violation',
         },
       });
     }

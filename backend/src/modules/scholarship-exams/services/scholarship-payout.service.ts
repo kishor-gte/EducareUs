@@ -75,7 +75,10 @@ export class ScholarshipPayoutService {
       );
     }
 
-    if (dto.isMinor && (!dto.guardianName?.trim() || !dto.guardianConsentGiven)) {
+    if (
+      dto.isMinor &&
+      (!dto.guardianName?.trim() || !dto.guardianConsentGiven)
+    ) {
       throw new AppException(
         'Guardian name and consent are required for minor scholarship claimants.',
         {
@@ -264,7 +267,10 @@ export class ScholarshipPayoutService {
         action: 'SCHOLARSHIP_CLAIM_REVIEWED',
         targetEntity: 'ScholarshipClaim',
         targetRecordId: claimId,
-        metadataJson: { status: dto.status, rejectionReason: dto.rejectionReason },
+        metadataJson: {
+          status: dto.status,
+          rejectionReason: dto.rejectionReason,
+        },
       },
     });
 
@@ -386,8 +392,7 @@ export class ScholarshipPayoutService {
       this.messagesGateway.server
         .to(`user:${claim.studentUserId}`)
         .emit('scholarship:notification', {
-          type:
-            dto.status === 'PAID' ? 'PAYOUT_COMPLETED' : 'PAYOUT_UPDATED',
+          type: dto.status === 'PAID' ? 'PAYOUT_COMPLETED' : 'PAYOUT_UPDATED',
           examId: claim.winner.examId,
           status: dto.status,
           receiptNumber,

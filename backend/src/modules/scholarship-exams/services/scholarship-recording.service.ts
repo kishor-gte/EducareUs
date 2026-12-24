@@ -95,15 +95,16 @@ export class ScholarshipRecordingService {
     });
 
     // Deduplicate chunk by sequenceNumber
-    const existing =
-      await this.prisma.scholarshipExamRecordingChunk.findUnique({
+    const existing = await this.prisma.scholarshipExamRecordingChunk.findUnique(
+      {
         where: {
           recordingId_sequenceNumber: {
             recordingId: recording.id,
             sequenceNumber: params.sequenceNumber,
           },
         },
-      });
+      },
+    );
     if (existing) {
       return {
         chunkId: existing.id,
@@ -150,7 +151,9 @@ export class ScholarshipRecordingService {
         data: {
           totalChunks: { increment: 1 },
           totalBytes: { increment: params.buffer.length },
-          ...(gapIncrement > 0 ? { gapCount: { increment: gapIncrement } } : {}),
+          ...(gapIncrement > 0
+            ? { gapCount: { increment: gapIncrement } }
+            : {}),
         },
       });
 

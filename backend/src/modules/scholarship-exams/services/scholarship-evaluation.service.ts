@@ -45,7 +45,11 @@ export function gradeObjectiveAnswer(
   }
 
   const penalty = examNegativeEnabled
-    ? Number(question.negativeMarks > 0 ? question.negativeMarks : defaultNegativeMarks)
+    ? Number(
+        question.negativeMarks > 0
+          ? question.negativeMarks
+          : defaultNegativeMarks,
+      )
     : 0;
 
   if (
@@ -64,8 +68,7 @@ export function gradeObjectiveAnswer(
     const correctIds = question.options
       .filter((o) => o.isCorrect)
       .map((o) => o.id);
-    const isCorrect =
-      selected.length === 1 && correctIds.includes(selected[0]);
+    const isCorrect = selected.length === 1 && correctIds.includes(selected[0]);
     return {
       attempted: true,
       isEvaluated: true,
@@ -109,9 +112,7 @@ export function gradeObjectiveAnswer(
       };
     }
     const cfg = question.correctAnswerJson as
-      | { value?: number; tolerance?: number }
-      | number
-      | null;
+      { value?: number; tolerance?: number } | number | null;
     const target = typeof cfg === 'number' ? cfg : Number(cfg?.value);
     const tolerance =
       typeof cfg === 'object' && cfg !== null && Number.isFinite(cfg.tolerance)
@@ -183,7 +184,11 @@ export class ScholarshipEvaluationService {
       const ans = answerMap.get(q.id);
 
       // Preserve already manually evaluated answers
-      if (ans && ans.isEvaluated && !OBJECTIVE_QUESTION_TYPES.has(q.questionType)) {
+      if (
+        ans &&
+        ans.isEvaluated &&
+        !OBJECTIVE_QUESTION_TYPES.has(q.questionType)
+      ) {
         const awarded = Number(ans.marksAwarded ?? 0);
         attemptedCount += 1;
         if (awarded > 0) positiveMarks += awarded;
@@ -350,8 +355,7 @@ export class ScholarshipEvaluationService {
       where: { id: answer.id },
       data: {
         marksAwarded: new Prisma.Decimal(params.marksAwarded.toFixed(2)),
-        isCorrect:
-          params.isCorrect ?? params.marksAwarded >= maxMarks * 0.5,
+        isCorrect: params.isCorrect ?? params.marksAwarded >= maxMarks * 0.5,
         isEvaluated: true,
         evaluatedByUserId: params.actorUserId,
         evaluatorNote: params.evaluatorNote?.trim() || null,
@@ -442,11 +446,13 @@ export class ScholarshipEvaluationService {
 
       // Auto-identify Rank 1 and Rank 2 eligible winners
       const prizeMap = new Map(exam.prizes.map((p) => [p.rankNumber, p]));
-      const winnerTargets: Array<{ rankNumber: number; fallbackAmount: number }> =
-        [
-          { rankNumber: 1, fallbackAmount: Number(exam.firstPrizeAmountInr) },
-          { rankNumber: 2, fallbackAmount: Number(exam.secondPrizeAmountInr) },
-        ];
+      const winnerTargets: Array<{
+        rankNumber: number;
+        fallbackAmount: number;
+      }> = [
+        { rankNumber: 1, fallbackAmount: Number(exam.firstPrizeAmountInr) },
+        { rankNumber: 2, fallbackAmount: Number(exam.secondPrizeAmountInr) },
+      ];
 
       for (const target of winnerTargets) {
         if (target.fallbackAmount <= 0) continue;
@@ -456,9 +462,7 @@ export class ScholarshipEvaluationService {
         if (!candidate) continue;
 
         const prize = prizeMap.get(target.rankNumber);
-        const amount = prize
-          ? Number(prize.amountInr)
-          : target.fallbackAmount;
+        const amount = prize ? Number(prize.amountInr) : target.fallbackAmount;
 
         await tx.scholarshipWinner.upsert({
           where: {

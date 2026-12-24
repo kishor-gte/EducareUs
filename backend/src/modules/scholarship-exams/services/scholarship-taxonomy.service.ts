@@ -56,14 +56,13 @@ export class ScholarshipTaxonomyService {
     });
   }
 
-  async createCategory(
-    dto: CreateScholarshipCategoryDto,
-    actorUserId: string,
-  ) {
+  async createCategory(dto: CreateScholarshipCategoryDto, actorUserId: string) {
     const name = dto.name.trim();
     const slug = slugifyText(name);
     const existing = await this.prisma.scholarshipExamCategory.findFirst({
-      where: { OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }] },
+      where: {
+        OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }],
+      },
     });
     if (existing) {
       throw new AppException(`Category "${name}" already exists.`, {

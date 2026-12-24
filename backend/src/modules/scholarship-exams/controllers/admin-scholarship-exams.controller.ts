@@ -66,19 +66,27 @@ export class AdminScholarshipExamsController {
   ) {}
 
   @Get(':examId/examinees')
-  @ApiOperation({ summary: 'List all examinees sorted highest to lowest score with recordings & violations' })
+  @ApiOperation({
+    summary:
+      'List all examinees sorted highest to lowest score with recordings & violations',
+  })
   getExaminees(@Param('examId', ParseUUIDPipe) examId: string) {
     return this.examService.getExamExaminees(examId);
   }
 
   @Get(':examId/live-monitor')
-  @ApiOperation({ summary: 'Live monitoring of active, completed, terminated & disconnected students' })
+  @ApiOperation({
+    summary:
+      'Live monitoring of active, completed, terminated & disconnected students',
+  })
   getLiveMonitor(@Param('examId', ParseUUIDPipe) examId: string) {
     return this.examService.getAdminLiveMonitor(examId);
   }
 
   @Patch('integrity-reviews/:reviewId')
-  @ApiOperation({ summary: 'Adjudicate a flagged/terminated examination integrity review' })
+  @ApiOperation({
+    summary: 'Adjudicate a flagged/terminated examination integrity review',
+  })
   reviewIntegrity(
     @Param('reviewId', ParseUUIDPipe) reviewId: string,
     @Body() dto: ReviewIntegrityDto,
@@ -88,17 +96,25 @@ export class AdminScholarshipExamsController {
   }
 
   @Get('recordings/:recordingId/stream-url')
-  @ApiOperation({ summary: 'Get short-lived HMAC-signed private playback URL for a recording' })
+  @ApiOperation({
+    summary: 'Get short-lived HMAC-signed private playback URL for a recording',
+  })
   getRecordingStreamUrl(
     @Param('recordingId', ParseUUIDPipe) recordingId: string,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.recordingService.createAuthorizedStreamUrl(recordingId, user.userId);
+    return this.recordingService.createAuthorizedStreamUrl(
+      recordingId,
+      user.userId,
+    );
   }
 
   @Public()
   @Get('recordings/:recordingId/play')
-  @ApiOperation({ summary: 'Stream authorized recording bytes using short-lived HMAC signature' })
+  @ApiOperation({
+    summary:
+      'Stream authorized recording bytes using short-lived HMAC signature',
+  })
   async playRecording(
     @Param('recordingId', ParseUUIDPipe) recordingId: string,
     @Query('exp') exp: string,
@@ -175,7 +191,9 @@ export class AdminScholarshipExamsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List all scholarship exams with filters & pagination' })
+  @ApiOperation({
+    summary: 'List all scholarship exams with filters & pagination',
+  })
   listExams(@Query() query: ScholarshipExamQueryDto) {
     return this.examService.listAdminExams(query);
   }
@@ -216,7 +234,9 @@ export class AdminScholarshipExamsController {
   }
 
   @Delete(':examId')
-  @ApiOperation({ summary: 'Delete a scholarship exam (blocked if paid payouts exist)' })
+  @ApiOperation({
+    summary: 'Delete a scholarship exam (blocked if paid payouts exist)',
+  })
   deleteExam(
     @Param('examId', ParseUUIDPipe) examId: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -291,10 +311,13 @@ export class AdminScholarshipExamsController {
   @ApiOperation({ summary: 'Preview & validate questions from an Excel file' })
   previewImport(@UploadedFile() file: Express.Multer.File) {
     if (!file || !file.buffer) {
-      throw new AppException('Please upload a valid Excel (.xlsx, .xls, or .csv) file.', {
-        statusCode: HttpStatus.BAD_REQUEST,
-        code: ErrorCode.VALIDATION_ERROR,
-      });
+      throw new AppException(
+        'Please upload a valid Excel (.xlsx, .xls, or .csv) file.',
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      );
     }
     return this.questionAiService.parseExcelQuestionsBuffer(file.buffer);
   }
@@ -321,7 +344,9 @@ export class AdminScholarshipExamsController {
 
   // Monitoring, Evaluation, Rankings, Winners
   @Get(':examId/monitor')
-  @ApiOperation({ summary: 'View participants, attempts, violations, results, winners' })
+  @ApiOperation({
+    summary: 'View participants, attempts, violations, results, winners',
+  })
   getMonitor(@Param('examId', ParseUUIDPipe) examId: string) {
     return this.examService.getExamParticipantsAndAttempts(examId);
   }
@@ -343,7 +368,9 @@ export class AdminScholarshipExamsController {
   }
 
   @Patch('violations/:violationId/review')
-  @ApiOperation({ summary: 'Review and adjudicate a logged integrity violation' })
+  @ApiOperation({
+    summary: 'Review and adjudicate a logged integrity violation',
+  })
   reviewViolation(
     @Param('violationId', ParseUUIDPipe) violationId: string,
     @Body() dto: ReviewViolationDto,
@@ -354,7 +381,9 @@ export class AdminScholarshipExamsController {
 
   @Post(':examId/generate-rankings')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Evaluate attempts, compute rankings, select Rank 1 & 2 winners' })
+  @ApiOperation({
+    summary: 'Evaluate attempts, compute rankings, select Rank 1 & 2 winners',
+  })
   generateRankings(
     @Param('examId', ParseUUIDPipe) examId: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -367,7 +396,9 @@ export class AdminScholarshipExamsController {
 
   @Post(':examId/approve-winners')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Approve selected scholarship winners before publishing' })
+  @ApiOperation({
+    summary: 'Approve selected scholarship winners before publishing',
+  })
   approveWinners(
     @Param('examId', ParseUUIDPipe) examId: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -377,13 +408,17 @@ export class AdminScholarshipExamsController {
 
   // Scholarship Claims & Payouts
   @Get(':examId/claims')
-  @ApiOperation({ summary: 'List masked scholarship claims and payout history' })
+  @ApiOperation({
+    summary: 'List masked scholarship claims and payout history',
+  })
   listClaims(@Param('examId', ParseUUIDPipe) examId: string) {
     return this.payoutService.listClaimsForExam(examId);
   }
 
   @Patch('claims/:claimId/review')
-  @ApiOperation({ summary: 'Approve, reject, or move a scholarship claim to review' })
+  @ApiOperation({
+    summary: 'Approve, reject, or move a scholarship claim to review',
+  })
   reviewClaim(
     @Param('claimId', ParseUUIDPipe) claimId: string,
     @Body() dto: ReviewScholarshipClaimDto,
@@ -393,7 +428,9 @@ export class AdminScholarshipExamsController {
   }
 
   @Post('claims/:claimId/payouts')
-  @ApiOperation({ summary: 'Record an auditable manual bank transfer or UPI payout' })
+  @ApiOperation({
+    summary: 'Record an auditable manual bank transfer or UPI payout',
+  })
   recordPayout(
     @Param('claimId', ParseUUIDPipe) claimId: string,
     @Body() dto: RecordScholarshipPayoutDto,

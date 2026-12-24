@@ -205,6 +205,8 @@ describe('Scholarship Evaluation Engine & Security Utilities', () => {
     expect(deterministicShuffle(items, 'seed-1')).toEqual(
       deterministicShuffle(items, 'seed-1'),
     );
-    expect(deterministicShuffle(items, 'seed-1').sort()).toEqual([...items].sort());
+    expect(deterministicShuffle(items, 'seed-1').sort()).toEqual(
+      [...items].sort(),
+    );
   });
 });

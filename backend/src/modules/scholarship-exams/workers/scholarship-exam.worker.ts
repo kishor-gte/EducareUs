@@ -18,7 +18,9 @@ export class ScholarshipExamWorker extends WorkerHost {
 
   async process(job: Job<ScholarshipExamJobPayload>): Promise<void> {
     const { attemptId, examId } = job.data;
-    this.logger.debug(`Processing ${job.name} exam=${examId} attempt=${attemptId ?? 'n/a'}`);
+    this.logger.debug(
+      `Processing ${job.name} exam=${examId} attempt=${attemptId ?? 'n/a'}`,
+    );
 
     switch (job.name as ScholarshipExamJobName) {
       case 'attempt-deadline-submit':

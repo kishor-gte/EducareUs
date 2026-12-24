@@ -44,7 +44,9 @@ export class StudentScholarshipExamsController {
   ) {}
 
   @Get('discover')
-  @ApiOperation({ summary: 'List all published exams enriched with student status' })
+  @ApiOperation({
+    summary: 'List all published exams enriched with student status',
+  })
   discover(@CurrentUser() user: AuthenticatedUser) {
     return this.examService.discoverExamsForStudent(user.userId);
   }
@@ -57,7 +59,9 @@ export class StudentScholarshipExamsController {
 
   @Post(':examId/consent')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Save informed consent for recording and proctoring' })
+  @ApiOperation({
+    summary: 'Save informed consent for recording and proctoring',
+  })
   saveConsent(
     @Param('examId', ParseUUIDPipe) examId: string,
     @Body() dto: SubmitExamConsentDto,
@@ -68,7 +72,9 @@ export class StudentScholarshipExamsController {
 
   @Post(':examId/attempt/heartbeat')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Report camera/mic/recording status and sync server timer' })
+  @ApiOperation({
+    summary: 'Report camera/mic/recording status and sync server timer',
+  })
   heartbeat(
     @Param('examId', ParseUUIDPipe) examId: string,
     @Body() dto: AttemptHeartbeatDto,
@@ -79,7 +85,9 @@ export class StudentScholarshipExamsController {
 
   @Post(':examId/attempt/:attemptId/recording/chunk')
   @UseInterceptors(FileInterceptor('file'))
-  @ApiOperation({ summary: 'Upload encrypted-at-rest video/audio recording chunk' })
+  @ApiOperation({
+    summary: 'Upload encrypted-at-rest video/audio recording chunk',
+  })
   uploadChunk(
     @Param('attemptId', ParseUUIDPipe) attemptId: string,
     @Body('sequenceNumber') seqRaw: string,
@@ -115,7 +123,9 @@ export class StudentScholarshipExamsController {
   }
 
   @Get('my-exams')
-  @ApiOperation({ summary: 'List registered exams, attempts, results, and wins' })
+  @ApiOperation({
+    summary: 'List registered exams, attempts, results, and wins',
+  })
   getMyExams(@CurrentUser() user: AuthenticatedUser) {
     return this.examService.getStudentMyExams(user.userId);
   }
@@ -141,7 +151,9 @@ export class StudentScholarshipExamsController {
 
   @Post(':examId/attempt/start')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Start or resume a live scholarship examination attempt' })
+  @ApiOperation({
+    summary: 'Start or resume a live scholarship examination attempt',
+  })
   startOrResume(
     @Param('examId', ParseUUIDPipe) examId: string,
     @Body() dto: StartAttemptDto,
@@ -184,7 +196,9 @@ export class StudentScholarshipExamsController {
   }
 
   @Get(':examId/result')
-  @ApiOperation({ summary: 'View published result and scholarship eligibility' })
+  @ApiOperation({
+    summary: 'View published result and scholarship eligibility',
+  })
   getResult(
     @Param('examId', ParseUUIDPipe) examId: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -194,7 +208,9 @@ export class StudentScholarshipExamsController {
 
   @Post(':examId/claim')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Submit encrypted scholarship payout claim details' })
+  @ApiOperation({
+    summary: 'Submit encrypted scholarship payout claim details',
+  })
   submitClaim(
     @Param('examId', ParseUUIDPipe) examId: string,
     @Body() dto: SubmitScholarshipClaimDto,

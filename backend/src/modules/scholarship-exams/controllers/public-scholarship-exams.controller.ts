@@ -27,7 +27,9 @@ export class PublicScholarshipExamsController {
   }
 
   @Get(':identifier')
-  @ApiOperation({ summary: 'View public scholarship exam details by slug or ID' })
+  @ApiOperation({
+    summary: 'View public scholarship exam details by slug or ID',
+  })
   getExam(@Param('identifier') identifier: string) {
     return this.examService.getPublicExamBySlugOrId(identifier);
   }
