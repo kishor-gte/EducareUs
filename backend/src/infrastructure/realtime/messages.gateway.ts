@@ -640,24 +640,6 @@ export class MessagesGateway
       ),
     ]);
 
-    if (state.connectedAt && state.endedAt && this.quotaService) {
-      const durationSeconds = Math.max(
-        1,
-        Math.round(
-          (new Date(state.endedAt).getTime() -
-            new Date(state.connectedAt).getTime()) /
-            1000,
-        ),
-      );
-      const updatedQuota = await this.quotaService.consumeSeconds(
-        state.assignmentId,
-        durationSeconds,
-      );
-      if (updatedQuota) {
-        this.emitQuotaUpdated(updatedQuota);
-      }
-    }
-
     const payload = {
       callId: state.callId,
       status: state.status,
@@ -739,35 +721,8 @@ export class MessagesGateway
   }
 
   async handleQuotaExhausted(callId: string): Promise<void> {
-    const existing = await this.callStateService.getCallState(callId);
-    if (!existing) return;
-
-    await this.terminateCall({
-      callId,
-      nextStatus: 'ENDED',
-      expectedStatuses: ['ACCEPTED', 'CONNECTING', 'CONNECTED', 'RECONNECTING'],
-      endedByUserId: null,
-      terminationReason: 'QUOTA_EXCEEDED',
-      message: 'Your free time is up. Please take a subscription to continue.',
-    });
-
-    const quota = await this.quotaService?.getQuotaByAssignmentId(
-      existing.assignmentId,
-    );
-    if (this.server) {
-      const payload = {
-        callId,
-        quota,
-        message:
-          'Your free time is up. Please take a subscription to continue.',
-      };
-      this.server
-        .to(`user:${existing.callerUserId}`)
-        .emit('call:quota-exceeded', payload);
-      this.server
-        .to(`user:${existing.receiverUserId}`)
-        .emit('call:quota-exceeded', payload);
-    }
+    // Free unlimited voice/video calling: ignore any legacy quota-exhausted job.
+    this.logger.debug(`Ignoring legacy quota-exhausted job for call=${callId}`);
   }
 
   @Throttle({ default: { limit: 30, ttl: 60000 } })
@@ -854,18 +809,6 @@ export class MessagesGateway
         code: 'FORBIDDEN',
         message: 'You are not authorized to call this participant.',
       };
-    }
-
-    if (this.quotaService) {
-      const quota = await this.quotaService.getQuotaByAssignmentId(
-        assignment.id,
-      );
-      if (quota && quota.remainingSeconds <= 0) {
-        const message =
-          'Your free time is up. Please take a subscription to continue.';
-        client.emit('call:quota-exceeded', { quota, message });
-        return { ok: false, code: 'QUOTA_EXCEEDED', message };
-      }
     }
 
     const receiverOnline = await this.presenceService.isUserOnline(
@@ -1006,18 +949,6 @@ export class MessagesGateway
         code: 'FORBIDDEN',
         message: 'You are not authorized to accept this call.',
       };
-    }
-
-    if (this.quotaService) {
-      const quota = await this.quotaService.getQuotaByAssignmentId(
-        existing.assignmentId,
-      );
-      if (quota && quota.remainingSeconds <= 0) {
-        const message =
-          'Your free time is up. Please take a subscription to continue.';
-        client.emit('call:quota-exceeded', { quota, message });
-        return { ok: false, code: 'QUOTA_EXCEEDED', message };
-      }
     }
 
     const res = await this.callStateService.transitionCallState({
@@ -1195,23 +1126,6 @@ export class MessagesGateway
       this.server.to(state.callerSocketId).emit('call:connected', state);
       if (state.receiverSocketId) {
         this.server.to(state.receiverSocketId).emit('call:connected', state);
-      }
-      if (this.quotaService) {
-        const quota = await this.quotaService.getQuotaByAssignmentId(
-          state.assignmentId,
-        );
-        if (quota) {
-          if (quota.remainingSeconds <= 0) {
-            await this.handleQuotaExhausted(state.callId);
-          } else {
-            await this.scheduleJob(
-              'quota-exhausted',
-              `quota-exhausted--${state.callId}`,
-              { callId: state.callId },
-              quota.remainingSeconds * 1000,
-            );
-          }
-        }
       }
     }
     return { ok: true, callId: state.callId, status: state.status };

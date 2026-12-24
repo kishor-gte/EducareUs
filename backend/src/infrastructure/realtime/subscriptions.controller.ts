@@ -125,28 +125,11 @@ export class SubscriptionsController {
   })
   async recordChatTick(
     @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: ChatTickDto,
+    @Body() _dto: ChatTickDto,
   ) {
+    // Free unlimited chat: do not deduct quota seconds.
     const existing = await this.quotaService.getQuotaForStudent(user.userId);
-    if (!existing) {
-      return { quota: null, active: false };
-    }
-    const bothInMessages = await this.presenceService.areBothInMessagesPage(
-      existing.studentUserId,
-      existing.counselorUserId,
-    );
-    if (!bothInMessages) {
-      return { quota: existing, active: false };
-    }
-    const updated = await this.quotaService.consumeSeconds(
-      existing.assignmentId,
-      dto.seconds ?? 5,
-      { isChatTick: true },
-    );
-    if (updated) {
-      this.messagesGateway.emitQuotaUpdated(updated);
-    }
-    return { quota: updated, active: true };
+    return { quota: existing, active: false };
   }
 
   @Post('razorpay/order')

@@ -13,7 +13,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   BookOpen,
-  Clock,
   MessageSquare,
   Paperclip,
   Phone,
@@ -59,10 +58,7 @@ function CounselorMessagesInner() {
     callPhase,
     isSocketConnected,
     onlinePeers,
-    peerMessagesPresence,
-    quotasByStudent,
     seedPeerPresence,
-    seedQuota,
     enterMessagesPage,
     leaveMessagesPage,
   } = useCall();
@@ -202,16 +198,7 @@ function CounselorMessagesInner() {
         queryKey: ['counselor-unread-messages-count'],
       });
     }
-    if (chatQuery.data?.quota) {
-      seedQuota(chatQuery.data.quota);
-    }
-  }, [
-    chatQuery.data?.student,
-    chatQuery.data?.quota,
-    seedPeerPresence,
-    seedQuota,
-    queryClient,
-  ]);
+  }, [chatQuery.data?.student, seedPeerPresence, queryClient]);
 
   const handleRealtimeMessage = useCallback(
     (incoming: IncomingRealtimeMessage) => {
@@ -466,34 +453,7 @@ function CounselorMessagesInner() {
   const isStudentOnline = activeStudent
     ? (onlinePeers[activeStudent.studentUserId] ?? activeStudent.isOnline)
     : false;
-  const studentMsgPresence = activeStudent
-    ? peerMessagesPresence[activeStudent.studentUserId]
-    : undefined;
-  const isStudentInMessages = Boolean(
-    studentMsgPresence?.inMessagesPage &&
-    (studentMsgPresence.peerUserIds.length === 0 ||
-      (user?.id ? studentMsgPresence.peerUserIds.includes(user.id) : true)),
-  );
-  const activeStudentQuota = activeStudent
-    ? (quotasByStudent[activeStudent.studentUserId] ??
-      chatQuery.data?.quota ??
-      null)
-    : null;
-  const isStudentQuotaExhausted = activeStudentQuota
-    ? activeStudentQuota.isExhausted
-    : false;
-  const isCountdownActive = Boolean(
-    activeStudent &&
-    activeStudentQuota &&
-    !isStudentQuotaExhausted &&
-    callPhase === 'IDLE' &&
-    isSocketConnected &&
-    isPageVisible &&
-    isStudentOnline &&
-    isStudentInMessages,
-  );
-  const canCall =
-    Boolean(activeStudent) && callPhase === 'IDLE' && !isStudentQuotaExhausted;
+  const canCall = Boolean(activeStudent) && callPhase === 'IDLE';
 
   const triggerCall = (callType: 'VOICE' | 'VIDEO') => {
     if (!activeStudent) return;
@@ -725,66 +685,6 @@ function CounselorMessagesInner() {
                 </div>
 
                 {/* Messages & Call Timeline */}
-                {activeStudentQuota && (
-                  <div
-                    className={`px-4 py-2 border-b flex items-center justify-between gap-2 text-xs ${
-                      isStudentQuotaExhausted
-                        ? 'bg-rose-50 border-rose-200 text-rose-800'
-                        : 'bg-slate-50 border-[var(--color-border)] text-[var(--color-text-secondary)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 shrink-0" />
-                      {isStudentQuotaExhausted ? (
-                        <span className="font-medium">
-                          Student&apos;s 5-minute free time is up. Waiting for
-                          student subscription.
-                        </span>
-                      ) : (
-                        <span>
-                          Student Remaining Balance:{' '}
-                          <strong className="font-semibold text-[var(--color-text)] tabular-nums">
-                            {String(
-                              Math.floor(activeStudentQuota.remainingSeconds / 60),
-                            ).padStart(2, '0')}
-                            :
-                            {String(
-                              activeStudentQuota.remainingSeconds % 60,
-                            ).padStart(2, '0')}
-                          </strong>
-                          <span
-                            className={`ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              isCountdownActive
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}
-                          >
-                            {isCountdownActive
-                              ? 'Active'
-                              : 'Paused (waiting for student in messages)'}
-                          </span>
-                        </span>
-                      )}
-                    </div>
-                    <Badge
-                      variant={
-                        isStudentQuotaExhausted
-                          ? 'neutral'
-                          : activeStudentQuota.activePlan
-                            ? 'success'
-                            : 'primary'
-                      }
-                    >
-                      {activeStudentQuota.activePlan
-                        ? `Current Plan: ${activeStudentQuota.activePlan.packageName}`
-                        : activeStudentQuota.hasPaidPlan
-                          ? 'Subscribed'
-                          : 'Free Trial'}
-                    </Badge>
-                  </div>
-                )}
-
-                {/* Messages & Call Timeline */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[var(--color-bg)]">
                   {timeline.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center text-xs text-[var(--color-text-muted)]">
@@ -909,7 +809,7 @@ function CounselorMessagesInner() {
                   <button
                     type="button"
                     title="Upload any file"
-                    disabled={isStudentQuotaExhausted || sending}
+                    disabled={sending}
                     onClick={() => fileInputRef.current?.click()}
                     className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)] disabled:opacity-60 cursor-pointer"
                   >
@@ -918,7 +818,7 @@ function CounselorMessagesInner() {
                   <button
                     type="button"
                     title="Insert College / Course / Exam card"
-                    disabled={isStudentQuotaExhausted || sending}
+                    disabled={sending}
                     onClick={() => setPickerOpen(true)}
                     className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-primary)] hover:bg-indigo-50 disabled:opacity-60 cursor-pointer"
                   >
@@ -928,21 +828,14 @@ function CounselorMessagesInner() {
                     type="text"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    disabled={isStudentQuotaExhausted}
-                    placeholder={
-                      isStudentQuotaExhausted
-                        ? 'Student free time is up — waiting for subscription...'
-                        : `Message ${activeStudent.fullName}...`
-                    }
+                    placeholder={`Message ${activeStudent.fullName}...`}
                     className="flex-1 h-9 px-3 text-sm bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] disabled:opacity-60"
                   />
                   <Button
                     type="submit"
                     size="sm"
                     loading={sending}
-                    disabled={
-                      isStudentQuotaExhausted || (!text.trim() && !selectedFile)
-                    }
+                    disabled={!text.trim() && !selectedFile}
                   >
                     <Send className="h-3.5 w-3.5" />
                     Send

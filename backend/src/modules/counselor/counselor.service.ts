@@ -692,17 +692,6 @@ export class CounselorService {
       });
     }
 
-    const quota = await this.quotaService.getQuotaByAssignmentId(assignment.id);
-    if (quota && quota.remainingSeconds <= 0) {
-      throw new AppException(
-        'Student free communication quota is exhausted. Waiting for student subscription.',
-        {
-          statusCode: HttpStatus.PAYMENT_REQUIRED,
-          code: ErrorCode.QUOTA_EXCEEDED,
-        },
-      );
-    }
-
     const replyToMessageId = await this.counselorMessaging.validateReplyTarget(
       assignment.id,
       options?.replyToMessageId,

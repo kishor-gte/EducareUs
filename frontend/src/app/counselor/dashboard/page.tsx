@@ -11,7 +11,6 @@ import {
   Eye,
   GitCompare,
   MessageSquare,
-  RefreshCw,
   Search,
   ShieldCheck,
   UserCheck,
@@ -20,7 +19,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
 import { Modal } from '@/components/ui/modal';
-import { Select } from '@/components/ui/select';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import { useAuth } from '@/providers/auth-provider';
 import {
@@ -36,8 +34,6 @@ export default function CounselorDashboardPage() {
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [roleCode, setRoleCode] = useState('');
-  const [accountStatus, setAccountStatus] = useState('');
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [selectedComparison, setSelectedComparison] = useState<{
     id: string;
@@ -74,14 +70,12 @@ export default function CounselorDashboardPage() {
   });
 
   const usersQuery = useQuery({
-    queryKey: ['counselor-users', page, search, roleCode, accountStatus],
+    queryKey: ['counselor-users', page, search],
     queryFn: () =>
       counselorService.listUsers({
         page,
         limit: 20,
         search: search.trim() || undefined,
-        roleCode: roleCode || undefined,
-        accountStatus: accountStatus || undefined,
       }),
     enabled: isCounselorReady,
   });
@@ -255,65 +249,22 @@ export default function CounselorDashboardPage() {
 
       {/* Filters */}
       <Card className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-          <div className="md:col-span-2">
-            <label className="block text-[13px] font-medium text-[var(--color-text)] mb-1">
-              Search
-            </label>
-            <div className="relative">
-              <Search className="h-4 w-4 absolute left-3 top-2.5 text-[var(--color-text-muted)]" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Name, email, or phone number..."
-                className="edu-input w-full h-10 pl-9 pr-3 text-sm bg-white border border-[var(--color-border-strong)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-              />
-            </div>
-          </div>
-
-          <Select
-            label="Role"
-            value={roleCode}
-            onChange={(e) => {
-              setRoleCode(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All Roles</option>
-            <option value="STUDENT">Student</option>
-            <option value="COUNSELOR">Counselor</option>
-            <option value="ADMIN">Admin</option>
-          </Select>
-
-          <Select
-            label="Status"
-            value={accountStatus}
-            onChange={(e) => {
-              setAccountStatus(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="PENDING_VERIFICATION">Pending Verification</option>
-            <option value="SUSPENDED">Suspended</option>
-            <option value="DEACTIVATED">Deactivated</option>
-          </Select>
-
-          <div className="flex justify-end">
-            <Button
-              variant="outline"
-              className="w-full md:w-auto"
-              onClick={() => void usersQuery.refetch()}
-              loading={usersQuery.isFetching}
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
-            </Button>
+        <div>
+          <label className="block text-[13px] font-medium text-[var(--color-text)] mb-1">
+            Search
+          </label>
+          <div className="relative">
+            <Search className="h-4 w-4 absolute left-3 top-3 text-[var(--color-text-muted)]" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Name, email, or phone number..."
+              className="edu-input w-full h-10 pl-9 pr-3 text-sm bg-white border border-[var(--color-border-strong)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+            />
           </div>
         </div>
       </Card>
