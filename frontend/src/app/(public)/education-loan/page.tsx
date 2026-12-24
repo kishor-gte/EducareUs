@@ -281,8 +281,6 @@ export default function EducationLoanInfoPage() {
   useEffect(() => {
     if (dropdownOpen) {
       setTimeout(() => searchInputRef.current?.focus(), 0);
-    } else {
-      setLoanSearch('');
     }
   }, [dropdownOpen]);
 
@@ -293,11 +291,13 @@ export default function EducationLoanInfoPage() {
         !dropdownRef.current.contains(e.target as Node)
       ) {
         setDropdownOpen(false);
+        setLoanSearch('');
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setDropdownOpen(false);
+        setLoanSearch('');
       }
     };
     document.addEventListener('mousedown', onMouseDown);
@@ -392,7 +392,12 @@ export default function EducationLoanInfoPage() {
                     aria-haspopup="listbox"
                     aria-expanded={dropdownOpen}
                     aria-labelledby="education-loan-type-label"
-                    onClick={() => setDropdownOpen((prev) => !prev)}
+                    onClick={() => {
+                      setDropdownOpen((prev) => {
+                        if (prev) setLoanSearch('');
+                        return !prev;
+                      });
+                    }}
                     className="w-full flex items-center justify-between rounded-xl bg-white text-slate-900 font-semibold text-sm h-11 px-4 border border-white/20 shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-400"
                   >
                     <span className="truncate">
@@ -457,6 +462,7 @@ export default function EducationLoanInfoPage() {
                                     setActiveSectionIndex(0);
                                     setOpenFaqIndex(0);
                                     setDropdownOpen(false);
+                                    setLoanSearch('');
                                   }}
                                   className={`w-full h-11 px-4 flex items-center justify-between text-left text-sm transition-colors ${
                                     isSelected
