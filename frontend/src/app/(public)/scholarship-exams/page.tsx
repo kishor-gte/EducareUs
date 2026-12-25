@@ -3,13 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Award, CalendarClock, Clock, Search, Trophy } from 'lucide-react';
+import { CalendarClock, Clock, Search, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
 import { Select } from '@/components/ui/select';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import {
-  formatINR,
   formatIST,
   scholarshipExamsService,
 } from '@/services/scholarship-exams.service';
@@ -38,13 +37,13 @@ export default function PublicScholarshipExamsPage() {
       <div className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-amber-50/60 p-8 sm:p-10 space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-xs font-bold">
           <Trophy className="h-3.5 w-3.5" />
-          100% Free Registration • Real Monetary Scholarships
+          100% Free Registration • Online Proctored Exams
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           Online Scholarship Examinations
         </h1>
         <p className="text-slate-600 max-w-2xl text-sm sm:text-base">
-          Participate in verified online examinations across Mathematics, Science, Programming, Aptitude, Law, and General Knowledge to win Rank 1 and Rank 2 cash scholarships.
+          Participate in verified online examinations across Mathematics, Science, Programming, Aptitude, Law, and General Knowledge.
         </p>
       </div>
 
@@ -97,15 +96,6 @@ export default function PublicScholarshipExamsPage() {
                 </div>
                 <h2 className="text-lg font-bold text-slate-900 line-clamp-2">{exam.title}</h2>
                 <p className="text-xs text-slate-600 line-clamp-2">{exam.description}</p>
-                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
-                    <Award className="h-4 w-4 text-amber-600" />
-                    Prize Pool
-                  </span>
-                  <span className="text-base font-extrabold text-amber-950">
-                    {formatINR(exam.totalPrizePoolInr)}
-                  </span>
-                </div>
                 <div className="space-y-1 text-xs text-slate-600">
                   <p className="flex items-center gap-1.5"><CalendarClock className="h-3.5 w-3.5" /> {formatIST(exam.examStartAt)}</p>
                   <p className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {exam.durationMinutes} min • {exam.totalQuestions} Questions • {exam.totalMarks} Marks</p>

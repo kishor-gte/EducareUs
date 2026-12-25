@@ -7,7 +7,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowLeft,
-  Award,
   CheckCircle2,
   Download,
   FileSpreadsheet,
@@ -385,8 +384,8 @@ export default function AdminScholarshipExamDetailPage() {
 
       {/* TAB: OVERVIEW */}
       {tab === 'overview' && (
-        <div className="grid md:grid-cols-3 gap-4">
-          <Card className="p-5 space-y-2 md:col-span-2">
+        <div className="grid gap-4">
+          <Card className="p-5 space-y-2">
             <h2 className="text-sm font-bold">Examination Summary</h2>
             <p className="text-sm text-[var(--color-text-secondary)] whitespace-pre-line">{exam.description}</p>
             <div className="grid sm:grid-cols-2 gap-3 pt-2 text-xs">
@@ -394,18 +393,6 @@ export default function AdminScholarshipExamDetailPage() {
               <div className="p-3 bg-slate-50 rounded-lg"><strong>End:</strong> {formatIST(exam.examEndAt)}</div>
               <div className="p-3 bg-slate-50 rounded-lg"><strong>Total Questions:</strong> {exam.totalQuestions}</div>
               <div className="p-3 bg-slate-50 rounded-lg"><strong>Total / Passing Marks:</strong> {Number(exam.totalMarks)} / {Number(exam.passingMarks)}</div>
-            </div>
-          </Card>
-          <Card className="p-5 space-y-3 border-amber-200 bg-amber-50/40">
-            <h2 className="text-sm font-bold flex items-center gap-2 text-amber-900">
-              <Award className="h-4 w-4" />
-              Scholarship Prize Pool
-            </h2>
-            <p className="text-2xl font-extrabold text-amber-950">{formatINR(Number(exam.totalPrizePoolInr))}</p>
-            <div className="space-y-1 text-xs text-amber-900">
-              <p>🥇 1st Place: <strong>{formatINR(Number(exam.firstPrizeAmountInr))}</strong></p>
-              <p>🥈 2nd Place: <strong>{formatINR(Number(exam.secondPrizeAmountInr))}</strong></p>
-              <p>Funded Confirmed: <strong>{exam.prizePoolFundedConfirmed ? 'Yes' : 'No'}</strong></p>
             </div>
           </Card>
         </div>

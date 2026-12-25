@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   GraduationCap,
   Headphones,
+  Landmark,
   Search,
   Sparkles,
 } from 'lucide-react';
@@ -153,6 +154,13 @@ export function HomeHero() {
             >
               <Headphones className="h-4 w-4 text-[#102445]" />
               <span>Talk to a Counselor</span>
+            </Link>
+            <Link
+              href="/student/messages"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5B85C]/60 bg-[#142F49]/80 px-5 py-3 text-[13px] sm:text-sm font-semibold text-white hover:border-[#E5B85C] hover:bg-[#173A83] transition-all shadow-sm"
+            >
+              <Landmark className="h-4 w-4 text-[#E5B85C]" />
+              <span>Education Loan Info</span>
             </Link>
           </div>
         </div>

@@ -5,7 +5,8 @@ export type EmailTemplateKind =
   | 'REGISTRATION_OTP'
   | 'REGISTRATION_WELCOME'
   | 'CONTACT_ENQUIRY_USER'
-  | 'CONTACT_ENQUIRY_ADMIN';
+  | 'CONTACT_ENQUIRY_ADMIN'
+  | 'SCHOLARSHIP_EXAM_REGISTERED';
 
 export interface EmailDispatchPayload {
   to: string;

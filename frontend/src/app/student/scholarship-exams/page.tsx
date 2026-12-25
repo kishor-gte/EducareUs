@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Award,
   CalendarClock,
   Clock,
   GraduationCap,
@@ -213,24 +212,27 @@ export default function StudentScholarshipExamsPage() {
                   <p className="text-xs text-[#475569] line-clamp-2 mt-1">{exam.description}</p>
                 </div>
 
-                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
-                    <Award className="h-4 w-4 text-amber-600" />
-                    1st: {formatINR(exam.firstPrizeAmountInr)} • 2nd: {formatINR(exam.secondPrizeAmountInr)}
-                  </span>
-                  <span className="text-sm font-extrabold text-amber-950">
-                    {formatINR(exam.totalPrizePoolInr)}
-                  </span>
-                </div>
-
-                <div className="text-xs text-[#475569] space-y-1">
-                  <p className="flex items-center gap-1.5">
-                    <CalendarClock className="h-3.5 w-3.5 text-[#2455D6]" />
-                    {formatIST(exam.examStartAt)}
+                <div className="rounded-xl bg-[#F8FAFF] border border-[#D3DEF0] p-3 text-xs text-[#475569] space-y-1.5">
+                  <p className="flex items-start gap-1.5">
+                    <CalendarClock className="h-3.5 w-3.5 text-[#2455D6] mt-0.5 shrink-0" />
+                    <span>
+                      <strong className="text-[#14254C]">Reg. Start:</strong>{' '}
+                      {exam.registrationOpenAt ? formatIST(exam.registrationOpenAt) : 'TBA'}
+                    </span>
                   </p>
-                  <p className="flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-[#2455D6]" />
-                    {exam.durationMinutes} min • {exam.totalQuestions} Questions • {exam.totalMarks} Marks
+                  <p className="flex items-start gap-1.5">
+                    <CalendarClock className="h-3.5 w-3.5 text-[#2455D6] mt-0.5 shrink-0" />
+                    <span>
+                      <strong className="text-[#14254C]">Reg. End:</strong>{' '}
+                      {exam.registrationCloseAt ? formatIST(exam.registrationCloseAt) : 'TBA'}
+                    </span>
+                  </p>
+                  <p className="flex items-start gap-1.5 pt-1 border-t border-[#D3DEF0]/70">
+                    <Clock className="h-3.5 w-3.5 text-[#2455D6] mt-0.5 shrink-0" />
+                    <span>
+                      <strong className="text-[#14254C]">Exam:</strong>{' '}
+                      {formatIST(exam.examStartAt)} • {exam.durationMinutes} min • {exam.totalQuestions} Questions • {exam.totalMarks} Marks
+                    </span>
                   </p>
                 </div>
 
