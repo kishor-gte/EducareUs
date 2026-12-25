@@ -164,7 +164,7 @@ export function HomeHeader() {
 
         {/* Desktop Nav */}
         <nav
-          className="hidden xl:flex flex-1 justify-center items-center gap-[clamp(2px,0.4vw,8px)] px-2 min-w-0"
+          className="hidden xl:flex flex-1 justify-center items-center gap-[clamp(2px,0.35vw,8px)] px-2 min-w-0"
           aria-label="Homepage navigation"
         >
           {NAV_DROPDOWNS.map((group, index) => {
@@ -182,7 +182,7 @@ export function HomeHeader() {
                   type="button"
                   onClick={() => setOpenMenu(isOpen ? null : group.label)}
                   aria-expanded={isOpen}
-                  className={`relative inline-flex items-center gap-1 rounded-lg px-[clamp(0.35rem,0.55vw,0.65rem)] py-2 text-[clamp(0.75rem,0.85vw,0.9rem)] font-semibold leading-none whitespace-nowrap transition-colors duration-200 ${
+                  className={`relative inline-flex items-center gap-1 rounded-lg px-[clamp(0.3rem,0.45vw,0.6rem)] py-2 text-[clamp(0.72rem,0.8vw,0.88rem)] font-semibold leading-none whitespace-nowrap transition-colors duration-200 ${
                     active || isOpen
                       ? 'bg-[#F2E8D5] text-[#102445]'
                       : 'text-[#102445] hover:bg-[#F2E8D5]/75 hover:text-[#2851BD]'
@@ -231,7 +231,7 @@ export function HomeHeader() {
             <>
               <Link
                 href={workspaceHref}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2851BD] bg-[#FAF6ED] px-3.5 text-xs sm:text-sm font-semibold text-[#2851BD] whitespace-nowrap hover:bg-[#E8EEFC] transition-all"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2851BD] bg-[#FAF6ED] px-2.5 2xl:px-3.5 text-xs 2xl:text-sm font-semibold text-[#2851BD] whitespace-nowrap hover:bg-[#E8EEFC] transition-all"
               >
                 <LayoutDashboard className="h-4 w-4 text-[#2851BD] shrink-0" />
                 <span>Workspace</span>
@@ -239,10 +239,11 @@ export function HomeHeader() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex h-[clamp(2.1rem,2.35vw,2.45rem)] items-center gap-1.5 rounded-full border border-red-200 px-[clamp(0.6rem,0.85vw,0.95rem)] text-[clamp(0.72rem,0.85vw,0.875rem)] font-medium text-red-600 whitespace-nowrap hover:bg-red-50 transition-colors"
+                aria-label="Logout"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-red-200 px-2.5 2xl:px-3.5 text-xs 2xl:text-sm font-medium text-red-600 whitespace-nowrap hover:bg-red-50 transition-colors"
               >
-                <LogOut className="h-[clamp(0.875rem,0.95vw,1rem)] w-[clamp(0.875rem,0.95vw,1rem)] shrink-0" />
-                <span className="hidden xl:inline">Logout</span>
+                <LogOut className="h-4 w-4 shrink-0" />
+                <span className="hidden 2xl:inline">Logout</span>
               </button>
             </>
           ) : (

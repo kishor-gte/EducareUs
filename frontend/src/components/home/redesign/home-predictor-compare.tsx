@@ -2,101 +2,69 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Calculator, Scale } from 'lucide-react';
+import {
+  ArrowRight,
+  Calculator,
+  ChartBar,
+  ChartNoAxesCombined,
+  ClipboardCheck,
+  GitCompareArrows,
+  GraduationCap,
+  Landmark,
+  Scale,
+  SearchCheck,
+  Target,
+} from 'lucide-react';
 
 function PredictorIllustration() {
-  const prefersReduced = useReducedMotion();
   return (
-    <svg viewBox="0 0 180 130" fill="none" className="w-36 sm:w-44 h-auto shrink-0" aria-hidden="true">
-      {/* University Building */}
-      <rect x="28" y="48" width="76" height="62" rx="6" fill="#FFFFFF" stroke="#C7D2FE" strokeWidth="1.5" />
-      <polygon points="66,24 22,48 110,48" fill="#4338CA" />
-      <rect x="40" y="60" width="10" height="36" rx="2" fill="#E0E7FF" />
-      <rect x="61" y="60" width="10" height="36" rx="2" fill="#E0E7FF" />
-      <rect x="82" y="60" width="10" height="36" rx="2" fill="#E0E7FF" />
-      {/* Prediction Bar Chart */}
-      <motion.rect
-        x="116"
-        y="74"
-        width="10"
-        height="36"
-        rx="3"
-        fill="#818CF8"
-        animate={prefersReduced ? undefined : { scaleY: [0.85, 1, 0.85] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ transformOrigin: '121px 110px' }}
-      />
-      <motion.rect
-        x="131"
-        y="56"
-        width="10"
-        height="54"
-        rx="3"
-        fill="#4338CA"
-        animate={prefersReduced ? undefined : { scaleY: [0.9, 1, 0.9] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-        style={{ transformOrigin: '136px 110px' }}
-      />
-      <motion.rect
-        x="146"
-        y="40"
-        width="10"
-        height="70"
-        rx="3"
-        fill="#F59E0B"
-        animate={prefersReduced ? undefined : { scaleY: [0.88, 1, 0.88] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-        style={{ transformOrigin: '151px 110px' }}
-      />
-      {/* Magnifying Glass */}
-      <motion.g
-        animate={prefersReduced ? undefined : { y: [0, -4, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <circle cx="132" cy="36" r="14" fill="#EEF2FF" stroke="#4338CA" strokeWidth="2.5" />
-        <line x1="142" y1="46" x2="152" y2="56" stroke="#4338CA" strokeWidth="3" strokeLinecap="round" />
-      </motion.g>
-    </svg>
+    <div
+      aria-hidden="true"
+      className="relative flex h-52 w-52 sm:h-60 sm:w-60 items-center justify-center select-none"
+    >
+      <div className="absolute inset-3 rounded-full border border-dashed border-[#E5B85C]/35" />
+      <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-full bg-[#142F59] border-2 border-[#E5B85C]/70 shadow-lg">
+        <GraduationCap className="h-12 w-12 sm:h-14 sm:w-14 text-[#E5B85C] stroke-[1.5]" />
+      </div>
+      <span className="absolute top-2 left-6 flex h-11 w-11 items-center justify-center rounded-full bg-[#142F59] border border-[#E5B85C]/50 text-[#A8C4FF] shadow-md">
+        <Target className="h-5 w-5 stroke-[1.75]" />
+      </span>
+      <span className="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#142F59] border border-[#E5B85C]/50 text-[#E5B85C] shadow-md">
+        <ChartNoAxesCombined className="h-5 w-5 stroke-[1.75]" />
+      </span>
+      <span className="absolute bottom-4 left-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#142F59] border border-[#E5B85C]/50 text-[#E5B85C] shadow-md">
+        <Calculator className="h-5 w-5 stroke-[1.75]" />
+      </span>
+      <span className="absolute bottom-2 right-6 flex h-11 w-11 items-center justify-center rounded-full bg-[#142F59] border border-[#E5B85C]/50 text-[#A8C4FF] shadow-md">
+        <SearchCheck className="h-5 w-5 stroke-[1.75]" />
+      </span>
+    </div>
   );
 }
 
 function CompareIllustration() {
-  const prefersReduced = useReducedMotion();
   return (
-    <svg viewBox="0 0 180 130" fill="none" className="w-36 sm:w-44 h-auto shrink-0" aria-hidden="true">
-      {/* Left Comparison Card */}
-      <motion.g
-        animate={prefersReduced ? undefined : { y: [0, -3, 0] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <rect x="18" y="28" width="64" height="82" rx="8" fill="#FFFFFF" stroke="#99F6E4" strokeWidth="1.5" />
-        <rect x="28" y="40" width="44" height="10" rx="3" fill="#2851BD" />
-        <rect x="28" y="58" width="36" height="6" rx="2" fill="#CCFBF1" />
-        <rect x="28" y="70" width="44" height="6" rx="2" fill="#E2E8F0" />
-        <circle cx="34" cy="92" r="7" fill="#2851BD" />
-        <path d="M31 92L33 94L37 90" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </motion.g>
-
-      {/* Right Comparison Card */}
-      <motion.g
-        animate={prefersReduced ? undefined : { y: [0, -3, 0] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-      >
-        <rect x="98" y="28" width="64" height="82" rx="8" fill="#FFFFFF" stroke="#99F6E4" strokeWidth="1.5" />
-        <rect x="108" y="40" width="44" height="10" rx="3" fill="#17213C" />
-        <rect x="108" y="58" width="36" height="6" rx="2" fill="#E2E8F0" />
-        <rect x="108" y="70" width="44" height="6" rx="2" fill="#CCFBF1" />
-        <circle cx="114" cy="92" r="7" fill="#2851BD" />
-        <path d="M111 92L113 94L117 90" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </motion.g>
-
-      {/* Center VS Badge */}
-      <circle cx="90" cy="68" r="11" fill="#F59E0B" />
-      <text x="90" y="72" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="800">
-        VS
-      </text>
-    </svg>
+    <div
+      aria-hidden="true"
+      className="relative flex h-52 w-52 sm:h-60 sm:w-60 items-center justify-center select-none"
+    >
+      <div className="absolute inset-3 rounded-full border border-dashed border-[#B98B42]/45" />
+      <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-full bg-[#FFF5E5] border-2 border-[#B98B42]/70 shadow-sm">
+        <Scale className="h-12 w-12 sm:h-14 sm:w-14 text-[#2851BD] stroke-[1.5]" />
+      </div>
+      <span className="absolute top-2 left-6 flex h-11 w-11 items-center justify-center rounded-full bg-white border border-[#B98B42]/50 text-[#2851BD] shadow-xs">
+        <GitCompareArrows className="h-5 w-5 stroke-[1.75]" />
+      </span>
+      <span className="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white border border-[#B98B42]/50 text-[#102445] shadow-xs">
+        <Landmark className="h-5 w-5 stroke-[1.75]" />
+      </span>
+      <span className="absolute bottom-4 left-4 flex h-11 w-11 items-center justify-center rounded-full bg-white border border-[#B98B42]/50 text-[#B98B42] shadow-xs">
+        <ClipboardCheck className="h-5 w-5 stroke-[1.75]" />
+      </span>
+      <span className="absolute bottom-2 right-6 flex h-11 w-11 items-center justify-center rounded-full bg-white border border-[#B98B42]/50 text-[#2851BD] shadow-xs">
+        <ChartBar className="h-5 w-5 stroke-[1.75]" />
+      </span>
+    </div>
   );
 }
 
