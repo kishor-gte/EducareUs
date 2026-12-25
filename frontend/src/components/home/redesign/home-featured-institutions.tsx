@@ -19,6 +19,20 @@ import { ErrorState, Skeleton } from '@/components/ui/states';
 import { discoveryService } from '@/services/discovery.service';
 import { homeSerifFont } from '@/components/home/redesign/home-fonts';
 
+function extractLabel(val: unknown): string {
+  if (!val) return '';
+  if (typeof val === 'string') return val.trim();
+  if (typeof val === 'object' && 'name' in val && typeof (val as { name?: unknown }).name === 'string') {
+    return ((val as { name: string }).name).trim();
+  }
+  return '';
+}
+
+function formatLocation(inst: { state?: unknown; district?: unknown }): string {
+  const parts = [extractLabel(inst.district), extractLabel(inst.state)].filter(Boolean);
+  return parts.join(', ');
+}
+
 function getTypeIcon(typeName?: string) {
   const lower = (typeName ?? '').toLowerCase();
   if (lower.includes('eng') || lower.includes('tech')) return Cpu;
@@ -133,9 +147,7 @@ export function HomeFeaturedInstitutions() {
           <div className="grid grid-cols-1 lg:grid-cols-[400px_1fr] xl:grid-cols-[430px_1fr] gap-7 items-start">
             {/* Left: Featured Institution Spotlight */}
             {featured && (() => {
-              const location = [featured.state]
-                .filter(Boolean)
-                .join(', ');
+              const location = formatLocation(featured);
               const TypeIcon = getTypeIcon(featured.institutionType?.name);
 
               return (
@@ -218,9 +230,7 @@ export function HomeFeaturedInstitutions() {
             {/* Right: Supporting Compact Directory Rows */}
             <div className="divide-y divide-[#B98B42]/30">
               {supporting.map((inst, idx) => {
-                const location = [inst.state]
-                  .filter(Boolean)
-                  .join(', ');
+                const location = formatLocation(inst);
                 const TypeIcon = getTypeIcon(inst.institutionType?.name);
                 const useBlueCta = idx % 2 === 1;
 
