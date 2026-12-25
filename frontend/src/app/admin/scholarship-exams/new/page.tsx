@@ -8,7 +8,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Award,
   CheckCircle2,
   Plus,
   Shield,
@@ -21,7 +20,6 @@ import { Select } from '@/components/ui/select';
 import { ApiClientError } from '@/lib/api-client';
 import {
   type ScholarshipDifficultyLevel,
-  formatINR,
   scholarshipExamsService,
 } from '@/services/scholarship-exams.service';
 
@@ -30,7 +28,6 @@ const STEPS = [
   'Eligibility',
   'Schedule & Marking',
   'Questions Info',
-  'Scholarship Prizes',
   'Security',
   'Preview & Create',
 ];
@@ -323,7 +320,6 @@ function NewScholarshipExamInner() {
     },
   });
 
-  const totalPool = Number(form.firstPrizeAmountInr || 0) + Number(form.secondPrizeAmountInr || 0);
   const [attemptedSteps, setAttemptedSteps] = useState<Record<number, boolean>>({});
   const [nowTs, setNowTs] = useState<number>(() => Date.now());
 
@@ -447,33 +443,6 @@ function NewScholarshipExamInner() {
     }
 
     if (idx === 4) {
-      const first = Number(form.firstPrizeAmountInr);
-      const second = Number(form.secondPrizeAmountInr);
-      if (!Number.isFinite(first) || first < 0) {
-        errs.firstPrizeAmountInr = 'First place prize must be 0 or greater.';
-      }
-      if (!Number.isFinite(second) || second < 0) {
-        errs.secondPrizeAmountInr = 'Second place prize must be 0 or greater.';
-      }
-      if (second > 0 && first < second) {
-        errs.secondPrizeAmountInr = 'First-place prize cannot be lower than second-place prize.';
-      }
-      if (totalPool > 0 && form.tieBreakingRules.trim().length < 10) {
-        errs.tieBreakingRules = 'Provide clear tie-breaking rules (min 10 characters) for prize-bearing exams.';
-      }
-      if (form.distributionDeadlineAt) {
-        const distMs = new Date(form.distributionDeadlineAt).getTime();
-        if (Number.isNaN(distMs)) {
-          errs.distributionDeadlineAt = 'Invalid distribution deadline date.';
-        } else if (distMs < nowMs) {
-          errs.distributionDeadlineAt = 'Distribution deadline cannot be in the past.';
-        } else if (form.examEndAt && distMs < new Date(form.examEndAt).getTime()) {
-          errs.distributionDeadlineAt = 'Distribution deadline must be on or after the exam end time.';
-        }
-      }
-    }
-
-    if (idx === 5) {
       const warn = Number(form.warningLimit);
       const autoEnd = Number(form.maxViolationsBeforeAutoEnd);
       if (!Number.isInteger(warn) || warn < 1 || warn > 20) {
@@ -492,7 +461,7 @@ function NewScholarshipExamInner() {
   const currentErrors = getStepErrors(step);
   const currentErrorList = Object.values(currentErrors);
   const isCurrentStepValid = currentErrorList.length === 0;
-  const allStepsValid = [0, 1, 2, 3, 4, 5].every(
+  const allStepsValid = [0, 1, 2, 3, 4].every(
     (s) => Object.keys(getStepErrors(s)).length === 0,
   );
 
@@ -920,63 +889,8 @@ function NewScholarshipExamInner() {
         {step === 4 && (
           <div className="space-y-4">
             <h2 className="text-base font-bold text-[var(--color-text)] flex items-center gap-2">
-              <Award className="h-4 w-4 text-amber-600" />
-              Step 5: Scholarship Prize Configuration (INR)
-            </h2>
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-semibold mb-1">First Place Prize (₹)</label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={form.firstPrizeAmountInr}
-                  onChange={(e) => setForm((f) => ({ ...f, firstPrizeAmountInr: Number(e.target.value) }))}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Second Place Prize (₹)</label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={form.secondPrizeAmountInr}
-                  onChange={(e) => setForm((f) => ({ ...f, secondPrizeAmountInr: Number(e.target.value) }))}
-                />
-              </div>
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 flex flex-col justify-center">
-                <span className="text-[11px] font-semibold text-amber-800">Total Scholarship Pool</span>
-                <span className="text-xl font-extrabold text-amber-900 tabular-nums">
-                  {formatINR(totalPool)}
-                </span>
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">Tie-Breaking Rules</label>
-              <textarea
-                rows={2}
-                value={form.tieBreakingRules}
-                onChange={(e) => setForm((f) => ({ ...f, tieBreakingRules: e.target.value }))}
-                className="w-full rounded-md border border-[var(--color-border-strong)] p-2.5 text-sm"
-              />
-            </div>
-            <label className="flex items-start gap-2.5 p-3 rounded-lg border border-amber-200 bg-amber-50/70 text-xs text-amber-950 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.prizePoolFundedConfirmed}
-                onChange={(e) => setForm((f) => ({ ...f, prizePoolFundedConfirmed: e.target.checked }))}
-                className="mt-0.5"
-              />
-              <span>
-                I confirm that the scholarship prize pool of <strong>{formatINR(totalPool)}</strong> is funded and approved for distribution to verified winners. (Required before publishing.)
-              </span>
-            </label>
-          </div>
-        )}
-
-        {step === 5 && (
-          <div className="space-y-4">
-            <h2 className="text-base font-bold text-[var(--color-text)] flex items-center gap-2">
               <Shield className="h-4 w-4 text-[var(--color-primary)]" />
-              Step 6: Examination Security & Integrity Controls
+              Step 5: Examination Security & Integrity Controls
             </h2>
             <div className="grid sm:grid-cols-2 gap-3 text-sm">
               {[
@@ -1036,11 +950,11 @@ function NewScholarshipExamInner() {
           </div>
         )}
 
-        {step === 6 && (
+        {step === 5 && (
           <div className="space-y-4">
             <h2 className="text-base font-bold text-[var(--color-text)] flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              Step 7: Preview & Save Exam Draft
+              Step 6: Preview & Save Exam Draft
             </h2>
             <div className="grid sm:grid-cols-2 gap-4 text-sm">
               <div className="p-4 rounded-xl border bg-slate-50 space-y-1">
@@ -1052,11 +966,13 @@ function NewScholarshipExamInner() {
                   Difficulty: {form.difficultyLevel} • Duration: {form.durationMinutes} min
                 </p>
               </div>
-              <div className="p-4 rounded-xl border border-amber-200 bg-amber-50 space-y-1">
-                <p className="text-xs font-semibold text-amber-800">Scholarship Pool</p>
-                <p className="text-lg font-extrabold text-amber-950">{formatINR(totalPool)}</p>
-                <p className="text-xs text-amber-800">
-                  1st Place: {formatINR(form.firstPrizeAmountInr)} • 2nd Place: {formatINR(form.secondPrizeAmountInr)}
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                <p className="text-xs font-semibold text-[var(--color-text)]">Schedule Summary</p>
+                <p className="text-xs text-[var(--color-text-secondary)]">
+                  Registration: {form.registrationOpenAt ? new Date(form.registrationOpenAt).toLocaleString() : '—'} to {form.registrationCloseAt ? new Date(form.registrationCloseAt).toLocaleString() : '—'}
+                </p>
+                <p className="text-xs text-[var(--color-text-secondary)]">
+                  Exam: {form.examStartAt ? new Date(form.examStartAt).toLocaleString() : '—'} to {form.examEndAt ? new Date(form.examEndAt).toLocaleString() : '—'}
                 </p>
               </div>
             </div>

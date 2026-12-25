@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Award, CalendarClock, Clock, ShieldCheck, Trophy } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Clock, ShieldCheck, Trophy } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/card';
@@ -12,7 +12,6 @@ import { ErrorState, Skeleton } from '@/components/ui/states';
 import { ApiClientError } from '@/lib/api-client';
 import { useAuth } from '@/providers/auth-provider';
 import {
-  formatINR,
   formatIST,
   scholarshipExamsService,
 } from '@/services/scholarship-exams.service';
@@ -86,22 +85,6 @@ export default function PublicScholarshipExamDetailPage() {
 
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{exam.title}</h1>
         <p className="text-sm text-slate-600 whitespace-pre-line">{exam.description}</p>
-
-        {/* Prize Pool Cards */}
-        <div className="grid sm:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
-            <p className="text-xs font-bold text-amber-800">🥇 First Place Scholarship</p>
-            <p className="text-2xl font-extrabold text-amber-950">{formatINR(exam.firstPrizeAmountInr)}</p>
-          </div>
-          <div className="rounded-2xl border border-slate-300 bg-slate-50 p-4">
-            <p className="text-xs font-bold text-slate-700">🥈 Second Place Scholarship</p>
-            <p className="text-2xl font-extrabold text-slate-900">{formatINR(exam.secondPrizeAmountInr)}</p>
-          </div>
-          <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4">
-            <p className="text-xs font-bold text-indigo-800 flex items-center gap-1"><Award className="h-3.5 w-3.5" /> Total Pool</p>
-            <p className="text-2xl font-extrabold text-indigo-950">{formatINR(exam.totalPrizePoolInr)}</p>
-          </div>
-        </div>
 
         {/* Schedule & Details */}
         <div className="grid sm:grid-cols-3 gap-3 text-xs text-slate-700">
@@ -190,9 +173,6 @@ export default function PublicScholarshipExamDetailPage() {
                 </div>
                 <div className="flex items-center gap-4 text-xs">
                   <span>{entry.score} / {entry.totalMarks} ({entry.percentage}%)</span>
-                  {entry.prizeInr > 0 && (
-                    <Badge variant="success">{formatINR(entry.prizeInr)}</Badge>
-                  )}
                 </div>
               </div>
             ))}

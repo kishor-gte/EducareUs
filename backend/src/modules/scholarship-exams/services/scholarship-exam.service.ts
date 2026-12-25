@@ -1,5 +1,5 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import type { Queue } from 'bullmq';
 import { randomBytes } from 'node:crypto';
 import * as XLSX from 'xlsx';
@@ -9,6 +9,7 @@ import {
   type ScholarshipExamStatus,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
+import { MailService } from '../../../infrastructure/mail/mail.service';
 import { CryptoService } from '../../../infrastructure/security/crypto.service';
 import { MessagesGateway } from '../../../infrastructure/realtime/messages.gateway';
 import type {
@@ -38,11 +39,14 @@ import { ScholarshipEvaluationService } from './scholarship-evaluation.service';
 
 @Injectable()
 export class ScholarshipExamService {
+  private readonly logger = new Logger(ScholarshipExamService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly cryptoService: CryptoService,
     private readonly evaluationService: ScholarshipEvaluationService,
     private readonly messagesGateway: MessagesGateway,
+    private readonly mailService: MailService,
     @InjectQueue(SCHOLARSHIP_EXAM_QUEUE)
     private readonly examQueue: Queue<ScholarshipExamJobPayload>,
   ) {}
@@ -1483,7 +1487,131 @@ export class ScholarshipExamService {
         message: 'Successfully registered for the scholarship examination.',
       });
 
+    void this.sendRegistrationConfirmationEmail(
+      registration.id,
+      examId,
+      studentUserId,
+    );
+
     return registration;
+  }
+
+  private async sendRegistrationConfirmationEmail(
+    registrationId: string,
+    examId: string,
+    studentUserId: string,
+  ): Promise<void> {
+    try {
+      const [user, exam] = await Promise.all([
+        this.prisma.user.findUnique({
+          where: { id: studentUserId },
+          select: {
+            email: true,
+            userProfile: { select: { fullName: true } },
+          },
+        }),
+        this.prisma.scholarshipExam.findUnique({
+          where: { id: examId },
+          select: {
+            title: true,
+            examStartAt: true,
+            examEndAt: true,
+            durationMinutes: true,
+            organisingAuthority: true,
+          },
+        }),
+      ]);
+
+      if (!user?.email || !exam) return;
+
+      const formatIst = (d: Date) =>
+        `${d.toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        })} IST`;
+
+      const escapeHtml = (value: string) =>
+        value
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
+      const studentName = user.userProfile?.fullName?.trim() || 'Student';
+      const startIst = formatIst(exam.examStartAt);
+      const endIst = formatIst(exam.examEndAt);
+      const now = Date.now();
+      const isLiveNow =
+        now >= exam.examStartAt.getTime() && now <= exam.examEndAt.getTime();
+      const frontendBase = (
+        process.env.FRONTEND_URL || 'http://localhost:3000'
+      ).replace(/\/$/, '');
+      const examUrl = `${frontendBase}/student/scholarship-exams`;
+
+      const liveNoteText = isLiveNow
+        ? 'Your exam is currently live. You can start your attempt right away!'
+        : 'Please make sure to join on time before the exam window closes.';
+
+      const textBody = [
+        `Hi ${studentName},`,
+        '',
+        `You have successfully registered for the exam: ${exam.title}.`,
+        '',
+        'Exam Schedule Details:',
+        `- Start Time: ${startIst}`,
+        `- End Time: ${endIst}`,
+        `- Duration: ${exam.durationMinutes} minutes`,
+        `- Organised By: ${exam.organisingAuthority}`,
+        '',
+        liveNoteText,
+        '',
+        `View your exam here: ${examUrl}`,
+        '',
+        'Best regards,',
+        'EducareUs Admin Team',
+      ].join('\n');
+
+      const htmlBody = `
+        <div style="font-family: Arial, sans-serif; color: #102438; line-height: 1.6; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #102445; margin-bottom: 12px;">Exam Registration Confirmed</h2>
+          <p>Hi ${escapeHtml(studentName)},</p>
+          <p>You have successfully registered for <strong>${escapeHtml(exam.title)}</strong>.</p>
+          <div style="background: #F8FAFF; border: 1px solid #D3DEF0; border-radius: 10px; padding: 14px 16px; margin: 16px 0;">
+            <p style="margin: 4px 0;"><strong>Exam Start Time:</strong> ${escapeHtml(startIst)}</p>
+            <p style="margin: 4px 0;"><strong>Exam End Time:</strong> ${escapeHtml(endIst)}</p>
+            <p style="margin: 4px 0;"><strong>Duration:</strong> ${exam.durationMinutes} minutes</p>
+            <p style="margin: 4px 0;"><strong>Organised By:</strong> ${escapeHtml(exam.organisingAuthority)}</p>
+          </div>
+          <p>${escapeHtml(liveNoteText)}</p>
+          <p style="margin: 20px 0;">
+            <a href="${escapeHtml(examUrl)}" style="background: #2455D6; color: #FFFFFF; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">Go to Scholarship Exams</a>
+          </p>
+          <p style="color: #526174; font-size: 13px;">Best regards,<br/>EducareUs Admin Team</p>
+        </div>
+      `;
+
+      await this.mailService.enqueueEmail(
+        {
+          to: user.email,
+          subject: `Registration Confirmed: ${exam.title} — EducareUs`,
+          template: 'SCHOLARSHIP_EXAM_REGISTERED',
+          textBody,
+          htmlBody,
+        },
+        `scholarship-reg-${registrationId}`,
+      );
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `Failed to send scholarship exam registration email (registrationId=${registrationId}): ${msg}`,
+      );
+    }
   }
 
   async getStudentMyExams(studentUserId: string) {
@@ -2333,6 +2461,7 @@ export class ScholarshipExamService {
         status: exam.status,
         examStartAt: exam.examStartAt,
         examEndAt: exam.examEndAt,
+        registrationOpenAt: exam.registrationOpenAt,
         registrationCloseAt: exam.registrationCloseAt,
         durationMinutes: exam.durationMinutes,
         totalQuestions: exam.questions.length,

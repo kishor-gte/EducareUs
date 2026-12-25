@@ -330,6 +330,7 @@ export const scholarshipExamsService = {
         status: ScholarshipExamStatus;
         examStartAt: string;
         examEndAt: string;
+        registrationOpenAt?: string | null;
         registrationCloseAt: string | null;
         durationMinutes: number;
         totalQuestions: number;

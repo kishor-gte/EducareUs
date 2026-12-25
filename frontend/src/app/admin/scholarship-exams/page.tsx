@@ -240,7 +240,6 @@ export default function AdminScholarshipExamsPage() {
                     <th className="px-4 py-3">Exam</th>
                     <th className="px-4 py-3">Category</th>
                     <th className="px-4 py-3">Schedule (IST)</th>
-                    <th className="px-4 py-3">Prize Pool</th>
                     <th className="px-4 py-3">Qs / Regs</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Actions</th>
@@ -260,12 +259,6 @@ export default function AdminScholarshipExamsPage() {
                       </td>
                       <td className="px-4 py-3 text-xs text-[var(--color-text-secondary)] whitespace-nowrap">
                         {formatIST(exam.examStartAt)}
-                      </td>
-                      <td className="px-4 py-3 text-xs font-semibold text-amber-800 whitespace-nowrap">
-                        {formatINR(exam.totalPrizePoolInr)}
-                        <span className="block text-[10px] font-normal text-[var(--color-text-muted)]">
-                          1st: {formatINR(exam.firstPrizeAmountInr)} • 2nd: {formatINR(exam.secondPrizeAmountInr)}
-                        </span>
                       </td>
                       <td className="px-4 py-3 text-xs text-[var(--color-text-secondary)] tabular-nums">
                         {exam._count?.questions ?? exam.totalQuestions} Qs / {exam._count?.registrations ?? 0} Regs

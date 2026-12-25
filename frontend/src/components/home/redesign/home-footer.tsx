@@ -65,7 +65,7 @@ export function HomeFooter() {
             <ul className="space-y-2.5 text-xs text-[#D5E1EC]/75">
               <li><Link href="/student/packages" className="hover:text-[#E5B85C] transition-colors">Counselling Packages</Link></li>
               <li><Link href="/student/messages" className="hover:text-[#E5B85C] transition-colors">Talk to a Counselor</Link></li>
-                <li><Link href="/education-loan" className="hover:text-[#E5B85C] transition-colors">Blogs</Link></li>
+              <li><Link href="/student/messages" className="hover:text-[#E5B85C] transition-colors">Education Loan Info</Link></li>
               <li><Link href="/blogs" className="hover:text-[#E5B85C] transition-colors">Blogs</Link></li>
               <li><Link href="/updates" className="hover:text-[#E5B85C] transition-colors">Latest Updates</Link></li>
               <li><Link href="/faqs" className="hover:text-[#E5B85C] transition-colors">FAQs</Link></li>
