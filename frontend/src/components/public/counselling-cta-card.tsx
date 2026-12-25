@@ -41,7 +41,7 @@ export function CounsellingCtaCard({
             Want to Know More About This College?
           </h3>
           <p className="text-sm leading-relaxed text-slate-600">
-            Connect with an EducareUs counsellor for detailed information and
+            Connect with an EducarrUs counsellor for detailed information and
             personalised admission guidance to help you make the right decision.
           </p>
         </div>

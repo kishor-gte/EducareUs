@@ -17,7 +17,7 @@ import { HomeHowItWorks } from '@/components/home/redesign/home-how-it-works';
 import { HomeUpdatesAndFaq } from '@/components/home/redesign/home-updates-faq';
 
 export const metadata: Metadata = {
-  title: 'EducareUs — Discover the Right Education. Build the Right Future.',
+  title: 'EducarrUs — Discover the Right Education. Build the Right Future.',
   description:
     'Explore colleges, universities, courses, entrance exams and personalized admission guidance across India.',
 };

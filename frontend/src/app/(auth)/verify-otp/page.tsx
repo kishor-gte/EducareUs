@@ -60,17 +60,17 @@ function VerifyOtpContent() {
         const session = await authService.loginStudentOtp({
           mobileNumber,
           otp,
-          deviceName: 'EducareUs Web',
+          deviceName: 'EducarrUs Web',
         });
         setAuthenticatedSession(session);
-        toast.success('Signed in successfully. Welcome to EducareUs!');
+        toast.success('Signed in successfully. Welcome to EducarrUs!');
         router.push('/student/dashboard');
       } else {
         const result = await authService.verifyOtp({
           mobileNumber,
           otp,
           purpose,
-          deviceName: 'EducareUs Web',
+          deviceName: 'EducarrUs Web',
         });
         if (result.verified && result.accountActivated) {
           setRegistrationSuccess(true);
@@ -203,7 +203,7 @@ function VerifyOtpContent() {
               Registration Successful!
             </h2>
             <p className="mt-2 text-sm text-[var(--color-text-secondary)] leading-relaxed">
-              Your EducareUs account has been created and verified successfully.
+              Your EducarrUs account has been created and verified successfully.
               Please sign in to continue.
             </p>
             <div className="mt-6">

@@ -155,7 +155,7 @@ export default function ContactUsPage() {
           ) : page ? (
             <Card className="space-y-4 p-6">
               <h2 className="text-base font-bold text-slate-900">
-                {sd.organizationName || 'EducareUs Support'}
+                {sd.organizationName || 'EducarrUs Support'}
               </h2>
               <div className="space-y-3 text-sm text-slate-600">
                 {sd.supportEmail && (

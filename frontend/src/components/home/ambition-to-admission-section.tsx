@@ -354,7 +354,7 @@ export function AmbitionToAdmissionSection() {
           </h2>
           <p className="text-sm sm:text-base text-slate-600">
             Scroll along the continuous pathway—or select any step—to see how
-            EducareUs connects career discovery, verified programmes, exams, and
+            EducarrUs connects career discovery, verified programmes, exams, and
             comparisons into one guided progression.
           </p>
         </div>

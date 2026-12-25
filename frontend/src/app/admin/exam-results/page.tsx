@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Award,
   CalendarClock,
   ChevronRight,
   Search,
@@ -22,7 +21,6 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import { ApiClientError } from '@/lib/api-client';
 import {
   type ScholarshipExamStatus,
-  formatINR,
   formatIST,
   scholarshipExamsService,
 } from '@/services/scholarship-exams.service';
@@ -162,10 +160,6 @@ export default function AdminExamResultsPage() {
                   <span className="flex items-center gap-1">
                     <Users className="h-3.5 w-3.5" />
                     {exam._count?.attempts ?? 0} Attempts • {exam._count?.questions ?? exam.totalQuestions} Questions
-                  </span>
-                  <span className="flex items-center gap-1 text-amber-800 font-semibold">
-                    <Award className="h-3.5 w-3.5 text-amber-600" />
-                    {formatINR(exam.totalPrizePoolInr)}
                   </span>
                 </div>
               </Link>

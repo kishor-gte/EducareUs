@@ -531,7 +531,7 @@ export function WorkspaceUpdatesGuidanceSection() {
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Great education decisions happen when students and families
                 have clean, verified facts rather than commercial pressure. Use
-                EducareUs guides across pathways, careers, and official admission
+                EducarrUs guides across pathways, careers, and official admission
                 rules to discuss choices with clarity.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
@@ -578,7 +578,7 @@ export function WorkspaceUpdatesGuidanceSection() {
                   href="/about"
                   className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/40"
                 >
-                  <span>How EducareUs Verifies Official Sources</span>
+                  <span>How EducarrUs Verifies Official Sources</span>
                   <ArrowRight className="h-3.5 w-3.5 text-indigo-600" />
                 </Link>
               </div>
@@ -599,8 +599,8 @@ export function WorkspaceUpdatesGuidanceSection() {
 
 const HOME_FAQS = [
   {
-    q: 'How does EducareUs verify institution, course, and university information?',
-    a: 'Every institution, university, and programme published on EducareUs is curated in the administration workspace against statutory and official sources—such as institutional prospectuses, UGC, AICTE, NMC, DCI, NCISM, NCH, NIRF, and NAAC records—and must pass verification before publication.',
+    q: 'How does EducarrUs verify institution, course, and university information?',
+    a: 'Every institution, university, and programme published on EducarrUs is curated in the administration workspace against statutory and official sources—such as institutional prospectuses, UGC, AICTE, NMC, DCI, NCISM, NCH, NIRF, and NAAC records—and must pass verification before publication.',
   },
   {
     q: 'Is creating a Student Account required to browse colleges and courses?',
@@ -612,7 +612,7 @@ const HOME_FAQS = [
   },
   {
     q: 'What if official fee or sanctioned intake data is not yet confirmed for an institute?',
-    a: 'EducareUs never fabricates unconfirmed figures. Unverified or awaited fields are clearly marked so students and parents always know which values are backed by verified official sources.',
+    a: 'EducarrUs never fabricates unconfirmed figures. Unverified or awaited fields are clearly marked so students and parents always know which values are backed by verified official sources.',
   },
 ];
 

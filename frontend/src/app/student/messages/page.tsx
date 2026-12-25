@@ -251,8 +251,8 @@ export default function StudentMessagesPage() {
     autoSentLoanRef.current = key;
 
     const defaultBody = loanSectionParam
-      ? `Hello, I am exploring "${loanTypeParam}" (specifically "${loanSectionParam}") on EducareUs. Could you please share detailed guidance on the eligibility, process, and best options for my profile? Thank you.`
-      : `Hello, I am exploring "${loanTypeParam}" on EducareUs. Could you please share detailed guidance on the eligibility, process, and best options for my profile? Thank you.`;
+      ? `Hello, I am exploring "${loanTypeParam}" (specifically "${loanSectionParam}") on EducarrUs. Could you please share detailed guidance on the eligibility, process, and best options for my profile? Thank you.`
+      : `Hello, I am exploring "${loanTypeParam}" on EducarrUs. Could you please share detailed guidance on the eligibility, process, and best options for my profile? Thank you.`;
 
     void studentService
       .sendMyMessage(defaultBody)
@@ -392,7 +392,7 @@ export default function StudentMessagesPage() {
     <div className="w-full min-w-0 space-y-4">
       <div className="rounded-2xl border border-[#D3DEF0] bg-gradient-to-r from-[#E8F0FF] via-[#F8FAFF] to-white px-5 py-4 shadow-xs">
         <h1 className="text-xl font-bold tracking-tight text-[#14254C]">
-          Counselor <span className="text-[#2455D6]">Messages</span>
+          Counselor <span className="text-[#2851BD]">Messages</span>
         </h1>
         <p className="text-sm text-[#475569]">
           Chat and connect directly with your permanently assigned counselor.
@@ -409,7 +409,7 @@ export default function StudentMessagesPage() {
       ) : (
         <Card className="overflow-hidden flex flex-col h-[calc(100dvh-210px)] min-h-[500px] border-[#D3DEF0] shadow-sm">
           {/* Conversation Header */}
-          <div className="px-4 sm:px-5 py-3.5 border-b border-[#1942B5] bg-[#2455D6] text-white flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-[#1942B5] bg-[#2851BD] text-white flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white border border-white/25 overflow-hidden">
                 {avatarUrl ? (
@@ -426,7 +426,7 @@ export default function StudentMessagesPage() {
                 )}
                 <span
                   aria-label={isCounselorOnline ? 'Online' : 'Offline'}
-                  className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[#2455D6] ${
+                  className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[#2851BD] ${
                     isCounselorOnline ? 'bg-emerald-400' : 'bg-slate-300'
                   }`}
                 />

@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { EducareLogo } from '@/components/branding/educare-logo';
 import { useAuth } from '@/providers/auth-provider';
 
 const PRIMARY_NAV_LINKS = [
@@ -52,7 +53,7 @@ const EXPLORE_MEGA_GROUPS = [
     items: [
       { label: 'Education Blogs', href: '/blogs', desc: 'Counselling & career guides' },
       { label: 'FAQs', href: '/faqs', desc: 'Common admission questions' },
-      { label: 'About EducareUs', href: '/about-us', desc: 'Our mission & data standards' },
+      { label: 'About EducarrUs', href: '/about-us', desc: 'Our mission & data standards' },
       { label: 'Contact Support', href: '/contact-us', desc: 'Reach our counselling team' },
     ],
   },
@@ -128,19 +129,14 @@ export function Navbar() {
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-200 ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-[0_4px_20px_-6px_rgba(20,43,74,0.12)]'
-          : 'bg-white border-b border-slate-200/70'
+          ? 'bg-[#FAF6ED]/95 backdrop-blur-md border-b border-[#B98B42]/60 shadow-[0_8px_24px_-10px_rgba(16,36,69,0.16)]'
+          : 'bg-[#FAF6ED] border-b border-[#E7D5B3]'
       }`}
     >
-      <div className="mx-auto flex h-[clamp(3.75rem,4.4vw,4.5rem)] w-full max-w-[1440px] items-center justify-between gap-[clamp(0.5rem,1vw,1.25rem)] px-[clamp(0.75rem,2vw,2rem)]">
+      <div className="mx-auto flex h-[64px] lg:h-[70px] w-full max-w-[1440px] items-center justify-between gap-[clamp(0.5rem,1vw,1.25rem)] pl-2 sm:pl-3 lg:pl-4 pr-[clamp(0.75rem,2vw,2rem)]">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2 shrink-0 group">
-          <span className="flex h-[clamp(2rem,2.3vw,2.25rem)] w-[clamp(2rem,2.3vw,2.25rem)] items-center justify-center rounded-xl bg-[#142B4A] text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
-            <GraduationCap className="h-[clamp(1rem,1.2vw,1.25rem)] w-[clamp(1rem,1.2vw,1.25rem)]" />
-          </span>
-          <span className="font-[family-name:var(--font-heading)] text-[clamp(1rem,1.25vw,1.125rem)] font-extrabold tracking-tight text-[#172033] whitespace-nowrap">
-            Educare<span className="text-[#2563EB]">Us</span>
-          </span>
+        <Link href="/" className="flex items-center shrink-0">
+          <EducareLogo size={54} priority />
         </Link>
 
         {/* Desktop Navigation */}

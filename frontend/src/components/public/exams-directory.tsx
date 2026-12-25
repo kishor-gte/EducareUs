@@ -220,7 +220,7 @@ export function ExamsDirectory({
           <button
             type="button"
             onClick={clearAll}
-            className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+            className="text-xs font-medium text-[#2851BD] hover:text-[#173A83]"
           >
             Reset all
           </button>
@@ -237,7 +237,7 @@ export function ExamsDirectory({
             setCategoryId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Categories</option>
           {filters?.examinationCategories?.map((c) => (
@@ -258,7 +258,7 @@ export function ExamsDirectory({
             setAuthorityId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Authorities</option>
           {filters?.examinationAuthorities?.map((a) => (
@@ -279,7 +279,7 @@ export function ExamsDirectory({
             setScopeLevel(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Scopes</option>
           <option value="NATIONAL">National</option>
@@ -299,7 +299,7 @@ export function ExamsDirectory({
             setStateId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All States &amp; UTs</option>
           {filters?.states.map((s) => (
@@ -313,20 +313,20 @@ export function ExamsDirectory({
   );
 
   return (
-    <div className="edu-enhanced edu-page-enter min-h-screen bg-[#F7F8FC]">
+    <div className="edu-enhanced edu-page-enter min-h-screen bg-[#FAF6ED]">
       {/* Premium Header Band */}
       <div className="edu-hero-band">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4338CA]/20 bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#4338CA] shadow-xs">
-                <Sparkles className="h-3.5 w-3.5 text-[#4338CA]" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#2851BD]/20 bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#2851BD] shadow-xs">
+                <Sparkles className="h-3.5 w-3.5 text-[#2851BD]" />
                 All-India Examination Intelligence
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#14213D] sm:text-3xl">
-                Entrance &amp; Competitive <span className="text-[#4338CA]">Examinations</span>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#102445] sm:text-3xl">
+                Entrance &amp; Competitive <span className="text-[#2851BD]">Examinations</span>
               </h1>
-              <p className="max-w-2xl text-sm text-[#64748B] leading-relaxed">
+              <p className="max-w-2xl text-sm text-[#526174] leading-relaxed">
                 Discover verified national, state, and university entrance exams
                 across Engineering, Medical, Management, Law, and Vocational
                 pathways.
@@ -337,9 +337,9 @@ export function ExamsDirectory({
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-1.5 border-[#4338CA]/25 bg-white text-[#4338CA] hover:bg-[#EEEDFF]"
+                className="gap-1.5 border-[#2851BD]/25 bg-white text-[#2851BD] hover:bg-[#E8EEFC]"
               >
-                <Calendar className="h-4 w-4 text-[#4338CA]" />
+                <Calendar className="h-4 w-4 text-[#2851BD]" />
                 Exam Calendar
               </Button>
             </Link>
@@ -355,7 +355,7 @@ export function ExamsDirectory({
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by examination name, short name, code, or conducting authority..."
                 aria-label="Search examinations"
-                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E8EEFC]0 focus:outline-none focus:ring-2 focus:ring-[#E8EEFC]0/20"
               />
               {searchInput && (
                 <button
@@ -384,7 +384,7 @@ export function ExamsDirectory({
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
                 {activeChips.length > 0 && (
-                  <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-xs font-semibold text-white">
+                  <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2851BD] px-1.5 text-xs font-semibold text-white">
                     {activeChips.length}
                   </span>
                 )}
@@ -397,7 +397,7 @@ export function ExamsDirectory({
                   setPage(1);
                 }}
                 aria-label="Sort examinations"
-                className="edu-select h-11 min-w-0 flex-1 sm:flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
+                className="edu-select h-11 min-w-0 flex-1 sm:flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-[#E8EEFC]0 focus:outline-none"
               >
                 <option value="name_asc">Name (A–Z)</option>
                 <option value="name_desc">Name (Z–A)</option>
@@ -437,7 +437,7 @@ export function ExamsDirectory({
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  className="text-xs font-medium text-[#2851BD] hover:text-[#173A83]"
                 >
                   Clear all filters
                 </button>
@@ -449,14 +449,14 @@ export function ExamsDirectory({
                 {activeChips.map((chip) => (
                   <span
                     key={chip.key}
-                    className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-xs font-medium text-indigo-800"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#B9CBF5] bg-[#E8EEFC]/80 px-2.5 py-1 text-xs font-medium text-[#102445]"
                   >
                     {chip.label}
                     <button
                       type="button"
                       onClick={chip.onRemove}
                       aria-label={`Remove ${chip.label}`}
-                      className="rounded-full p-0.5 hover:bg-indigo-200/60"
+                      className="rounded-full p-0.5 hover:bg-[#B9CBF5]/60"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -542,7 +542,7 @@ export function ExamsDirectory({
 
                           <Link
                             href={`/exams/${encodeURIComponent(ex.slug || ex.code)}`}
-                            className="mt-2 block text-base font-semibold leading-snug text-slate-900 group-hover:text-indigo-700"
+                            className="mt-2 block text-base font-semibold leading-snug text-slate-900 group-hover:text-[#173A83]"
                           >
                             {ex.shortName
                               ? `${ex.shortName} — ${ex.name}`
@@ -566,7 +566,7 @@ export function ExamsDirectory({
 
                           {nextSchedule && (
                             <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs text-slate-700">
-                              <span className="font-semibold text-indigo-700">
+                              <span className="font-semibold text-[#173A83]">
                                 {latestSession.sessionLabel}:
                               </span>{' '}
                               {nextSchedule.eventName}
@@ -597,7 +597,7 @@ export function ExamsDirectory({
                               href={ex.officialUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#2851BD] hover:underline"
                             >
                               Official Website
                               <ExternalLink className="h-3 w-3" />
@@ -611,14 +611,14 @@ export function ExamsDirectory({
               )}
 
             {examsQuery.data && examsQuery.data.totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-xs">
-                <p className="text-xs text-[#64748B]">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E7D5B3] bg-white px-4 py-3 shadow-xs">
+                <p className="text-xs text-[#526174]">
                   Page{' '}
-                  <strong className="font-semibold text-[#14213D]">
+                  <strong className="font-semibold text-[#102445]">
                     {examsQuery.data.page}
                   </strong>{' '}
                   of{' '}
-                  <strong className="font-semibold text-[#14213D]">
+                  <strong className="font-semibold text-[#102445]">
                     {examsQuery.data.totalPages}
                   </strong>
                 </p>
@@ -632,7 +632,7 @@ export function ExamsDirectory({
                       setPage((p) => Math.max(1, p - 1));
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="h-8 gap-1 px-2.5 text-xs border-[#E2E8F0]"
+                    className="h-8 gap-1 px-2.5 text-xs border-[#E7D5B3]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Previous
@@ -652,8 +652,8 @@ export function ExamsDirectory({
                       aria-current={p === examsQuery.data.page ? 'page' : undefined}
                       className={`h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
                         p === examsQuery.data.page
-                          ? 'bg-[#4338CA] text-white shadow-xs'
-                          : 'border border-[#E2E8F0] bg-white text-[#14213D] hover:bg-[#EEEDFF] hover:text-[#4338CA]'
+                          ? 'bg-[#2851BD] text-white shadow-xs'
+                          : 'border border-[#E7D5B3] bg-white text-[#102445] hover:bg-[#E8EEFC] hover:text-[#2851BD]'
                       }`}
                     >
                       {p}
@@ -670,7 +670,7 @@ export function ExamsDirectory({
                       );
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="h-8 gap-1 px-2.5 text-xs border-[#E2E8F0]"
+                    className="h-8 gap-1 px-2.5 text-xs border-[#E7D5B3]"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" />

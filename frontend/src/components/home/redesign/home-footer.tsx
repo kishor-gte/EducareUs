@@ -89,7 +89,7 @@ export function HomeFooter() {
         </div>
 
         <div className="mt-12 border-t border-[#142F49] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#D5E1EC]/55">
-          <p>&copy; 2026 EducareUs. All rights reserved.</p>
+          <p>&copy; 2026 EducarrUs. All rights reserved.</p>
           <p>All-India Education Discovery &amp; Admission Intelligence</p>
         </div>
       </div>
