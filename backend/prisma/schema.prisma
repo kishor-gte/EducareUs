@@ -2771,6 +2771,11 @@ model User {
   studentSubscriptions  StudentSubscription[]
   paymentOrders         PaymentOrder[]
   predictorRequests     PredictorRequest[]
+  scholarshipRegistrations ScholarshipExamRegistration[]
+  scholarshipAttempts      ScholarshipExamAttempt[]
+  scholarshipResults       ScholarshipExamResult[]
+  scholarshipWins          ScholarshipWinner[]
+  scholarshipClaims        ScholarshipClaim[]
 
   @@index([accountStatus, roleId])
   @@index([createdAt])
@@ -4515,6 +4520,651 @@ model CmsMediaAsset {
   @@index([uploadedById, createdAt])
   @@map("cms_media_assets")
 }
+
+// =============================================================================
+// ONLINE SCHOLARSHIP EXAMINATION MODULE
+// =============================================================================
+
+enum ScholarshipExamStatus {
+  DRAFT
+  PUBLISHED
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSED
+  UPCOMING
+  LIVE
+  COMPLETED
+  UNDER_EVALUATION
+  RESULTS_PUBLISHED
+  CANCELLED
+  ARCHIVED
+}
+
+enum ScholarshipDifficultyLevel {
+  EASY
+  MEDIUM
+  HARD
+  EXPERT
+}
+
+enum ScholarshipQuestionType {
+  MCQ_SINGLE
+  MCQ_MULTI
+  TRUE_FALSE
+  NUMERICAL
+  SHORT_ANSWER
+  DESCRIPTIVE
+  IMAGE_BASED
+  PASSAGE_BASED
+}
+
+enum ScholarshipAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  AUTO_SUBMITTED
+  TERMINATED
+  UNDER_REVIEW
+  DISQUALIFIED
+  EVALUATED
+}
+
+enum ScholarshipViolationType {
+  TAB_SWITCH
+  WINDOW_BLUR
+  FULLSCREEN_EXIT
+  COPY_ATTEMPT
+  PASTE_ATTEMPT
+  RIGHT_CLICK
+  DUPLICATE_SESSION
+  NETWORK_DISCONNECT
+  SUSPICIOUS_ACTIVITY
+  MULTIPLE_PERSONS
+  FACE_NOT_VISIBLE
+  CAMERA_OBSTRUCTED
+  CAMERA_DISCONNECTED
+  MIC_DISCONNECTED
+  UNUSUAL_AUDIO
+}
+
+enum ScholarshipClaimStatus {
+  WINNER_SELECTED
+  VERIFICATION_PENDING
+  CLAIM_SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  PAYMENT_PROCESSING
+  PAID
+  PAYMENT_FAILED
+  REJECTED
+}
+
+enum ScholarshipPayoutMode {
+  MANUAL_BANK_TRANSFER
+  MANUAL_UPI
+}
+
+enum ScholarshipLeaderboardVisibility {
+  WINNERS_ONLY
+  FULL_LEADERBOARD
+  HIDDEN
+}
+
+model ScholarshipExamCategory {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String   @unique @db.VarChar(120)
+  slug            String   @unique @db.VarChar(140)
+  description     String?  @db.Text
+  isActive        Boolean  @default(true) @map("is_active")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subjects ScholarshipExamSubject[]
+  exams    ScholarshipExam[]
+
+  @@index([isActive, sortOrder])
+  @@map("scholarship_exam_categories")
+}
+
+model ScholarshipExamSubject {
+  id         String   @id @default(uuid()) @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  name       String   @db.VarChar(120)
+  slug       String   @db.VarChar(140)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category ScholarshipExamCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  topics   ScholarshipExamTopic[]
+  exams    ScholarshipExam[]
+
+  @@unique([categoryId, slug])
+  @@index([categoryId, isActive])
+  @@map("scholarship_exam_subjects")
+}
+
+model ScholarshipExamTopic {
+  id        String   @id @default(uuid()) @db.Uuid
+  subjectId String   @map("subject_id") @db.Uuid
+  name      String   @db.VarChar(140)
+  slug      String   @db.VarChar(160)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subject ScholarshipExamSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  exams   ScholarshipExam[]
+
+  @@unique([subjectId, slug])
+  @@index([subjectId, isActive])
+  @@map("scholarship_exam_topics")
+}
+
+model ScholarshipExam {
+  id                  String                           @id @default(uuid()) @db.Uuid
+  title               String                           @db.VarChar(200)
+  slug                String                           @unique @db.VarChar(220)
+  description         String                           @db.Text
+  categoryId          String                           @map("category_id") @db.Uuid
+  subjectId           String?                          @map("subject_id") @db.Uuid
+  topicId             String?                          @map("topic_id") @db.Uuid
+  difficultyLevel     ScholarshipDifficultyLevel       @default(MEDIUM) @map("difficulty_level")
+  instructions        String                           @db.Text
+  bannerImageUrl      String?                          @map("banner_image_url") @db.VarChar(512)
+  language            String                           @default("English") @db.VarChar(60)
+  organisingAuthority String                           @default("EducareUs") @map("organising_authority") @db.VarChar(180)
+  termsAndConditions  String?                          @map("terms_and_conditions") @db.Text
+  status              ScholarshipExamStatus            @default(DRAFT)
+  scheduledPublishAt  DateTime?                        @map("scheduled_publish_at") @db.Timestamptz(6)
+  publishedAt         DateTime?                        @map("published_at") @db.Timestamptz(6)
+
+  // Eligibility & Registration
+  openToAllStudents       Boolean   @default(true) @map("open_to_all_students")
+  eligibleEducationLevels String[]  @default([]) @map("eligible_education_levels")
+  eligibleStreams         String[]  @default([]) @map("eligible_streams")
+  eligibleStates          String[]  @default([]) @map("eligible_states")
+  minAge                  Int?      @map("min_age")
+  maxAge                  Int?      @map("max_age")
+  requireVerifiedEmail    Boolean   @default(false) @map("require_verified_email")
+  requireVerifiedMobile   Boolean   @default(false) @map("require_verified_mobile")
+  requireCompleteProfile  Boolean   @default(false) @map("require_complete_profile")
+  maxParticipants         Int?      @map("max_participants")
+  registrationOpenAt      DateTime? @map("registration_open_at") @db.Timestamptz(6)
+  registrationCloseAt     DateTime? @map("registration_close_at") @db.Timestamptz(6)
+
+  // Schedule & Marking
+  examStartAt           DateTime @map("exam_start_at") @db.Timestamptz(6)
+  examEndAt             DateTime @map("exam_end_at") @db.Timestamptz(6)
+  durationMinutes       Int      @map("duration_minutes")
+  totalQuestions        Int      @default(0) @map("total_questions")
+  totalMarks            Decimal  @default(0) @map("total_marks") @db.Decimal(10, 2)
+  passingMarks          Decimal  @default(0) @map("passing_marks") @db.Decimal(10, 2)
+  maxAttemptsPerUser    Int      @default(1) @map("max_attempts_per_user")
+  negativeMarkingEnabled Boolean @default(false) @map("negative_marking_enabled")
+  negativeMarksPerWrong Decimal  @default(0) @map("negative_marks_per_wrong") @db.Decimal(8, 2)
+  marksPerCorrect       Decimal  @default(1) @map("marks_per_correct") @db.Decimal(8, 2)
+  allowPrevNavigation   Boolean  @default(true) @map("allow_prev_navigation")
+  randomiseQuestions    Boolean  @default(true) @map("randomise_questions")
+  randomiseOptions      Boolean  @default(true) @map("randomise_options")
+  autoSubmitOnTimeout   Boolean  @default(true) @map("auto_submit_on_timeout")
+  allowLateEntry        Boolean  @default(false) @map("allow_late_entry")
+  lateEntryGraceMinutes Int      @default(0) @map("late_entry_grace_minutes")
+  resultPublishAt       DateTime? @map("result_publish_at") @db.Timestamptz(6)
+  resultsPublishedAt    DateTime? @map("results_published_at") @db.Timestamptz(6)
+
+  // Scholarship Prize Pool (INR)
+  firstPrizeAmountInr       Decimal  @default(0) @map("first_prize_amount_inr") @db.Decimal(12, 2)
+  secondPrizeAmountInr      Decimal  @default(0) @map("second_prize_amount_inr") @db.Decimal(12, 2)
+  totalPrizePoolInr         Decimal  @default(0) @map("total_prize_pool_inr") @db.Decimal(12, 2)
+  scholarshipDescription    String?  @map("scholarship_description") @db.Text
+  scholarshipEligibility    String?  @map("scholarship_eligibility") @db.Text
+  winnerVerificationReqs    String?  @map("winner_verification_reqs") @db.Text
+  distributionDeadlineAt    DateTime? @map("distribution_deadline_at") @db.Timestamptz(6)
+  tieBreakingRules          String?  @map("tie_breaking_rules") @db.Text
+  prizePoolFundedConfirmed  Boolean  @default(false) @map("prize_pool_funded_confirmed")
+  prizePoolConfirmedById    String?  @map("prize_pool_confirmed_by_id") @db.Uuid
+  prizePoolConfirmedAt      DateTime? @map("prize_pool_confirmed_at") @db.Timestamptz(6)
+
+  // Security & Integrity Controls
+  requireFullscreen          Boolean @default(true) @map("require_fullscreen")
+  detectTabSwitch            Boolean @default(true) @map("detect_tab_switch")
+  detectWindowBlur           Boolean @default(true) @map("detect_window_blur")
+  blockCopyPaste             Boolean @default(true) @map("block_copy_paste")
+  blockRightClick            Boolean @default(true) @map("block_right_click")
+  maxViolationsBeforeAutoEnd Int     @default(5) @map("max_violations_before_auto_end")
+  preventMultipleDevices     Boolean @default(true) @map("prevent_multiple_devices")
+  warningLimit               Int     @default(3) @map("warning_limit")
+
+  // Leaderboard & Metadata
+  leaderboardVisibility ScholarshipLeaderboardVisibility @default(WINNERS_ONLY) @map("leaderboard_visibility")
+  showSolutionsOnResult Boolean                          @default(false) @map("show_solutions_on_result")
+  configLockedAt        DateTime?                        @map("config_locked_at") @db.Timestamptz(6)
+  createdByUserId       String                           @map("created_by_user_id") @db.Uuid
+  createdAt             DateTime                         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime                         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category      ScholarshipExamCategory       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subject       ScholarshipExamSubject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topic         ScholarshipExamTopic?         @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  questions     ScholarshipExamQuestion[]
+  prizes        ScholarshipExamPrize[]
+  registrations ScholarshipExamRegistration[]
+  attempts      ScholarshipExamAttempt[]
+  results       ScholarshipExamResult[]
+  winners       ScholarshipWinner[]
+  auditLogs     ScholarshipExamAuditLog[]
+
+  @@index([status, examStartAt])
+  @@index([categoryId, status])
+  @@index([createdAt])
+  @@map("scholarship_exams")
+}
+
+model ScholarshipExamPrize {
+  id          String   @id @default(uuid()) @db.Uuid
+  examId      String   @map("exam_id") @db.Uuid
+  rankNumber  Int      @map("rank_number")
+  title       String   @db.VarChar(120)
+  amountInr   Decimal  @map("amount_inr") @db.Decimal(12, 2)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  exam    ScholarshipExam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  winners ScholarshipWinner[]
+
+  @@unique([examId, rankNumber])
+  @@map("scholarship_exam_prizes")
+}
+
+model ScholarshipExamQuestion {
+  id                String                     @id @default(uuid()) @db.Uuid
+  examId            String?                    @map("exam_id") @db.Uuid
+  categoryName      String?                    @map("category_name") @db.VarChar(120)
+  subjectName       String?                    @map("subject_name") @db.VarChar(120)
+  topicName         String?                    @map("topic_name") @db.VarChar(140)
+  questionType      ScholarshipQuestionType    @default(MCQ_SINGLE) @map("question_type")
+  questionText      String                     @map("question_text") @db.Text
+  passageText       String?                    @map("passage_text") @db.Text
+  imageUrl          String?                    @map("image_url") @db.VarChar(512)
+  codeSnippet       String?                    @map("code_snippet") @db.Text
+  correctAnswerJson Json?                      @map("correct_answer_json") @db.JsonB
+  explanation       String?                    @db.Text
+  marks             Decimal                    @default(1) @db.Decimal(8, 2)
+  negativeMarks     Decimal                    @default(0) @map("negative_marks") @db.Decimal(8, 2)
+  difficultyLevel   ScholarshipDifficultyLevel @default(MEDIUM) @map("difficulty_level")
+  isBankQuestion    Boolean                    @default(false) @map("is_bank_question")
+  isAiGenerated     Boolean                    @default(false) @map("is_ai_generated")
+  aiApproved        Boolean                    @default(true) @map("ai_approved")
+  contentHash       String                     @map("content_hash") @db.VarChar(64)
+  sortOrder         Int                        @default(0) @map("sort_order")
+  createdByUserId   String?                    @map("created_by_user_id") @db.Uuid
+  createdAt         DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  exam    ScholarshipExam?         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  options ScholarshipExamOption[]
+  answers ScholarshipExamAnswer[]
+
+  @@index([examId, sortOrder])
+  @@index([isBankQuestion, difficultyLevel])
+  @@index([contentHash])
+  @@map("scholarship_exam_questions")
+}
+
+model ScholarshipExamOption {
+  id         String  @id @default(uuid()) @db.Uuid
+  questionId String  @map("question_id") @db.Uuid
+  label      String  @db.VarChar(16)
+  optionText String  @map("option_text") @db.Text
+  imageUrl   String? @map("image_url") @db.VarChar(512)
+  isCorrect  Boolean @default(false) @map("is_correct")
+  sortOrder  Int     @default(0) @map("sort_order")
+
+  question ScholarshipExamQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, sortOrder])
+  @@map("scholarship_exam_options")
+}
+
+model ScholarshipExamRegistration {
+  id                  String   @id @default(uuid()) @db.Uuid
+  examId              String   @map("exam_id") @db.Uuid
+  studentUserId       String   @map("student_user_id") @db.Uuid
+  eligibilitySnapshot Json?    @map("eligibility_snapshot") @db.JsonB
+  status              String   @default("REGISTERED") @db.VarChar(32)
+  reminderSentAt      DateTime? @map("reminder_sent_at") @db.Timestamptz(6)
+  registeredAt        DateTime @default(now()) @map("registered_at") @db.Timestamptz(6)
+
+  exam    ScholarshipExam @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student User            @relation(fields: [studentUserId], references: [id], onDelete: Restrict)
+
+  @@unique([examId, studentUserId])
+  @@index([studentUserId, registeredAt])
+  @@map("scholarship_exam_registrations")
+}
+
+model ScholarshipExamAttempt {
+  id                     String                   @id @default(uuid()) @db.Uuid
+  examId                 String                   @map("exam_id") @db.Uuid
+  studentUserId          String                   @map("student_user_id") @db.Uuid
+  attemptNumber          Int                      @default(1) @map("attempt_number")
+  status                 ScholarshipAttemptStatus @default(IN_PROGRESS)
+  sessionTokenHash       String                   @map("session_token_hash") @db.VarChar(128)
+  deviceFingerprint      String?                  @map("device_fingerprint") @db.VarChar(256)
+  rulesAcceptedAt        DateTime                 @map("rules_accepted_at") @db.Timestamptz(6)
+  startedAt              DateTime                 @default(now()) @map("started_at") @db.Timestamptz(6)
+  deadlineAt             DateTime                 @map("deadline_at") @db.Timestamptz(6)
+  submittedAt            DateTime?                @map("submitted_at") @db.Timestamptz(6)
+  completionTimeSeconds  Int?                     @map("completion_time_seconds")
+  questionOrderJson      Json                     @map("question_order_json") @db.JsonB
+  optionOrderJson        Json                     @map("option_order_json") @db.JsonB
+  examSnapshotJson       Json                     @map("exam_snapshot_json") @db.JsonB
+  violationCount         Int                      @default(0) @map("violation_count")
+  warningCount           Int                      @default(0) @map("warning_count")
+  maxWarnings            Int                      @default(3) @map("max_warnings")
+  lastViolationAt        DateTime?                @map("last_violation_at") @db.Timestamptz(6)
+  terminatedAt           DateTime?                @map("terminated_at") @db.Timestamptz(6)
+  terminationReason      String?                  @map("termination_reason") @db.Text
+  isDisqualified         Boolean                  @default(false) @map("is_disqualified")
+  disqualificationReason String?                  @map("disqualification_reason") @db.Text
+  idempotencySubmitKey   String?                  @unique @map("idempotency_submit_key") @db.VarChar(128)
+  lastHeartbeatAt        DateTime?                @map("last_heartbeat_at") @db.Timestamptz(6)
+  createdAt              DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  exam              ScholarshipExam                   @relation(fields: [examId], references: [id], onDelete: Restrict)
+  student           User                              @relation(fields: [studentUserId], references: [id], onDelete: Restrict)
+  answers           ScholarshipExamAnswer[]
+  violations        ScholarshipExamViolation[]
+  result            ScholarshipExamResult?
+  proctoringSession ScholarshipExamProctoringSession?
+  recording         ScholarshipExamRecording?
+  integrityReview   ScholarshipExamIntegrityReview?
+
+  @@unique([examId, studentUserId])
+  @@index([examId, status])
+  @@index([studentUserId, status])
+  @@map("scholarship_exam_attempts")
+}
+
+model ScholarshipExamAnswer {
+  id                String    @id @default(uuid()) @db.Uuid
+  attemptId         String    @map("attempt_id") @db.Uuid
+  questionId        String    @map("question_id") @db.Uuid
+  selectedOptionIds String[]  @default([]) @map("selected_option_ids")
+  textAnswer        String?   @map("text_answer") @db.Text
+  numericAnswer     Decimal?  @map("numeric_answer") @db.Decimal(16, 4)
+  isMarkedForReview Boolean   @default(false) @map("is_marked_for_review")
+  isCorrect         Boolean?  @map("is_correct")
+  marksAwarded      Decimal?  @map("marks_awarded") @db.Decimal(8, 2)
+  isEvaluated       Boolean   @default(false) @map("is_evaluated")
+  evaluatedByUserId String?   @map("evaluated_by_user_id") @db.Uuid
+  evaluatorNote     String?   @map("evaluator_note") @db.Text
+  evaluatedAt       DateTime? @map("evaluated_at") @db.Timestamptz(6)
+  savedAt           DateTime  @default(now()) @map("saved_at") @db.Timestamptz(6)
+
+  attempt  ScholarshipExamAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question ScholarshipExamQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId, isEvaluated])
+  @@map("scholarship_exam_answers")
+}
+
+model ScholarshipExamViolation {
+  id             String                   @id @default(uuid()) @db.Uuid
+  attemptId      String                   @map("attempt_id") @db.Uuid
+  type           ScholarshipViolationType
+  severity       String                   @default("LOW") @db.VarChar(16)
+  confidence     Decimal?                 @db.Decimal(5, 3)
+  personCount    Int?                     @map("person_count")
+  evidenceRef    String?                  @map("evidence_ref") @db.VarChar(256)
+  isConfirmed    Boolean                  @default(true) @map("is_confirmed")
+  warningNumber  Int?                     @map("warning_number")
+  details        String?                  @db.Text
+  occurredAt     DateTime                 @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  reviewedById   String?                  @map("reviewed_by_id") @db.Uuid
+  reviewDecision String?                  @map("review_decision") @db.VarChar(32)
+  reviewNote     String?                  @map("review_note") @db.Text
+  reviewedAt     DateTime?                @map("reviewed_at") @db.Timestamptz(6)
+  appealText     String?                  @map("appeal_text") @db.Text
+  appealStatus   String?                  @map("appeal_status") @db.VarChar(32)
+
+  attempt ScholarshipExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId, occurredAt])
+  @@map("scholarship_exam_violations")
+}
+
+model ScholarshipExamResult {
+  id                    String    @id @default(uuid()) @db.Uuid
+  examId                String    @map("exam_id") @db.Uuid
+  attemptId             String    @unique @map("attempt_id") @db.Uuid
+  studentUserId         String    @map("student_user_id") @db.Uuid
+  totalQuestions        Int       @map("total_questions")
+  attemptedQuestions    Int       @map("attempted_questions")
+  correctCount          Int       @map("correct_count")
+  incorrectCount        Int       @map("incorrect_count")
+  unansweredCount       Int       @map("unanswered_count")
+  positiveMarks         Decimal   @map("positive_marks") @db.Decimal(10, 2)
+  negativeMarks         Decimal   @map("negative_marks") @db.Decimal(10, 2)
+  finalScore            Decimal   @map("final_score") @db.Decimal(10, 2)
+  totalMarks            Decimal   @map("total_marks") @db.Decimal(10, 2)
+  percentage            Decimal   @db.Decimal(6, 2)
+  accuracy              Decimal   @db.Decimal(6, 2)
+  completionTimeSeconds Int       @map("completion_time_seconds")
+  rank                  Int?
+  isTieFlagged          Boolean   @default(false) @map("is_tie_flagged")
+  passed                Boolean   @default(false)
+  isScholarshipEligible Boolean   @default(false) @map("is_scholarship_eligible")
+  isFinalized           Boolean   @default(false) @map("is_finalized")
+  publishedAt           DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  exam    ScholarshipExam        @relation(fields: [examId], references: [id], onDelete: Restrict)
+  attempt ScholarshipExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  student User                   @relation(fields: [studentUserId], references: [id], onDelete: Restrict)
+  winner  ScholarshipWinner?
+
+  @@unique([examId, studentUserId])
+  @@index([examId, rank])
+  @@index([examId, finalScore])
+  @@map("scholarship_exam_results")
+}
+
+model ScholarshipWinner {
+  id               String    @id @default(uuid()) @db.Uuid
+  examId           String    @map("exam_id") @db.Uuid
+  resultId         String    @unique @map("result_id") @db.Uuid
+  prizeId          String?   @map("prize_id") @db.Uuid
+  studentUserId    String    @map("student_user_id") @db.Uuid
+  rankNumber       Int       @map("rank_number")
+  amountInr        Decimal   @map("amount_inr") @db.Decimal(12, 2)
+  isApproved       Boolean   @default(false) @map("is_approved")
+  approvedByUserId String?   @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime? @map("approved_at") @db.Timestamptz(6)
+  isDisqualified   Boolean   @default(false) @map("is_disqualified")
+  notes            String?   @db.Text
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  exam    ScholarshipExam       @relation(fields: [examId], references: [id], onDelete: Restrict)
+  result  ScholarshipExamResult @relation(fields: [resultId], references: [id], onDelete: Restrict)
+  prize   ScholarshipExamPrize? @relation(fields: [prizeId], references: [id], onDelete: SetNull)
+  student User                  @relation(fields: [studentUserId], references: [id], onDelete: Restrict)
+  claim   ScholarshipClaim?
+
+  @@unique([examId, rankNumber])
+  @@unique([examId, studentUserId])
+  @@map("scholarship_winners")
+}
+
+model ScholarshipClaim {
+  id                       String                 @id @default(uuid()) @db.Uuid
+  winnerId                 String                 @unique @map("winner_id") @db.Uuid
+  studentUserId            String                 @map("student_user_id") @db.Uuid
+  status                   ScholarshipClaimStatus @default(WINNER_SELECTED)
+  beneficiaryNameEncrypted String?                @map("beneficiary_name_encrypted") @db.Text
+  bankAccountEncrypted     String?                @map("bank_account_encrypted") @db.Text
+  bankAccountLast4         String?                @map("bank_account_last4") @db.VarChar(8)
+  ifscEncrypted            String?                @map("ifsc_encrypted") @db.Text
+  ifscMasked               String?                @map("ifsc_masked") @db.VarChar(16)
+  upiIdEncrypted           String?                @map("upi_id_encrypted") @db.Text
+  upiIdMasked              String?                @map("upi_id_masked") @db.VarChar(64)
+  verificationDocUrl       String?                @map("verification_doc_url") @db.VarChar(512)
+  isMinor                  Boolean                @default(false) @map("is_minor")
+  guardianName             String?                @map("guardian_name") @db.VarChar(160)
+  guardianRelation         String?                @map("guardian_relation") @db.VarChar(64)
+  guardianConsentGiven     Boolean                @default(false) @map("guardian_consent_given")
+  submittedAt              DateTime?              @map("submitted_at") @db.Timestamptz(6)
+  reviewedByUserId         String?                @map("reviewed_by_user_id") @db.Uuid
+  reviewedAt               DateTime?              @map("reviewed_at") @db.Timestamptz(6)
+  rejectionReason          String?                @map("rejection_reason") @db.Text
+  createdAt                DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  winner  ScholarshipWinner   @relation(fields: [winnerId], references: [id], onDelete: Restrict)
+  student User                @relation(fields: [studentUserId], references: [id], onDelete: Restrict)
+  payouts ScholarshipPayout[]
+
+  @@index([status, createdAt])
+  @@map("scholarship_claims")
+}
+
+model ScholarshipPayout {
+  id                String                @id @default(uuid()) @db.Uuid
+  claimId           String                @map("claim_id") @db.Uuid
+  idempotencyKey    String                @unique @map("idempotency_key") @db.VarChar(128)
+  amountInr         Decimal               @map("amount_inr") @db.Decimal(12, 2)
+  mode              ScholarshipPayoutMode @default(MANUAL_BANK_TRANSFER)
+  transactionRef    String?               @map("transaction_ref") @db.VarChar(128)
+  paymentProofUrl   String?               @map("payment_proof_url") @db.VarChar(512)
+  receiptNumber     String?               @unique @map("receipt_number") @db.VarChar(64)
+  status            ScholarshipClaimStatus @default(PAYMENT_PROCESSING)
+  processedByUserId String?               @map("processed_by_user_id") @db.Uuid
+  processedAt       DateTime?             @map("processed_at") @db.Timestamptz(6)
+  failureReason     String?               @map("failure_reason") @db.Text
+  notes             String?               @db.Text
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  claim ScholarshipClaim @relation(fields: [claimId], references: [id], onDelete: Restrict)
+
+  @@index([claimId, status])
+  @@map("scholarship_payouts")
+}
+
+model ScholarshipExamAuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  examId         String?  @map("exam_id") @db.Uuid
+  actorUserId    String   @map("actor_user_id") @db.Uuid
+  action         String   @db.VarChar(80)
+  targetEntity   String   @map("target_entity") @db.VarChar(80)
+  targetRecordId String?  @map("target_record_id") @db.VarChar(128)
+  metadataJson   Json?    @map("metadata_json") @db.JsonB
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  exam ScholarshipExam? @relation(fields: [examId], references: [id], onDelete: SetNull)
+
+  @@index([examId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("scholarship_exam_audit_logs")
+}
+
+model ScholarshipExamConsent {
+  id                   String   @id @default(uuid()) @db.Uuid
+  examId               String   @map("exam_id") @db.Uuid
+  studentUserId        String   @map("student_user_id") @db.Uuid
+  policyVersion        String   @default("1.0") @map("policy_version") @db.VarChar(32)
+  recordingConsent     Boolean  @default(false) @map("recording_consent")
+  proctoringConsent    Boolean  @default(false) @map("proctoring_consent")
+  singleAttemptAck     Boolean  @default(false) @map("single_attempt_ack")
+  isMinor              Boolean  @default(false) @map("is_minor")
+  guardianName         String?  @map("guardian_name") @db.VarChar(160)
+  guardianConsent      Boolean  @default(false) @map("guardian_consent")
+  accommodationRequest String?  @map("accommodation_request") @db.Text
+  consentedAt          DateTime @default(now()) @map("consented_at") @db.Timestamptz(6)
+
+  @@unique([examId, studentUserId])
+  @@map("scholarship_exam_consents")
+}
+
+model ScholarshipExamProctoringSession {
+  id                String    @id @default(uuid()) @db.Uuid
+  attemptId         String    @unique @map("attempt_id") @db.Uuid
+  cameraStatus      String    @default("UNKNOWN") @map("camera_status") @db.VarChar(32)
+  micStatus         String    @default("UNKNOWN") @map("mic_status") @db.VarChar(32)
+  recordingStatus   String    @default("IDLE") @map("recording_status") @db.VarChar(32)
+  connectionStatus  String    @default("ONLINE") @map("connection_status") @db.VarChar(32)
+  personCount       Int       @default(1) @map("person_count")
+  lastViolationType String?   @map("last_violation_type") @db.VarChar(48)
+  lastHeartbeatAt   DateTime  @default(now()) @map("last_heartbeat_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  attempt ScholarshipExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@map("scholarship_exam_proctoring_sessions")
+}
+
+model ScholarshipExamRecording {
+  id                 String    @id @default(uuid()) @db.Uuid
+  attemptId          String    @unique @map("attempt_id") @db.Uuid
+  storageDriver      String    @default("LOCAL_PRIVATE") @map("storage_driver") @db.VarChar(32)
+  mimeType           String    @default("video/webm") @map("mime_type") @db.VarChar(96)
+  status             String    @default("RECORDING") @db.VarChar(32)
+  totalChunks        Int       @default(0) @map("total_chunks")
+  totalBytes         Int       @default(0) @map("total_bytes")
+  gapCount           Int       @default(0) @map("gap_count")
+  startedAt          DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt            DateTime? @map("ended_at") @db.Timestamptz(6)
+  retentionExpiresAt DateTime? @map("retention_expires_at") @db.Timestamptz(6)
+
+  attempt ScholarshipExamAttempt          @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  chunks  ScholarshipExamRecordingChunk[]
+
+  @@map("scholarship_exam_recordings")
+}
+
+model ScholarshipExamRecordingChunk {
+  id             String   @id @default(uuid()) @db.Uuid
+  recordingId    String   @map("recording_id") @db.Uuid
+  sequenceNumber Int      @map("sequence_number")
+  storageKey     String   @map("storage_key") @db.VarChar(512)
+  sizeBytes      Int      @map("size_bytes")
+  durationMs     Int?     @map("duration_ms")
+  sha256         String   @db.VarChar(64)
+  uploadedAt     DateTime @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  recording ScholarshipExamRecording @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  @@unique([recordingId, sequenceNumber])
+  @@index([recordingId, sequenceNumber])
+  @@map("scholarship_exam_recording_chunks")
+}
+
+model ScholarshipExamIntegrityReview {
+  id               String    @id @default(uuid()) @db.Uuid
+  attemptId        String    @unique @map("attempt_id") @db.Uuid
+  status           String    @default("PENDING_REVIEW") @db.VarChar(32)
+  reason           String?   @db.Text
+  studentAppeal    String?   @map("student_appeal") @db.Text
+  reviewedByUserId String?   @map("reviewed_by_user_id") @db.Uuid
+  reviewNote       String?   @map("review_note") @db.Text
+  reviewedAt       DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  attempt ScholarshipExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("scholarship_exam_integrity_reviews")
+}
+
+// =============================================================================
+// EDUCATION LOANS MODULE
+// =============================================================================
 
 model EducationLoanInfo {
   id                     String   @id @default(uuid()) @db.Uuid

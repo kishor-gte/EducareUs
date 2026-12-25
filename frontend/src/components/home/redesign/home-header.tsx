@@ -49,6 +49,7 @@ const NAV_DROPDOWNS = [
     label: 'Exams',
     href: '/exams',
     items: [
+      { label: 'Scholarship Exams', href: '/scholarship-exams' },
       { label: 'All Entrance Exams', href: '/exams' },
       { label: 'Competitive Exams', href: '/exams/competitive' },
       { label: 'Exam Calendar', href: '/exam-calendar' },

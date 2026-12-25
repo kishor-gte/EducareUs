@@ -1,4 +1,5 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { randomInt } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { ErrorCode } from '../../common/enums/error-code.enum';
@@ -16,6 +17,7 @@ import {
   MESSAGE_RECORD_SELECT,
 } from '../../infrastructure/realtime/counselor-messaging.service';
 import { MessagesGateway } from '../../infrastructure/realtime/messages.gateway';
+import { MailService } from '../../infrastructure/mail/mail.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { ConsentService } from '../consent/consent.service';
@@ -44,6 +46,8 @@ export interface ProfileCompletionReport {
 
 @Injectable()
 export class StudentsService {
+  private readonly logger = new Logger(StudentsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly consentService: ConsentService,
@@ -52,6 +56,7 @@ export class StudentsService {
     private readonly messagesGateway: MessagesGateway,
     private readonly quotaService: CommunicationQuotaService,
     private readonly counselorMessaging: CounselorMessagingService,
+    private readonly mailService: MailService,
   ) {}
 
   private draftKey(userId: string): string {
@@ -2126,13 +2131,54 @@ export class StudentsService {
       });
     }
 
-    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    const otp = String(randomInt(100000, 1000000));
     await this.redis.set(
       'student:contact-otp:email',
       `${userId}:${normalized}`,
       otp,
       600,
     );
+
+    try {
+      await this.mailService.deliverNow({
+        to: normalized,
+        subject: 'Your EducareUs Email Verification OTP',
+        template: 'REGISTRATION_OTP',
+        textBody: `Your EducareUs email verification OTP is ${otp}. It is valid for 10 minutes. Do not share this code with anyone.`,
+        htmlBody: `
+          <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
+            <h2 style="color: #14254C; margin: 0 0 12px;">Verify Your Email Address</h2>
+            <p style="color: #475569; font-size: 14px; line-height: 1.5; margin: 0 0 20px;">
+              Use the 6-digit verification code below to verify your email address on <strong>EducareUs</strong>:
+            </p>
+            <div style="background: #E8F0FF; border: 1px solid #2455D6; border-radius: 10px; padding: 16px; text-align: center; margin: 0 0 20px;">
+              <span style="font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #14254C;">${otp}</span>
+            </div>
+            <p style="color: #64748b; font-size: 12px; margin: 0;">
+              This code is valid for <strong>10 minutes</strong>. If you did not request this, please ignore this email.
+            </p>
+          </div>
+        `,
+        testToken: otp,
+      });
+    } catch (err) {
+      await this.redis.del(
+        'student:contact-otp:email',
+        `${userId}:${normalized}`,
+      );
+      const detail = err instanceof Error ? err.message : 'Unknown email error';
+      this.logger.error(
+        `Failed to send email verification OTP to ${normalized}: ${detail}`,
+      );
+      throw new AppException(
+        'Unable to send verification OTP email right now. Please try again in a moment.',
+        {
+          statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+          code: ErrorCode.PROVIDER_UNAVAILABLE,
+        },
+      );
+    }
+
     return { sent: true, expiresInSeconds: 600 };
   }
 

@@ -40,6 +40,7 @@ const EXPLORE_MEGA_GROUPS = [
   {
     title: 'Exams & Intelligence',
     items: [
+      { label: 'Scholarship Exams', href: '/scholarship-exams', desc: 'Online exams with cash scholarships' },
       { label: 'Competitive Examinations', href: '/exams/competitive', desc: 'National & state entrance tests' },
       { label: 'Exam Calendar', href: '/exam-calendar', desc: 'Confirmed & tentative schedules' },
       { label: 'Cutoffs & Ranks', href: '/cutoffs', desc: 'Round, quota & category records' },
