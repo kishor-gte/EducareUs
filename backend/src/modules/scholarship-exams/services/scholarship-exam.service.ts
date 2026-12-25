@@ -2810,7 +2810,9 @@ export class ScholarshipExamService {
               contactedAt: new Date(),
               contactedByUserId: actorUserId,
               contactedByName: actorName,
-              ...(hasFeedbackArg ? { contactFeedback: normalizedFeedback } : {}),
+              ...(hasFeedbackArg
+                ? { contactFeedback: normalizedFeedback }
+                : {}),
             }
           : {
               contactStatus: 'NOT_CONTACTED',
