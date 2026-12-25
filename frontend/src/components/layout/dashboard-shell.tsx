@@ -6,12 +6,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   ChevronLeft,
   ChevronRight,
-  GraduationCap,
   LogOut,
   Menu,
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { EducareLogo } from '@/components/branding/educare-logo';
 import { Badge } from '@/components/ui/card';
 import { useAuth } from '@/providers/auth-provider';
 
@@ -135,20 +135,8 @@ export function DashboardShell({
         }`}
       >
         <div className="h-16 px-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2">
-          <Link href="/" className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
-              <GraduationCap className="h-4 w-4" />
-            </span>
-            {!collapsed && (
-              <div className="min-w-0">
-                <span className="block text-sm font-bold tracking-tight text-slate-900 truncate">
-                  Educare<span className="text-indigo-600">Us</span>
-                </span>
-                <span className="block text-[10px] font-semibold text-slate-400 tracking-wide uppercase">
-                  {roleLabel} Console
-                </span>
-              </div>
-            )}
+          <Link href="/" className="flex items-center gap-2 min-w-0">
+            <EducareLogo size={collapsed ? 34 : 38} showText={!collapsed} />
           </Link>
           <button
             type="button"
@@ -193,19 +181,9 @@ export function DashboardShell({
               <Link
                 href="/"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5"
+                className="flex items-center"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
-                  <GraduationCap className="h-4 w-4" />
-                </span>
-                <div>
-                  <span className="block text-sm font-bold text-slate-900">
-                    Educare<span className="text-indigo-600">Us</span>
-                  </span>
-                  <span className="block text-[10px] font-semibold uppercase text-slate-400">
-                    {roleLabel} Console
-                  </span>
-                </div>
+                <EducareLogo size={38} />
               </Link>
               <button
                 type="button"

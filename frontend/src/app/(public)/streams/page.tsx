@@ -20,7 +20,7 @@ export default function StreamsPage() {
     <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60 pb-16">
       <div className="edu-hero-band">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2851BD]">
             <Layers className="h-4 w-4" />
             Academic Taxonomy
           </div>
@@ -61,12 +61,12 @@ export default function StreamsPage() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8EEFC] text-[#2851BD]">
                         <BookOpen className="h-4 w-4" />
                       </span>
                       <Badge variant="info">{s.code}</Badge>
                     </div>
-                    <h2 className="text-base font-bold text-slate-900 group-hover:text-indigo-700">
+                    <h2 className="text-base font-bold text-slate-900 group-hover:text-[#173A83]">
                       {s.name}
                     </h2>
                     {s.description && (
@@ -80,7 +80,7 @@ export default function StreamsPage() {
                       {s._count?.programmes ?? 0} programmes ·{' '}
                       {s._count?.disciplines ?? 0} disciplines
                     </span>
-                    <ArrowRight className="h-4 w-4 text-indigo-600 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="h-4 w-4 text-[#2851BD] transition-transform group-hover:translate-x-1" />
                   </div>
                 </Card>
               </Link>

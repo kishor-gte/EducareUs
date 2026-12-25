@@ -4870,6 +4870,11 @@ model ScholarshipExamAttempt {
   disqualificationReason String?                  @map("disqualification_reason") @db.Text
   idempotencySubmitKey   String?                  @unique @map("idempotency_submit_key") @db.VarChar(128)
   lastHeartbeatAt        DateTime?                @map("last_heartbeat_at") @db.Timestamptz(6)
+  contactStatus          String                   @default("NOT_CONTACTED") @map("contact_status") @db.VarChar(32)
+  contactedAt            DateTime?                @map("contacted_at") @db.Timestamptz(6)
+  contactedByUserId      String?                  @map("contacted_by_user_id") @db.Uuid
+  contactedByName        String?                  @map("contacted_by_name") @db.VarChar(160)
+  contactFeedback        String?                  @map("contact_feedback") @db.Text
   createdAt              DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
 

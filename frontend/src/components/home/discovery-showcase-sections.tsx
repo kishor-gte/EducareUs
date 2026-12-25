@@ -438,7 +438,7 @@ export function InstitutionDiscoverySection() {
               Discover where your future belongs.
             </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-              Every institution displayed on EducareUs undergoes verification
+              Every institution displayed on EducarrUs undergoes verification
               against official regulatory sources before publication—showing
               real ownership, statutory approvals, accreditations, and verified
               academic offerings.

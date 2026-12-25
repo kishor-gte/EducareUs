@@ -7,7 +7,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowLeft,
-  Award,
   CalendarClock,
   Camera,
   Clock,
@@ -20,7 +19,6 @@ import { Badge, Card } from '@/components/ui/card';
 import { ErrorState, Skeleton } from '@/components/ui/states';
 import { ApiClientError } from '@/lib/api-client';
 import {
-  formatINR,
   formatIST,
   scholarshipExamsService,
 } from '@/services/scholarship-exams.service';
@@ -76,21 +74,6 @@ export default function StudentScholarshipExamDetailsPage() {
         </div>
         <h1 className="text-2xl font-extrabold text-[#14254C]">{exam.title}</h1>
         <p className="text-sm text-[#475569] whitespace-pre-line">{exam.description}</p>
-
-        <div className="grid sm:grid-cols-3 gap-3">
-          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
-            <p className="text-xs font-semibold text-amber-800">🥇 First Place</p>
-            <p className="text-xl font-extrabold text-amber-950">{formatINR(exam.firstPrizeAmountInr)}</p>
-          </div>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-semibold text-slate-700">🥈 Second Place</p>
-            <p className="text-xl font-extrabold text-slate-900">{formatINR(exam.secondPrizeAmountInr)}</p>
-          </div>
-          <div className="p-4 rounded-xl bg-[#E8F0FF] border border-[#D3DEF0]">
-            <p className="text-xs font-semibold text-[#1942B5] flex items-center gap-1"><Award className="h-3.5 w-3.5" /> Total Pool</p>
-            <p className="text-xl font-extrabold text-[#14254C]">{formatINR(exam.totalPrizePoolInr)}</p>
-          </div>
-        </div>
 
         <div className="grid sm:grid-cols-3 gap-3 text-xs text-[#475569]">
           <div className="p-3 rounded-lg bg-slate-50 flex items-center gap-2">

@@ -82,7 +82,7 @@ const NAV_DROPDOWNS = [
       { label: 'Education Blogs', href: '/blogs' },
       { label: 'Latest Updates', href: '/updates' },
       { label: 'FAQs', href: '/faqs' },
-      { label: 'About EducareUs', href: '/about-us' },
+      { label: 'About EducarrUs', href: '/about-us' },
     ],
   },
 ];
@@ -96,6 +96,7 @@ export function HomeHeader() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const [logoPreviewOpen, setLogoPreviewOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -115,6 +116,7 @@ export function HomeHeader() {
       if (e.key === 'Escape') {
         setOpenMenu(null);
         setMobileOpen(false);
+        setLogoPreviewOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -155,12 +157,31 @@ export function HomeHeader() {
     >
       <div
         ref={navRef}
-        className="w-full flex h-[60px] lg:h-[66px] items-center justify-between gap-[clamp(0.75rem,1.6vw,2rem)] px-[clamp(0.75rem,2vw,2.5rem)]"
+        className="w-full flex h-[64px] lg:h-[70px] items-center justify-between gap-[clamp(0.75rem,1.6vw,2rem)] pl-2 sm:pl-3 lg:pl-4 pr-[clamp(0.75rem,2vw,2.5rem)]"
       >
         {/* Logo */}
-        <Link href="/" className="flex items-center shrink-0">
-          <EducareLogo size={38} priority />
-        </Link>
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setLogoPreviewOpen(true)}
+            aria-label="Preview EducarrUs logo"
+            title="Click to view full logo"
+            className="rounded-full focus:outline-none focus:ring-2 focus:ring-[#E5B85C] transition-transform hover:scale-105 cursor-pointer shrink-0"
+          >
+            <EducareLogo size={54} showText={false} priority />
+          </button>
+          <Link
+            href="/"
+            className="flex flex-col justify-center leading-tight whitespace-nowrap"
+          >
+            <span className="font-[family-name:var(--font-home-heading)] text-xl sm:text-[24px] font-extrabold tracking-[0.04em] leading-[1.15] text-[#102445]">
+              Educarr<span className="text-[#E5B85C]">Us</span>
+            </span>
+            <span className="mt-0.5 text-[9px] sm:text-[9.5px] font-semibold tracking-[0.04em] leading-none text-[#102445]/85">
+              Discover · Compare · Guide
+            </span>
+          </Link>
+        </div>
 
         {/* Desktop Nav */}
         <nav
@@ -284,7 +305,7 @@ export function HomeHeader() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle mobile menu"
             aria-expanded={mobileOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#17213C] hover:bg-slate-50 transition-colors"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7D5B3] text-[#102445] hover:bg-slate-50 transition-colors"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -293,14 +314,14 @@ export function HomeHeader() {
 
       {/* Tablet & Mobile Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg max-h-[82vh] overflow-y-auto">
+        <div className="xl:hidden border-t border-[#E7D5B3] bg-white px-4 py-4 space-y-3 shadow-lg max-h-[82vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {NAV_DROPDOWNS.map((group) => {
               const expanded = mobileExpanded === group.label;
               return (
                 <div
                   key={group.label}
-                  className="rounded-lg border border-[#E2E8F0]/80 bg-[#F8FAFC] overflow-hidden"
+                  className="rounded-lg border border-[#E7D5B3]/80 bg-[#F8FAFC] overflow-hidden"
                 >
                   <button
                     type="button"
@@ -308,23 +329,23 @@ export function HomeHeader() {
                       setMobileExpanded(expanded ? null : group.label)
                     }
                     aria-expanded={expanded}
-                    className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-semibold text-[#17213C] hover:text-[#4338CA]"
+                    className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-semibold text-[#102445] hover:text-[#2851BD]"
                   >
                     <span>{group.label}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-150 ${
+                      className={`h-4 w-4 shrink-0 text-[#526174] transition-transform duration-150 ${
                         expanded ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
                   {expanded && (
-                    <div className="border-t border-[#E2E8F0]/70 bg-white px-2 py-1.5 space-y-1">
+                    <div className="border-t border-[#E7D5B3]/70 bg-white px-2 py-1.5 space-y-1">
                       {group.items.map((item) => (
                         <Link
                           key={item.href}
                           href={item.href}
                           onClick={() => setMobileOpen(false)}
-                          className="block rounded-md px-2.5 py-2 text-[13px] font-medium text-[#334155] hover:bg-[#F5F7FC] hover:text-[#4338CA]"
+                          className="block rounded-md px-2.5 py-2 text-[13px] font-medium text-[#334155] hover:bg-[#FAF6ED] hover:text-[#2851BD]"
                         >
                           {item.label}
                         </Link>
@@ -336,11 +357,11 @@ export function HomeHeader() {
             })}
           </div>
 
-          <div className="border-t border-[#E2E8F0] pt-3 flex flex-col gap-2">
+          <div className="border-t border-[#E7D5B3] pt-3 flex flex-col gap-2">
             <Link
               href={user ? '/student/messages' : '/student/packages'}
               onClick={() => setMobileOpen(false)}
-              className="sm:hidden rounded-lg bg-[#F59E0B] py-2.5 text-center text-sm font-semibold text-white"
+              className="sm:hidden rounded-lg bg-[#E5B85C] py-2.5 text-center text-sm font-semibold text-white"
             >
               Get Counselling
             </Link>
@@ -349,14 +370,14 @@ export function HomeHeader() {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg border border-[#E2E8F0] py-2.5 text-center text-sm font-semibold text-[#17213C]"
+                  className="rounded-lg border border-[#E7D5B3] py-2.5 text-center text-sm font-semibold text-[#102445]"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg bg-[#4338CA] py-2.5 text-center text-sm font-semibold text-white"
+                  className="rounded-lg bg-[#2851BD] py-2.5 text-center text-sm font-semibold text-white"
                 >
                   Register
                 </Link>
@@ -366,7 +387,7 @@ export function HomeHeader() {
                 <Link
                   href={workspaceHref}
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4338CA] py-2.5 text-center text-sm font-semibold text-white"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2851BD] py-2.5 text-center text-sm font-semibold text-white"
                 >
                   <LayoutDashboard className="h-4 w-4" />
                   <span>{workspaceLabel}</span>
@@ -381,6 +402,49 @@ export function HomeHeader() {
                 </button>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Full Logo Preview Modal */}
+      {logoPreviewOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#102445]/75 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="EducarrUs logo preview"
+          onClick={() => setLogoPreviewOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-sm rounded-3xl bg-[#FAF6ED] border-2 border-[#E5B85C] p-6 shadow-[0_24px_64px_rgba(16,36,69,0.45)] flex flex-col items-center text-center gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLogoPreviewOpen(false)}
+              aria-label="Close logo preview"
+              className="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E7D5B3] bg-white text-[#102445] hover:bg-[#102445] hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="rounded-full bg-white p-2 ring-2 ring-[#E5B85C]/50 shadow-md">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/branding/educareus-emblem.png"
+                alt="EducarrUs full emblem"
+                className="h-64 w-64 sm:h-72 sm:w-72 rounded-full object-contain"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <p className="font-[family-name:var(--font-home-heading)] text-2xl font-extrabold tracking-[0.04em] text-[#102445]">
+                Educarr<span className="text-[#E5B85C]">Us</span>
+              </p>
+              <p className="text-xs font-semibold tracking-wide text-[#526174]">
+                Discover · Compare · Get Guidance
+              </p>
+            </div>
           </div>
         </div>
       )}

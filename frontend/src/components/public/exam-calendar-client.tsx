@@ -29,8 +29,8 @@ const EVENT_TYPE_BADGES: Record<
 > = {
   REGISTRATION: {
     label: 'Registration',
-    color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-    pill: 'bg-indigo-600',
+    color: 'bg-[#D5E0FA] text-[#102445] border-[#B9CBF5]',
+    pill: 'bg-[#2851BD]',
   },
   APPLICATION_DEADLINE: {
     label: 'Application Deadline',
@@ -39,13 +39,13 @@ const EVENT_TYPE_BADGES: Record<
   },
   EXAMINATION: {
     label: 'Examination',
-    color: 'bg-purple-100 text-purple-800 border-purple-200',
-    pill: 'bg-purple-600',
+    color: 'bg-[#FFF5E5] text-[#8A6526] border-[#E7D5B3]',
+    pill: 'bg-[#B98B42]',
   },
   EXAM_DATE: {
     label: 'Examination',
-    color: 'bg-purple-100 text-purple-800 border-purple-200',
-    pill: 'bg-purple-600',
+    color: 'bg-[#FFF5E5] text-[#8A6526] border-[#E7D5B3]',
+    pill: 'bg-[#B98B42]',
   },
   ADMIT_CARD: {
     label: 'Admit Card',
@@ -230,7 +230,7 @@ export function ExamCalendarClient() {
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#B9CBF5] bg-[#E8EEFC]/90 px-3 py-1 text-[11px] font-semibold text-[#173A83]">
                 <Sparkles className="h-3.5 w-3.5" />
                 IST (Asia/Kolkata) Verified Schedules
               </div>
@@ -335,8 +335,8 @@ export function ExamCalendarClient() {
                   aria-pressed={savedOnly}
                   className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer ${
                     savedOnly
-                      ? 'border-indigo-600 bg-indigo-600 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50'
+                      ? 'border-[#2851BD] bg-[#2851BD] text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-[#B9CBF5] hover:bg-[#E8EEFC]'
                   }`}
                 >
                   <Bookmark
@@ -368,7 +368,7 @@ export function ExamCalendarClient() {
                   onClick={() => setViewMode('month')}
                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
                     viewMode === 'month'
-                      ? 'bg-white text-indigo-700 shadow-xs'
+                      ? 'bg-white text-[#173A83] shadow-xs'
                       : 'text-slate-600'
                   }`}
                 >
@@ -380,7 +380,7 @@ export function ExamCalendarClient() {
                   onClick={() => setViewMode('agenda')}
                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
                     viewMode === 'agenda'
-                      ? 'bg-white text-indigo-700 shadow-xs'
+                      ? 'bg-white text-[#173A83] shadow-xs'
                       : 'text-slate-600'
                   }`}
                 >

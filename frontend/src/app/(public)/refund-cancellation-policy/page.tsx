@@ -4,7 +4,7 @@ import { PublicCmsPageView } from '@/components/cms/public-cms-page-view';
 export const metadata: Metadata = {
   title: 'Refund & Cancellation Policy',
   description:
-    'Review EducareUs refund eligibility, cancellation rules, and processing timelines.',
+    'Review EducarrUs refund eligibility, cancellation rules, and processing timelines.',
   alternates: { canonical: '/refund-cancellation-policy' },
 };
 

@@ -19,11 +19,11 @@ export function AuthEducationAnimation() {
         className="w-full h-auto"
       >
         {/* Soft Background Glow */}
-        <ellipse cx="280" cy="295" rx="240" ry="26" fill="#EDE9FE" opacity="0.85" />
+        <ellipse cx="280" cy="295" rx="240" ry="26" fill="#FAF6ED" opacity="0.85" />
 
         {/* Minimal University Campus Silhouette */}
         <g opacity="0.55">
-          <rect x="85" y="135" width="390" height="150" rx="8" fill="#E2E8F0" />
+          <rect x="85" y="135" width="390" height="150" rx="8" fill="#E7D5B3" />
           <polygon points="280,82 195,135 365,135" fill="#CBD5E1" />
           <rect x="215" y="135" width="130" height="150" fill="#F1F5F9" />
           {/* Campus Pillars */}
@@ -44,10 +44,10 @@ export function AuthEducationAnimation() {
           transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
           style={{ transformOrigin: '110px 70px' }}
         >
-          <circle cx="110" cy="70" r="26" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
-          <path d="M110 56L90 65L110 74L130 65L110 56Z" fill="#4338CA" />
-          <path d="M98 69V76C98 78.5 103.4 81 110 81C116.6 81 122 78.5 122 76V69L110 74.5L98 69Z" fill="#17213C" />
-          <path d="M126 67V76" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="110" cy="70" r="26" fill="#FFFFFF" stroke="#E7D5B3" strokeWidth="1.5" />
+          <path d="M110 56L90 65L110 74L130 65L110 56Z" fill="#2851BD" />
+          <path d="M98 69V76C98 78.5 103.4 81 110 81C116.6 81 122 78.5 122 76V69L110 74.5L98 69Z" fill="#102445" />
+          <path d="M126 67V76" stroke="#E5B85C" strokeWidth="2" strokeLinecap="round" />
         </motion.g>
 
         {/* Floating Open Book (Top Right) */}
@@ -56,17 +56,17 @@ export function AuthEducationAnimation() {
           transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
           style={{ transformOrigin: '448px 78px' }}
         >
-          <circle cx="448" cy="78" r="25" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
+          <circle cx="448" cy="78" r="25" fill="#FFFFFF" stroke="#E7D5B3" strokeWidth="1.5" />
           <path
             d="M432 72C438 69 444 70.5 448 74C452 70.5 458 69 464 72V85C458 82 452 83.5 448 87C444 83.5 438 82 432 85V72Z"
-            fill="#0D9488"
+            fill="#B98B42"
           />
         </motion.g>
 
         {/* Subtle Amber Sparkle */}
         <motion.path
           d="M280 42L283 50L291 53L283 56L280 64L277 56L269 53L277 50L280 42Z"
-          fill="#F59E0B"
+          fill="#E5B85C"
           animate={prefersReduced ? undefined : { scale: [1, 1.18, 1], opacity: [0.75, 1, 0.75] }}
           transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
           style={{ transformOrigin: '280px 53px' }}
@@ -82,7 +82,7 @@ export function AuthEducationAnimation() {
           {/* Torso - Navy Blue Shirt */}
           <path
             d="M178 186C178 172 190 164 206 164H232C248 164 260 172 260 186V292H178V186Z"
-            fill="#17213C"
+            fill="#102445"
           />
           {/* White Collar */}
           <path d="M206 164L219 180L232 164H206Z" fill="#FFFFFF" />
@@ -100,7 +100,7 @@ export function AuthEducationAnimation() {
             cy="126"
             rx="2.3"
             ry="2.6"
-            fill="#17213C"
+            fill="#102445"
             animate={prefersReduced ? undefined : { scaleY: [1, 1, 0.1, 1] }}
             transition={{ duration: 4.2, repeat: Infinity, times: [0, 0.92, 0.96, 1] }}
             style={{ transformOrigin: '211px 126px' }}
@@ -110,7 +110,7 @@ export function AuthEducationAnimation() {
             cy="126"
             rx="2.3"
             ry="2.6"
-            fill="#17213C"
+            fill="#102445"
             animate={prefersReduced ? undefined : { scaleY: [1, 1, 0.1, 1] }}
             transition={{ duration: 4.2, repeat: Infinity, times: [0, 0.92, 0.96, 1] }}
             style={{ transformOrigin: '227px 126px' }}
@@ -118,8 +118,8 @@ export function AuthEducationAnimation() {
           {/* Smile */}
           <path d="M213 135C216 138 222 138 225 135" stroke="#7C2D12" strokeWidth="2" strokeLinecap="round" />
           {/* Academic Books Held */}
-          <rect x="234" y="216" width="38" height="12" rx="3" fill="#4338CA" />
-          <rect x="236" y="229" width="36" height="12" rx="3" fill="#F59E0B" />
+          <rect x="234" y="216" width="38" height="12" rx="3" fill="#2851BD" />
+          <rect x="236" y="229" width="36" height="12" rx="3" fill="#E5B85C" />
         </motion.g>
 
         {/* Female Student (Cream/Lavender Outfit + Backpack + Books) */}
@@ -128,15 +128,15 @@ export function AuthEducationAnimation() {
           transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
         >
           {/* Backpack */}
-          <rect x="356" y="188" width="36" height="66" rx="12" fill="#4338CA" />
+          <rect x="356" y="188" width="36" height="66" rx="12" fill="#2851BD" />
           {/* Torso - Cream/Lavender Outfit */}
           <path
             d="M298 190C298 176 310 168 326 168H350C366 168 378 176 378 190V292H298V190Z"
-            fill="#EDE9FE"
+            fill="#FAF6ED"
           />
           <path
             d="M322 168L338 184L354 168"
-            stroke="#4338CA"
+            stroke="#2851BD"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -155,7 +155,7 @@ export function AuthEducationAnimation() {
             cy="131"
             rx="2.2"
             ry="2.5"
-            fill="#17213C"
+            fill="#102445"
             animate={prefersReduced ? undefined : { scaleY: [1, 1, 0.1, 1] }}
             transition={{ duration: 4.6, repeat: Infinity, times: [0, 0.92, 0.96, 1], delay: 0.8 }}
             style={{ transformOrigin: '330px 131px' }}
@@ -165,7 +165,7 @@ export function AuthEducationAnimation() {
             cy="131"
             rx="2.2"
             ry="2.5"
-            fill="#17213C"
+            fill="#102445"
             animate={prefersReduced ? undefined : { scaleY: [1, 1, 0.1, 1] }}
             transition={{ duration: 4.6, repeat: Infinity, times: [0, 0.92, 0.96, 1], delay: 0.8 }}
             style={{ transformOrigin: '346px 131px' }}
@@ -173,14 +173,14 @@ export function AuthEducationAnimation() {
           {/* Smile */}
           <path d="M332 139C335 142 341 142 344 139" stroke="#7C2D12" strokeWidth="2" strokeLinecap="round" />
           {/* Books Held */}
-          <rect x="288" y="218" width="36" height="12" rx="3" fill="#0D9488" />
+          <rect x="288" y="218" width="36" height="12" rx="3" fill="#B98B42" />
           <rect x="290" y="231" width="34" height="12" rx="3" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
         </motion.g>
 
         {/* Bottom Lavender Decorative Wave */}
         <path
           d="M20 296C110 278 200 310 290 294C380 278 460 304 540 292V324H20V296Z"
-          fill="#EDE9FE"
+          fill="#FAF6ED"
         />
       </svg>
     </div>

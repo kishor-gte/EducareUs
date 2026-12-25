@@ -427,7 +427,7 @@ export class ScholarshipExamService {
           instructions: dto.instructions.trim(),
           bannerImageUrl: dto.bannerImageUrl?.trim() || null,
           language: dto.language?.trim() || 'English',
-          organisingAuthority: dto.organisingAuthority?.trim() || 'EducareUs',
+          organisingAuthority: dto.organisingAuthority?.trim() || 'EducarrUs',
           termsAndConditions: dto.termsAndConditions?.trim() || null,
           openToAllStudents: dto.openToAllStudents ?? true,
           eligibleEducationLevels: dto.eligibleEducationLevels ?? [],
@@ -1574,7 +1574,7 @@ export class ScholarshipExamService {
         `View your exam here: ${examUrl}`,
         '',
         'Best regards,',
-        'EducareUs Admin Team',
+        'EducarrUs Admin Team',
       ].join('\n');
 
       const htmlBody = `
@@ -1592,14 +1592,14 @@ export class ScholarshipExamService {
           <p style="margin: 20px 0;">
             <a href="${escapeHtml(examUrl)}" style="background: #2455D6; color: #FFFFFF; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">Go to Scholarship Exams</a>
           </p>
-          <p style="color: #526174; font-size: 13px;">Best regards,<br/>EducareUs Admin Team</p>
+          <p style="color: #526174; font-size: 13px;">Best regards,<br/>EducarrUs Admin Team</p>
         </div>
       `;
 
       await this.mailService.enqueueEmail(
         {
           to: user.email,
-          subject: `Registration Confirmed: ${exam.title} — EducareUs`,
+          subject: `Registration Confirmed: ${exam.title} — EducarrUs`,
           template: 'SCHOLARSHIP_EXAM_REGISTERED',
           textBody,
           htmlBody,
@@ -2537,7 +2537,17 @@ export class ScholarshipExamService {
           select: {
             id: true,
             email: true,
+            mobileNumber: true,
             userProfile: { select: { fullName: true } },
+            studentProfile: {
+              select: {
+                state: { select: { name: true } },
+                district: { select: { name: true } },
+                city: { select: { name: true } },
+                currentEducationLevel: { select: { name: true } },
+                currentStream: { select: { name: true } },
+              },
+            },
           },
         },
         result: true,
@@ -2662,11 +2672,28 @@ export class ScholarshipExamService {
           ? Number(((correctCount / computedAttempted) * 100).toFixed(2))
           : 0;
 
+      const studentLocation = [
+        a.student.studentProfile?.city?.name,
+        a.student.studentProfile?.district?.name,
+        a.student.studentProfile?.state?.name,
+      ]
+        .filter(Boolean)
+        .join(', ');
+
       return {
         attemptId: a.id,
         studentUserId: a.student.id,
         studentName: a.student.userProfile?.fullName ?? 'Student',
         studentEmail: a.student.email,
+        studentMobile: a.student.mobileNumber,
+        studentLocation: studentLocation || null,
+        educationLevel:
+          a.student.studentProfile?.currentEducationLevel?.name ?? null,
+        stream: a.student.studentProfile?.currentStream?.name ?? null,
+        contactStatus: a.contactStatus ?? 'NOT_CONTACTED',
+        contactedAt: a.contactedAt,
+        contactedByName: a.contactedByName,
+        contactFeedback: a.contactFeedback,
         status: a.status,
         startedAt: a.startedAt,
         submittedAt: a.submittedAt,
@@ -2739,6 +2766,74 @@ export class ScholarshipExamService {
         ...r,
         rank: idx + 1,
       })),
+    };
+  }
+
+  async updateAttemptContactStatus(
+    attemptId: string,
+    contactStatus: 'CONTACTED' | 'NOT_CONTACTED',
+    actorUserId: string,
+    feedback?: string | null,
+  ) {
+    const existing = await this.prisma.scholarshipExamAttempt.findUnique({
+      where: { id: attemptId },
+      select: { id: true, examId: true, contactFeedback: true },
+    });
+    if (!existing) {
+      throw new AppException('Exam attempt not found.', {
+        statusCode: HttpStatus.NOT_FOUND,
+        code: ErrorCode.NOT_FOUND,
+      });
+    }
+
+    const actor = await this.prisma.user.findUnique({
+      where: { id: actorUserId },
+      select: {
+        email: true,
+        userProfile: { select: { fullName: true } },
+      },
+    });
+    const actorName =
+      actor?.userProfile?.fullName?.trim() || actor?.email || 'Counselor';
+
+    const hasFeedbackArg = feedback !== undefined;
+    const normalizedFeedback = hasFeedbackArg
+      ? (feedback ?? '').trim() || null
+      : existing.contactFeedback;
+
+    const updated = await this.prisma.scholarshipExamAttempt.update({
+      where: { id: attemptId },
+      data:
+        contactStatus === 'CONTACTED'
+          ? {
+              contactStatus: 'CONTACTED',
+              contactedAt: new Date(),
+              contactedByUserId: actorUserId,
+              contactedByName: actorName,
+              ...(hasFeedbackArg ? { contactFeedback: normalizedFeedback } : {}),
+            }
+          : {
+              contactStatus: 'NOT_CONTACTED',
+              contactedAt: null,
+              contactedByUserId: null,
+              contactedByName: null,
+              contactFeedback: null,
+            },
+      select: {
+        id: true,
+        contactStatus: true,
+        contactedAt: true,
+        contactedByName: true,
+        contactFeedback: true,
+      },
+    });
+
+    return {
+      attemptId: updated.id,
+      contactStatus: updated.contactStatus,
+      contactedAt: updated.contactedAt,
+      contactedByName: updated.contactedByName,
+      contactFeedback: updated.contactFeedback,
     };
   }
 

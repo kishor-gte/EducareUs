@@ -17,7 +17,7 @@ interface AuthSplitShellProps {
 export function AuthSplitShell({ activeTab, children }: AuthSplitShellProps) {
   return (
     <div
-      className={`${homeHeadingFont.variable} ${homeBodyFont.variable} font-[family-name:var(--font-home-body)] relative min-h-screen w-full overflow-x-clip bg-gradient-to-br from-white via-[#F5F7FC] to-[#EDE9FE] text-[#17213C]`}
+      className={`${homeHeadingFont.variable} ${homeBodyFont.variable} font-[family-name:var(--font-home-body)] relative min-h-screen w-full overflow-x-clip bg-gradient-to-br from-white via-[#FAF6ED] to-[#FAF6ED] text-[#102445]`}
     >
       {/* Subtle curved decorative shapes */}
       <svg
@@ -27,7 +27,7 @@ export function AuthSplitShell({ activeTab, children }: AuthSplitShellProps) {
         preserveAspectRatio="none"
       >
         <path
-          fill="#EDE9FE"
+          fill="#FAF6ED"
           d="M0,128L80,144C160,160,320,192,480,186.7C640,181,800,139,960,122.7C1120,107,1280,117,1360,122.7L1440,128L1440,220L0,220Z"
         />
       </svg>
@@ -37,28 +37,28 @@ export function AuthSplitShell({ activeTab, children }: AuthSplitShellProps) {
         <div className="w-full min-w-0 flex flex-col justify-between space-y-6">
           <div className="flex items-center justify-between">
             <Link href="/" className="inline-flex items-center">
-              <EducareLogo size={42} priority />
+              <EducareLogo size={54} priority />
             </Link>
             <Link
               href="/"
-              className="lg:hidden text-xs font-semibold text-[#4338CA] hover:underline"
+              className="lg:hidden text-xs font-semibold text-[#2851BD] hover:underline"
             >
               Back to Home
             </Link>
           </div>
 
           <div className="space-y-4">
-            <h1 className="font-[family-name:var(--font-home-heading)] text-4xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.1] text-[#17213C]">
+            <h1 className="font-[family-name:var(--font-home-heading)] text-4xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.1] text-[#102445]">
               Your Education Journey{' '}
-              <span className="relative inline-block text-[#4338CA]">
+              <span className="relative inline-block text-[#2851BD]">
                 Starts Here
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 -bottom-1.5 h-1.5 w-full rounded-full bg-[#F59E0B]"
+                  className="absolute left-0 -bottom-1.5 h-1.5 w-full rounded-full bg-[#E5B85C]"
                 />
               </span>
             </h1>
-            <p className="text-base sm:text-lg text-[#64748B] max-w-xl leading-relaxed">
+            <p className="text-base sm:text-lg text-[#526174] max-w-xl leading-relaxed">
               Explore colleges, courses, exams and get personalized admission guidance across India.
             </p>
           </div>
@@ -71,12 +71,12 @@ export function AuthSplitShell({ activeTab, children }: AuthSplitShellProps) {
 
         {/* Right Authentication Card (50%) */}
         <div className="w-full min-w-0 flex justify-center">
-          <div className="w-full max-w-[620px] rounded-[24px] border border-[#E2E8F0] bg-white p-7 sm:p-9 shadow-[0_24px_48px_-16px_rgba(23,33,60,0.12)]">
+          <div className="w-full max-w-[620px] rounded-[24px] border border-[#E7D5B3] bg-white p-7 sm:p-9 shadow-[0_24px_48px_-16px_rgba(23,33,60,0.12)]">
             {/* Segmented Tab Control */}
             <div
               role="tablist"
               aria-label="Authentication mode"
-              className="grid grid-cols-2 rounded-xl bg-[#EDE9FE]/55 p-1 border border-[#E2E8F0] mb-6"
+              className="grid grid-cols-2 rounded-xl bg-[#FAF6ED]/55 p-1 border border-[#E7D5B3] mb-6"
             >
               <Link
                 href="/login"
@@ -84,8 +84,8 @@ export function AuthSplitShell({ activeTab, children }: AuthSplitShellProps) {
                 aria-selected={activeTab === 'login'}
                 className={`h-11 flex items-center justify-center rounded-lg text-sm font-semibold transition-all ${
                   activeTab === 'login'
-                    ? 'bg-[#4338CA] text-white shadow-xs'
-                    : 'text-[#17213C] hover:text-[#4338CA]'
+                    ? 'bg-[#2851BD] text-white shadow-xs'
+                    : 'text-[#102445] hover:text-[#2851BD]'
                 }`}
               >
                 Sign In
@@ -96,8 +96,8 @@ export function AuthSplitShell({ activeTab, children }: AuthSplitShellProps) {
                 aria-selected={activeTab === 'register'}
                 className={`h-11 flex items-center justify-center rounded-lg text-sm font-semibold transition-all ${
                   activeTab === 'register'
-                    ? 'bg-[#4338CA] text-white shadow-xs'
-                    : 'text-[#17213C] hover:text-[#4338CA]'
+                    ? 'bg-[#2851BD] text-white shadow-xs'
+                    : 'text-[#102445] hover:text-[#2851BD]'
                 }`}
               >
                 Sign Up

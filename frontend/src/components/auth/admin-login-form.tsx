@@ -44,7 +44,7 @@ export function AdminLoginForm({
       const res = await authService.loginAdmin({
         email: email.trim(),
         password,
-        deviceName: 'EducareUs Admin Console',
+        deviceName: 'EducarrUs Admin Console',
       });
 
       if (res.mfaRequired) {
@@ -78,10 +78,10 @@ export function AdminLoginForm({
         challengeToken,
         totpCode: mfaMode === 'totp' ? totpCode.trim() : undefined,
         recoveryCode: mfaMode === 'recovery' ? recoveryCode.trim() : undefined,
-        deviceName: 'EducareUs Admin Console',
+        deviceName: 'EducarrUs Admin Console',
       });
       setAuthenticatedSession(session);
-      toast.success('MFA verified. Welcome to EducareUs Admin.');
+      toast.success('MFA verified. Welcome to EducarrUs Admin.');
       onSuccess?.();
       router.push('/admin/dashboard');
     } catch (err) {
@@ -101,7 +101,7 @@ export function AdminLoginForm({
         </span>
         <div>
           <h2 className="text-lg font-semibold text-[var(--color-text)]">
-            EducareUs Administrator
+            EducarrUs Administrator
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Protected governance portal

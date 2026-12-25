@@ -77,11 +77,11 @@ export default function StudentPackagesPage() {
   return (
     <div className="w-full space-y-6">
       {/* 1. Premium Dark Navy Guidance Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-[#17213C] p-6 sm:p-7 text-white shadow-sm border border-[#17213C]">
+      <section className="relative overflow-hidden rounded-2xl bg-[#102445] p-6 sm:p-7 text-white shadow-sm border border-[#102445]">
         <svg
           aria-hidden="true"
           viewBox="0 0 220 120"
-          className="pointer-events-none absolute right-6 bottom-0 h-28 w-auto opacity-10 text-[#EEEDFF]"
+          className="pointer-events-none absolute right-6 bottom-0 h-28 w-auto opacity-10 text-[#E8EEFC]"
           fill="currentColor"
         >
           <path d="M110 10L20 50L110 90L200 50L110 10Z" />
@@ -90,14 +90,14 @@ export default function StudentPackagesPage() {
 
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-[#EEEDFF]">
-              <Package className="h-3.5 w-3.5 text-[#0D9488]" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-[#E8EEFC]">
+              <Package className="h-3.5 w-3.5 text-[#B98B42]" />
               <span>My Guidance Package</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Invest in Your Academic Future.
             </h1>
-            <p className="text-sm text-[#EEEDFF]/85 leading-relaxed">
+            <p className="text-sm text-[#E8EEFC]/85 leading-relaxed">
               Discover guidance packages designed to support your education journey,
               counseling chat, voice, and video sessions.
             </p>
@@ -107,7 +107,7 @@ export default function StudentPackagesPage() {
             type="button"
             disabled={!hasAssignedCounselor}
             onClick={handleShowAllPackages}
-            className="bg-[#4338CA] hover:bg-[#3730A3] text-white shrink-0 h-11 px-5 rounded-xl shadow-sm"
+            className="bg-[#2851BD] hover:bg-[#173A83] text-white shrink-0 h-11 px-5 rounded-xl shadow-sm"
           >
             <Sparkles className="h-4 w-4" />
             Show All Packages
@@ -135,19 +135,19 @@ export default function StudentPackagesPage() {
       {/* 2. Structured Package Overview: Current Package + Free Trial Balance */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Current Package Card */}
-        <Card className="lg:col-span-8 p-6 flex flex-col justify-between gap-5 border-[#E2E8F0] bg-white rounded-2xl">
+        <Card className="lg:col-span-8 p-6 flex flex-col justify-between gap-5 border-[#E7D5B3] bg-white rounded-2xl">
           {activeSub ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEEDFF] text-[#4338CA]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8EEFC] text-[#2851BD]">
                     <Package className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#526174]">
                       Active Package
                     </p>
-                    <h2 className="text-lg sm:text-xl font-bold text-[#17213C] capitalize">
+                    <h2 className="text-lg sm:text-xl font-bold text-[#102445] capitalize">
                       {activeSub.packageName}
                     </h2>
                   </div>
@@ -155,16 +155,16 @@ export default function StudentPackagesPage() {
                 <Badge variant="success">ACTIVE</Badge>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 rounded-xl bg-[#F4F6FC] border border-[#E2E8F0] p-4 text-sm">
-                <div className="flex items-center gap-2 text-[#17213C] font-semibold">
-                  <Clock className="h-4 w-4 text-[#0D9488]" />
+              <div className="flex flex-wrap items-center gap-4 rounded-xl bg-[#F4F6FC] border border-[#E7D5B3] p-4 text-sm">
+                <div className="flex items-center gap-2 text-[#102445] font-semibold">
+                  <Clock className="h-4 w-4 text-[#B98B42]" />
                   <span>Remaining balance: {trialFormatted}</span>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link href="/student/messages">
-                  <Button size="sm" className="bg-[#4338CA] hover:bg-[#3730A3] text-white gap-1.5">
+                  <Button size="sm" className="bg-[#2851BD] hover:bg-[#173A83] text-white gap-1.5">
                     <MessageSquare className="h-4 w-4" />
                     Open Messages
                   </Button>
@@ -176,7 +176,7 @@ export default function StudentPackagesPage() {
                   disabled={!hasAssignedCounselor}
                   onClick={handleShowAllPackages}
                 >
-                  <Sparkles className="h-4 w-4 text-[#4338CA]" />
+                  <Sparkles className="h-4 w-4 text-[#2851BD]" />
                   Show All Packages
                 </Button>
               </div>
@@ -184,14 +184,14 @@ export default function StudentPackagesPage() {
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 my-auto">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEEDFF] text-[#4338CA]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EEFC] text-[#2851BD]">
                   <Package className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-[#17213C]">
+                  <h2 className="text-base sm:text-lg font-bold text-[#102445]">
                     No active package
                   </h2>
-                  <p className="text-sm text-[#64748B] mt-1">
+                  <p className="text-sm text-[#526174] mt-1">
                     Explore available counselling packages to find the right guidance
                     for your goals.
                   </p>
@@ -201,7 +201,7 @@ export default function StudentPackagesPage() {
                 type="button"
                 disabled={!hasAssignedCounselor}
                 onClick={handleShowAllPackages}
-                className="bg-[#4338CA] hover:bg-[#3730A3] text-white shrink-0"
+                className="bg-[#2851BD] hover:bg-[#173A83] text-white shrink-0"
               >
                 <Sparkles className="h-4 w-4" />
                 Show All Packages
@@ -211,20 +211,20 @@ export default function StudentPackagesPage() {
         </Card>
 
         {/* Dedicated Free Trial Balance Card */}
-        <Card className="lg:col-span-4 p-6 border-[#0D9488]/25 bg-[#E6F7F2] rounded-2xl flex flex-col justify-between gap-4">
+        <Card className="lg:col-span-4 p-6 border-[#B98B42]/25 bg-[#E6F7F2] rounded-2xl flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#B98B42]">
               Free Trial Balance
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#0D9488] shadow-2xs">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#B98B42] shadow-2xs">
               <Clock className="h-4 w-4" />
             </span>
           </div>
           <div>
-            <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#17213C]">
+            <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#102445]">
               {trialFormatted}
             </p>
-            <p className="mt-1 text-xs text-[#0D9488] font-medium">
+            <p className="mt-1 text-xs text-[#B98B42] font-medium">
               {activeQuota && activeQuota.remainingSeconds > 0
                 ? 'Remaining communication minutes'
                 : 'Browse packages to unlock sessions'}
@@ -234,17 +234,17 @@ export default function StudentPackagesPage() {
       </div>
 
       {/* 3. Purchase & Subscription History */}
-      <Card className="p-6 space-y-5 rounded-2xl border-[#E2E8F0] bg-white">
+      <Card className="p-6 space-y-5 rounded-2xl border-[#E7D5B3] bg-white">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF4DC] text-[#D97706]">
               <Receipt className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#17213C]">
+              <h2 className="text-base sm:text-lg font-bold text-[#102445]">
                 Purchase &amp; Subscription History
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#526174]">
                 Your activated and purchased guidance packages.
               </p>
             </div>
@@ -252,23 +252,23 @@ export default function StudentPackagesPage() {
         </div>
 
         {subscriptions.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F4F6FC]/70 p-8 text-center space-y-3">
+          <div className="rounded-2xl border border-dashed border-[#E7D5B3] bg-[#F4F6FC]/70 p-8 text-center space-y-3">
             <svg
               aria-hidden="true"
               viewBox="0 0 80 64"
               className="mx-auto h-14 w-auto"
               fill="none"
             >
-              <rect x="16" y="8" width="48" height="48" rx="8" fill="#EEEDFF" />
-              <rect x="24" y="18" width="32" height="6" rx="3" fill="#4338CA" opacity="0.7" />
-              <rect x="24" y="29" width="24" height="5" rx="2.5" fill="#0D9488" opacity="0.6" />
+              <rect x="16" y="8" width="48" height="48" rx="8" fill="#E8EEFC" />
+              <rect x="24" y="18" width="32" height="6" rx="3" fill="#2851BD" opacity="0.7" />
+              <rect x="24" y="29" width="24" height="5" rx="2.5" fill="#B98B42" opacity="0.6" />
               <rect x="24" y="39" width="28" height="5" rx="2.5" fill="#94A3B8" opacity="0.5" />
             </svg>
             <div>
-              <p className="text-sm font-bold text-[#17213C]">
+              <p className="text-sm font-bold text-[#102445]">
                 Your purchase history is empty
               </p>
-              <p className="text-xs text-[#64748B] mt-1">
+              <p className="text-xs text-[#526174] mt-1">
                 Your activated and purchased guidance packages will appear here.
               </p>
             </div>
@@ -277,7 +277,7 @@ export default function StudentPackagesPage() {
               size="sm"
               disabled={!hasAssignedCounselor}
               onClick={handleShowAllPackages}
-              className="bg-[#4338CA] hover:bg-[#3730A3] text-white"
+              className="bg-[#2851BD] hover:bg-[#173A83] text-white"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Show All Packages
@@ -286,7 +286,7 @@ export default function StudentPackagesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-[#F4F6FC] text-[#64748B] text-xs uppercase border-b border-[#E2E8F0]">
+              <thead className="bg-[#F4F6FC] text-[#526174] text-xs uppercase border-b border-[#E7D5B3]">
                 <tr>
                   <th className="text-left px-3 py-2.5 font-semibold">Package</th>
                   <th className="text-left px-3 py-2.5 font-semibold">Duration</th>
@@ -295,21 +295,21 @@ export default function StudentPackagesPage() {
                   <th className="text-left px-3 py-2.5 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E7D5B3]">
                 {subscriptions.map((sub) => (
                   <tr key={sub.id} className="hover:bg-[#F4F6FC]/50">
-                    <td className="px-3 py-3 font-semibold text-[#17213C] capitalize">
+                    <td className="px-3 py-3 font-semibold text-[#102445] capitalize">
                       {sub.packageName}
                     </td>
-                    <td className="px-3 py-3 text-[#64748B]">
+                    <td className="px-3 py-3 text-[#526174]">
                       {Math.round(sub.grantedSeconds / 60)} min
                     </td>
-                    <td className="px-3 py-3 font-semibold text-[#17213C]">
+                    <td className="px-3 py-3 font-semibold text-[#102445]">
                       {sub.priceInRupees <= 0
                         ? 'Free'
                         : `₹${sub.priceInRupees.toLocaleString('en-IN')}`}
                     </td>
-                    <td className="px-3 py-3 text-[#64748B]">
+                    <td className="px-3 py-3 text-[#526174]">
                       {new Date(sub.purchasedAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',

@@ -8,7 +8,7 @@ export default function AdminAboutUsPage() {
       subtitle="Manage company introduction, vision, mission, journey, core values, services, and team information."
       showEffectiveDate={false}
       sectionPrompts={[
-        'About EducareUs',
+        'About EducarrUs',
         'Company Introduction',
         'Vision',
         'Mission',
@@ -16,7 +16,7 @@ export default function AdminAboutUsPage() {
         'Core Values',
         'Services Offered',
         'Team Information',
-        'Why Choose EducareUs',
+        'Why Choose EducarrUs',
       ]}
     />
   );

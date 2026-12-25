@@ -134,7 +134,7 @@ export function SubscriptionModal({
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: 'EducareUs',
+        name: 'EducarrUs',
         description: `${order.package.name} (${order.package.durationMinutes} min)`,
         order_id: order.orderId,
         prefill: order.prefill,

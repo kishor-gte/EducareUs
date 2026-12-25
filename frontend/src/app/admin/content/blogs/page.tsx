@@ -427,7 +427,7 @@ export default function AdminBlogsPage() {
               label="Author Name"
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="EducareUs Editorial"
+              placeholder="EducarrUs Editorial"
             />
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -667,7 +667,7 @@ export default function AdminBlogsPage() {
               {previewBlog.draftTitle ?? previewBlog.publishedTitle}
             </h2>
             <p className="text-xs text-slate-500">
-              By {previewBlog.draftAuthorName ?? 'EducareUs'}
+              By {previewBlog.draftAuthorName ?? 'EducarrUs'}
             </p>
             <div
               className="prose prose-sm sm:prose max-w-none text-slate-700"

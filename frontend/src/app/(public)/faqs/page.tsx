@@ -55,13 +55,13 @@ export default function FaqsPage() {
             aria-label="Breadcrumb"
             className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"
           >
-            <Link href="/" className="hover:text-indigo-600">
+            <Link href="/" className="hover:text-[#2851BD]">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="font-medium text-slate-800">FAQs</span>
           </nav>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2851BD]">
             <HelpCircle className="h-4 w-4" />
             Help Centre
           </div>

@@ -785,33 +785,33 @@ export function CollegePredictorClient() {
   );
 
   return (
-    <div className="edu-enhanced edu-page-enter min-h-screen w-full bg-[#F7F8FC]">
+    <div className="edu-enhanced edu-page-enter min-h-screen w-full bg-[#FAF6ED]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         {/* Breadcrumb & Premium Header Card */}
         <div
-          className="rounded-2xl border border-[#E2E8F0] p-5 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          className="rounded-2xl border border-[#E7D5B3] p-5 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
           style={{
             background:
-              'linear-gradient(135deg, #EEEDFF 0%, #EAF2FF 55%, #FFFFFF 100%)',
+              'linear-gradient(135deg, #E8EEFC 0%, #EAF2FF 55%, #FFFFFF 100%)',
           }}
         >
           <div className="space-y-1.5">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1.5 text-xs text-[#64748B]"
+              className="flex items-center gap-1.5 text-xs text-[#526174]"
             >
-              <Link href="/" className="hover:text-[#4338CA]">
+              <Link href="/" className="hover:text-[#2851BD]">
                 Home
               </Link>
               <ChevronRight className="h-3.5 w-3.5" />
-              <span className="font-semibold text-[#14213D]">
+              <span className="font-semibold text-[#102445]">
                 AI College Predictor
               </span>
             </nav>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14213D] tracking-tight">
-              AI College <span className="text-[#4338CA]">Predictor</span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#102445] tracking-tight">
+              AI College <span className="text-[#2851BD]">Predictor</span>
             </h1>
-            <p className="text-sm text-[#64748B] max-w-2xl leading-relaxed">
+            <p className="text-sm text-[#526174] max-w-2xl leading-relaxed">
               Discover colleges that match your scores, eligibility and admission
               preferences using the latest available admission data.
             </p>
@@ -851,7 +851,7 @@ export function CollegePredictorClient() {
               Recent Predictions
             </h2>
             <span className="text-xs text-[var(--color-text-secondary)]">
-              Saved to your EducareUs account
+              Saved to your EducarrUs account
             </span>
           </div>
           {historyData?.data && historyData.data.length > 0 ? (
@@ -1726,7 +1726,7 @@ export function CollegePredictorClient() {
                   'Insufficient verified admission data to generate a reliable prediction for these filters.'}
               </p>
               <p className="text-xs text-[var(--color-text-secondary)] max-w-lg mx-auto">
-                EducareUs never fabricates cutoff ranks or admission chances. Try
+                EducarrUs never fabricates cutoff ranks or admission chances. Try
                 broadening your location or fee filters, or check back after the
                 official counselling authority publishes updated cutoffs.
               </p>

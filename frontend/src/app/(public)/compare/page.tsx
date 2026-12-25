@@ -4,7 +4,7 @@ import { CompareWorkspace } from '@/components/compare/compare-workspace';
 import { Skeleton } from '@/components/ui/states';
 
 export const metadata: Metadata = {
-  title: 'Compare Colleges, Universities & Programmes | EducareUs',
+  title: 'Compare Colleges, Universities & Programmes | EducarrUs',
   description:
     'Compare Indian colleges, universities, academic programmes, and institution programme offerings side by side on verified fees, cutoffs, rankings, seats, and placements.',
 };

@@ -15,8 +15,8 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: 'EducareUs — Nationwide Indian Education Discovery & Guidance',
-    template: '%s | EducareUs',
+    default: 'EducarrUs — Nationwide Indian Education Discovery & Guidance',
+    template: '%s | EducarrUs',
   },
   description:
     'Explore colleges, universities, courses, entrance examinations, and career pathways across India from Class 10 onwards.',
