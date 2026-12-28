@@ -82,7 +82,7 @@ export function HomeCounselling() {
             >
               <Image
                 src="/images/guidance-counselor.jpg"
-                alt="EducareUs admission counselor guiding a student"
+                alt="EducarrUs admission counselor guiding a student"
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 400px"

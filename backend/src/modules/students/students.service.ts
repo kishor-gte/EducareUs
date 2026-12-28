@@ -2142,14 +2142,14 @@ export class StudentsService {
     try {
       await this.mailService.deliverNow({
         to: normalized,
-        subject: 'Your EducareUs Email Verification OTP',
+        subject: 'Your EducarrUs Email Verification OTP',
         template: 'REGISTRATION_OTP',
-        textBody: `Your EducareUs email verification OTP is ${otp}. It is valid for 10 minutes. Do not share this code with anyone.`,
+        textBody: `Your EducarrUs email verification OTP is ${otp}. It is valid for 10 minutes. Do not share this code with anyone.`,
         htmlBody: `
           <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
             <h2 style="color: #14254C; margin: 0 0 12px;">Verify Your Email Address</h2>
             <p style="color: #475569; font-size: 14px; line-height: 1.5; margin: 0 0 20px;">
-              Use the 6-digit verification code below to verify your email address on <strong>EducareUs</strong>:
+              Use the 6-digit verification code below to verify your email address on <strong>EducarrUs</strong>:
             </p>
             <div style="background: #E8F0FF; border: 1px solid #2455D6; border-radius: 10px; padding: 16px; text-align: center; margin: 0 0 20px;">
               <span style="font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #14254C;">${otp}</span>

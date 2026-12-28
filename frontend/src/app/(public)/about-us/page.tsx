@@ -17,7 +17,7 @@ export default function AboutUsPage() {
           { title: 'Our Journey', value: sd.journey },
           { title: 'Core Values', value: sd.coreValues },
           { title: 'Services Offered', value: sd.servicesOffered },
-          { title: 'Why Choose EducareUs', value: sd.whyChooseUs },
+          { title: 'Why Choose EducarrUs', value: sd.whyChooseUs },
         ].filter((c) => typeof c.value === 'string' && c.value.trim());
 
         if (cards.length === 0) return null;

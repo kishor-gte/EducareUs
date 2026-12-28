@@ -25,7 +25,7 @@ export default function AuthLayout({
             <GraduationCap className="h-4 w-4" />
           </span>
           <span className="text-base font-bold tracking-tight text-slate-900">
-            Educare<span className="text-[var(--color-primary)]">Us</span>
+            Educarr<span className="text-[var(--color-primary)]">Us</span>
           </span>
         </Link>
         <div className="flex items-center gap-3">

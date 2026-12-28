@@ -452,6 +452,14 @@ export const scholarshipExamsService = {
         studentUserId: string;
         studentName: string;
         studentEmail: string | null;
+        studentMobile?: string | null;
+        studentLocation?: string | null;
+        educationLevel?: string | null;
+        stream?: string | null;
+        contactStatus?: 'CONTACTED' | 'NOT_CONTACTED' | string;
+        contactedAt?: string | null;
+        contactedByName?: string | null;
+        contactFeedback?: string | null;
         status: string;
         rank: number;
         startedAt: string;
@@ -532,6 +540,14 @@ export const scholarshipExamsService = {
         attemptId: string;
         studentName: string;
         studentEmail: string | null;
+        studentMobile?: string | null;
+        studentLocation?: string | null;
+        educationLevel?: string | null;
+        stream?: string | null;
+        contactStatus?: 'CONTACTED' | 'NOT_CONTACTED' | string;
+        contactedAt?: string | null;
+        contactedByName?: string | null;
+        contactFeedback?: string | null;
         status: string;
         startedAt: string;
         deadlineAt: string;
@@ -554,6 +570,22 @@ export const scholarshipExamsService = {
         integrityReview: { id: string; status: string; reason: string | null } | null;
       }>;
     }>(`/admin/scholarship-exams/${examId}/live-monitor`);
+  },
+  updateAttemptContactStatus(
+    attemptId: string,
+    contactStatus: 'CONTACTED' | 'NOT_CONTACTED',
+    feedback?: string | null,
+  ) {
+    return apiClient.patch<{
+      attemptId: string;
+      contactStatus: 'CONTACTED' | 'NOT_CONTACTED';
+      contactedAt: string | null;
+      contactedByName: string | null;
+      contactFeedback: string | null;
+    }>(`/admin/scholarship-exams/attempts/${attemptId}/contact-status`, {
+      contactStatus,
+      ...(feedback !== undefined ? { feedback } : {}),
+    });
   },
   getRecordingStreamUrl(recordingId: string) {
     return apiClient.get<{

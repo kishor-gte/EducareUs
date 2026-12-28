@@ -52,53 +52,53 @@ function AcademicHeroIllustration() {
       aria-hidden="true"
     >
       {/* Soft background circles */}
-      <circle cx="145" cy="92" r="74" fill="#EEEDFF" />
-      <circle cx="215" cy="52" r="28" fill="#E8F7F2" />
-      <circle cx="65" cy="128" r="22" fill="#EAF2FF" />
+      <circle cx="145" cy="92" r="74" fill="#173A83" fillOpacity="0.65" />
+      <circle cx="215" cy="52" r="28" fill="#E5B85C" fillOpacity="0.2" />
+      <circle cx="65" cy="128" r="22" fill="#2851BD" fillOpacity="0.35" />
 
       {/* College Building */}
-      <rect x="78" y="68" width="124" height="82" rx="8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+      <rect x="78" y="68" width="124" height="82" rx="8" fill="#FFFFFF" stroke="#E7D5B3" strokeWidth="2" />
       {/* Roof / Pediment */}
-      <path d="M68 68L140 30L212 68H68Z" fill="#4338CA" />
-      <path d="M84 68L140 39L196 68H84Z" fill="#EEEDFF" />
-      <circle cx="140" cy="56" r="6" fill="#F4B740" />
+      <path d="M68 68L140 30L212 68H68Z" fill="#2851BD" />
+      <path d="M84 68L140 39L196 68H84Z" fill="#E8EEFC" />
+      <circle cx="140" cy="56" r="6" fill="#E5B85C" />
 
       {/* Pillars */}
-      <rect x="92" y="76" width="10" height="58" rx="3" fill="#EAF2FF" stroke="#4338CA" strokeWidth="1.5" />
-      <rect x="116" y="76" width="10" height="58" rx="3" fill="#EAF2FF" stroke="#4338CA" strokeWidth="1.5" />
-      <rect x="154" y="76" width="10" height="58" rx="3" fill="#EAF2FF" stroke="#4338CA" strokeWidth="1.5" />
-      <rect x="178" y="76" width="10" height="58" rx="3" fill="#EAF2FF" stroke="#4338CA" strokeWidth="1.5" />
+      <rect x="92" y="76" width="10" height="58" rx="3" fill="#E8EEFC" stroke="#2851BD" strokeWidth="1.5" />
+      <rect x="116" y="76" width="10" height="58" rx="3" fill="#E8EEFC" stroke="#2851BD" strokeWidth="1.5" />
+      <rect x="154" y="76" width="10" height="58" rx="3" fill="#E8EEFC" stroke="#2851BD" strokeWidth="1.5" />
+      <rect x="178" y="76" width="10" height="58" rx="3" fill="#E8EEFC" stroke="#2851BD" strokeWidth="1.5" />
 
       {/* Central Door */}
-      <path d="M130 150V116C130 110.477 134.477 106 140 106C145.523 106 150 110.477 150 116V150H130Z" fill="#14213D" />
-      <rect x="70" y="146" width="140" height="8" rx="4" fill="#0D9488" />
+      <path d="M130 150V116C130 110.477 134.477 106 140 106C145.523 106 150 110.477 150 116V150H130Z" fill="#102445" />
+      <rect x="70" y="146" width="140" height="8" rx="4" fill="#E5B85C" />
 
       {/* Floating Graduation Cap */}
       <g transform="translate(202, 22) rotate(12)">
-        <path d="M22 0L44 10L22 20L0 10L22 0Z" fill="#14213D" />
-        <path d="M10 15V24C10 27.5 15.5 30 22 30C28.5 30 34 27.5 34 24V15L22 20L10 15Z" fill="#4338CA" />
-        <line x1="40" y1="12" x2="40" y2="26" stroke="#F4B740" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx="40" cy="28" r="3" fill="#F4B740" />
+        <path d="M22 0L44 10L22 20L0 10L22 0Z" fill="#102445" stroke="#E5B85C" strokeWidth="1.2" />
+        <path d="M10 15V24C10 27.5 15.5 30 22 30C28.5 30 34 27.5 34 24V15L22 20L10 15Z" fill="#2851BD" />
+        <line x1="40" y1="12" x2="40" y2="26" stroke="#E5B85C" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="40" cy="28" r="3" fill="#E5B85C" />
       </g>
 
       {/* Stacked Books */}
       <g transform="translate(32, 114)">
-        <rect x="0" y="24" width="44" height="10" rx="3" fill="#0D9488" />
-        <rect x="4" y="13" width="38" height="10" rx="3" fill="#4338CA" />
-        <rect x="8" y="2" width="32" height="10" rx="3" fill="#F4B740" />
+        <rect x="0" y="24" width="44" height="10" rx="3" fill="#B98B42" />
+        <rect x="4" y="13" width="38" height="10" rx="3" fill="#2851BD" />
+        <rect x="8" y="2" width="32" height="10" rx="3" fill="#E5B85C" />
       </g>
 
       {/* Sparkle accents */}
-      <path d="M54 52L57 59L64 62L57 65L54 72L51 65L44 62L51 59L54 52Z" fill="#F4B740" />
-      <path d="M236 106L238 111L243 113L238 115L236 120L234 115L229 113L234 111L236 106Z" fill="#0D9488" />
+      <path d="M54 52L57 59L64 62L57 65L54 72L51 65L44 62L51 59L54 52Z" fill="#E5B85C" />
+      <path d="M236 106L238 111L243 113L238 115L236 120L234 115L229 113L234 111L236 106Z" fill="#E5B85C" />
     </svg>
   );
 }
 
 const SELECT_CLASS =
-  'w-full h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-[13px] text-[#14213D] ' +
-  'focus:outline-none focus:ring-2 focus:ring-[#4338CA]/20 focus:border-[#4338CA] ' +
-  'hover:border-[#CBD5E1] disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ' +
+  'w-full h-9 px-3 rounded-lg border border-[#E7D5B3] bg-white text-[13px] text-[#102438] ' +
+  'focus:outline-none focus:ring-2 focus:ring-[#2851BD]/20 focus:border-[#2851BD] ' +
+  'hover:border-[#B98B42] disabled:bg-[#FAF6ED] disabled:text-[#526174]/60 disabled:cursor-not-allowed ' +
   'transition-colors';
 
 export function StudentExploreColleges({
@@ -307,16 +307,16 @@ export function StudentExploreColleges({
   const filterPanelContent = (
     <div className="space-y-4">
       {/* Location Section */}
-      <div className="rounded-xl bg-[#F7F8FC] border border-[#E2E8F0]/80 p-3.5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4338CA]">
-          <MapPin className="h-3.5 w-3.5" />
+      <div className="rounded-xl bg-[#FAF6ED] border border-[#E7D5B3]/80 p-3.5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2851BD]">
+          <MapPin className="h-3.5 w-3.5 text-[#B98B42]" />
           <span>Location</span>
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="student-filter-state"
-            className="block text-xs font-medium text-[#14213D]"
+            className="block text-xs font-medium text-[#102445]"
           >
             State / Union Territory
           </label>
@@ -342,7 +342,7 @@ export function StudentExploreColleges({
         <div className="space-y-1.5">
           <label
             htmlFor="student-filter-district"
-            className="block text-xs font-medium text-[#14213D]"
+            className="block text-xs font-medium text-[#102445]"
           >
             District
           </label>
@@ -373,8 +373,8 @@ export function StudentExploreColleges({
       </div>
 
       {/* Institution Profile Section */}
-      <div className="rounded-xl bg-[#F7F8FC] border border-[#E2E8F0]/80 p-3.5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0D9488]">
+      <div className="rounded-xl bg-[#FAF6ED] border border-[#E7D5B3]/80 p-3.5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B98B42]">
           <Building2 className="h-3.5 w-3.5" />
           <span>Institution Profile</span>
         </div>
@@ -382,7 +382,7 @@ export function StudentExploreColleges({
         <div className="space-y-1.5">
           <label
             htmlFor="student-filter-type"
-            className="block text-xs font-medium text-[#14213D]"
+            className="block text-xs font-medium text-[#102445]"
           >
             Institution Type
           </label>
@@ -406,7 +406,7 @@ export function StudentExploreColleges({
 
         {filters?.ownerships && filters.ownerships.length > 0 && (
           <div className="space-y-2 pt-1">
-            <span className="block text-xs font-medium text-[#14213D]">
+            <span className="block text-xs font-medium text-[#102445]">
               Ownership
             </span>
             <div className="space-y-1.5">
@@ -417,15 +417,15 @@ export function StudentExploreColleges({
                     key={o.id}
                     className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${
                       checked
-                        ? 'bg-[#EEEDFF] border-[#4338CA]/40 text-[#4338CA] font-medium'
-                        : 'bg-white border-[#E2E8F0] text-[#14213D] hover:bg-slate-50'
+                        ? 'bg-[#E8EEFC] border-[#2851BD]/40 text-[#2851BD] font-medium'
+                        : 'bg-white border-[#E7D5B3] text-[#102445] hover:bg-slate-50'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleOwnership(o.id)}
-                      className="h-3.5 w-3.5 rounded border-slate-300 text-[#4338CA] focus:ring-[#4338CA]"
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-[#2851BD] focus:ring-[#2851BD]"
                     />
                     <span className="truncate">{o.name}</span>
                   </label>
@@ -437,16 +437,16 @@ export function StudentExploreColleges({
       </div>
 
       {/* Academics Section */}
-      <div className="rounded-xl bg-[#F7F8FC] border border-[#E2E8F0]/80 p-3.5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4338CA]">
-          <GraduationCap className="h-3.5 w-3.5" />
+      <div className="rounded-xl bg-[#FAF6ED] border border-[#E7D5B3]/80 p-3.5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2851BD]">
+          <GraduationCap className="h-3.5 w-3.5 text-[#B98B42]" />
           <span>Academics</span>
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="student-filter-level"
-            className="block text-xs font-medium text-[#14213D]"
+            className="block text-xs font-medium text-[#102445]"
           >
             Education Level
           </label>
@@ -471,7 +471,7 @@ export function StudentExploreColleges({
         <div className="space-y-1.5">
           <label
             htmlFor="student-filter-stream"
-            className="block text-xs font-medium text-[#14213D]"
+            className="block text-xs font-medium text-[#102445]"
           >
             Stream
           </label>
@@ -496,7 +496,7 @@ export function StudentExploreColleges({
         <div className="space-y-1.5">
           <label
             htmlFor="student-filter-mode"
-            className="block text-xs font-medium text-[#14213D]"
+            className="block text-xs font-medium text-[#102445]"
           >
             Study Mode
           </label>
@@ -520,8 +520,8 @@ export function StudentExploreColleges({
       </div>
 
       {/* Recognition & Affiliation Section */}
-      <div className="rounded-xl bg-[#F7F8FC] border border-[#E2E8F0]/80 p-3.5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0D9488]">
+      <div className="rounded-xl bg-[#FAF6ED] border border-[#E7D5B3]/80 p-3.5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B98B42]">
           <Landmark className="h-3.5 w-3.5" />
           <span>Recognition</span>
         </div>
@@ -529,7 +529,7 @@ export function StudentExploreColleges({
         <div className="space-y-1.5">
           <label
             htmlFor="student-filter-authority"
-            className="block text-xs font-medium text-[#14213D]"
+            className="block text-xs font-medium text-[#102445]"
           >
             Approval / Authority
           </label>
@@ -554,7 +554,7 @@ export function StudentExploreColleges({
         <div className="space-y-1.5">
           <label
             htmlFor="student-filter-university"
-            className="block text-xs font-medium text-[#14213D]"
+            className="block text-xs font-medium text-[#102445]"
           >
             Affiliated University
           </label>
@@ -583,27 +583,27 @@ export function StudentExploreColleges({
     <div className="w-full min-w-0 space-y-5">
       {/* Premium Educational Discovery Hero */}
       <section
-        className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] p-5 sm:p-6 lg:p-7"
+        className="relative overflow-hidden rounded-2xl border border-[#173A83] bg-[#102445] text-white p-5 sm:p-6 lg:p-7 shadow-[0_20px_48px_-18px_rgba(16,36,69,0.4)]"
         style={{
-          background:
-            'linear-gradient(135deg, #EEEDFF 0%, #EAF2FF 55%, #FFFFFF 100%)',
+          backgroundImage:
+            'radial-gradient(circle at 12% 20%, rgba(40, 81, 189, 0.28), transparent 45%), radial-gradient(circle at 88% 80%, rgba(229, 184, 92, 0.14), transparent 42%), linear-gradient(135deg, #102445 0%, #142F59 60%, #102445 100%)',
         }}
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex-1 min-w-0 space-y-3.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-[#4338CA]/20 shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 text-[#4338CA]" />
-              <span className="text-[11px] font-semibold tracking-wide uppercase text-[#4338CA]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E5B85C]/40 bg-[#142F49]/90">
+              <Sparkles className="h-3.5 w-3.5 text-[#E5B85C]" />
+              <span className="text-[11px] font-semibold tracking-wide uppercase text-[#E5B85C]">
                 All-India Education Discovery
               </span>
             </div>
 
             <div className="space-y-1.5">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#14213D]">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 Find Your Ideal{' '}
-                <span className="text-[#4338CA]">College.</span>
+                <span className="text-[#E5B85C]">College.</span>
               </h1>
-              <p className="text-sm text-[#64748B] max-w-2xl leading-relaxed">
+              <p className="text-sm text-[#D5E1EC] max-w-2xl leading-relaxed">
                 Discover verified colleges, PUCs, ITIs, polytechnics, and
                 professional institutes across India.
               </p>
@@ -612,14 +612,14 @@ export function StudentExploreColleges({
             {/* Search & Quick Compare Bar */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1 max-w-2xl">
               <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174]" />
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Search by college name, city, or short name..."
                   aria-label="Search colleges"
-                  className="w-full h-10 pl-10 pr-9 rounded-xl border border-[#E2E8F0] bg-white text-sm text-[#14213D] placeholder:text-[#94A3B8] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#4338CA]/25 focus:border-[#4338CA] transition-all"
+                  className="w-full h-10 pl-10 pr-9 rounded-xl border border-white/20 bg-white text-sm text-[#102438] placeholder:text-[#526174] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#E5B85C]/50 focus:border-[#E5B85C] transition-all"
                 />
                 {searchInput && (
                   <button
@@ -630,7 +630,7 @@ export function StudentExploreColleges({
                       setPage(1);
                     }}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#526174] hover:text-[#102445] hover:bg-[#FAF6ED]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -639,7 +639,7 @@ export function StudentExploreColleges({
 
               <Link
                 href="/compare"
-                className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl border border-[#4338CA]/25 bg-white text-[#4338CA] hover:bg-[#EEEDFF] text-xs font-semibold shadow-xs transition-colors shrink-0"
+                className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-[#E5B85C] text-[#102445] hover:bg-[#d6a748] text-xs font-semibold shadow-sm transition-colors shrink-0"
               >
                 <GitCompare className="h-4 w-4" />
                 <span>Compare Colleges</span>
@@ -656,15 +656,15 @@ export function StudentExploreColleges({
       {/* Main Workspace: Filter Sidebar + Results */}
       <div className="flex flex-col lg:flex-row items-start gap-5 w-full min-w-0">
         {/* Desktop Filter Panel */}
-        <aside className="hidden lg:block w-[264px] shrink-0 rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-xs">
-          <div className="flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#E2E8F0]">
+        <aside className="hidden lg:block w-[264px] shrink-0 rounded-2xl bg-white border border-[#E7D5B3] p-4 shadow-xs">
+          <div className="flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#E7D5B3]">
             <div className="flex items-center gap-2">
-              <span className="h-7 w-7 rounded-lg bg-[#EEEDFF] text-[#4338CA] flex items-center justify-center">
+              <span className="h-7 w-7 rounded-lg bg-[#E8EEFC] text-[#2851BD] flex items-center justify-center">
                 <SlidersHorizontal className="h-3.5 w-3.5" />
               </span>
-              <h2 className="text-sm font-bold text-[#14213D]">Filters</h2>
+              <h2 className="text-sm font-bold text-[#102445]">Filters</h2>
               {activeFilterCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-[#4338CA] text-white text-[10px] font-semibold tabular-nums">
+                <span className="px-1.5 py-0.5 rounded-full bg-[#2851BD] text-white text-[10px] font-semibold tabular-nums">
                   {activeFilterCount}
                 </span>
               )}
@@ -674,7 +674,7 @@ export function StudentExploreColleges({
               <button
                 type="button"
                 onClick={clearAll}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#4338CA] hover:text-[#3730A3] cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#2851BD] hover:text-[#173A83] cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset</span>
@@ -688,29 +688,29 @@ export function StudentExploreColleges({
         {/* Results Area */}
         <div className="flex-1 min-w-0 w-full space-y-4">
           {/* Results Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white border border-[#E2E8F0] px-4 py-3 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white border border-[#E7D5B3] px-4 py-3 shadow-xs">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="lg:hidden inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-[#E2E8F0] bg-[#F7F8FC] text-xs font-semibold text-[#14213D] hover:bg-[#EEEDFF] hover:text-[#4338CA] transition-colors"
+                className="lg:hidden inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-[#E7D5B3] bg-[#FAF6ED] text-xs font-semibold text-[#102445] hover:bg-[#E8EEFC] hover:text-[#2851BD] transition-colors"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#4338CA] text-white text-[10px] tabular-nums">
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#2851BD] text-white text-[10px] tabular-nums">
                     {activeFilterCount}
                   </span>
                 )}
               </button>
 
-              <div className="text-sm text-[#64748B]">
+              <div className="text-sm text-[#526174]">
                 {institutionsQuery.isLoading ? (
                   <span>Loading institutions...</span>
                 ) : (
                   <span>
                     Showing{' '}
-                    <strong className="font-semibold text-[#14213D] tabular-nums">
+                    <strong className="font-semibold text-[#102445] tabular-nums">
                       {totalCount}
                     </strong>{' '}
                     {totalCount === 1 ? 'institution' : 'institutions'}
@@ -722,7 +722,7 @@ export function StudentExploreColleges({
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEEDFF] text-[#4338CA] text-xs font-medium hover:bg-[#E0DEFF] transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8EEFC] text-[#2851BD] text-xs font-medium hover:bg-[#D5E0FA] transition-colors cursor-pointer"
                 >
                   <span>Clear {activeFilterCount} active</span>
                   <X className="h-3 w-3" />
@@ -733,7 +733,7 @@ export function StudentExploreColleges({
             <div className="flex items-center gap-2.5">
               <label
                 htmlFor="student-sort-select"
-                className="text-xs font-medium text-[#64748B] whitespace-nowrap"
+                className="text-xs font-medium text-[#526174] whitespace-nowrap"
               >
                 Sort by:
               </label>
@@ -744,7 +744,7 @@ export function StudentExploreColleges({
                   setSort(e.target.value);
                   setPage(1);
                 }}
-                className="h-9 px-3 rounded-lg border border-[#E2E8F0] bg-[#F7F8FC] text-xs font-medium text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#4338CA]/20 focus:border-[#4338CA]"
+                className="h-9 px-3 rounded-lg border border-[#E7D5B3] bg-[#FAF6ED] text-xs font-medium text-[#102445] focus:outline-none focus:ring-2 focus:ring-[#2851BD]/20 focus:border-[#2851BD]"
               >
                 <option value="name_asc">Name (A–Z)</option>
                 <option value="name_desc">Name (Z–A)</option>
@@ -760,7 +760,7 @@ export function StudentExploreColleges({
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-white border border-[#E2E8F0] p-5 space-y-4"
+                  className="rounded-2xl bg-white border border-[#E7D5B3] p-5 space-y-4"
                 >
                   <div className="flex items-start gap-3.5">
                     <Skeleton className="h-12 w-12 rounded-xl shrink-0" />
@@ -773,7 +773,7 @@ export function StudentExploreColleges({
                     <Skeleton className="h-6 w-20 rounded-full" />
                     <Skeleton className="h-6 w-24 rounded-full" />
                   </div>
-                  <div className="pt-3 border-t border-[#E2E8F0] flex justify-between">
+                  <div className="pt-3 border-t border-[#E7D5B3] flex justify-between">
                     <Skeleton className="h-8 w-24 rounded-lg" />
                     <Skeleton className="h-8 w-20 rounded-lg" />
                   </div>
@@ -795,14 +795,14 @@ export function StudentExploreColleges({
           {!institutionsQuery.isLoading &&
             !institutionsQuery.isError &&
             institutions.length === 0 && (
-              <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8 sm:p-12 text-center space-y-3">
-                <div className="mx-auto h-12 w-12 rounded-2xl bg-[#EEEDFF] text-[#4338CA] flex items-center justify-center">
+              <div className="rounded-2xl bg-white border border-[#E7D5B3] p-8 sm:p-12 text-center space-y-3">
+                <div className="mx-auto h-12 w-12 rounded-2xl bg-[#E8EEFC] text-[#2851BD] flex items-center justify-center">
                   <Building2 className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-bold text-[#14213D]">
+                <h3 className="text-base font-bold text-[#102445]">
                   No matching institutions found
                 </h3>
-                <p className="text-sm text-[#64748B] max-w-md mx-auto">
+                <p className="text-sm text-[#526174] max-w-md mx-auto">
                   {activeFilterCount > 0
                     ? 'Try adjusting or resetting your search and filter criteria to see more colleges.'
                     : 'No institutions are currently available in the directory.'}
@@ -812,7 +812,7 @@ export function StudentExploreColleges({
                     <Button
                       type="button"
                       onClick={clearAll}
-                      className="bg-[#4338CA] hover:bg-[#3730A3] text-white"
+                      className="bg-[#2851BD] hover:bg-[#173A83] text-white"
                     >
                       <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
                       Reset All Filters
@@ -846,21 +846,21 @@ export function StudentExploreColleges({
                   return (
                     <article
                       key={item.id}
-                      className="group relative flex flex-col justify-between rounded-2xl bg-white border border-[#E2E8F0] overflow-hidden shadow-xs hover:shadow-md hover:border-[#4338CA]/35 hover:-translate-y-0.5 transition-all duration-200"
+                      className="group relative flex flex-col justify-between rounded-2xl bg-white border border-[#E7D5B3] overflow-hidden shadow-xs hover:shadow-md hover:border-[#2851BD]/35 hover:-translate-y-0.5 transition-all duration-200"
                     >
                       {/* Subtle Coloured Top Accent */}
                       <div
                         className="h-1 w-full"
                         style={{
                           background:
-                            'linear-gradient(90deg, #4338CA 0%, #0D9488 70%, #F4B740 100%)',
+                            'linear-gradient(90deg, #2851BD 0%, #B98B42 70%, #E5B85C 100%)',
                         }}
                       />
 
                       <div className="p-4 sm:p-5 space-y-3.5 flex-1">
                         {/* Header: Initials + Name + Verified */}
                         <div className="flex items-start gap-3.5">
-                          <div className="h-12 w-12 rounded-xl bg-[#EEEDFF] border border-[#4338CA]/15 text-[#4338CA] font-bold text-sm flex items-center justify-center shrink-0">
+                          <div className="h-12 w-12 rounded-xl bg-[#E8EEFC] border border-[#2851BD]/15 text-[#2851BD] font-bold text-sm flex items-center justify-center shrink-0">
                             {getInitials(item.shortName || item.canonicalName)}
                           </div>
 
@@ -868,14 +868,14 @@ export function StudentExploreColleges({
                             <div className="flex items-start justify-between gap-2">
                               <Link
                                 href={detailHref}
-                                className="text-[15px] font-bold text-[#14213D] hover:text-[#4338CA] transition-colors line-clamp-2 leading-snug"
+                                className="text-[15px] font-bold text-[#102445] hover:text-[#2851BD] transition-colors line-clamp-2 leading-snug"
                               >
                                 {item.canonicalName}
                               </Link>
                               {isVerified && (
                                 <span
                                   title="Verified Institution"
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8F7F2] text-[#0D9488] text-[10px] font-semibold shrink-0"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF5E5] text-[#B98B42] text-[10px] font-semibold shrink-0"
                                 >
                                   <CheckCircle2 className="h-3 w-3" />
                                   <span className="hidden sm:inline">
@@ -886,8 +886,8 @@ export function StudentExploreColleges({
                             </div>
 
                             {locationText && (
-                              <p className="mt-1 flex items-center gap-1.5 text-xs text-[#64748B] truncate">
-                                <MapPin className="h-3.5 w-3.5 text-[#0D9488] shrink-0" />
+                              <p className="mt-1 flex items-center gap-1.5 text-xs text-[#526174] truncate">
+                                <MapPin className="h-3.5 w-3.5 text-[#B98B42] shrink-0" />
                                 <span className="truncate">{locationText}</span>
                               </p>
                             )}
@@ -897,19 +897,19 @@ export function StudentExploreColleges({
                         {/* Metadata Pills */}
                         <div className="flex flex-wrap items-center gap-1.5">
                           {item.institutionType?.name && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EEEDFF] text-[#4338CA] text-[11px] font-medium">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E8EEFC] text-[#2851BD] text-[11px] font-medium">
                               <Building2 className="h-3 w-3" />
                               {item.institutionType.name}
                             </span>
                           )}
                           {item.ownership?.name && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAF2FF] text-[#14213D] text-[11px] font-medium">
-                              <Award className="h-3 w-3 text-[#4338CA]" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6ED] text-[#102445] text-[11px] font-medium">
+                              <Award className="h-3 w-3 text-[#2851BD]" />
                               {item.ownership.name}
                             </span>
                           )}
                           {item.establishedYear && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F8FC] border border-[#E2E8F0] text-[#64748B] text-[11px] font-medium">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6ED] border border-[#E7D5B3] text-[#526174] text-[11px] font-medium">
                               <Calendar className="h-3 w-3" />
                               Est. {item.establishedYear}
                             </span>
@@ -919,21 +919,21 @@ export function StudentExploreColleges({
                         {/* Available Programmes (only when data exists) */}
                         {programmes.length > 0 && (
                           <div className="pt-1 space-y-1.5">
-                            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#64748B] uppercase tracking-wide">
-                              <BookOpen className="h-3 w-3 text-[#0D9488]" />
+                            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#526174] uppercase tracking-wide">
+                              <BookOpen className="h-3 w-3 text-[#B98B42]" />
                               <span>Programmes</span>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
                               {programmes.map((po) => (
                                 <span
                                   key={po.id}
-                                  className="px-2 py-0.5 rounded-md bg-[#E8F7F2] text-[#0D9488] text-[11px] font-medium truncate max-w-[180px]"
+                                  className="px-2 py-0.5 rounded-md bg-[#FFF5E5] text-[#B98B42] text-[11px] font-medium truncate max-w-[180px]"
                                 >
                                   {po.programme?.name}
                                 </span>
                               ))}
                               {extraProgrammesCount > 0 && (
-                                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#64748B] text-[11px] font-medium">
+                                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#526174] text-[11px] font-medium">
                                   +{extraProgrammesCount} more
                                 </span>
                               )}
@@ -943,7 +943,7 @@ export function StudentExploreColleges({
                       </div>
 
                       {/* Card Footer Actions */}
-                      <div className="px-4 sm:px-5 py-3 bg-[#F7F8FC]/80 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
+                      <div className="px-4 sm:px-5 py-3 bg-[#FAF6ED]/80 border-t border-[#E7D5B3] flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
                           <SaveBookmarkButton
                             entityType="INSTITUTION"
@@ -966,7 +966,7 @@ export function StudentExploreColleges({
                               rel="noopener noreferrer"
                               title="Visit official website"
                               aria-label={`Visit ${item.canonicalName} website`}
-                              className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#4338CA] hover:border-[#4338CA]/40 transition-colors"
+                              className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-[#E7D5B3] bg-white text-[#526174] hover:text-[#2851BD] hover:border-[#2851BD]/40 transition-colors"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                             </a>
@@ -975,7 +975,7 @@ export function StudentExploreColleges({
 
                         <Link
                           href={detailHref}
-                          className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#4338CA] hover:bg-[#3730A3] text-white text-xs font-semibold shadow-xs transition-colors"
+                          className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#2851BD] hover:bg-[#173A83] text-white text-xs font-semibold shadow-xs transition-colors"
                         >
                           <span>View Details</span>
                           <ChevronRight className="h-3.5 w-3.5" />
@@ -989,14 +989,14 @@ export function StudentExploreColleges({
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between gap-4 rounded-xl bg-white border border-[#E2E8F0] px-4 py-3 shadow-xs">
-              <p className="text-xs text-[#64748B]">
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-white border border-[#E7D5B3] px-4 py-3 shadow-xs">
+              <p className="text-xs text-[#526174]">
                 Page{' '}
-                <strong className="font-semibold text-[#14213D]">
+                <strong className="font-semibold text-[#102445]">
                   {currentPage}
                 </strong>{' '}
                 of{' '}
-                <strong className="font-semibold text-[#14213D]">
+                <strong className="font-semibold text-[#102445]">
                   {totalPages}
                 </strong>
               </p>
@@ -1011,7 +1011,7 @@ export function StudentExploreColleges({
                     setPage((p) => Math.max(1, p - 1));
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="h-8 px-3 text-xs border-[#E2E8F0]"
+                  className="h-8 px-3 text-xs border-[#E7D5B3]"
                 >
                   <ChevronLeft className="h-3.5 w-3.5 mr-1" />
                   Previous
@@ -1030,8 +1030,8 @@ export function StudentExploreColleges({
                         aria-current={p === currentPage ? 'page' : undefined}
                         className={`h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
                           p === currentPage
-                            ? 'bg-[#4338CA] text-white shadow-xs'
-                            : 'border border-[#E2E8F0] bg-white text-[#14213D] hover:bg-[#EEEDFF] hover:text-[#4338CA]'
+                            ? 'bg-[#2851BD] text-white shadow-xs'
+                            : 'border border-[#E7D5B3] bg-white text-[#102445] hover:bg-[#E8EEFC] hover:text-[#2851BD]'
                         }`}
                       >
                         {p}
@@ -1048,7 +1048,7 @@ export function StudentExploreColleges({
                     setPage((p) => Math.min(totalPages, p + 1));
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="h-8 px-3 text-xs border-[#E2E8F0]"
+                  className="h-8 px-3 text-xs border-[#E7D5B3]"
                 >
                   Next
                   <ChevronRight className="h-3.5 w-3.5 ml-1" />
@@ -1068,14 +1068,14 @@ export function StudentExploreColleges({
           aria-label="Filter colleges"
         >
           <div
-            className="fixed inset-0 bg-[#14213D]/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#102445]/40 backdrop-blur-xs"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="relative z-10 w-[300px] max-w-[85vw] h-full bg-white border-r border-[#E2E8F0] flex flex-col shadow-xl">
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E2E8F0]">
+          <div className="relative z-10 w-[300px] max-w-[85vw] h-full bg-white border-r border-[#E7D5B3] flex flex-col shadow-xl">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E7D5B3]">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4 text-[#4338CA]" />
-                <span className="text-sm font-bold text-[#14213D]">
+                <SlidersHorizontal className="h-4 w-4 text-[#2851BD]" />
+                <span className="text-sm font-bold text-[#102445]">
                   Filter Colleges
                 </span>
               </div>
@@ -1093,13 +1093,13 @@ export function StudentExploreColleges({
               {filterPanelContent}
             </div>
 
-            <div className="p-4 border-t border-[#E2E8F0] flex items-center gap-2 bg-[#F7F8FC]">
+            <div className="p-4 border-t border-[#E7D5B3] flex items-center gap-2 bg-[#FAF6ED]">
               {activeFilterCount > 0 && (
                 <Button
                   type="button"
                   variant="outline"
                   onClick={clearAll}
-                  className="flex-1 h-9 text-xs border-[#E2E8F0]"
+                  className="flex-1 h-9 text-xs border-[#E7D5B3]"
                 >
                   Reset
                 </Button>
@@ -1107,7 +1107,7 @@ export function StudentExploreColleges({
               <Button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="flex-1 h-9 text-xs bg-[#4338CA] hover:bg-[#3730A3] text-white"
+                className="flex-1 h-9 text-xs bg-[#2851BD] hover:bg-[#173A83] text-white"
               >
                 Apply Filters
               </Button>

@@ -61,7 +61,7 @@ export function PublicDirectoryTemplate({
           <UnavailableFeatureBanner
             title={`${title} Directory`}
             moduleLabel={moduleLabel}
-            description="This directory is backed by EducareUs's 149-model PostgreSQL schema and will populate dynamically once verified official datasets and public discovery APIs are activated. No synthetic or fabricated records are displayed."
+            description="This directory is backed by EducarrUs's 149-model PostgreSQL schema and will populate dynamically once verified official datasets and public discovery APIs are activated. No synthetic or fabricated records are displayed."
           />
           {children}
         </div>

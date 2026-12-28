@@ -34,7 +34,7 @@ export default function PublicScholarshipExamsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <div className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-amber-50/60 p-8 sm:p-10 space-y-3">
+      <div className="rounded-3xl border border-[#D5E0FA] bg-gradient-to-br from-[#E8EEFC] via-white to-amber-50/60 p-8 sm:p-10 space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-xs font-bold">
           <Trophy className="h-3.5 w-3.5" />
           100% Free Registration • Online Proctored Exams

@@ -329,7 +329,7 @@ export function CutoffsExplorer() {
           <button
             type="button"
             onClick={clearAll}
-            className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+            className="text-xs font-medium text-[#2851BD] hover:text-[#173A83]"
           >
             Reset all
           </button>
@@ -346,7 +346,7 @@ export function CutoffsExplorer() {
             setAcademicSessionId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Academic Sessions</option>
           {filters?.academicSessions?.map((s) => (
@@ -367,7 +367,7 @@ export function CutoffsExplorer() {
             setExaminationId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Examinations</option>
           {examsQuery.data?.items.map((ex) => (
@@ -388,7 +388,7 @@ export function CutoffsExplorer() {
             setInstitutionId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Institutions</option>
           {institutionsQuery.data?.items.map((inst) => (
@@ -411,7 +411,7 @@ export function CutoffsExplorer() {
             setProgrammeId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Programmes</option>
           {programmesQuery.data?.items?.map((prog) => (
@@ -432,7 +432,7 @@ export function CutoffsExplorer() {
             setQuotaId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Quotas</option>
           {filters?.admissionQuotas?.map((q) => (
@@ -453,7 +453,7 @@ export function CutoffsExplorer() {
             setReservationCategoryId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Categories</option>
           {filters?.reservationCategories?.map((c) => (
@@ -474,7 +474,7 @@ export function CutoffsExplorer() {
             setCutoffType(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Metric Types</option>
           <option value="ALL_INDIA_RANK">All-India Rank</option>
@@ -492,7 +492,7 @@ export function CutoffsExplorer() {
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#B9CBF5] bg-[#E8EEFC]/90 px-3 py-1 text-[11px] font-semibold text-[#173A83]">
                 <Sparkles className="h-3.5 w-3.5" />
                 Verified Historical Cutoff Intelligence
               </div>
@@ -507,7 +507,7 @@ export function CutoffsExplorer() {
 
             <Link href="/admissions">
               <Button variant="outline" size="sm" className="gap-1.5">
-                <ClipboardList className="h-4 w-4 text-indigo-600" />
+                <ClipboardList className="h-4 w-4 text-[#2851BD]" />
                 Admission Cycles
               </Button>
             </Link>
@@ -522,7 +522,7 @@ export function CutoffsExplorer() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by institution, programme, or examination..."
                 aria-label="Search cutoffs"
-                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E8EEFC]0 focus:outline-none focus:ring-2 focus:ring-[#E8EEFC]0/20"
               />
               {searchInput && (
                 <button
@@ -551,7 +551,7 @@ export function CutoffsExplorer() {
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
                 {activeChips.length > 0 && (
-                  <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-xs font-semibold text-white">
+                  <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2851BD] px-1.5 text-xs font-semibold text-white">
                     {activeChips.length}
                   </span>
                 )}
@@ -564,7 +564,7 @@ export function CutoffsExplorer() {
                   setPage(1);
                 }}
                 aria-label="Sort cutoffs"
-                className="edu-select h-11 min-w-0 flex-1 sm:flex-initial max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
+                className="edu-select h-11 min-w-0 flex-1 sm:flex-initial max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-[#E8EEFC]0 focus:outline-none"
               >
                 <option value="rank_asc">Closing Rank (Low–High)</option>
                 <option value="rank_desc">Closing Rank (High–Low)</option>
@@ -588,7 +588,7 @@ export function CutoffsExplorer() {
             {trendsQuery.data && trendsQuery.data.length > 0 && (
               <Card className="p-5">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <TrendingUp className="h-4 w-4 text-indigo-600" />
+                  <TrendingUp className="h-4 w-4 text-[#2851BD]" />
                   Comparable Closing Rank Trends (Lower rank = more competitive)
                 </h2>
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -649,7 +649,7 @@ export function CutoffsExplorer() {
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  className="text-xs font-medium text-[#2851BD] hover:text-[#173A83]"
                 >
                   Clear all filters
                 </button>
@@ -661,14 +661,14 @@ export function CutoffsExplorer() {
                 {activeChips.map((chip) => (
                   <span
                     key={chip.key}
-                    className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-xs font-medium text-indigo-800"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#B9CBF5] bg-[#E8EEFC]/80 px-2.5 py-1 text-xs font-medium text-[#102445]"
                   >
                     {chip.label}
                     <button
                       type="button"
                       onClick={chip.onRemove}
                       aria-label={`Remove ${chip.label}`}
-                      className="rounded-full p-0.5 hover:bg-indigo-200/60"
+                      className="rounded-full p-0.5 hover:bg-[#B9CBF5]/60"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -739,7 +739,7 @@ export function CutoffsExplorer() {
                               {c.offering?.institution?.slug ? (
                                 <Link
                                   href={`/colleges/${c.offering.institution.slug}`}
-                                  className="hover:text-indigo-700 hover:underline"
+                                  className="hover:text-[#173A83] hover:underline"
                                 >
                                   {c.offering.institution.canonicalName}
                                 </Link>
@@ -751,7 +751,7 @@ export function CutoffsExplorer() {
                               {c.offering?.programme ? (
                                 <Link
                                   href={`/courses/${encodeURIComponent(c.offering.programme.slug || c.offering.programme.code)}`}
-                                  className="hover:text-indigo-700 hover:underline"
+                                  className="hover:text-[#173A83] hover:underline"
                                 >
                                   {c.offering.programme.name}
                                 </Link>
@@ -785,7 +785,7 @@ export function CutoffsExplorer() {
                                   ? String(c.openingScore)
                                   : '—')}
                             </td>
-                            <td className="px-4 py-3 font-semibold text-indigo-700">
+                            <td className="px-4 py-3 font-semibold text-[#173A83]">
                               {c.closingRank ??
                                 (c.closingScore !== null &&
                                 c.closingScore !== undefined

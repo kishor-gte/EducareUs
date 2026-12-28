@@ -37,18 +37,18 @@ export default function BlogsListPage() {
             aria-label="Breadcrumb"
             className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"
           >
-            <Link href="/" className="hover:text-indigo-600">
+            <Link href="/" className="hover:text-[#2851BD]">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="font-medium text-slate-800">Blogs</span>
           </nav>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2851BD]">
             <Newspaper className="h-4 w-4" />
             Insights &amp; Guides
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            EducareUs Blogs
+            EducarrUs Blogs
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
             Articles on Indian admissions, entrance examinations, career
@@ -145,7 +145,7 @@ export default function BlogsListPage() {
                       {post.category?.name && (
                         <Badge variant="info">{post.category.name}</Badge>
                       )}
-                      <h2 className="text-base font-bold text-slate-900 group-hover:text-indigo-700">
+                      <h2 className="text-base font-bold text-slate-900 group-hover:text-[#173A83]">
                         {post.title}
                       </h2>
                       {post.shortDescription && (
@@ -158,9 +158,9 @@ export default function BlogsListPage() {
                   <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-1">
                       <User className="h-3.5 w-3.5" />
-                      {post.authorName ?? 'EducareUs'}
+                      {post.authorName ?? 'EducarrUs'}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-indigo-600">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#2851BD]">
                       {post.publishedAt && (
                         <span className="inline-flex items-center gap-1 font-normal text-slate-500 mr-2">
                           <Calendar className="h-3.5 w-3.5 text-slate-400" />

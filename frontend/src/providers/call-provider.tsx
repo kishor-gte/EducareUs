@@ -890,7 +890,7 @@ function CallProviderInner({ children }: { children: React.ReactNode }) {
         try {
           new Notification(
             `Incoming ${data.callType === 'VIDEO' ? 'Video' : 'Voice'} Call`,
-            { body: `${data.callerName} is calling you on EducareUs.` },
+            { body: `${data.callerName} is calling you on EducarrUs.` },
           );
         } catch {
           // ignore notification error

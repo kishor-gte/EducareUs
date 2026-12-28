@@ -80,7 +80,7 @@ export default function BlogDetailPage({
     description: post.seoDescription || post.shortDescription || '',
     author: {
       '@type': 'Person',
-      name: post.authorName || 'EducareUs Editorial',
+      name: post.authorName || 'EducarrUs Editorial',
     },
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
@@ -123,7 +123,7 @@ export default function BlogDetailPage({
           <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
               <User className="h-3.5 w-3.5" />
-              {post.authorName ?? 'EducareUs'}
+              {post.authorName ?? 'EducarrUs'}
             </span>
             {post.publishedAt && (
               <span className="inline-flex items-center gap-1">

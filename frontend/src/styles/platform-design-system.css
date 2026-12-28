@@ -1,5 +1,5 @@
 /*
- * EducareUs Platform Design System (Strictly Scoped to `.edu-enhanced`)
+ * EducarrUs Platform Design System (Strictly Scoped to `.edu-enhanced`)
  * Protected Homepage (`/`) does NOT receive `.edu-enhanced` and remains untouched.
  */
 
@@ -22,25 +22,25 @@
   --edu-shadow-4: 0 14px 32px -8px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(79, 70, 229, 0.08);
   --edu-shadow-5: 0 24px 56px -12px rgba(15, 23, 42, 0.22), 0 10px 24px -6px rgba(79, 70, 229, 0.12);
 
-  --edu-surface-tint: linear-gradient(135deg, #eeedff 0%, #eaf2ff 55%, #ffffff 100%);
-  --edu-surface-dark: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+  --edu-surface-tint: linear-gradient(135deg, #E8EEFC 0%, #FAF6ED 55%, #FFFFFF 100%);
+  --edu-surface-dark: linear-gradient(135deg, #102445 0%, #142F59 60%, #173A83 100%);
 
-  /* Unified Discovery Theme (matched to /student/colleges palette) */
-  --color-navy: #14213d;
-  --color-primary: #4338ca;
-  --color-primary-hover: #3730a3;
-  --color-primary-soft: #eeedff;
-  --color-secondary: #0d9488;
-  --color-secondary-soft: #e8f7f2;
-  --color-bg: #f7f8fc;
-  --color-surface: #ffffff;
-  --color-text: #14213d;
-  --color-text-secondary: #64748b;
+  /* Unified Discovery Theme (matched to Home page palette) */
+  --color-navy: #102445;
+  --color-primary: #2851BD;
+  --color-primary-hover: #173A83;
+  --color-primary-soft: #E8EEFC;
+  --color-secondary: #B98B42;
+  --color-secondary-soft: #FFF5E5;
+  --color-bg: #F3F4F6;
+  --color-surface: #FFFFFF;
+  --color-text: #102438;
+  --color-text-secondary: #526174;
   --color-text-muted: #94a3b8;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
-  --color-info: #4338ca;
-  --color-info-soft: #eeedff;
+  --color-border: #E7D5B3;
+  --color-border-strong: #d5bc8f;
+  --color-info: #2851BD;
+  --color-info-soft: #E8EEFC;
 }
 
 /* Keyframes (only invoked by .edu-enhanced descendants) */

@@ -385,7 +385,7 @@ function CmsPageEditorForm({
                   onChange={(e) =>
                     setSdField('organizationName', e.target.value)
                   }
-                  placeholder="EducareUs"
+                  placeholder="EducarrUs"
                 />
                 <Input
                   label="Support Email Address"
@@ -475,7 +475,7 @@ function CmsPageEditorForm({
                   }
                 />
                 <Input
-                  label="Why Choose EducareUs"
+                  label="Why Choose EducarrUs"
                   value={structuredData.whyChooseUs ?? ''}
                   onChange={(e) => setSdField('whyChooseUs', e.target.value)}
                 />
@@ -530,7 +530,7 @@ function CmsPageEditorForm({
                 setSeoTitle(e.target.value);
                 setDirty(true);
               }}
-              placeholder={`${pageLabel} | EducareUs`}
+              placeholder={`${pageLabel} | EducarrUs`}
             />
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">

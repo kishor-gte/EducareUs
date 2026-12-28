@@ -103,7 +103,7 @@ export function HomeHeroCarousel() {
     <div
       role="region"
       aria-roledescription="carousel"
-      aria-label="EducareUs education journey highlights"
+      aria-label="EducarrUs education journey highlights"
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onMouseEnter={() => setIsPaused(true)}
@@ -129,7 +129,6 @@ export function HomeHeroCarousel() {
                 src={slide.src}
                 alt={slide.alt}
                 fill
-                priority={idx === 0}
                 loading={idx === 0 ? 'eager' : 'lazy'}
                 className="object-cover object-center"
                 sizes="(max-width: 1024px) 100vw, 45vw"

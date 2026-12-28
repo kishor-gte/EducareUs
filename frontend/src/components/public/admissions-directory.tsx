@@ -197,7 +197,7 @@ export function AdmissionsDirectory() {
           <button
             type="button"
             onClick={clearAll}
-            className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+            className="text-xs font-medium text-[#2851BD] hover:text-[#173A83]"
           >
             Reset all
           </button>
@@ -214,7 +214,7 @@ export function AdmissionsDirectory() {
             setAcademicSessionId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Academic Sessions</option>
           {filters?.academicSessions?.map((s) => (
@@ -235,7 +235,7 @@ export function AdmissionsDirectory() {
             setAuthorityId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Authorities</option>
           {filters?.admissionAuthorities?.map((a) => (
@@ -256,7 +256,7 @@ export function AdmissionsDirectory() {
             setStateId(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All States &amp; UTs</option>
           {filters?.states.map((s) => (
@@ -275,7 +275,7 @@ export function AdmissionsDirectory() {
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-semibold text-indigo-700">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#B9CBF5] bg-[#E8EEFC]/90 px-3 py-1 text-[11px] font-semibold text-[#173A83]">
                 <Sparkles className="h-3.5 w-3.5" />
                 All-India Admission &amp; Counselling Intelligence
               </div>
@@ -290,7 +290,7 @@ export function AdmissionsDirectory() {
 
             <Link href="/cutoffs">
               <Button variant="outline" size="sm" className="gap-1.5">
-                <TrendingUp className="h-4 w-4 text-indigo-600" />
+                <TrendingUp className="h-4 w-4 text-[#2851BD]" />
                 Cutoff Explorer
               </Button>
             </Link>
@@ -305,7 +305,7 @@ export function AdmissionsDirectory() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by admission cycle, code, authority, or state..."
                 aria-label="Search admissions"
-                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E8EEFC]0 focus:outline-none focus:ring-2 focus:ring-[#E8EEFC]0/20"
               />
               {searchInput && (
                 <button
@@ -334,7 +334,7 @@ export function AdmissionsDirectory() {
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
                 {activeChips.length > 0 && (
-                  <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-xs font-semibold text-white">
+                  <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2851BD] px-1.5 text-xs font-semibold text-white">
                     {activeChips.length}
                   </span>
                 )}
@@ -347,7 +347,7 @@ export function AdmissionsDirectory() {
                   setPage(1);
                 }}
                 aria-label="Sort admissions"
-                className="edu-select h-11 min-w-0 flex-1 sm:flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-indigo-500 focus:outline-none"
+                className="edu-select h-11 min-w-0 flex-1 sm:flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-normal text-slate-700 focus:border-[#E8EEFC]0 focus:outline-none"
               >
                 <option value="name_asc">Cycle Name (A–Z)</option>
                 <option value="name_desc">Cycle Name (Z–A)</option>
@@ -384,7 +384,7 @@ export function AdmissionsDirectory() {
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  className="text-xs font-medium text-[#2851BD] hover:text-[#173A83]"
                 >
                   Clear all filters
                 </button>
@@ -396,14 +396,14 @@ export function AdmissionsDirectory() {
                 {activeChips.map((chip) => (
                   <span
                     key={chip.key}
-                    className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-xs font-medium text-indigo-800"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#B9CBF5] bg-[#E8EEFC]/80 px-2.5 py-1 text-xs font-medium text-[#102445]"
                   >
                     {chip.label}
                     <button
                       type="button"
                       onClick={chip.onRemove}
                       aria-label={`Remove ${chip.label}`}
-                      className="rounded-full p-0.5 hover:bg-indigo-200/60"
+                      className="rounded-full p-0.5 hover:bg-[#B9CBF5]/60"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -510,7 +510,7 @@ export function AdmissionsDirectory() {
                             </div>
 
                             {roundsCount > 0 && (
-                              <p className="mt-2.5 text-xs font-medium text-indigo-700">
+                              <p className="mt-2.5 text-xs font-medium text-[#173A83]">
                                 {roundsCount} counselling round
                                 {roundsCount === 1 ? '' : 's'} configured
                               </p>
@@ -530,7 +530,7 @@ export function AdmissionsDirectory() {
                                       {sm.offering?.institution?.slug ? (
                                         <Link
                                           href={`/colleges/${sm.offering.institution.slug}`}
-                                          className="inline-flex min-w-0 items-center gap-1 font-medium text-slate-700 hover:text-indigo-700"
+                                          className="inline-flex min-w-0 items-center gap-1 font-medium text-slate-700 hover:text-[#173A83]"
                                         >
                                           <Building2 className="h-3 w-3 shrink-0" />
                                           <span className="truncate">
@@ -577,7 +577,7 @@ export function AdmissionsDirectory() {
                                 href={cycle.authority.websiteUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-[#2851BD] hover:underline"
                               >
                                 Official Portal
                                 <ExternalLink className="h-3 w-3" />
@@ -592,14 +592,14 @@ export function AdmissionsDirectory() {
               )}
 
             {admissionsQuery.data && admissionsQuery.data.totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-xs">
-                <p className="text-xs text-[#64748B]">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E7D5B3] bg-white px-4 py-3 shadow-xs">
+                <p className="text-xs text-[#526174]">
                   Page{' '}
-                  <strong className="font-semibold text-[#14213D]">
+                  <strong className="font-semibold text-[#102445]">
                     {admissionsQuery.data.page}
                   </strong>{' '}
                   of{' '}
-                  <strong className="font-semibold text-[#14213D]">
+                  <strong className="font-semibold text-[#102445]">
                     {admissionsQuery.data.totalPages}
                   </strong>
                 </p>
@@ -613,7 +613,7 @@ export function AdmissionsDirectory() {
                       setPage((p) => Math.max(1, p - 1));
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="h-8 gap-1 px-2.5 text-xs border-[#E2E8F0]"
+                    className="h-8 gap-1 px-2.5 text-xs border-[#E7D5B3]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Previous
@@ -635,8 +635,8 @@ export function AdmissionsDirectory() {
                       }
                       className={`h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
                         p === admissionsQuery.data.page
-                          ? 'bg-[#4338CA] text-white shadow-xs'
-                          : 'border border-[#E2E8F0] bg-white text-[#14213D] hover:bg-[#EEEDFF] hover:text-[#4338CA]'
+                          ? 'bg-[#2851BD] text-white shadow-xs'
+                          : 'border border-[#E7D5B3] bg-white text-[#102445] hover:bg-[#E8EEFC] hover:text-[#2851BD]'
                       }`}
                     >
                       {p}
@@ -653,7 +653,7 @@ export function AdmissionsDirectory() {
                       );
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="h-8 gap-1 px-2.5 text-xs border-[#E2E8F0]"
+                    className="h-8 gap-1 px-2.5 text-xs border-[#E7D5B3]"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" />

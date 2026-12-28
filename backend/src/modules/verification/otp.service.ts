@@ -230,9 +230,9 @@ export class OtpService {
         .enqueueEmail(
           {
             to: params.email,
-            subject: 'Your EducareUs Verification OTP',
+            subject: 'Your EducarrUs Verification OTP',
             template: 'REGISTRATION_OTP',
-            textBody: `Your EducareUs verification OTP is ${otp}. It is valid for ${expiryMinutes} minute(s). Do not share this code with anyone.`,
+            textBody: `Your EducarrUs verification OTP is ${otp}. It is valid for ${expiryMinutes} minute(s). Do not share this code with anyone.`,
             testToken: this.authCfg.emailProvider === 'test' ? otp : undefined,
           },
           `otp-email-${params.purpose}-${digest}-${Date.now()}`,

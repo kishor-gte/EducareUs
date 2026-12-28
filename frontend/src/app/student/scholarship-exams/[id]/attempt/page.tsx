@@ -888,7 +888,7 @@ export default function StudentExamAttemptPage() {
       {/* Warning Modal (1/3 & 2/3) */}
       {warningModal && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border-2 border-amber-400">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-xl border-2 border-amber-400">
             <div className="flex items-center gap-2 text-amber-800">
               <AlertTriangle className="h-6 w-6" />
               <h2 className="text-lg font-extrabold">

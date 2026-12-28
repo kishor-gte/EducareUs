@@ -15761,6 +15761,35 @@
         ]
       }
     },
+    "/api/v1/admin/scholarship-exams/attempts/{attemptId}/contact-status": {
+      "patch": {
+        "operationId": "AdminScholarshipExamsController_updateContactStatus_v1",
+        "parameters": [
+          {
+            "name": "attemptId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update shared student call/contact status and feedback visible to all counselors",
+        "tags": [
+          "Admin — Scholarship Examinations"
+        ]
+      }
+    },
     "/api/v1/admin/scholarship-exams/{examId}/live-monitor": {
       "get": {
         "operationId": "AdminScholarshipExamsController_getLiveMonitor_v1",

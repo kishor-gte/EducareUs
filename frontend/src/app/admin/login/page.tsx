@@ -13,7 +13,7 @@ export default function AdminLoginPage() {
 
         <div className="mt-5 pt-4 border-t border-[var(--color-border)] text-center text-xs text-[var(--color-text-secondary)]">
           <Link href="/" className="hover:text-[var(--color-primary)]">
-            Return to EducareUs Public Website
+            Return to EducarrUs Public Website
           </Link>
         </div>
       </Card>

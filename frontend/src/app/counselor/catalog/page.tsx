@@ -305,7 +305,7 @@ export default function CounselorCatalogPage() {
             : cutoffsQuery.data?.meta;
 
   return (
-    <div className="space-y-5 max-w-7xl">
+    <div className="w-full min-w-0 space-y-5 max-w-7xl">
       {/* Header */}
       <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 p-5 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -327,7 +327,7 @@ export default function CounselorCatalogPage() {
 
       {/* Tabs + Search */}
       <Card className="p-4 space-y-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-nowrap overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible gap-2">
           {(
             [
               { key: 'institutions', label: 'Colleges', icon: Building2 },
@@ -351,7 +351,7 @@ export default function CounselorCatalogPage() {
                   setTab(t.key);
                   setPage(1);
                 }}
-                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   active
                     ? 'bg-[var(--color-primary)] text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -695,8 +695,8 @@ export default function CounselorCatalogPage() {
               />
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto min-w-0">
+              <table className="w-full min-w-[560px] text-sm">
                 <thead className="bg-slate-50 text-xs uppercase text-slate-600 border-b border-slate-200">
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold">
@@ -774,7 +774,7 @@ export default function CounselorCatalogPage() {
 
       {/* Pagination */}
       {activeMeta && activeMeta.totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
           <span>
             Page {activeMeta.page} of {activeMeta.totalPages} ({activeMeta.total}{' '}
             total)

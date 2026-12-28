@@ -10,7 +10,7 @@ interface SectionHeadingProps {
 }
 
 /**
- * Consistent editorial section heading used across the EducareUs homepage.
+ * Consistent editorial section heading used across the EducarrUs homepage.
  */
 export function SectionHeading({
   eyebrow,

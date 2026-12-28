@@ -120,7 +120,7 @@ export function UniversitiesDirectory() {
               setUniversityCategory('');
               setPage(1);
             }}
-            className="text-xs font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer"
+            className="text-xs font-medium text-[#2851BD] hover:text-[#173A83] cursor-pointer"
           >
             Reset all
           </button>
@@ -142,7 +142,7 @@ export function UniversitiesDirectory() {
             setPage(1);
           }}
           aria-label="Filter by state"
-          className="edu-select h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="edu-select h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All States &amp; UTs</option>
           {filtersQuery.data?.states.map((s) => (
@@ -168,7 +168,7 @@ export function UniversitiesDirectory() {
             setPage(1);
           }}
           aria-label="Filter by university category"
-          className="edu-select h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+          className="edu-select h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
         >
           <option value="">All Categories</option>
           <option value="CENTRAL_UNIVERSITY">Central University</option>
@@ -199,7 +199,7 @@ export function UniversitiesDirectory() {
         actions={
           <Link href="/colleges">
             <Button variant="outline" size="sm">
-              <Building2 className="h-4 w-4 text-indigo-600" />
+              <Building2 className="h-4 w-4 text-[#2851BD]" />
               Browse Colleges
             </Button>
           </Link>
@@ -217,7 +217,7 @@ export function UniversitiesDirectory() {
               }}
               placeholder="Search university name, short name, or keyword..."
               aria-label="Search university name"
-              className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="edu-input h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E8EEFC]0 focus:outline-none focus:ring-2 focus:ring-[#E8EEFC]0/20"
             />
             {search && (
               <button
@@ -242,7 +242,7 @@ export function UniversitiesDirectory() {
                 setPage(1);
               }}
               aria-label="Filter by state (mobile)"
-              className="edu-select h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="edu-select h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
             >
               <option value="">All States &amp; UTs</option>
               {filtersQuery.data?.states.map((s) => (
@@ -261,7 +261,7 @@ export function UniversitiesDirectory() {
                 setPage(1);
               }}
               aria-label="Filter by university category (mobile)"
-              className="edu-select h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="edu-select h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-[#E8EEFC]0 focus:outline-none"
             >
               <option value="">All Categories</option>
               <option value="CENTRAL_UNIVERSITY">Central University</option>
@@ -334,7 +334,7 @@ export function UniversitiesDirectory() {
           />
         ) : (universitiesQuery.data?.length ?? 0) === 0 ? (
           <Card className="p-10 text-center space-y-2.5">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8EEFC] text-[#2851BD] border border-[#D5E0FA]">
               <Landmark className="h-6 w-6" />
             </div>
             <p className="text-base font-semibold text-slate-900">
@@ -368,7 +368,7 @@ export function UniversitiesDirectory() {
                 className="group p-5 flex flex-col justify-between gap-4"
               >
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-teal-600 text-xs font-bold text-white shadow-sm">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2851BD] to-[#B98B42] text-xs font-bold text-white shadow-sm">
                     {getInitials(u.shortName || u.name)}
                   </div>
                   <div className="min-w-0 flex-1 space-y-1.5">
@@ -386,7 +386,7 @@ export function UniversitiesDirectory() {
                     </div>
                     <Link
                       href={`/universities/${encodeURIComponent(u.slug)}`}
-                      className="block text-base font-bold leading-snug text-slate-900 group-hover:text-indigo-700 transition-colors"
+                      className="block text-base font-bold leading-snug text-slate-900 group-hover:text-[#173A83] transition-colors"
                     >
                       {u.name}
                     </Link>
@@ -426,7 +426,7 @@ export function UniversitiesDirectory() {
                       href={u.websiteUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2851BD] hover:text-[#173A83] hover:underline"
                     >
                       Official Site
                       <ExternalLink className="h-3 w-3" />

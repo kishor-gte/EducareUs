@@ -123,10 +123,10 @@ export default function StudentRegisterPage() {
   return (
     <AuthSplitShell activeTab="register">
       <div className="mb-5">
-        <h2 className="font-[family-name:var(--font-home-heading)] text-2xl font-extrabold tracking-tight text-[#17213C]">
+        <h2 className="font-[family-name:var(--font-home-heading)] text-2xl font-extrabold tracking-tight text-[#102445]">
           Create Your Student Account
         </h2>
-        <p className="mt-1 text-xs sm:text-sm text-[#64748B]">
+        <p className="mt-1 text-xs sm:text-sm text-[#526174]">
           Register to build your academic profile and explore colleges, courses, exams and admission pathways across India.
         </p>
       </div>
@@ -145,19 +145,19 @@ export default function StudentRegisterPage() {
         <div className="space-y-1">
           <label
             htmlFor="reg-fullname"
-            className="block text-xs font-semibold text-[#17213C]"
+            className="block text-xs font-semibold text-[#102445]"
           >
             Full Name <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174]" />
             <Input
               id="reg-fullname"
               type="text"
               placeholder="e.g. Aarav Sharma"
               autoComplete="name"
               error={errors.fullName?.message}
-              className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+              className="h-11 pl-10 rounded-xl border-[#E7D5B3]"
               {...register('fullName')}
             />
           </div>
@@ -167,13 +167,13 @@ export default function StudentRegisterPage() {
         <div className="space-y-1">
           <label
             htmlFor="reg-mobile"
-            className="block text-xs font-semibold text-[#17213C]"
+            className="block text-xs font-semibold text-[#102445]"
           >
             Indian Mobile Number <span className="text-red-500">*</span>
           </label>
           <div className="relative flex items-center w-full">
-            <Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] z-10" />
-            <span className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#64748B] border-r border-[#E2E8F0] pr-2 z-10">
+            <Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174] z-10" />
+            <span className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#526174] border-r border-[#E7D5B3] pr-2 z-10">
               +91
             </span>
             <Input
@@ -184,7 +184,7 @@ export default function StudentRegisterPage() {
               placeholder="9876543210"
               autoComplete="tel-national"
               error={errors.mobileNumber?.message}
-              className="w-full h-11 pl-20 rounded-xl border-[#E2E8F0]"
+              className="w-full h-11 pl-20 rounded-xl border-[#E7D5B3]"
               {...register('mobileNumber', {
                 onChange: (e) => {
                   const cleaned = sanitizeIndianMobileInput(e.target.value);
@@ -199,19 +199,19 @@ export default function StudentRegisterPage() {
         <div className="space-y-1">
           <label
             htmlFor="reg-email"
-            className="block text-xs font-semibold text-[#17213C]"
+            className="block text-xs font-semibold text-[#102445]"
           >
-            Email Address <span className="text-[#64748B] font-normal">(Optional)</span>
+            Email Address <span className="text-[#526174] font-normal">(Optional)</span>
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174]" />
             <Input
               id="reg-email"
               type="email"
               placeholder="you@example.com"
               autoComplete="email"
               error={errors.email?.message}
-              className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+              className="h-11 pl-10 rounded-xl border-[#E7D5B3]"
               {...register('email')}
             />
           </div>
@@ -221,18 +221,18 @@ export default function StudentRegisterPage() {
         <div className="space-y-1">
           <label
             htmlFor="reg-password"
-            className="block text-xs font-semibold text-[#17213C]"
+            className="block text-xs font-semibold text-[#102445]"
           >
             Password <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] z-10" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174] z-10" />
             <PasswordInput
               id="reg-password"
               placeholder="Create a strong password"
               autoComplete="new-password"
               error={errors.password?.message}
-              className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+              className="h-11 pl-10 rounded-xl border-[#E7D5B3]"
               {...register('password')}
             />
           </div>
@@ -241,7 +241,7 @@ export default function StudentRegisterPage() {
               <span
                 key={chk.label}
                 className={`inline-flex items-center gap-1 text-[11px] font-medium ${
-                  chk.ok ? 'text-[#0D9488]' : 'text-[#64748B]'
+                  chk.ok ? 'text-[#B98B42]' : 'text-[#526174]'
                 }`}
               >
                 {chk.ok ? (
@@ -259,34 +259,34 @@ export default function StudentRegisterPage() {
         <div className="space-y-1">
           <label
             htmlFor="reg-confirm-password"
-            className="block text-xs font-semibold text-[#17213C]"
+            className="block text-xs font-semibold text-[#102445]"
           >
             Confirm Password <span className="text-red-500">*</span>
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] z-10" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174] z-10" />
             <PasswordInput
               id="reg-confirm-password"
               placeholder="Re-enter your password"
               autoComplete="new-password"
               error={errors.confirmPassword?.message}
-              className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+              className="h-11 pl-10 rounded-xl border-[#E7D5B3]"
               {...register('confirmPassword')}
             />
           </div>
         </div>
 
         {/* Mandatory Consents (No version numbers, no marketing checkbox) */}
-        <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
-          <label className="flex items-start gap-2 text-xs text-[#64748B] cursor-pointer">
+        <div className="space-y-2 pt-2 border-t border-[#E7D5B3]">
+          <label className="flex items-start gap-2 text-xs text-[#526174] cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 rounded border-[#E2E8F0] accent-[#4338CA]"
+              className="mt-0.5 rounded border-[#E7D5B3] accent-[#2851BD]"
               {...register('termsAccepted')}
             />
             <span>
               I agree to the{' '}
-              <Link href="/terms" className="font-semibold text-[#4338CA] hover:underline">
+              <Link href="/terms" className="font-semibold text-[#2851BD] hover:underline">
                 Terms of Service
               </Link>
               .
@@ -296,17 +296,17 @@ export default function StudentRegisterPage() {
             <p className="text-xs text-red-600">{errors.termsAccepted.message}</p>
           )}
 
-          <label className="flex items-start gap-2 text-xs text-[#64748B] cursor-pointer">
+          <label className="flex items-start gap-2 text-xs text-[#526174] cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 rounded border-[#E2E8F0] accent-[#4338CA]"
+              className="mt-0.5 rounded border-[#E7D5B3] accent-[#2851BD]"
               {...register('privacyAccepted')}
             />
             <span>
               I agree to the{' '}
               <Link
                 href="/privacy-policy"
-                className="font-semibold text-[#4338CA] hover:underline"
+                className="font-semibold text-[#2851BD] hover:underline"
               >
                 Privacy Policy
               </Link>
@@ -321,15 +321,15 @@ export default function StudentRegisterPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full h-11 rounded-xl bg-[#4338CA] hover:bg-[#3730A3] text-white font-semibold"
+          className="w-full h-11 rounded-xl bg-[#2851BD] hover:bg-[#173A83] text-white font-semibold"
         >
           {isSubmitting ? 'Creating Account...' : 'Create Account & Send OTP'}
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-[#64748B]">
+      <p className="mt-5 text-center text-xs text-[#526174]">
         Already have an account?{' '}
-        <Link href="/login" className="font-semibold text-[#4338CA] hover:underline">
+        <Link href="/login" className="font-semibold text-[#2851BD] hover:underline">
           Sign In
         </Link>
       </p>

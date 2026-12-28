@@ -52,7 +52,7 @@ function StudentLoginContent() {
         email: isEmail ? trimmed : undefined,
         mobileNumber: isEmail ? undefined : trimmed,
         password,
-        deviceName: 'EducareUs Web',
+        deviceName: 'EducarrUs Web',
       });
       setAuthenticatedSession(session);
       toast.success('Signed in successfully.');
@@ -87,7 +87,7 @@ function StudentLoginContent() {
       const session = await authService.loginCounselor({
         email,
         password: counselorPassword,
-        deviceName: 'EducareUs Web',
+        deviceName: 'EducarrUs Web',
       });
       setAuthenticatedSession(session);
       toast.success('Signed in to Counselor Dashboard.');
@@ -106,11 +106,11 @@ function StudentLoginContent() {
   return (
     <AuthSplitShell activeTab="login">
       <div className="mb-5">
-        <h2 className="font-[family-name:var(--font-home-heading)] text-2xl font-extrabold tracking-tight text-[#17213C]">
+        <h2 className="font-[family-name:var(--font-home-heading)] text-2xl font-extrabold tracking-tight text-[#102445]">
           Welcome Back
         </h2>
-        <p className="mt-1 text-sm text-[#64748B]">
-          Sign in to your EducareUs account.
+        <p className="mt-1 text-sm text-[#526174]">
+          Sign in to your EducarrUs account.
         </p>
       </div>
 
@@ -124,8 +124,8 @@ function StudentLoginContent() {
           }}
           className={`rounded-lg px-3 py-1.5 font-semibold transition-colors ${
             roleTab === 'student'
-              ? 'bg-[#EEF2FF] text-[#4338CA]'
-              : 'text-[#64748B] hover:bg-slate-100'
+              ? 'bg-[#EEF2FF] text-[#2851BD]'
+              : 'text-[#526174] hover:bg-slate-100'
           }`}
         >
           Student
@@ -138,8 +138,8 @@ function StudentLoginContent() {
           }}
           className={`rounded-lg px-3 py-1.5 font-semibold transition-colors ${
             roleTab === 'counselor'
-              ? 'bg-[#EEF2FF] text-[#4338CA]'
-              : 'text-[#64748B] hover:bg-slate-100'
+              ? 'bg-[#EEF2FF] text-[#2851BD]'
+              : 'text-[#526174] hover:bg-slate-100'
           }`}
         >
           Counselor
@@ -147,7 +147,7 @@ function StudentLoginContent() {
       </div>
 
       {hasPendingSave && (
-        <div className="mb-4 rounded-xl border border-[#4338CA]/20 bg-[#EEF2FF] p-3 text-xs text-[#4338CA]">
+        <div className="mb-4 rounded-xl border border-[#2851BD]/20 bg-[#EEF2FF] p-3 text-xs text-[#2851BD]">
           Sign in to save this item to your student shortlist.
         </div>
       )}
@@ -161,7 +161,7 @@ function StudentLoginContent() {
           {unverifiedHint && (
             <Link
               href="/verify-otp"
-              className="inline-block font-semibold text-[#4338CA] hover:underline"
+              className="inline-block font-semibold text-[#2851BD] hover:underline"
             >
               Verify your account with OTP &rarr;
             </Link>
@@ -174,12 +174,12 @@ function StudentLoginContent() {
           <div className="space-y-1.5">
             <label
               htmlFor="login-identifier"
-              className="block text-xs font-semibold text-[#17213C]"
+              className="block text-xs font-semibold text-[#102445]"
             >
               Email or Mobile Number <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174]" />
               <Input
                 id="login-identifier"
                 type="text"
@@ -188,7 +188,7 @@ function StudentLoginContent() {
                 placeholder="you@example.com or 9876543210"
                 autoComplete="username"
                 required
-                className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+                className="h-11 pl-10 rounded-xl border-[#E7D5B3]"
               />
             </div>
           </div>
@@ -197,19 +197,19 @@ function StudentLoginContent() {
             <div className="flex items-center justify-between">
               <label
                 htmlFor="login-password"
-                className="block text-xs font-semibold text-[#17213C]"
+                className="block text-xs font-semibold text-[#102445]"
               >
                 Password <span className="text-red-500">*</span>
               </label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-semibold text-[#4338CA] hover:underline"
+                className="text-xs font-semibold text-[#2851BD] hover:underline"
               >
                 Forgot Password?
               </Link>
             </div>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] z-10" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174] z-10" />
               <PasswordInput
                 id="login-password"
                 value={password}
@@ -217,7 +217,7 @@ function StudentLoginContent() {
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 required
-                className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+                className="h-11 pl-10 rounded-xl border-[#E7D5B3]"
               />
             </div>
           </div>
@@ -225,7 +225,7 @@ function StudentLoginContent() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full h-11 rounded-xl bg-[#4338CA] hover:bg-[#3730A3] text-white font-semibold"
+            className="w-full h-11 rounded-xl bg-[#2851BD] hover:bg-[#173A83] text-white font-semibold"
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </Button>
@@ -235,12 +235,12 @@ function StudentLoginContent() {
           <div className="space-y-1.5">
             <label
               htmlFor="counselor-email"
-              className="block text-xs font-semibold text-[#17213C]"
+              className="block text-xs font-semibold text-[#102445]"
             >
               Counselor Email <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174]" />
               <Input
                 id="counselor-email"
                 type="email"
@@ -249,7 +249,7 @@ function StudentLoginContent() {
                 placeholder="counselor@educareus.in"
                 autoComplete="email"
                 required
-                className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+                className="h-11 pl-10 rounded-xl border-[#E7D5B3]"
               />
             </div>
           </div>
@@ -257,12 +257,12 @@ function StudentLoginContent() {
           <div className="space-y-1.5">
             <label
               htmlFor="counselor-password"
-              className="block text-xs font-semibold text-[#17213C]"
+              className="block text-xs font-semibold text-[#102445]"
             >
               Password <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] z-10" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#526174] z-10" />
               <PasswordInput
                 id="counselor-password"
                 value={counselorPassword}
@@ -270,7 +270,7 @@ function StudentLoginContent() {
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 required
-                className="h-11 pl-10 rounded-xl border-[#E2E8F0]"
+                className="h-11 pl-10 rounded-xl border-[#E7D5B3]"
               />
             </div>
           </div>
@@ -278,7 +278,7 @@ function StudentLoginContent() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full h-11 rounded-xl bg-[#4338CA] hover:bg-[#3730A3] text-white font-semibold"
+            className="w-full h-11 rounded-xl bg-[#2851BD] hover:bg-[#173A83] text-white font-semibold"
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </Button>
@@ -286,9 +286,9 @@ function StudentLoginContent() {
       )}
 
       {roleTab === 'student' && (
-        <p className="mt-6 text-center text-xs text-[#64748B]">
+        <p className="mt-6 text-center text-xs text-[#526174]">
           Don&apos;t have an account?{' '}
-          <Link href="/register" className="font-semibold text-[#4338CA] hover:underline">
+          <Link href="/register" className="font-semibold text-[#2851BD] hover:underline">
             Sign Up
           </Link>
         </p>
@@ -299,7 +299,7 @@ function StudentLoginContent() {
 
 export default function StudentLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F5F7FC]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FAF6ED]" />}>
       <StudentLoginContent />
     </Suspense>
   );

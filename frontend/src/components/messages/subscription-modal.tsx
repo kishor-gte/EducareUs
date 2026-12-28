@@ -134,7 +134,7 @@ export function SubscriptionModal({
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: 'EducareUs',
+        name: 'EducarrUs',
         description: `${order.package.name} (${order.package.durationMinutes} min)`,
         order_id: order.orderId,
         prefill: order.prefill,
@@ -217,7 +217,7 @@ export function SubscriptionModal({
       aria-label="Communication Subscription Plans"
       className="edu-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/70 p-3 sm:p-4"
     >
-      <div className="edu-modal-panel w-full max-w-2xl rounded-2xl bg-white border border-[var(--color-border)] overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="edu-modal-panel w-full max-w-2xl rounded-2xl bg-white border border-[var(--color-border)] overflow-hidden flex flex-col max-h-[90dvh]">
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">

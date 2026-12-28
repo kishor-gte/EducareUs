@@ -67,7 +67,7 @@ export function PublicCmsPageView({
           <div className="pt-2">
             <Link
               href="/"
-              className="text-sm font-semibold text-indigo-600 hover:underline"
+              className="text-sm font-semibold text-[#2851BD] hover:underline"
             >
               Return to Home
             </Link>
@@ -88,7 +88,7 @@ export function PublicCmsPageView({
             aria-label="Breadcrumb"
             className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"
           >
-            <Link href="/" className="hover:text-indigo-600">
+            <Link href="/" className="hover:text-[#2851BD]">
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />

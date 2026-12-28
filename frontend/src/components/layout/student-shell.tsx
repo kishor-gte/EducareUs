@@ -166,7 +166,7 @@ export function StudentShell({
     defaultMeta ?? {
       group: 'Student Portal',
       title: 'Student Workspace',
-      subtitle: 'EducareUs Education Discovery Platform',
+      subtitle: 'EducarrUs Education Discovery Platform',
     };
 
   const resolvedAccountLabel =
@@ -182,6 +182,20 @@ export function StudentShell({
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
 
   const handleLogout = async () => {
     setMenuOpen(false);
@@ -258,7 +272,7 @@ export function StudentShell({
   );
 
   return (
-    <div className="edu-enhanced h-screen overflow-hidden flex bg-[#EDF1F7]">
+    <div className="edu-enhanced h-dvh overflow-hidden flex bg-[#EDF1F7]">
       {/* Desktop Sidebar */}
       <aside
         style={{
@@ -266,32 +280,26 @@ export function StudentShell({
             'linear-gradient(180deg, #14254C 0%, #192D56 55%, #14254C 100%)',
         }}
         className={`hidden lg:flex h-full overflow-hidden flex-col border-r border-[#354B75] shrink-0 transition-[width] duration-200 ${
-          collapsed ? 'w-[76px]' : 'w-[260px]'
+          collapsed ? 'w-[76px]' : 'w-[276px]'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 shrink-0 px-3.5 border-b border-[#354B75] flex items-center justify-between gap-2">
+        <div className={`h-16 shrink-0 border-b border-[#354B75] flex items-center gap-2 ${collapsed ? 'justify-center px-2' : 'justify-between px-3'}`}>
           <Link
             href="/"
-            className="flex items-center min-w-0 rounded-lg bg-white/95 px-2 py-1"
+            className="flex items-center min-w-0 overflow-hidden"
           >
             {collapsed ? (
-              <Image
-                src="/images/branding/educareus-icon.svg"
-                alt="EducareUs"
-                width={36}
-                height={36}
-                className="h-9 w-9 shrink-0"
-              />
+              <EducareLogo size={34} showText={false} darkSurface />
             ) : (
-              <EducareLogo size={34} />
+              <EducareLogo size={36} darkSurface />
             )}
           </Link>
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="p-1.5 rounded-lg border border-[#354B75] bg-[#20365F] hover:bg-[#4338CA] text-[#C5D8FF] hover:text-white transition-colors cursor-pointer"
+            className="shrink-0 relative z-10 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#354B75] bg-[#20365F] hover:bg-[#2851BD] text-[#C5D8FF] hover:text-white transition-colors cursor-pointer"
           >
             {collapsed ? (
               <ChevronRight className="h-3.5 w-3.5" />
@@ -307,7 +315,7 @@ export function StudentShell({
         <div className="shrink-0 p-3 pb-4 border-t border-[#354B75] bg-[#14254C]/90 space-y-2">
           {!collapsed && (
             <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[#20365F] border border-[#354B75]">
-              <div className="h-8 w-8 rounded-full overflow-hidden bg-[#4338CA] text-white flex items-center justify-center text-xs font-bold shrink-0">
+              <div className="h-8 w-8 rounded-full overflow-hidden bg-[#2851BD] text-white flex items-center justify-center text-xs font-bold shrink-0">
                 {avatarUrl ? (
                   <Image
                     src={avatarUrl}
@@ -362,25 +370,25 @@ export function StudentShell({
               <Link
                 href="/"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center rounded-lg bg-white/95 px-2 py-1"
+                className="flex items-center min-w-0"
               >
-                <EducareLogo size={34} />
+                <EducareLogo size={40} darkSurface />
               </Link>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation"
-                className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#354B75] bg-[#20365F] text-[#C5D8FF] hover:bg-[#2851BD] hover:text-white transition-colors shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             {renderNav(true)}
-            <div className="p-3 border-t border-slate-200">
+            <div className="shrink-0 p-3 pb-4 border-t border-[#354B75] bg-[#14254C]/90">
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50"
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#FCA5A5] hover:bg-rose-500/15 transition-colors cursor-pointer"
               >
                 <LogOut className="h-4 w-4 shrink-0" />
                 <span>Logout</span>
@@ -398,15 +406,15 @@ export function StudentShell({
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E7D5B3] bg-[#FAF6ED] text-[#14254C] hover:bg-[#E8EEFC] transition-colors cursor-pointer"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                <span>{currentMeta.group}</span>
-                <span>/</span>
-                <span className="text-indigo-600">{currentMeta.title}</span>
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 truncate">
+                <span className="truncate">{currentMeta.group}</span>
+                <span className="shrink-0">/</span>
+                <span className="text-[#2851BD] truncate">{currentMeta.title}</span>
               </div>
               <h1 className="text-sm sm:text-base font-semibold text-slate-900 truncate">
                 {currentMeta.title}
@@ -440,9 +448,9 @@ export function StudentShell({
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border border-slate-200 bg-white hover:border-[#8AA6EA] hover:bg-slate-50 transition-colors cursor-pointer"
               >
-                <span className="h-7 w-7 rounded-full overflow-hidden bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                <span className="h-7 w-7 rounded-full overflow-hidden bg-gradient-to-br from-[#2851BD] to-[#B98B42] text-white flex items-center justify-center text-xs font-bold shrink-0">
                   {avatarUrl ? (
                     <Image
                       src={avatarUrl}
@@ -482,7 +490,7 @@ export function StudentShell({
                       <Link
                         href="/student/profile"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
+                        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-[#E8EEFC] hover:text-[#173A83]"
                       >
                         <User className="h-3.5 w-3.5" />
                         My Profile
@@ -490,7 +498,7 @@ export function StudentShell({
                       <Link
                         href="/student/security"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
+                        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-[#E8EEFC] hover:text-[#173A83]"
                       >
                         <Shield className="h-3.5 w-3.5" />
                         Security &amp; Privacy
@@ -511,8 +519,8 @@ export function StudentShell({
           </div>
         </header>
 
-        <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 min-w-0">
-          <div className="edu-page-enter">{children}</div>
+        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-4 pb-8 sm:p-6 lg:p-8 min-w-0">
+          <div className="edu-page-enter min-w-0">{children}</div>
         </main>
       </div>
     </div>

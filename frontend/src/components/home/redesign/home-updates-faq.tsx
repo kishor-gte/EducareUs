@@ -38,7 +38,7 @@ const EDITORIAL_LINKS = [
   },
   {
     tag: 'Blogs',
-    title: 'Career & Education Guides on EducareUs Blogs',
+    title: 'Career & Education Guides on EducarrUs Blogs',
     desc: 'Read structured guides on streams, courses, cutoffs, and career pathways.',
     href: '/blogs',
     img: '/images/campus-india.jpg',
@@ -58,13 +58,13 @@ const HOME_FAQS = [
     icon: Scale,
   },
   {
-    q: 'How do I connect with an EducareUs counselor?',
+    q: 'How do I connect with an EducarrUs counselor?',
     a: 'Click Talk to a Counselor or visit Student Workspace to message an experienced counselor and explore counselling packages.',
     icon: Headset,
   },
   {
     q: 'Are cutoffs and exam dates updated regularly?',
-    a: 'Yes. EducareUs tracks official national, state, and university examination schedules and source-backed cutoff records.',
+    a: 'Yes. EducarrUs tracks official national, state, and university examination schedules and source-backed cutoff records.',
     icon: CalendarCheck,
   },
 ];

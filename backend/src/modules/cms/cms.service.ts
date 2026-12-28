@@ -1717,21 +1717,21 @@ export class CmsService {
       await this.mailService.enqueueEmail(
         {
           to: params.email,
-          subject: `We received your enquiry: ${params.subject} — EducareUs`,
+          subject: `We received your enquiry: ${params.subject} — EducarrUs`,
           template: 'CONTACT_ENQUIRY_USER',
           textBody: [
             `Hi ${params.fullName},`,
             '',
-            'Thank you for contacting EducareUs. We have received your enquiry and our team will respond shortly.',
+            'Thank you for contacting EducarrUs. We have received your enquiry and our team will respond shortly.',
             '',
             `Reference ID: ${params.enquiryId}`,
             `Subject: ${params.subject}`,
             `Message: ${params.message}`,
             '',
             'Regards,',
-            'EducareUs Support Team',
+            'EducarrUs Support Team',
           ].join('\n'),
-          htmlBody: `<p>Hi ${safeName},</p><p>Thank you for contacting <strong>EducareUs</strong>. We have received your enquiry and our team will respond shortly.</p><p><strong>Reference ID:</strong> ${params.enquiryId}<br/><strong>Subject:</strong> ${safeSubject}</p><p><strong>Your Message:</strong><br/>${safeMessage}</p><p>Regards,<br/>EducareUs Support Team</p>`,
+          htmlBody: `<p>Hi ${safeName},</p><p>Thank you for contacting <strong>EducarrUs</strong>. We have received your enquiry and our team will respond shortly.</p><p><strong>Reference ID:</strong> ${params.enquiryId}<br/><strong>Subject:</strong> ${safeSubject}</p><p><strong>Your Message:</strong><br/>${safeMessage}</p><p>Regards,<br/>EducarrUs Support Team</p>`,
         },
         `cms-enquiry-user-${params.enquiryId}`,
       );
@@ -1775,10 +1775,10 @@ export class CmsService {
         await this.mailService.enqueueEmail(
           {
             to: adminEmail,
-            subject: `[EducareUs Contact] New Enquiry: ${params.subject}`,
+            subject: `[EducarrUs Contact] New Enquiry: ${params.subject}`,
             template: 'CONTACT_ENQUIRY_ADMIN',
             textBody: [
-              'A new contact enquiry has been submitted on EducareUs.',
+              'A new contact enquiry has been submitted on EducarrUs.',
               '',
               `Reference ID: ${params.enquiryId}`,
               `Name: ${params.fullName}`,

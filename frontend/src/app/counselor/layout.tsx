@@ -3,7 +3,13 @@
 import React, { Suspense, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, LayoutDashboard, MessageSquare, ShieldCheck } from 'lucide-react';
+import {
+  BookOpen,
+  LayoutDashboard,
+  MessageSquare,
+  ShieldCheck,
+  Trophy,
+} from 'lucide-react';
 import {
   StudentShell,
   type ShellRouteMeta,
@@ -47,6 +53,11 @@ const COUNSELOR_NAV: StudentNavGroup[] = [
         href: '/counselor/admin-messages',
         icon: ShieldCheck,
       },
+      {
+        label: 'Scholarship Result',
+        href: '/counselor/scholarship-results',
+        icon: Trophy,
+      },
     ],
   },
 ];
@@ -75,6 +86,12 @@ const COUNSELOR_ROUTE_META: ShellRouteMeta[] = [
     group: 'Guidance',
     title: 'Admin Messages',
     subtitle: 'Direct communication with the platform admin team',
+  },
+  {
+    match: '/counselor/scholarship-results',
+    group: 'Guidance',
+    title: 'Scholarship Result',
+    subtitle: 'View all student results across scholarship examinations',
   },
 ];
 
@@ -186,7 +203,7 @@ function CounselorLayoutInner({
       defaultMeta={{
         group: 'Counselor Portal',
         title: 'Counselor Workspace',
-        subtitle: 'EducareUs Guidance & Admissions Portal',
+        subtitle: 'EducarrUs Guidance & Admissions Portal',
       }}
       accountLabel="Verified Counselor"
       dashboardHref="/counselor/dashboard"

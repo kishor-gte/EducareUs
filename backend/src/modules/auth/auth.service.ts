@@ -533,10 +533,10 @@ export class AuthService {
         .enqueueEmail(
           {
             to: user.email,
-            subject: 'Thank you for registering with EducareUs',
+            subject: 'Thank you for registering with EducarrUs',
             template: 'REGISTRATION_WELCOME',
             textBody:
-              'Thank you for registering with EducareUs! Your student account is now active. You can sign in anytime to explore colleges, courses, entrance examinations, and career pathways across India.',
+              'Thank you for registering with EducarrUs! Your student account is now active. You can sign in anytime to explore colleges, courses, entrance examinations, and career pathways across India.',
           },
           `welcome-${user.id}`,
         )
@@ -1423,9 +1423,9 @@ export class AuthService {
     await this.mailService.enqueueEmail(
       {
         to: email,
-        subject: 'Verify your EducareUs email address',
+        subject: 'Verify your EducarrUs email address',
         template: 'EMAIL_VERIFICATION',
-        textBody: `Use the following verification token to verify your EducareUs email address: ${rawToken}`,
+        textBody: `Use the following verification token to verify your EducarrUs email address: ${rawToken}`,
         testToken: this.appCfg.nodeEnv === 'production' ? undefined : rawToken,
       },
       `email-verify-${tokenHash.slice(0, 24)}`,
@@ -1510,9 +1510,9 @@ export class AuthService {
       await this.mailService.enqueueEmail(
         {
           to: user.email,
-          subject: 'EducareUs Password Reset Request',
+          subject: 'EducarrUs Password Reset Request',
           template: 'PASSWORD_RESET',
-          textBody: `Use the following token to reset your EducareUs password: ${rawToken}`,
+          textBody: `Use the following token to reset your EducarrUs password: ${rawToken}`,
           testToken:
             this.appCfg.nodeEnv === 'production' ? undefined : rawToken,
         },

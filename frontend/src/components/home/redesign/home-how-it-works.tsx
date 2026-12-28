@@ -49,7 +49,7 @@ const STEPS = [
   },
 ];
 
-const HEADING_WORDS = ['How', 'EducareUs', 'Works'];
+const HEADING_WORDS = ['How', 'EducarrUs', 'Works'];
 
 export function HomeHowItWorks() {
   const sectionRef = useRef<HTMLElement>(null);

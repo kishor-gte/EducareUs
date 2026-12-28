@@ -202,11 +202,11 @@ export default function StudentDashboardPage() {
   return (
     <div className="w-full max-w-[1440px] space-y-6">
       {/* 1. Personalised Welcome Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-[#17213C] p-6 sm:p-7 text-white shadow-sm border border-[#17213C]">
+      <section className="relative overflow-hidden rounded-2xl bg-[#102445] p-6 sm:p-7 text-white shadow-sm border border-[#102445]">
         <svg
           aria-hidden="true"
           viewBox="0 0 220 120"
-          className="pointer-events-none absolute right-6 bottom-0 h-28 w-auto opacity-10 text-[#EDE9FE]"
+          className="pointer-events-none absolute right-6 bottom-0 h-28 w-auto opacity-10 text-[#FAF6ED]"
           fill="currentColor"
         >
           <path d="M110 10L20 50L110 90L200 50L110 10Z" />
@@ -226,7 +226,7 @@ export default function StudentDashboardPage() {
                   ? 'Verified Account'
                   : 'Verification Pending'}
               </span>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-950/35 text-indigo-100 border border-white/10">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#102445]/35 text-[#D5E0FA] border border-white/10">
                 {isComplete
                   ? 'Profile 100% Ready'
                   : `${pendingSections.length} Section(s) Pending`}
@@ -237,7 +237,7 @@ export default function StudentDashboardPage() {
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
                 Welcome back, {user?.profile?.fullName ?? 'Student'}
               </h2>
-              <p className="mt-1 text-sm text-indigo-100/90 leading-relaxed">
+              <p className="mt-1 text-sm text-[#D5E0FA]/90 leading-relaxed">
                 {isComplete
                   ? 'Your student profile is complete. Explore verified institutions, courses, and entrance pathways tailored to your goals.'
                   : (completion?.recommendedNextAction ??
@@ -248,7 +248,7 @@ export default function StudentDashboardPage() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/student/profile"
-                className="inline-flex items-center gap-2 h-10 px-4 text-sm font-semibold rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 shadow-xs transition-all"
+                className="inline-flex items-center gap-2 h-10 px-4 text-sm font-semibold rounded-xl bg-white text-[#173A83] hover:bg-[#E8EEFC] shadow-xs transition-all"
               >
                 {isComplete ? 'View / Edit Profile' : 'Complete Profile'}
                 <ArrowRight className="h-4 w-4" />
@@ -293,13 +293,13 @@ export default function StudentDashboardPage() {
               </span>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-wider text-indigo-100">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#D5E0FA]">
                 Profile Readiness
               </p>
               <p className="text-base font-semibold text-white">
                 {completion?.completionStatus ?? 'INCOMPLETE'}
               </p>
-              <p className="text-xs text-indigo-100/90">
+              <p className="text-xs text-[#D5E0FA]/90">
                 {completedSections.length} of {totalSections || 7} sections
                 complete
               </p>
@@ -312,7 +312,7 @@ export default function StudentDashboardPage() {
       <section className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EEFC] text-[#2851BD] border border-[#D5E0FA]">
               <UserCheck className="h-5 w-5" />
             </div>
             <div>
@@ -352,7 +352,7 @@ export default function StudentDashboardPage() {
               <Link
                 href="/student/messages"
                 aria-label="Message assigned counselor"
-                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors"
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-[#2851BD] text-white text-xs font-semibold hover:bg-[#173A83] transition-colors"
               >
                 <MessageSquare className="h-4 w-4" />
                 Message
@@ -365,10 +365,10 @@ export default function StudentDashboardPage() {
       {/* 2. Metric Cards Row */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Profile Completion Card */}
-        <div className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:border-indigo-300 hover:shadow-sm transition-all min-w-0 overflow-hidden">
+        <div className="group rounded-2xl bg-white border border-slate-200/90 p-5 shadow-2xs hover:border-[#8AA6EA] hover:shadow-sm transition-all min-w-0 overflow-hidden">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#2851BD]">
                 <User className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Profile Completion</span>
               </span>
@@ -419,7 +419,7 @@ export default function StudentDashboardPage() {
           </p>
           <Link
             href="/student/profile"
-            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2851BD] hover:text-[#173A83]"
           >
             {isComplete ? 'Review profile details' : 'Continue profile setup'}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -530,7 +530,7 @@ export default function StudentDashboardPage() {
                 className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                   isComplete
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                    : 'bg-[#E8EEFC] text-[#173A83] border border-[#B9CBF5]'
                 }`}
               >
                 {completedSections.length}/{totalSections || 7} Completed
@@ -576,7 +576,7 @@ export default function StudentDashboardPage() {
                   <Link
                     key={sec}
                     href={`/student/profile?section=${sec}`}
-                    className="group flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-indigo-50/60 hover:border-indigo-300 transition-colors"
+                    className="group flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-[#E8EEFC]/60 hover:border-[#8AA6EA] transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Circle className="h-4.5 w-4.5 shrink-0 text-amber-500" />
@@ -589,7 +589,7 @@ export default function StudentDashboardPage() {
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-[#2851BD] group-hover:translate-x-0.5 transition-all" />
                   </Link>
                 );
               })}
@@ -624,7 +624,7 @@ export default function StudentDashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link
                 href="/student/profile?step=4"
-                className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
+                className="group p-3.5 rounded-xl border border-slate-200 hover:border-[#8AA6EA] hover:bg-[#E8EEFC]/40 transition-all flex items-start gap-3"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white transition-colors">
                   <GraduationCap className="h-4 w-4" />
@@ -641,7 +641,7 @@ export default function StudentDashboardPage() {
 
               <Link
                 href="/student/profile?step=5"
-                className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
+                className="group p-3.5 rounded-xl border border-slate-200 hover:border-[#8AA6EA] hover:bg-[#E8EEFC]/40 transition-all flex items-start gap-3"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                   <FileCheck2 className="h-4 w-4" />
@@ -658,9 +658,9 @@ export default function StudentDashboardPage() {
 
               <Link
                 href="/student/profile?step=6"
-                className="group p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all flex items-start gap-3"
+                className="group p-3.5 rounded-xl border border-slate-200 hover:border-[#8AA6EA] hover:bg-[#E8EEFC]/40 transition-all flex items-start gap-3"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8EEFC] text-[#2851BD] group-hover:bg-[#2851BD] group-hover:text-white transition-colors">
                   <SlidersHorizontal className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
@@ -683,7 +683,7 @@ export default function StudentDashboardPage() {
               </h3>
               <Link
                 href="/student/profile?step=6"
-                className="text-xs font-semibold text-indigo-600 hover:underline"
+                className="text-xs font-semibold text-[#2851BD] hover:underline"
               >
                 Edit
               </Link>
@@ -713,7 +713,7 @@ export default function StudentDashboardPage() {
               </span>
               {prefs?.minAnnualBudget != null &&
                 prefs?.maxAnnualBudget != null && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200/70 text-xs text-indigo-800 font-medium">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E8EEFC] border border-[#B9CBF5]/70 text-xs text-[#102445] font-medium">
                     Budget: ₹
                     {Number(prefs.minAnnualBudget).toLocaleString('en-IN')} – ₹
                     {Number(prefs.maxAnnualBudget).toLocaleString('en-IN')}
@@ -728,7 +728,7 @@ export default function StudentDashboardPage() {
       <section className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-[#E8EEFC] border border-[#D5E0FA] flex items-center justify-center text-[#2851BD] shrink-0">
               <GitCompare className="h-4 w-4" />
             </div>
             <div>
@@ -736,7 +736,7 @@ export default function StudentDashboardPage() {
                 <h3 className="text-base font-semibold text-slate-900">
                   My Comparisons
                 </h3>
-                <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                <span className="rounded-full bg-[#E8EEFC] border border-[#B9CBF5] px-2 py-0.5 text-[11px] font-semibold text-[#173A83]">
                   {savedComparisonsCountQuery.data?.total ?? 0} saved
                 </span>
               </div>
@@ -749,13 +749,13 @@ export default function StudentDashboardPage() {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/compare#saved-comparisons"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-[#2851BD] hover:underline"
             >
               View Saved Comparisons
             </Link>
             <Link
               href="/compare"
-              className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#2851BD] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#173A83]"
             >
               Start Comparison
               <ArrowRight className="h-3.5 w-3.5" />
@@ -770,7 +770,7 @@ export default function StudentDashboardPage() {
               <Link
                 key={saved.id}
                 href={`/compare?savedId=${encodeURIComponent(saved.id)}`}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
+                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition-colors hover:border-[#B9CBF5] hover:bg-[#E8EEFC]/40"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-xs font-semibold text-slate-900">
@@ -808,7 +808,7 @@ export default function StudentDashboardPage() {
           </div>
           <Link
             href="/colleges"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline shrink-0"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#2851BD] hover:underline shrink-0"
           >
             Browse full directory
             <ArrowRight className="h-3.5 w-3.5" />
@@ -823,7 +823,7 @@ export default function StudentDashboardPage() {
               count: institutionsPreviewQuery.data?.total ?? 0,
               label: 'Verified institutions',
               icon: Building2,
-              accent: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+              accent: 'bg-[#E8EEFC] text-[#2851BD] border-[#D5E0FA]',
             },
             {
               title: 'Explore Universities',
@@ -831,7 +831,7 @@ export default function StudentDashboardPage() {
               count: universitiesPreviewQuery.data?.length ?? 0,
               label: 'Published universities',
               icon: Landmark,
-              accent: 'bg-violet-50 text-violet-600 border-violet-100',
+              accent: 'bg-[#FAF6ED] text-[#B98B42] border-[#FFF5E5]',
             },
             {
               title: 'Explore Courses',
@@ -871,7 +871,7 @@ export default function StudentDashboardPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group rounded-xl border border-slate-200/90 p-4 hover:border-indigo-300 hover:shadow-xs transition-all flex flex-col justify-between gap-3"
+                className="group rounded-xl border border-slate-200/90 p-4 hover:border-[#8AA6EA] hover:shadow-xs transition-all flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center justify-between">
                   <span
@@ -879,7 +879,7 @@ export default function StudentDashboardPage() {
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-indigo-600 transition-colors" />
+                  <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#2851BD] transition-colors" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
@@ -904,10 +904,10 @@ export default function StudentDashboardPage() {
                 <Link
                   key={inst.id}
                   href={`/colleges/${inst.slug}`}
-                  className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-indigo-300 transition-all"
+                  className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-[#8AA6EA] transition-all"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 truncate group-hover:text-indigo-700">
+                    <p className="text-sm font-semibold text-slate-900 truncate group-hover:text-[#173A83]">
                       {inst.canonicalName}
                     </p>
                     <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
@@ -920,7 +920,7 @@ export default function StudentDashboardPage() {
                         : ''}
                     </p>
                   </div>
-                  <span className="text-xs font-semibold text-indigo-600 shrink-0">
+                  <span className="text-xs font-semibold text-[#2851BD] shrink-0">
                     View →
                   </span>
                 </Link>

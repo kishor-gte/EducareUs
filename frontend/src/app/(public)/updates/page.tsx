@@ -32,7 +32,7 @@ export default function UpdatesPage() {
     <div className="edu-enhanced edu-page-enter min-h-screen bg-slate-50/60 pb-16">
       <div className="edu-hero-band">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2851BD]">
             <Bell className="h-4 w-4" />
             Live Notifications
           </div>
@@ -41,7 +41,7 @@ export default function UpdatesPage() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
             Verified examination schedules and active admission cycles published
-            by EducareUs.
+            by EducarrUs.
           </p>
         </div>
       </div>
@@ -61,7 +61,7 @@ export default function UpdatesPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card className="p-6">
               <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-                <Calendar className="h-5 w-5 text-indigo-600" />
+                <Calendar className="h-5 w-5 text-[#2851BD]" />
                 Examination Schedules
               </h2>
               {(updatesQuery.data?.examSchedules ?? []).length === 0 ? (
@@ -82,7 +82,7 @@ export default function UpdatesPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Link
                           href={`/exams/${sch.examSession.examination.slug}`}
-                          className="font-semibold text-slate-900 hover:text-indigo-700"
+                          className="font-semibold text-slate-900 hover:text-[#173A83]"
                         >
                           {sch.examSession.examination.shortName ||
                             sch.examSession.examination.name}{' '}
@@ -113,7 +113,7 @@ export default function UpdatesPage() {
 
             <Card className="p-6">
               <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-                <GraduationCap className="h-5 w-5 text-indigo-600" />
+                <GraduationCap className="h-5 w-5 text-[#2851BD]" />
                 Active Admission Cycles
               </h2>
               {(updatesQuery.data?.admissionCycles ?? []).length === 0 ? (
@@ -134,7 +134,7 @@ export default function UpdatesPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Link
                           href="/admissions"
-                          className="font-semibold text-slate-900 hover:text-indigo-700"
+                          className="font-semibold text-slate-900 hover:text-[#173A83]"
                         >
                           {cyc.cycleName}
                         </Link>
@@ -155,7 +155,7 @@ export default function UpdatesPage() {
                             href={cyc.authority.websiteUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                            className="inline-flex items-center gap-1 text-[#2851BD] hover:underline"
                           >
                             Portal <ExternalLink className="h-3 w-3" />
                           </a>

@@ -361,7 +361,11 @@ function StudentShortlistInner() {
       </div>
 
       {/* Category Tabs */}
-      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Shortlist categories">
+      <div
+        className="flex flex-nowrap overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible gap-1.5"
+        role="tablist"
+        aria-label="Shortlist categories"
+      >
         {ENTITY_TABS.map((tab) => {
           const count =
             tab.value === ''
@@ -378,7 +382,7 @@ function StudentShortlistInner() {
                 setEntityType(tab.value);
                 setPage(1);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'border-indigo-600 bg-indigo-600 text-white'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200 hover:bg-indigo-50'
@@ -662,7 +666,7 @@ function StudentShortlistInner() {
                             },
                           })
                         }
-                        className="h-8 max-w-40 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700"
+                        className="h-8 max-w-full sm:max-w-40 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700"
                       >
                         <option value="">No Collection</option>
                         {collections.map((c) => (
@@ -754,7 +758,7 @@ function StudentShortlistInner() {
 
       {/* Pagination */}
       {meta && meta.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-slate-200 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
           <p className="text-xs text-slate-500">
             Page {meta.page} of {meta.totalPages} ({meta.total} total)
           </p>

@@ -66,12 +66,38 @@ export class AdminScholarshipExamsController {
   ) {}
 
   @Get(':examId/examinees')
+  @RequireRoles('ADMIN', 'COUNSELOR')
   @ApiOperation({
     summary:
       'List all examinees sorted highest to lowest score with recordings & violations',
   })
   getExaminees(@Param('examId', ParseUUIDPipe) examId: string) {
     return this.examService.getExamExaminees(examId);
+  }
+
+  @Patch('attempts/:attemptId/contact-status')
+  @RequireRoles('ADMIN', 'COUNSELOR')
+  @ApiOperation({
+    summary:
+      'Update shared student call/contact status and feedback visible to all counselors',
+  })
+  updateContactStatus(
+    @Param('attemptId', ParseUUIDPipe) attemptId: string,
+    @Body()
+    body: {
+      contactStatus: 'CONTACTED' | 'NOT_CONTACTED';
+      feedback?: string | null;
+    },
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    const status =
+      body?.contactStatus === 'NOT_CONTACTED' ? 'NOT_CONTACTED' : 'CONTACTED';
+    return this.examService.updateAttemptContactStatus(
+      attemptId,
+      status,
+      user.userId,
+      body?.feedback,
+    );
   }
 
   @Get(':examId/live-monitor')
@@ -191,6 +217,7 @@ export class AdminScholarshipExamsController {
   }
 
   @Get()
+  @RequireRoles('ADMIN', 'COUNSELOR')
   @ApiOperation({
     summary: 'List all scholarship exams with filters & pagination',
   })

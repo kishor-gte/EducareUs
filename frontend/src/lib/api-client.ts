@@ -144,7 +144,7 @@ export async function apiRequest<T>(
       statusCode: 0,
       code: 'NETWORK_ERROR',
       message:
-        'Unable to reach EducareUs API. Please check your connection and try again.',
+        'Unable to reach EducarrUs API. Please check your connection and try again.',
     });
   }
 
@@ -233,7 +233,7 @@ export async function apiDownloadBlob(
       statusCode: 0,
       code: 'NETWORK_ERROR',
       message:
-        'Unable to reach EducareUs API. Please check your connection and try again.',
+        'Unable to reach EducarrUs API. Please check your connection and try again.',
     });
   }
 

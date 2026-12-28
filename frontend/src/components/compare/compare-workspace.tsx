@@ -607,25 +607,25 @@ export function CompareWorkspace() {
   );
 
   return (
-    <div className="edu-enhanced edu-page-enter w-full bg-[#F7F8FC] min-h-[calc(100vh-4rem)]">
+    <div className="edu-enhanced edu-page-enter w-full bg-[#FAF6ED] min-h-[calc(100vh-4rem)]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {/* Header */}
       <div
-        className="rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+        className="rounded-2xl border border-[#E7D5B3] p-6 sm:p-8 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5"
         style={{
           background:
-            'linear-gradient(135deg, #EEEDFF 0%, #EAF2FF 55%, #FFFFFF 100%)',
+            'linear-gradient(135deg, #E8EEFC 0%, #EAF2FF 55%, #FFFFFF 100%)',
         }}
       >
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4338CA]/20 bg-white/90 px-3 py-1 text-xs font-semibold text-[#4338CA] shadow-xs mb-2.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#2851BD]/20 bg-white/90 px-3 py-1 text-xs font-semibold text-[#2851BD] shadow-xs mb-2.5">
             <GitCompare className="h-3.5 w-3.5" />
             Comparison Intelligence
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#14213D]">
-            Side-by-Side <span className="text-[#4338CA]">Comparison</span> Workspace
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#102445]">
+            Side-by-Side <span className="text-[#2851BD]">Comparison</span> Workspace
           </h1>
-          <p className="mt-1.5 text-sm sm:text-base text-[#64748B] max-w-3xl leading-relaxed">
+          <p className="mt-1.5 text-sm sm:text-base text-[#526174] max-w-3xl leading-relaxed">
             {MODE_DESCRIPTIONS[effectiveMode]}
           </p>
         </div>
@@ -690,14 +690,14 @@ export function CompareWorkspace() {
           const active = effectiveMode === m;
           const accentMap: Record<ComparisonMode, { activeBg: string; iconBg: string; iconText: string }> = {
             INSTITUTION: {
-              activeBg: 'border-[#4338CA] bg-[#4338CA] text-white shadow-sm',
-              iconBg: 'bg-[#EEEDFF]',
-              iconText: 'text-[#4338CA]',
+              activeBg: 'border-[#2851BD] bg-[#2851BD] text-white shadow-sm',
+              iconBg: 'bg-[#E8EEFC]',
+              iconText: 'text-[#2851BD]',
             },
             UNIVERSITY: {
-              activeBg: 'border-[#0D9488] bg-[#0D9488] text-white shadow-sm',
-              iconBg: 'bg-[#E8F7F2]',
-              iconText: 'text-[#0D9488]',
+              activeBg: 'border-[#B98B42] bg-[#B98B42] text-white shadow-sm',
+              iconBg: 'bg-[#FFF5E5]',
+              iconText: 'text-[#B98B42]',
             },
             PROGRAMME: {
               activeBg: 'border-[#2563EB] bg-[#2563EB] text-white shadow-sm',
@@ -705,7 +705,7 @@ export function CompareWorkspace() {
               iconText: 'text-[#2563EB]',
             },
             PROGRAMME_OFFERING: {
-              activeBg: 'border-[#14213D] bg-[#14213D] text-white shadow-sm',
+              activeBg: 'border-[#102445] bg-[#102445] text-white shadow-sm',
               iconBg: 'bg-[#FFF4DC]',
               iconText: 'text-[#B45309]',
             },
@@ -721,7 +721,7 @@ export function CompareWorkspace() {
               className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-200 cursor-pointer ${
                 active
                   ? style.activeBg
-                  : 'border-[#E2E8F0] bg-white text-[#14213D] hover:border-[#4338CA]/35 hover:shadow-xs'
+                  : 'border-[#E7D5B3] bg-white text-[#102445] hover:border-[#2851BD]/35 hover:shadow-xs'
               }`}
             >
               <span
@@ -734,7 +734,7 @@ export function CompareWorkspace() {
               <div className="min-w-0">
                 <p className="truncate text-xs sm:text-sm font-bold">{MODE_LABEL[m]}</p>
                 <p
-                  className={`text-[11px] ${active ? 'text-white/80' : 'text-[#64748B]'}`}
+                  className={`text-[11px] ${active ? 'text-white/80' : 'text-[#526174]'}`}
                 >
                   2 to 4 items
                 </p>
@@ -781,7 +781,7 @@ export function CompareWorkspace() {
 
       {/* Save Comparison Dialog */}
       {showSaveDialog && (
-        <Card className="p-4 border-indigo-200 bg-indigo-50/40 space-y-3">
+        <Card className="p-4 border-[#B9CBF5] bg-[#E8EEFC]/40 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-slate-900">
               Save This {MODE_LABEL[effectiveMode]} Comparison
@@ -829,7 +829,7 @@ export function CompareWorkspace() {
               onChange={(e) => setSaveNameDraft(e.target.value)}
               placeholder="e.g., Top Engineering Colleges Comparison"
               aria-label="Comparison name"
-              className="h-9 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-hidden"
+              className="h-9 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#E8EEFC]0 focus:outline-hidden"
             />
             <Button
               type="submit"
@@ -869,7 +869,7 @@ export function CompareWorkspace() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-indigo-600">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[#2851BD]">
                     Slot {idx + 1}
                   </span>
                   <p className="truncate text-sm font-semibold text-slate-900">
@@ -894,7 +894,7 @@ export function CompareWorkspace() {
                 <button
                   type="button"
                   onClick={() => handleOpenReplaceModal(item)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2851BD] hover:underline cursor-pointer"
                 >
                   <ArrowLeftRight className="h-3 w-3" />
                   Replace
@@ -907,7 +907,7 @@ export function CompareWorkspace() {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="flex min-h-[96px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-3 text-slate-600 transition-colors hover:border-indigo-400 hover:bg-indigo-50/40 hover:text-indigo-700 cursor-pointer"
+              className="flex min-h-[96px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-3 text-slate-600 transition-colors hover:border-[#567BD9] hover:bg-[#E8EEFC]/40 hover:text-[#173A83] cursor-pointer"
             >
               <Plus className="h-5 w-5" />
               <span className="text-xs font-semibold">
@@ -921,7 +921,7 @@ export function CompareWorkspace() {
       {/* Under Minimum Callout */}
       {items.length < 2 && (
         <Card className="p-8 text-center space-y-4 border-slate-200">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8EEFC] text-[#2851BD]">
             <GitCompare className="h-6 w-6" />
           </div>
           <div className="space-y-1">
@@ -965,7 +965,7 @@ export function CompareWorkspace() {
         <Card className="p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-indigo-600" />
+              <Filter className="h-4 w-4 text-[#2851BD]" />
               <span className="text-sm font-semibold text-slate-900">
                 Comparison Context Filters
               </span>
@@ -977,8 +977,8 @@ export function CompareWorkspace() {
                 onClick={() => setShowDifferencesOnly((v) => !v)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   showDifferencesOnly
-                    ? 'border-indigo-600 bg-indigo-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-200'
+                    ? 'border-[#2851BD] bg-[#2851BD] text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-[#B9CBF5]'
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -1232,7 +1232,7 @@ export function CompareWorkspace() {
                     <a
                       key={sec.id}
                       href={`#compare-sec-${sec.id}`}
-                      className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                      className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-[#8AA6EA] hover:text-[#173A83]"
                     >
                       {sec.title}
                     </a>
@@ -1310,7 +1310,7 @@ export function CompareWorkspace() {
                                 {entity.detailUrl && (
                                   <Link
                                     href={entity.detailUrl}
-                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline pt-0.5"
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2851BD] hover:underline pt-0.5"
                                   >
                                     View Profile
                                     <ExternalLink className="h-3 w-3" />
@@ -1326,7 +1326,7 @@ export function CompareWorkspace() {
                           <React.Fragment key={sec.id}>
                             <tr
                               id={`compare-sec-${sec.id}`}
-                              className="bg-indigo-50/70 border-y border-indigo-100"
+                              className="bg-[#E8EEFC]/70 border-y border-[#D5E0FA]"
                             >
                               <th
                                 colSpan={
@@ -1335,11 +1335,11 @@ export function CompareWorkspace() {
                                 scope="colgroup"
                                 className="px-4 py-2.5 text-left"
                               >
-                                <span className="text-xs font-bold uppercase tracking-wide text-indigo-900">
+                                <span className="text-xs font-bold uppercase tracking-wide text-[#102445]">
                                   {sec.title}
                                 </span>
                                 {sec.description && (
-                                  <span className="ml-2 text-xs font-normal text-indigo-700/80">
+                                  <span className="ml-2 text-xs font-normal text-[#173A83]/80">
                                     {sec.description}
                                   </span>
                                 )}
@@ -1382,7 +1382,7 @@ export function CompareWorkspace() {
                                         {cell.highlight && (
                                           <span
                                             title={cell.highlightReason ?? undefined}
-                                            className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700"
+                                            className="inline-flex items-center rounded-full border border-[#B9CBF5] bg-[#E8EEFC] px-2 py-0.5 text-[10px] font-semibold text-[#173A83]"
                                           >
                                             {HIGHLIGHT_LABELS[cell.highlight]}
                                           </span>
@@ -1400,7 +1400,7 @@ export function CompareWorkspace() {
                                           href={cell.sourceUrl}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 hover:underline"
+                                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2851BD] hover:underline"
                                         >
                                           Source
                                           <ExternalLink className="h-2.5 w-2.5" />
@@ -1461,7 +1461,7 @@ export function CompareWorkspace() {
                     key={saved.id}
                     className={`rounded-xl border p-3.5 space-y-2.5 ${
                       isCurrentlyLoaded
-                        ? 'border-indigo-300 bg-indigo-50/40'
+                        ? 'border-[#8AA6EA] bg-[#E8EEFC]/40'
                         : 'border-slate-200 bg-white'
                     }`}
                   >

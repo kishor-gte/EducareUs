@@ -88,7 +88,7 @@ export default function AdminSystemHealthPage() {
                 <Server className="w-5 h-5 text-[var(--color-primary)]" />
               </div>
               <div className="mt-2 text-lg font-semibold text-[var(--color-text)]">
-                {String(health?.service ?? 'EducareUs API')}
+                {String(health?.service ?? 'EducarrUs API')}
               </div>
               <div className="text-xs text-[var(--color-text-muted)]">
                 Env: {String(health?.environment ?? health?.env ?? 'development')}

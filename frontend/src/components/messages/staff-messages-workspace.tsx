@@ -388,7 +388,7 @@ export function StaffMessagesWorkspace({
     : false;
 
   return (
-    <div className="space-y-4 max-w-7xl">
+    <div className="w-full min-w-0 space-y-4 max-w-7xl">
       <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#F4F5FF] via-white to-indigo-50/50 px-5 py-4 shadow-xs">
         <h1 className="text-xl font-extrabold tracking-tight text-[var(--color-text)]">{title}</h1>
         <p className="text-sm text-[var(--color-text-secondary)]">
@@ -408,7 +408,7 @@ export function StaffMessagesWorkspace({
           <EmptyState title={emptyTitle} description={emptyDescription} />
         </Card>
       ) : (
-        <Card className="overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100dvh-165px)] md:h-[calc(100vh-220px)] min-h-[460px]">
+        <Card className="overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100dvh-215px)] md:h-[calc(100dvh-220px)] min-h-[380px] md:min-h-[480px]">
           <div
             className={`${
               mobileView === 'chat' ? 'hidden md:block' : 'block'
@@ -629,7 +629,7 @@ export function StaffMessagesWorkspace({
 
                 <form
                   onSubmit={(e) => void handleSend(e)}
-                  className="p-3 border-t border-[var(--color-border)] bg-white flex items-center gap-2"
+                  className="p-2.5 sm:p-3 border-t border-[var(--color-border)] bg-white flex items-center gap-1.5 sm:gap-2 min-w-0"
                 >
                   <input
                     ref={fileInputRef}
@@ -654,16 +654,17 @@ export function StaffMessagesWorkspace({
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     placeholder={`Message ${activePeer.fullName}...`}
-                    className="flex-1 h-9 px-3 text-sm bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+                    className="flex-1 min-w-0 h-9 px-3 text-sm bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
                   />
                   <Button
                     type="submit"
                     size="sm"
                     loading={sending}
                     disabled={!text.trim() && !selectedFile}
+                    className="shrink-0"
                   >
                     <Send className="h-3.5 w-3.5" />
-                    Send
+                    <span className="hidden sm:inline">Send</span>
                   </Button>
                 </form>
               </>
