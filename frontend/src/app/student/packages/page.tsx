@@ -284,8 +284,8 @@ export default function StudentPackagesPage() {
             </Button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto min-w-0 -mx-2 px-2 sm:mx-0 sm:px-0">
+            <table className="w-full min-w-[540px] text-sm">
               <thead className="bg-[#F4F6FC] text-[#526174] text-xs uppercase border-b border-[#E7D5B3]">
                 <tr>
                   <th className="text-left px-3 py-2.5 font-semibold">Package</th>

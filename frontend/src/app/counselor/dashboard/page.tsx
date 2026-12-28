@@ -93,7 +93,7 @@ export default function CounselorDashboardPage() {
   const verifiedCount = rows.filter((r) => r.accountStatus !== 'PENDING_VERIFICATION').length;
 
   return (
-    <div className="edu-enhanced edu-page-enter w-full max-w-[1440px] space-y-6">
+    <div className="edu-enhanced edu-page-enter w-full min-w-0 max-w-[1440px] space-y-6">
       {/* 1. Personalised Welcome Hero (matching /student/dashboard) */}
       <section className="relative overflow-hidden rounded-2xl bg-[#17213C] p-6 sm:p-7 text-white shadow-sm border border-[#17213C]">
         <svg

@@ -192,7 +192,7 @@ export default function CounselorExamStudentResultsPage() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="w-full min-w-0 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <Link
@@ -223,7 +223,7 @@ export default function CounselorExamStudentResultsPage() {
 
       {/* Search Students */}
       <Card className="p-3.5">
-        <div className="relative max-w-md">
+        <div className="relative w-full max-w-md">
           <Search className="h-4 w-4 text-[#526174] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"

@@ -4627,7 +4627,7 @@ export function StudentProfileWizard() {
             </div>
 
             {/* Consistent Sticky Action Footer */}
-            <div className="sticky bottom-0 z-10 px-6 py-4 border-t border-slate-200/90 bg-white/95 backdrop-blur-sm flex flex-wrap items-center justify-between gap-3">
+            <div className="sticky bottom-0 z-10 px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-200/90 bg-white/95 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
