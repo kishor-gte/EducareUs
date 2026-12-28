@@ -54,7 +54,7 @@ export default function CounselorScholarshipResultsPage() {
   const totalPages = examsQuery.data?.meta.totalPages ?? 1;
 
   return (
-    <div className="space-y-5">
+    <div className="w-full min-w-0 space-y-5">
       <div className="rounded-2xl border border-[#E7D5B3] bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-[#102445] flex items-center gap-2">

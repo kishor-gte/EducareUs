@@ -183,6 +183,20 @@ export function StudentShell({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
   const handleLogout = async () => {
     setMenuOpen(false);
     await logout();
@@ -258,7 +272,7 @@ export function StudentShell({
   );
 
   return (
-    <div className="edu-enhanced h-screen overflow-hidden flex bg-[#EDF1F7]">
+    <div className="edu-enhanced h-dvh overflow-hidden flex bg-[#EDF1F7]">
       {/* Desktop Sidebar */}
       <aside
         style={{
@@ -370,11 +384,11 @@ export function StudentShell({
               </button>
             </div>
             {renderNav(true)}
-            <div className="p-3 border-t border-slate-200">
+            <div className="shrink-0 p-3 pb-4 border-t border-[#354B75] bg-[#14254C]/90">
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50"
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#FCA5A5] hover:bg-rose-500/15 transition-colors cursor-pointer"
               >
                 <LogOut className="h-4 w-4 shrink-0" />
                 <span>Logout</span>
@@ -397,10 +411,10 @@ export function StudentShell({
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                <span>{currentMeta.group}</span>
-                <span>/</span>
-                <span className="text-[#2851BD]">{currentMeta.title}</span>
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 truncate">
+                <span className="truncate">{currentMeta.group}</span>
+                <span className="shrink-0">/</span>
+                <span className="text-[#2851BD] truncate">{currentMeta.title}</span>
               </div>
               <h1 className="text-sm sm:text-base font-semibold text-slate-900 truncate">
                 {currentMeta.title}
@@ -505,8 +519,8 @@ export function StudentShell({
           </div>
         </header>
 
-        <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 min-w-0">
-          <div className="edu-page-enter">{children}</div>
+        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-4 pb-8 sm:p-6 lg:p-8 min-w-0">
+          <div className="edu-page-enter min-w-0">{children}</div>
         </main>
       </div>
     </div>

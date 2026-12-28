@@ -407,7 +407,7 @@ export default function StudentMessagesPage() {
           />
         </Card>
       ) : (
-        <Card className="overflow-hidden flex flex-col h-[calc(100dvh-210px)] min-h-[500px] border-[#D3DEF0] shadow-sm">
+        <Card className="overflow-hidden flex flex-col h-[calc(100dvh-235px)] sm:h-[calc(100dvh-210px)] min-h-[380px] sm:min-h-[480px] border-[#D3DEF0] shadow-sm">
           {/* Conversation Header */}
           <div className="px-4 sm:px-5 py-3.5 border-b border-[#1942B5] bg-[#2851BD] text-white flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -605,7 +605,7 @@ export default function StudentMessagesPage() {
           {/* Input Bar */}
           <form
             onSubmit={(e) => void handleSend(e)}
-            className="p-3 border-t border-[var(--color-border)] bg-white flex items-center gap-2"
+            className="p-2.5 sm:p-3 border-t border-[var(--color-border)] bg-white flex items-center gap-1.5 sm:gap-2 min-w-0"
           >
             <input
               ref={fileInputRef}
@@ -630,7 +630,7 @@ export default function StudentMessagesPage() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={`Message ${counselor.fullName}...`}
-              className="flex-1 h-9 px-3 text-sm bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] disabled:opacity-60"
+              className="flex-1 min-w-0 h-9 px-3 text-sm bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] disabled:opacity-60"
             />
             <Button
               type="submit"
@@ -638,10 +638,10 @@ export default function StudentMessagesPage() {
               variant="outline"
               loading={sending}
               disabled={!text.trim() && !selectedFile}
-              className="bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] hover:bg-[#FDE68A] active:bg-[#FCD34D] focus-visible:ring-2 focus-visible:ring-[#D97706]/40 disabled:bg-[#FFFBEB]/60 disabled:text-[#92400E]/50"
+              className="shrink-0 bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] hover:bg-[#FDE68A] active:bg-[#FCD34D] focus-visible:ring-2 focus-visible:ring-[#D97706]/40 disabled:bg-[#FFFBEB]/60 disabled:text-[#92400E]/50"
             >
               <Send className="h-3.5 w-3.5 text-[#D97706]" />
-              Send
+              <span className="hidden xs:inline sm:inline">Send</span>
             </Button>
           </form>
         </Card>

@@ -61,7 +61,7 @@ export function Modal({
       onClick={onClose}
     >
       <div
-        className={`edu-modal-panel flex w-full ${MODAL_SIZE_CLASS[size]} max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl`}
+        className={`edu-modal-panel flex w-full ${MODAL_SIZE_CLASS[size]} max-h-[90dvh] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">

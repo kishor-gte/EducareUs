@@ -57,7 +57,7 @@ export default function StudentExamResultPage() {
   const data = resultQuery.data;
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="w-full min-w-0 max-w-4xl space-y-5">
       <Link href="/student/scholarship-exams" className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:underline">
         <ArrowLeft className="h-4 w-4" /> My Scholarship Exams
       </Link>

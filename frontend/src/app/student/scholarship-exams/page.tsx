@@ -144,7 +144,7 @@ export default function StudentScholarshipExamsPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-nowrap overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible gap-1.5">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -153,7 +153,7 @@ export default function StudentScholarshipExamsPage() {
               setTab(t.key);
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition border ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition border ${
               tab === t.key
                 ? 'bg-[#2455D6] text-white border-[#1942B5]'
                 : 'bg-white text-[#475569] border-[#D3DEF0] hover:bg-[#F8FAFF]'
